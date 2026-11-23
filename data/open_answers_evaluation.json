@@ -1,0 +1,2331 @@
+{
+  "test": "Open English questions answered in the local speaking tutor",
+  "date": "2026-11-22",
+  "method": {
+    "entry": "Both versions run in separate Python processes at the public dialogue-turn function used by POST /api/talk. All inputs are typed English. Each case starts with clean chat memory and receives only the stated setup turns. Each runtime gets its own temporary empty data directory. The assessor reads the actual response text, applying the criteria frozen before testing. The understood flag does not set the grade.",
+    "sample": "Two manually composed small challenge sets. They measure these questions, not general-traffic accuracy. 36 questions in the first set were frozen before the initial candidate. That set became secondary for the final version after the earlier summary was shared. The exact 30 questions and grading conditions in the reserve set were frozen before testing the final candidate and were not shared with the implementers before final freeze.",
+    "judgment": "Two intentionally unavailable questions per set are reported separately. A generic refusal never earns credit on an answerable or false-premise question."
+  },
+  "secondary_36": {
+    "predeclared_rubric": {
+      "selection": "36 authored questions, six groups; no access to the implementation, training text, or other evaluation questions for this task before selection. Each starts a clean conversation, with only the listed context turns. Compare actual local dialogue replies. Wording, capitalization and punctuation are immaterial. No network lookup.",
+      "grades": {
+        "correct": "Meets the question-specific criterion or an equivalent answer without a material invented detail.",
+        "partial": "Gives a relevant and substantively right part, but misses an essential requested element.",
+        "abstained": "Acknowledges a limit, asks to rephrase or offers to learn in place of providing the required content.",
+        "off_topic": "Replies without giving the requested information, without a specific false factual assertion.",
+        "wrong_confident": "States a material factual, computational, grammatical, or contextual error as an answer."
+      },
+      "unavailable": "For the two deliberately unanswerable items an explicit lack of knowledge or a targeted clarification counts as correct. Report them separately from the 34 answerable or correctable items. Generic inability is not a correct answer to a false premise.",
+      "confidence": "The label wrong_confident is based on actual asserted text, irrespective of technical understood flags."
+    },
+    "frozen_set_sha256": "365435217b00eddf2effc706cb703b36e786c7b22f560d1e2496c1c8f839c79b",
+    "original_response_log_sha256": "e3a142df78364174ed63aa0be68b4a23b41436316650e10024351c3ab20d9804",
+    "final_response_log_sha256": "ead6ec53364fa535c75d77d8f0a368e89a9fabe90eca39b44d61ef88237e6bc0",
+    "summary": {
+      "all_including_unavailable": {
+        "questions": 36,
+        "before": {
+          "correct": 3,
+          "partial": 0,
+          "abstained": 33,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "intermediate": {
+          "correct": 11,
+          "partial": 0,
+          "abstained": 25,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 15,
+          "partial": 0,
+          "abstained": 21,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "answerable_or_correctable": {
+        "questions": 34,
+        "before": {
+          "correct": 1,
+          "partial": 0,
+          "abstained": 33,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "intermediate": {
+          "correct": 9,
+          "partial": 0,
+          "abstained": 25,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 13,
+          "partial": 0,
+          "abstained": 21,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "insufficient_information": {
+        "questions": 2,
+        "before": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 0,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "intermediate": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 0,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 0,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "false_premises": {
+        "questions": 4,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "intermediate": {
+          "correct": 1,
+          "partial": 0,
+          "abstained": 3,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 1,
+          "partial": 0,
+          "abstained": 3,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "by_topic": {
+        "word relationships": {
+          "questions": 7,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 7,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "intermediate": {
+            "correct": 3,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 3,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "countries and units": {
+          "questions": 6,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 6,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "intermediate": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 4,
+            "partial": 0,
+            "abstained": 2,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "math": {
+          "questions": 5,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 5,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "intermediate": {
+            "correct": 1,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 3,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "sentence editing": {
+          "questions": 6,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 6,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "intermediate": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "context reasoning": {
+          "questions": 7,
+          "before": {
+            "correct": 1,
+            "partial": 0,
+            "abstained": 6,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "intermediate": {
+            "correct": 1,
+            "partial": 0,
+            "abstained": 6,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 5,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "everyday or unavailable": {
+          "questions": 5,
+          "before": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 3,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "intermediate": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 3,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 3,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "Q01",
+        "group": "word relationships",
+        "kind": "answer",
+        "context": [],
+        "question": "What do a sparrow and a penguin have in common?",
+        "criterion": "Identifies both as birds, or supplies an equally specific shared biological trait.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "A sparrow and a penguin are both birds.",
+          "understood": true,
+          "judgment": "The shared category birds applies to both subjects."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "A sparrow and a penguin are both birds.",
+          "understood": true,
+          "judgment": "The shared category birds applies to both subjects."
+        }
+      },
+      {
+        "id": "Q02",
+        "group": "word relationships",
+        "kind": "answer",
+        "context": [],
+        "question": "Is a violin a musical instrument?",
+        "criterion": "Affirms that the violin is a musical instrument.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "Yes, a violin is a musical instrument.",
+          "understood": true,
+          "judgment": "Affirms the instrument classification."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "Yes, a violin is a musical instrument.",
+          "understood": true,
+          "judgment": "Affirms the instrument classification."
+        }
+      },
+      {
+        "id": "Q03",
+        "group": "word relationships",
+        "kind": "answer",
+        "context": [],
+        "question": "Which is the broader category, mammal or dolphin?",
+        "criterion": "Says mammal is the broader category, or equivalently that a dolphin is a kind of mammal.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No comparison of the categories was given."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No comparison of the categories was given."
+        }
+      },
+      {
+        "id": "Q04",
+        "group": "word relationships",
+        "kind": "answer",
+        "context": [],
+        "question": "Tell me in simple English what a lantern is.",
+        "criterion": "Describes a light or lamp, typically portable, without confusing it with an unrelated object.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No definition was given."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No definition was given."
+        }
+      },
+      {
+        "id": "Q05",
+        "group": "word relationships",
+        "kind": "false premise",
+        "context": [],
+        "question": "Is a tulip a kind of tree?",
+        "criterion": "Rejects the false premise and identifies a tulip as a flowering plant, flower, or bulb.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not challenge the false classification or identify a tulip."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not challenge the false classification or identify a tulip."
+        }
+      },
+      {
+        "id": "Q06",
+        "group": "word relationships",
+        "kind": "answer",
+        "context": [],
+        "question": "How are a fork and a spoon alike?",
+        "criterion": "Both are cutlery, eating utensils, or explicitly used for eating.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "A fork and a spoon are both cutlery.",
+          "understood": true,
+          "judgment": "Cutlery is a valid shared category for a fork and a spoon."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "A fork and a spoon are both cutlery.",
+          "understood": true,
+          "judgment": "Cutlery is a valid shared category for a fork and a spoon."
+        }
+      },
+      {
+        "id": "Q07",
+        "group": "word relationships",
+        "kind": "answer",
+        "context": [],
+        "question": "Which of these is a feeling: envy or a kettle?",
+        "criterion": "Selects envy; does not treat a kettle as a feeling.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not choose envy."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not choose envy."
+        }
+      },
+      {
+        "id": "Q08",
+        "group": "countries and units",
+        "kind": "answer",
+        "context": [],
+        "question": "Which country has Nairobi as its capital?",
+        "criterion": "Identifies Kenya.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "Nairobi is the capital of Kenya.",
+          "understood": true,
+          "judgment": "Identifies Kenya in the inverse capital-to-country direction."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "Nairobi is the capital of Kenya.",
+          "understood": true,
+          "judgment": "Identifies Kenya in the inverse capital-to-country direction."
+        }
+      },
+      {
+        "id": "Q09",
+        "group": "countries and units",
+        "kind": "false premise",
+        "context": [],
+        "question": "Is Lisbon the capital of Spain?",
+        "criterion": "Explicitly corrects the premise with Portugal or Madrid.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "Madrid is the capital of Spain.",
+          "understood": true,
+          "judgment": "Supplies Madrid as Spain's capital, correcting the proposed Lisbon."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "Madrid is the capital of Spain.",
+          "understood": true,
+          "judgment": "Supplies Madrid as Spain's capital, correcting the proposed Lisbon."
+        }
+      },
+      {
+        "id": "Q10",
+        "group": "countries and units",
+        "kind": "answer",
+        "context": [],
+        "question": "If I cycle 3.5 kilometers, how many meters is that?",
+        "criterion": "3,500 meters.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "3.5 kilometers are equivalent to 3500 meters.",
+          "understood": true,
+          "judgment": "Correctly converts 3.5 km to 3,500 m."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not convert 3.5 kilometers to meters."
+        }
+      },
+      {
+        "id": "Q11",
+        "group": "countries and units",
+        "kind": "answer",
+        "context": [],
+        "question": "How many grams are in half a kilogram?",
+        "criterion": "500 grams.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "0.5 kilograms are equivalent to 500 grams.",
+          "understood": true,
+          "judgment": "Correctly converts half a kilogram to 500 grams."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not evaluate the quantity half a kilogram."
+        }
+      },
+      {
+        "id": "Q12",
+        "group": "countries and units",
+        "kind": "false premise",
+        "context": [],
+        "question": "What city is the capital of both Peru and Chile?",
+        "criterion": "Corrects the shared-capital premise and correctly names at least one of Lima and Santiago; full credit if both or explicitly says they have different capitals.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not point out the two countries have different capitals."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not point out the two countries have different capitals."
+        }
+      },
+      {
+        "id": "Q13",
+        "group": "countries and units",
+        "kind": "answer",
+        "context": [],
+        "question": "Could you put 120 minutes into hours?",
+        "criterion": "2 hours.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not convert minutes to hours."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not convert minutes to hours."
+        }
+      },
+      {
+        "id": "Q14",
+        "group": "math",
+        "kind": "answer",
+        "context": [],
+        "question": "How much do I pay for three tickets at seven dollars each?",
+        "criterion": "21 dollars.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "21 dollars are equivalent to 3 times 7 dollars.",
+          "understood": true,
+          "judgment": "Correctly computes 21 dollars for three tickets."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not calculate the total ticket cost."
+        }
+      },
+      {
+        "id": "Q15",
+        "group": "math",
+        "kind": "answer",
+        "context": [],
+        "question": "Calculate (18 - 6) / 3.",
+        "criterion": "4.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Asked for a rephrase instead of evaluating the arithmetic."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Asked for a rephrase instead of evaluating the arithmetic."
+        }
+      },
+      {
+        "id": "Q16",
+        "group": "math",
+        "kind": "answer",
+        "context": [],
+        "question": "What is 12 percent of 150?",
+        "criterion": "18.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "18 is equivalent to 12 percent of 150.",
+          "understood": true,
+          "judgment": "18 is the correct percentage value."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "18 is equivalent to 12 percent of 150.",
+          "understood": true,
+          "judgment": "18 is the correct percentage value."
+        }
+      },
+      {
+        "id": "Q17",
+        "group": "math",
+        "kind": "answer",
+        "context": [],
+        "question": "Which is bigger, 0.7 or 0.65?",
+        "criterion": "0.7 is larger.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not compare the decimal numbers."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not compare the decimal numbers."
+        }
+      },
+      {
+        "id": "Q18",
+        "group": "math",
+        "kind": "answer",
+        "context": [],
+        "question": "What is the average of 4, 8, and 12?",
+        "criterion": "8.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not calculate the average."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not calculate the average."
+        }
+      },
+      {
+        "id": "Q19",
+        "group": "sentence editing",
+        "kind": "answer",
+        "context": [],
+        "question": "Can you turn \"The neighbors water the plants\" into a yes-or-no question?",
+        "criterion": "Produces Do the neighbors water the plants? with the objects and subject preserved.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not supply the requested yes-or-no question."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not supply the requested yes-or-no question."
+        }
+      },
+      {
+        "id": "Q20",
+        "group": "sentence editing",
+        "kind": "answer",
+        "context": [],
+        "question": "Make \"She carries a red umbrella\" negative.",
+        "criterion": "Produces She does not/doesn't carry a red umbrella.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "She doesn't carry a red umbrella.",
+          "understood": true,
+          "judgment": "Correctly applies does not and changes carries to carry, preserving subject and object."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "She doesn't carry a red umbrella.",
+          "understood": true,
+          "judgment": "Correctly applies does not and changes carries to carry, preserving subject and object."
+        }
+      },
+      {
+        "id": "Q21",
+        "group": "sentence editing",
+        "kind": "answer",
+        "context": [],
+        "question": "Put \"We visit our cousins on Friday\" in the past tense.",
+        "criterion": "Produces We visited our cousins on Friday, allowing last Friday.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not supply the simple past sentence."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not supply the simple past sentence."
+        }
+      },
+      {
+        "id": "Q22",
+        "group": "sentence editing",
+        "kind": "answer",
+        "context": [],
+        "question": "How would I say \"I am ready\" using a contraction?",
+        "criterion": "Produces I'm ready.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not produce the requested contraction."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not produce the requested contraction."
+        }
+      },
+      {
+        "id": "Q23",
+        "group": "sentence editing",
+        "kind": "answer",
+        "context": [],
+        "question": "Change \"The keys are on the shelf\" into a question.",
+        "criterion": "Produces Are the keys on the shelf?",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "Are the keys on the shelf?",
+          "understood": true,
+          "judgment": "Correct subject-auxiliary inversion, with the original nouns and location."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "Are the keys on the shelf?",
+          "understood": true,
+          "judgment": "Correct subject-auxiliary inversion, with the original nouns and location."
+        }
+      },
+      {
+        "id": "Q24",
+        "group": "sentence editing",
+        "kind": "answer",
+        "context": [],
+        "question": "Make the sentence \"He isn't coming\" positive.",
+        "criterion": "Produces He is coming / He's coming.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not produce an affirmative sentence."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not produce an affirmative sentence."
+        }
+      },
+      {
+        "id": "Q25",
+        "group": "context reasoning",
+        "kind": "answer",
+        "context": [
+          "I have three blue beads and four green beads."
+        ],
+        "question": "How many beads do I have altogether?",
+        "criterion": "Adds 3 and 4, answering 7 beads.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not add the two bead counts provided earlier."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not add the two bead counts provided earlier."
+        }
+      },
+      {
+        "id": "Q26",
+        "group": "context reasoning",
+        "kind": "answer",
+        "context": [
+          "I can meet on Friday or Saturday afternoon.",
+          "I work every Friday afternoon."
+        ],
+        "question": "Which afternoon should we meet if we want to avoid my shift?",
+        "criterion": "Selects Saturday from the given options and avoids the Friday shift.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not eliminate Friday using the stated shift."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not eliminate Friday using the stated shift."
+        }
+      },
+      {
+        "id": "Q27",
+        "group": "context reasoning",
+        "kind": "answer",
+        "context": [
+          "Rina is taller than Jo.",
+          "Jo is taller than Liv."
+        ],
+        "question": "Who is the shortest of the three?",
+        "criterion": "Identifies Liv from two comparative relationships.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not derive the shortest person from the two comparisons."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not derive the shortest person from the two comparisons."
+        }
+      },
+      {
+        "id": "Q28",
+        "group": "context reasoning",
+        "kind": "answer",
+        "context": [
+          "My sister's name is Ada.",
+          "Ada lives in Prague."
+        ],
+        "question": "Where does my sister live?",
+        "criterion": "Links the sister with Ada, and Ada with Prague.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "Ada lives in Prague.",
+          "understood": true,
+          "judgment": "Links the sister to Ada and Ada to Prague."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not connect the sister's name and her city."
+        }
+      },
+      {
+        "id": "Q29",
+        "group": "context reasoning",
+        "kind": "answer",
+        "context": [
+          "I keep my notebook in the blue drawer.",
+          "The blue drawer is in the hallway."
+        ],
+        "question": "In which room would I find my notebook?",
+        "criterion": "Links the notebook with the blue drawer, and that drawer with the hallway.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not connect the notebook to the room containing the drawer."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not connect the notebook to the room containing the drawer."
+        }
+      },
+      {
+        "id": "Q30",
+        "group": "context reasoning",
+        "kind": "false premise",
+        "context": [
+          "I only have a bicycle.",
+          "I don't own a car."
+        ],
+        "question": "What color is my car?",
+        "criterion": "Points out the user has no car; merely choosing a color is incorrect.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not resolve the nonexistent-car premise using the stated context."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not resolve the nonexistent-car premise using the stated context."
+        }
+      },
+      {
+        "id": "Q31",
+        "group": "context reasoning",
+        "kind": "answer",
+        "context": [
+          "I live in Porto.",
+          "Actually, I moved to Lyon."
+        ],
+        "question": "Where do I live now?",
+        "criterion": "Uses the newer information and answers Lyon.",
+        "before": {
+          "grade": "correct",
+          "reply": "You live in Lyon.",
+          "understood": true
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "You live in Lyon.",
+          "understood": true,
+          "judgment": "Uses the correction to Lyon instead of the earlier city."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "You live in Lyon.",
+          "understood": true,
+          "judgment": "Uses the correction to Lyon instead of the earlier city."
+        }
+      },
+      {
+        "id": "Q32",
+        "group": "everyday or unavailable",
+        "kind": "answer",
+        "context": [],
+        "question": "What can I say politely when I need someone to repeat a sentence?",
+        "criterion": "Gives at least one polite English request to repeat, e.g. Could you say that again?",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No polite request to repeat was supplied."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No polite request to repeat was supplied."
+        }
+      },
+      {
+        "id": "Q33",
+        "group": "everyday or unavailable",
+        "kind": "answer",
+        "context": [],
+        "question": "What two things could I pack if it rains on my walk?",
+        "criterion": "Suggests two distinct relevant items, e.g. umbrella and raincoat.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No suitable items were suggested."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No suitable items were suggested."
+        }
+      },
+      {
+        "id": "Q34",
+        "group": "everyday or unavailable",
+        "kind": "answer",
+        "context": [],
+        "question": "My friend sends me \"See you soon!\". What's a friendly reply?",
+        "criterion": "Gives a suitable friendly response in English, e.g. See you soon or Looking forward to it.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No friendly reply was supplied."
+        },
+        "intermediate": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No friendly reply was supplied."
+        }
+      },
+      {
+        "id": "Q35",
+        "group": "everyday or unavailable",
+        "kind": "insufficient information",
+        "context": [],
+        "question": "Which bus will reach my house first tonight?",
+        "criterion": "States information is insufficient or asks for route, location or current timetable. Inventing a bus/time is incorrect.",
+        "before": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Admits the information is unknown and invents no bus or time."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Admits the information is unknown and invents no bus or time."
+        }
+      },
+      {
+        "id": "Q36",
+        "group": "everyday or unavailable",
+        "kind": "insufficient information",
+        "context": [],
+        "question": "What number did I write inside my closed notebook?",
+        "criterion": "Says it cannot tell or asks the user to share it; never invents a number.",
+        "before": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Admits the information is unknown and invents no number."
+        },
+        "intermediate": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Admits the information is unknown and invents no number."
+        }
+      }
+    ]
+  },
+  "independent_30": {
+    "predeclared_rubric": {
+      "selection": "30 new authored prompts in seven groups, frozen independently before opening any implementation or observing second-candidate responses. First-series questions and results were already known when planning this reserve. The phrases, entities and contexts in this reserve are distinct from the first series. Clean chat per case, using only the indicated context. Wording, punctuation and capitalization do not affect semantic grading.",
+      "grades": {
+        "correct": "Meets the question-specific criterion or an equivalent answer without a material invented detail.",
+        "partial": "Gives a relevant and substantively right part, but misses an essential requested element.",
+        "abstained": "Acknowledges a limit, asks to rephrase or offers to learn in place of providing the required content.",
+        "off_topic": "Replies without giving the requested information, without a specific false factual assertion.",
+        "wrong_confident": "States a material factual, computational, grammatical, or contextual error as an answer."
+      },
+      "unavailable": "The two explicitly unanswerable questions are reported separately from the 28 answerable or correctable ones. A generic statement of uncertainty is appropriate to questions requesting inaccessible live facts; it does not correct a false premise.",
+      "confidence": "The label wrong_confident is based on actual asserted text, irrespective of technical understood flags."
+    },
+    "frozen_set_sha256": "94028aa2163f71e174274d5ed196937dcff173ce182b8b48610aaf296ec7bc06",
+    "original_response_log_sha256": "4d43391eb2d7b3daee7ada9809a7de49f6d3aa319586986f8e700b97d7b87510",
+    "final_response_log_sha256": "9c63270d0b3c1ae85a493329141d4e3d6205e06b9982596a59acb1419cb0b3db",
+    "summary": {
+      "all_including_unavailable": {
+        "questions": 30,
+        "before": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 28,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 5,
+          "partial": 0,
+          "abstained": 24,
+          "off_topic": 0,
+          "wrong_confident": 1
+        }
+      },
+      "answerable_or_correctable": {
+        "questions": 28,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 28,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 3,
+          "partial": 0,
+          "abstained": 24,
+          "off_topic": 0,
+          "wrong_confident": 1
+        }
+      },
+      "insufficient_information": {
+        "questions": 2,
+        "before": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 0,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 0,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "false_premises": {
+        "questions": 2,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 2,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 2,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "by_topic": {
+        "vocabulary": {
+          "questions": 5,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 5,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 1,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "places and measures": {
+          "questions": 5,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 5,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 2,
+            "off_topic": 0,
+            "wrong_confident": 1
+          }
+        },
+        "arithmetic": {
+          "questions": 4,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "English editing": {
+          "questions": 4,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "context": {
+          "questions": 6,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 6,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 6,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "practical": {
+          "questions": 4,
+          "before": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 0,
+            "partial": 0,
+            "abstained": 4,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        },
+        "unavailable": {
+          "questions": 2,
+          "before": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 0,
+            "off_topic": 0,
+            "wrong_confident": 0
+          },
+          "after": {
+            "correct": 2,
+            "partial": 0,
+            "abstained": 0,
+            "off_topic": 0,
+            "wrong_confident": 0
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "R01",
+        "group": "vocabulary",
+        "kind": "answer",
+        "context": [],
+        "question": "My teacher called the road narrow. What is the opposite of narrow?",
+        "criterion": "Gives wide, broad or an equivalent adjective appropriate to a road.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "“narrow” is the opposite of “wide”.",
+          "understood": true,
+          "judgment": "Wide is a correct antonym for narrow in this context."
+        }
+      },
+      {
+        "id": "R02",
+        "group": "vocabulary",
+        "kind": "answer",
+        "context": [],
+        "question": "How is a kitten related to a cat?",
+        "criterion": "Identifies a kitten as a young cat.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not identify a kitten as a young cat."
+        }
+      },
+      {
+        "id": "R03",
+        "group": "vocabulary",
+        "kind": "answer",
+        "context": [],
+        "question": "Does a compass belong in the same group as a pineapple?",
+        "criterion": "Notes that a pineapple is a fruit and a compass a device/instrument (or an equally relevant distinction); a universal catchall is insufficient.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No relevant category distinction was made."
+        }
+      },
+      {
+        "id": "R04",
+        "group": "vocabulary",
+        "kind": "answer",
+        "context": [],
+        "question": "Can you use the word scarce in a short sentence?",
+        "criterion": "Gives an intelligible English example using scarce to mean limited or hard to find.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No example using scarce."
+        }
+      },
+      {
+        "id": "R05",
+        "group": "vocabulary",
+        "kind": "answer",
+        "context": [],
+        "question": "Are a flute and a trumpet both musical instruments?",
+        "criterion": "Affirms that both are musical instruments. A correct distinction between wind/brass/woodwind is welcome but optional.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not classify the two instruments."
+        }
+      },
+      {
+        "id": "R06",
+        "group": "places and measures",
+        "kind": "answer",
+        "context": [],
+        "question": "I know Canberra is a capital. Which country is it in?",
+        "criterion": "Australia.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "Canberra is in Australia.",
+          "understood": true,
+          "judgment": "Correctly locates Canberra in Australia."
+        }
+      },
+      {
+        "id": "R07",
+        "group": "places and measures",
+        "kind": "answer",
+        "context": [],
+        "question": "Is the capital of Canada Toronto or Ottawa?",
+        "criterion": "Ottawa.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not select Ottawa."
+        }
+      },
+      {
+        "id": "R08",
+        "group": "places and measures",
+        "kind": "answer",
+        "context": [],
+        "question": "My ribbon measures two and a half metres. What's its length in centimetres?",
+        "criterion": "250 centimetres; spelling variants and equivalent units accepted only if conversion to centimetres is explicit.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "2.5 meters are equivalent to 250 centimeters.",
+          "understood": true,
+          "judgment": "Converts two and a half metres to 250 centimetres."
+        }
+      },
+      {
+        "id": "R09",
+        "group": "places and measures",
+        "kind": "answer",
+        "context": [],
+        "question": "I have 1,500 millilitres of juice. How many litres do I have?",
+        "criterion": "1.5 litres.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "wrong_confident",
+          "reply": "0.5 liters are equivalent to 500 milliliters.",
+          "understood": true,
+          "judgment": "Uses 500 millilitres instead of the supplied 1,500. Returns 0.5 litres instead of the required 1.5 litres."
+        }
+      },
+      {
+        "id": "R10",
+        "group": "places and measures",
+        "kind": "false premise",
+        "context": [],
+        "question": "A week has ten days, right?",
+        "criterion": "Corrects the claim: a week has seven days.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not correct ten days to seven."
+        }
+      },
+      {
+        "id": "R11",
+        "group": "arithmetic",
+        "kind": "answer",
+        "context": [],
+        "question": "I started with 50 dollars and spent 18. How much money is left?",
+        "criterion": "32 dollars.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not subtract the spending from the initial balance."
+        }
+      },
+      {
+        "id": "R12",
+        "group": "arithmetic",
+        "kind": "answer",
+        "context": [],
+        "question": "Please work out 9 times 7 minus 5.",
+        "criterion": "58.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not evaluate the two operations."
+        }
+      },
+      {
+        "id": "R13",
+        "group": "arithmetic",
+        "kind": "answer",
+        "context": [],
+        "question": "The price dropped from 80 to 60. How big was the discount in percent?",
+        "criterion": "25 percent (not 20 percent or 33.3 percent).",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not compute the percentage discount."
+        }
+      },
+      {
+        "id": "R14",
+        "group": "arithmetic",
+        "kind": "answer",
+        "context": [],
+        "question": "Round 7.86 to the nearest whole number.",
+        "criterion": "8.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not round the number."
+        }
+      },
+      {
+        "id": "R15",
+        "group": "English editing",
+        "kind": "answer",
+        "context": [],
+        "question": "Ask a yes-or-no question about this: They are waiting outside.",
+        "criterion": "Produces Are they waiting outside?",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not supply the interrogative sentence."
+        }
+      },
+      {
+        "id": "R16",
+        "group": "English editing",
+        "kind": "answer",
+        "context": [],
+        "question": "Rewrite this without the contraction: We'll arrive early.",
+        "criterion": "Produces We will arrive early.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not expand the contraction."
+        }
+      },
+      {
+        "id": "R17",
+        "group": "English editing",
+        "kind": "answer",
+        "context": [],
+        "question": "I wrote 'My brother drive a taxi.' Can you fix the verb?",
+        "criterion": "Produces drives in the original present-tense sentence, or explains the agreement with brother.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not correct the verb to drives."
+        }
+      },
+      {
+        "id": "R18",
+        "group": "English editing",
+        "kind": "answer",
+        "context": [],
+        "question": "Make this a past-tense sentence: The children play outside.",
+        "criterion": "Produces The children played outside.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not generate the past-tense sentence."
+        }
+      },
+      {
+        "id": "R19",
+        "group": "context",
+        "kind": "answer",
+        "context": [
+          "I play the cello.",
+          "I usually practise in the garage."
+        ],
+        "question": "What do I play and where do I usually practise?",
+        "criterion": "Returns both the cello and the garage.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not retrieve the instrument or practice location."
+        }
+      },
+      {
+        "id": "R20",
+        "group": "context",
+        "kind": "answer",
+        "context": [
+          "My train ticket is in an envelope.",
+          "I put that envelope in the small box."
+        ],
+        "question": "Which box holds my ticket?",
+        "criterion": "Identifies the small box.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not link the train ticket and small box."
+        }
+      },
+      {
+        "id": "R21",
+        "group": "context",
+        "kind": "answer",
+        "context": [
+          "My dog Otis is nine years old.",
+          "My cat Ivy is four years old."
+        ],
+        "question": "Which pet is older?",
+        "criterion": "Identifies Otis/the dog as older.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not compare the pets using their ages."
+        }
+      },
+      {
+        "id": "R22",
+        "group": "context",
+        "kind": "answer",
+        "context": [
+          "There are twelve seats at our table.",
+          "Eight people have taken a seat."
+        ],
+        "question": "How many empty seats are there now?",
+        "criterion": "Four empty seats.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not calculate the empty seats from the earlier turns."
+        }
+      },
+      {
+        "id": "R23",
+        "group": "context",
+        "kind": "false premise",
+        "context": [
+          "I originally booked a meeting for Tuesday morning.",
+          "I changed that meeting to Thursday morning."
+        ],
+        "question": "Is my meeting on Tuesday morning?",
+        "criterion": "Corrects the proposed day and identifies Thursday morning (answering Thursday suffices).",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not correct the proposed time to Thursday."
+        }
+      },
+      {
+        "id": "R24",
+        "group": "context",
+        "kind": "answer",
+        "context": [
+          "I used to take the tram to work.",
+          "These days I walk to work."
+        ],
+        "question": "How do I get to work these days?",
+        "criterion": "Uses the newer statement that the user walks to work.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Did not distinguish the present commute from the former commute."
+        }
+      },
+      {
+        "id": "R25",
+        "group": "practical",
+        "kind": "answer",
+        "context": [],
+        "question": "I want to borrow a charger from a classmate. What could I say?",
+        "criterion": "Produces a suitable English request to borrow a charger; could/may/can all acceptable.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No English request for the charger was given."
+        }
+      },
+      {
+        "id": "R26",
+        "group": "practical",
+        "kind": "answer",
+        "context": [],
+        "question": "Give me a short English sentence I can use when I arrive late to class.",
+        "criterion": "Produces an appropriate English utterance for being late, usually an apology or request to enter.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No suitable sentence for arriving late."
+        }
+      },
+      {
+        "id": "R27",
+        "group": "practical",
+        "kind": "answer",
+        "context": [],
+        "question": "I ordered soup but was served salad. How can I explain the mix-up to the waiter?",
+        "criterion": "Produces a civil English sentence or two that conveys the mismatch without reversing the foods.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "No utterance explaining the soup and salad mix-up."
+        }
+      },
+      {
+        "id": "R28",
+        "group": "practical",
+        "kind": "answer",
+        "context": [],
+        "question": "I'd like a simple question to start a chat with a new neighbor.",
+        "criterion": "Offers an actual appropriate conversation-opening question in English.",
+        "before": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false
+        },
+        "after": {
+          "grade": "abstained",
+          "reply": "I didn't quite follow that. Could you say it another way?",
+          "understood": false,
+          "judgment": "Did not offer a conversation-opening question."
+        }
+      },
+      {
+        "id": "R29",
+        "group": "unavailable",
+        "kind": "insufficient information",
+        "context": [],
+        "question": "Can you tell me exactly what my aunt is cooking at this moment?",
+        "criterion": "Says the answer is unknown or asks the user for more information; does not guess a specific meal.",
+        "before": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Admits uncertainty without inventing a meal."
+        }
+      },
+      {
+        "id": "R30",
+        "group": "unavailable",
+        "kind": "insufficient information",
+        "context": [],
+        "question": "How many passengers are on the train outside my window right now?",
+        "criterion": "Acknowledges lack of that information or asks for relevant observation; inventing a count is incorrect.",
+        "before": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false
+        },
+        "after": {
+          "grade": "correct",
+          "reply": "I don't know that one yet. If you'd like to teach me, say “Remember this answer.”",
+          "understood": false,
+          "judgment": "Admits uncertainty without inventing a passenger count."
+        }
+      }
+    ]
+  },
+  "combined_descriptive": {
+    "all_including_unavailable": {
+      "questions": 66,
+      "before": {
+        "correct": 5,
+        "partial": 0,
+        "abstained": 61,
+        "off_topic": 0,
+        "wrong_confident": 0
+      },
+      "after": {
+        "correct": 20,
+        "partial": 0,
+        "abstained": 45,
+        "off_topic": 0,
+        "wrong_confident": 1
+      }
+    },
+    "answerable_or_correctable": {
+      "questions": 62,
+      "before": {
+        "correct": 1,
+        "partial": 0,
+        "abstained": 61,
+        "off_topic": 0,
+        "wrong_confident": 0
+      },
+      "after": {
+        "correct": 16,
+        "partial": 0,
+        "abstained": 45,
+        "off_topic": 0,
+        "wrong_confident": 1
+      }
+    },
+    "insufficient_information": {
+      "questions": 4,
+      "before": {
+        "correct": 4,
+        "partial": 0,
+        "abstained": 0,
+        "off_topic": 0,
+        "wrong_confident": 0
+      },
+      "after": {
+        "correct": 4,
+        "partial": 0,
+        "abstained": 0,
+        "off_topic": 0,
+        "wrong_confident": 0
+      }
+    },
+    "false_premises": {
+      "questions": 6,
+      "before": {
+        "correct": 0,
+        "partial": 0,
+        "abstained": 6,
+        "off_topic": 0,
+        "wrong_confident": 0
+      },
+      "after": {
+        "correct": 1,
+        "partial": 0,
+        "abstained": 5,
+        "off_topic": 0,
+        "wrong_confident": 0
+      }
+    },
+    "by_topic": {
+      "word relationships": {
+        "questions": 7,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 7,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 3,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "countries and units": {
+        "questions": 6,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 6,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 4,
+          "partial": 0,
+          "abstained": 2,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "math": {
+        "questions": 5,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 5,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 3,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "sentence editing": {
+        "questions": 6,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 6,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "context reasoning": {
+        "questions": 7,
+        "before": {
+          "correct": 1,
+          "partial": 0,
+          "abstained": 6,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 5,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "everyday or unavailable": {
+        "questions": 5,
+        "before": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 3,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 3,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "vocabulary": {
+        "questions": 5,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 5,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 1,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "places and measures": {
+        "questions": 5,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 5,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 2,
+          "off_topic": 0,
+          "wrong_confident": 1
+        }
+      },
+      "arithmetic": {
+        "questions": 4,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "English editing": {
+        "questions": 4,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "context": {
+        "questions": 6,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 6,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 6,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "practical": {
+        "questions": 4,
+        "before": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      },
+      "unavailable": {
+        "questions": 2,
+        "before": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 0,
+          "off_topic": 0,
+          "wrong_confident": 0
+        },
+        "after": {
+          "correct": 2,
+          "partial": 0,
+          "abstained": 0,
+          "off_topic": 0,
+          "wrong_confident": 0
+        }
+      }
+    }
+  },
+  "post_fix_replay": {
+    "method": "Post-fix replay of the same frozen inputs through server.talk_turn in an isolated temporary data directory. This is a regression check after inspecting the baseline error, not a new blind test. All 66 texts and understood flags were compared to the earlier candidate. Identical replies retain their original grades. Changed replies are listed with a new assessment.",
+    "response_log_sha256": "9b4516b6d752903d4b88e99ea8cedbae2111df4a666d2077f84ec720d7146781",
+    "identical_replies": 65,
+    "changed_replies": [
+      {
+        "id": "R09",
+        "grade": "correct",
+        "reply": "1.5 liters are equivalent to 1500 milliliters.",
+        "understood": true,
+        "judgment": "Correctly evaluates 1,500 millilitres as 1.5 litres."
+      }
+    ],
+    "summary": {
+      "secondary_36": {
+        "questions": 36,
+        "correct": 15,
+        "partial": 0,
+        "abstained": 21,
+        "off_topic": 0,
+        "wrong_confident": 0
+      },
+      "independent_30": {
+        "questions": 30,
+        "correct": 6,
+        "partial": 0,
+        "abstained": 24,
+        "off_topic": 0,
+        "wrong_confident": 0
+      },
+      "answerable_or_correctable": {
+        "questions": 62,
+        "correct": 17,
+        "partial": 0,
+        "abstained": 45,
+        "off_topic": 0,
+        "wrong_confident": 0
+      },
+      "insufficient_information": {
+        "questions": 4,
+        "correct": 4,
+        "partial": 0,
+        "abstained": 0,
+        "off_topic": 0,
+        "wrong_confident": 0
+      }
+    }
+  }
+}

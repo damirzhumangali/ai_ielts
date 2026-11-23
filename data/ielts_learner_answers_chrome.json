@@ -1,0 +1,3214 @@
+{
+  "date": "2026-11-22",
+  "chrome": "Chrome/157.0.8103.79",
+  "group": "Independent supplement, eight actual university IELTS practice responses from different learners. Excluded from the primary 30.",
+  "protocol": "Separate supplemental evaluation fixed before candidate freeze. Eight complete native clips of IELTS Speaking Part 1 practice answers from eight different Education University of Hong Kong catalog participants with published expert transcripts and publisher scores from 5 to 8. The exact student answer, original question, main idea and mandatory details were preregistered before replay in either build. Same hands-free Chrome and same success criterion as primary 30. University research download permission, no republication of original audio or reference transcripts in shared results. See https://lml-elearning.eduhk.hk/englishspeechcorpus/howto_g.aspx .\n",
+  "selection_sha256": "a79544717f9aa03c9a5bb9adac6bf391f19e2fccc9caa73038bf4dc483ede374",
+  "source": "Chen, H. C. (2022). The English Speech Corpus with Different Proficiency Levels. The Education University of Hong Kong.",
+  "research_download_permission": "https://lml-elearning.eduhk.hk/englishspeechcorpus/howto_g.aspx",
+  "source_collection": "https://corpus.eduhk.hk/english_speaking/index.php/english_speech_corpus/",
+  "source_scope": "The university describes its samples as practice IELTS interviews and official sample performances. These eight speaker turns are the university-hosted individual learner audio files linked to expert-annotated transcripts. They are IELTS practice, not scores awarded by Sam.",
+  "input": "Installed Google Chrome, one live IELTS voice turn per original audio streaming through Web Audio getUserMedia. The standard local IELTS topic was chosen before testing. Displayed app prompt and original student question may differ. The full source transcript was never supplied to Sam. Network and UI observations are retained per case.",
+  "replay": "python3 scripts/evaluate_ielts_learner_samples.py /tmp/sam-ielts-learners /tmp/sam-ielts-learner-results --url http://127.0.0.1:8765/#ielts --jobs 3",
+  "observer_sha256": "e35083fcc93299aac1d26498a0e2937347a489293a2e4cf26d2e8030de69fb13",
+  "replayer_sha256": "3540e2f544223150187c1fc756f17eca479ff7540ae18c61232c8c4c3e45dd45",
+  "runtime_hashes": {
+    "before": "fe98aee40ca25f3ad344bb8a0dd2603615a8a9b62a64367b03726a557b295a29",
+    "after": "f782cecfda7fa6965f5b0f196b7a37b88a1eb327fa17be02b7d9fe796e805a47"
+  },
+  "freshness": {
+    "participants": 8,
+    "original_answers": 8,
+    "previous_english_sources_and_current_manifests": {
+      "ielts_meaning_answers_chrome.json": {
+        "rows": 30,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "ielts_teacher_voice_chrome.json": {
+        "rows": 0,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "ielts_long_answers_chrome.json": {
+        "rows": 30,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "ielts_spontaneous_chrome.json": {
+        "rows": 40,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "ielts_unified_chrome_evaluation.json": {
+        "rows": 50,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "ielts_english_first_pass_chrome.json": {
+        "rows": 48,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "ielts_english_first_pass_chrome_v1.json": {
+        "rows": 42,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "results.jsonl": {
+        "rows": 236,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "training.jsonl.gz": {
+        "rows": 14881,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_word_segments_training.tsv.gz": {
+        "rows": 10301,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_extended_word_calibration.jsonl.gz": {
+        "rows": 158,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_spelling_training.tsv.gz": {
+        "rows": 6134,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_regional_interviews.jsonl.gz": {
+        "rows": 3917,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_extended_training.tsv.gz": {
+        "rows": 57253,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_extended_lexical_report.jsonl.gz": {
+        "rows": 105,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_detail_validation.jsonl.gz": {
+        "rows": 105,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_statement_calibration.tsv.gz": {
+        "rows": 811,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_edacc_conversations.jsonl.gz": {
+        "rows": 5214,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_glossary.tsv.gz": {
+        "rows": 144531,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_extended_development.jsonl.gz": {
+        "rows": 108,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_conversational_ctc_records.tsv.gz": {
+        "rows": 13748,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_conversation_ctc_sources.tsv.gz": {
+        "rows": 1206,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_detail_selection_training.jsonl.gz": {
+        "rows": 93,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_answer_phone_training.tsv.gz": {
+        "rows": 5931,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_detail_fact_contrasts.jsonl.gz": {
+        "rows": 162,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_conversational_calibration.jsonl.gz": {
+        "rows": 1358,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_detail_training.jsonl.gz": {
+        "rows": 34867,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "english_new_speech_records.jsonl.gz": {
+        "rows": 19754,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      },
+      "primary-30": {
+        "rows": 30,
+        "exact_reference_matches": 0,
+        "pcm_matches": 0,
+        "original_audio_url_matches": 0
+      }
+    },
+    "source_family": "EdUHK is a reserved, unused source collection. Numeric speaker ID is scoped to that university cohort. No original recording, PCM or exact reference match was found.",
+    "exact_selected_reference_sha256": "b75f32082638ff9fb03f603642f4a1aa49826699f625957d9953a4e1c4dd27e6"
+  },
+  "primary_report": "ielts_meaning_answers_chrome.json",
+  "metric_note": "WER and ordered content-word recovery follow the primary protocol. Grading is separate from the main group and conditioned on each original interviewer question.",
+  "data_note": "Original research-only audio and the full human reference transcripts are not redistributed. Each sample links to the original audio, expert transcript page and checksums. The replay tool downloads and verifies them on the researcher’s machine. First hypotheses and visible tutor actions are from the local tutor.",
+  "matching_displayed_prompts": 8,
+  "summary": {
+    "all": {
+      "before": {
+        "recordings": 8,
+        "first_pass_meaning": 0,
+        "decisions": {
+          "confirmation": 8
+        },
+        "word_errors": 321,
+        "draft_conveyed_main_idea": 0,
+        "draft_conveyed_any_required_detail": 3,
+        "draft_conveyed_all_required_details": 0,
+        "ordered_content_words": {
+          "matched_in_order": 41,
+          "reference": 200,
+          "first_draft": 118
+        },
+        "word_error_operations": {
+          "substitutions": 196,
+          "deletions": 94,
+          "insertions": 31
+        },
+        "reference_words": 418,
+        "wer": 0.7679,
+        "nonempty_hypotheses": 8,
+        "draft_meaning": {
+          "none": 5,
+          "partial": 3
+        },
+        "recognition_returned": 8,
+        "recognizer_source_counts": {
+          "extended-passage": 8
+        },
+        "microphone_capture_logged": 8,
+        "source_coverage_at_least_98_percent": 5,
+        "retained_voice_energy_at_least_98_percent": 8,
+        "minimum_capture_correlation": 0.9908,
+        "minimum_source_duration_retained": 0.9004,
+        "mic_reopened": 6,
+        "completed_audible_response": 6,
+        "human_recording_used": 8,
+        "all_response_segments_human": 0,
+        "voice_segments": {
+          "audio/wav": 8,
+          "audio/mpeg": 8
+        }
+      },
+      "after": {
+        "recordings": 8,
+        "first_pass_meaning": 0,
+        "decisions": {
+          "confirmation": 8
+        },
+        "word_errors": 306,
+        "draft_conveyed_main_idea": 0,
+        "draft_conveyed_any_required_detail": 4,
+        "draft_conveyed_all_required_details": 0,
+        "ordered_content_words": {
+          "matched_in_order": 50,
+          "reference": 200,
+          "first_draft": 134
+        },
+        "word_error_operations": {
+          "substitutions": 193,
+          "deletions": 77,
+          "insertions": 36
+        },
+        "reference_words": 418,
+        "wer": 0.7321,
+        "nonempty_hypotheses": 8,
+        "draft_meaning": {
+          "none": 4,
+          "partial": 4
+        },
+        "recognition_returned": 8,
+        "recognizer_source_counts": {
+          "extended-passage": 8
+        },
+        "microphone_capture_logged": 8,
+        "source_coverage_at_least_98_percent": 5,
+        "retained_voice_energy_at_least_98_percent": 8,
+        "minimum_capture_correlation": 0.9848,
+        "minimum_source_duration_retained": 0.9004,
+        "mic_reopened": 8,
+        "completed_audible_response": 8,
+        "human_recording_used": 8,
+        "all_response_segments_human": 0,
+        "voice_segments": {
+          "audio/wav": 8,
+          "audio/mpeg": 8
+        }
+      }
+    }
+  },
+  "recordings": [
+    {
+      "key": "eduhk-1-S4",
+      "speaker": "1",
+      "part": 1,
+      "topic": "free time",
+      "score": 5.0,
+      "main_idea": "spends weekends relaxing",
+      "required_details": "reads interesting books or watches films because these are the two days off",
+      "seconds": 17.7745,
+      "words": 29,
+      "pcm_sha256": "8e3a5215d2f70afc60892d28ee518d09d0486f6cbf2d9fd07fb3f4d83cda73c2",
+      "wav_sha256": "464b095911b44503082d3494436ae90d91d88056f6bb26b2d1e14227242446d7",
+      "source_mp3_sha256": "3d5db86860f633f829faa457af581c70cb4d944f1eaccbc304b3161188781083",
+      "source": "EdUHK",
+      "source_sample": "Part 1 IELTS Speaking practice test",
+      "transcript_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=1&id=1&partid=1",
+      "audio_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/5.0-M-S5-P1-S4.mp3",
+      "reference_sha256": "7439ae31f0849a172cd85390d6d2eca6a079cf1b02e68ad4c9fee952fc0fde9a",
+      "transcript_notice": "See the university source for the full reference.",
+      "before": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "8ab74f1f9c22749598b61e38c76dd48c8f8a828c27916107ac8bb6b692b53e63",
+        "uploaded_wav_sha256": "49c014d44dbc5ac5d82853f454b0a5705c3d54affe314fab8b64edd2f8a67260",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "Oh I don't I I made uh uh uh um uh uh you know.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "Oh I don't I I made uh uh uh um uh uh you know. Is that right?",
+        "input_words": 29,
+        "word_edits": 27,
+        "word_error_operations": {
+          "substitutions": 12,
+          "deletions": 15,
+          "insertions": 0
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 19,
+          "first_draft": 4,
+          "matched_in_order": 0
+        },
+        "source": "extended-passage",
+        "confidence": 0.00617,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "Oh I don't I I made uh uh uh um uh uh you know.",
+          "confidence": 0.00617,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            2,
+            3,
+            5,
+            8,
+            13
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=free+time&move=opening",
+            "bytes": 568828,
+            "responseMs": 22768
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "What do you like doing when you have some free time?",
+        "observed_seconds": 47.6825,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 17.7745,
+          "estimated_source_fraction": 1.0,
+          "omitted_source_seconds": 0.0,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 1.0,
+          "offset_in_capture_seconds": 0.0
+        },
+        "voice": [
+          {
+            "text": "Oh I don't I I made uh uh uh um uh uh you know.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 2.3289375,
+              "peak": 0.8779259324073792,
+              "rms": 0.15596053744915953
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 2.328938
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      },
+      "after": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "041a9e491f63fc12be9fa58d7d8d71dd2f3cb3f4b43cd83c133fe9f405f320b3",
+        "uploaded_wav_sha256": "e180a1b7380320ebe7990f3164c5959227ad398242d2771f6b857ffd3cdf41e6",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "I I I when that I I really uh I'm uh you um uh that you.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "I I I when that I I really uh I'm uh you um uh that you. Is that right?",
+        "input_words": 29,
+        "word_edits": 26,
+        "word_error_operations": {
+          "substitutions": 13,
+          "deletions": 13,
+          "insertions": 0
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 19,
+          "first_draft": 2,
+          "matched_in_order": 0
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "I I I when that I I really uh I'm uh you um uh that you.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=free+time&move=opening",
+            "bytes": 568830,
+            "responseMs": 2866
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "What do you like doing when you have some free time?",
+        "observed_seconds": 28.339300000000744,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 17.7746,
+          "estimated_source_fraction": 1.0,
+          "omitted_source_seconds": 0.0,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9963,
+          "offset_in_capture_seconds": 0.0
+        },
+        "voice": [
+          {
+            "text": "I I I when that I I really uh I'm uh you um uh that you.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 2.937625,
+              "peak": 0.9107943773269653,
+              "rms": 0.1342375554652907
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 2.937625
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      }
+    },
+    {
+      "key": "eduhk-2-S12",
+      "speaker": "2",
+      "part": 1,
+      "topic": "sport",
+      "score": 5.0,
+      "main_idea": "played basketball as a child to join a sibling",
+      "required_details": "younger brother liked basketball and the speaker wanted to play with him",
+      "seconds": 20.9694,
+      "words": 37,
+      "pcm_sha256": "83bb9bee8826da709612a7af04f3978f5f66d00384afa6d8b69a9621ec406dfe",
+      "wav_sha256": "6604dfb39d9a32ed15ce4f279a4c3258703a1a370e723d1e355283c3e42ce75c",
+      "source_mp3_sha256": "319d2b21b13da5237447505af22c6e79df889e272d23953f760d89eab326ffb0",
+      "source": "EdUHK",
+      "source_sample": "Part 1 IELTS Speaking practice test",
+      "transcript_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=2&id=2&partid=1",
+      "audio_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/5.0-M-S4-P1-S12.mp3",
+      "reference_sha256": "cf8c8ecf69c148bac1ec6f33c0ea51064401d99d7053ab5cd5b8831b2f42906f",
+      "transcript_notice": "See the university source for the full reference.",
+      "before": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "a048397e22e4807ec7842eb826925b435185aba72b7854d51abff4ee4e2588f1",
+        "uploaded_wav_sha256": "d88c820ba609524749bc04b007e843abbe226944e816154387ef442ce4835517",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "My job I play basketball the case because my my girl I there with right my brother many to be and the and I want to play with can see like playing basketball where.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "My job I play basketball the case because my my girl I there with right my brother many to be and the and I want to play with can see like playing basketball where. Is that right?",
+        "input_words": 37,
+        "word_edits": 22,
+        "word_error_operations": {
+          "substitutions": 13,
+          "deletions": 6,
+          "insertions": 3
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "partial",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": true,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "Playing basketball, the brother and wanting to play together are audible. The childhood timing, younger age and roles are insufficient to establish the complete main claim.",
+          "other_substantive_partial": false,
+          "supported_excerpt": "I play basketball ... my brother ... I want to play with"
+        },
+        "ordered_content_words": {
+          "reference": 18,
+          "first_draft": 15,
+          "matched_in_order": 7
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "My job I play basketball the case because my my girl I there with right my brother many to be and the and I want to play with can see like playing basketball where.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            17,
+            19,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=sport&move=opening",
+            "bytes": 667608,
+            "responseMs": 24720
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "Which sport do you play or watch?",
+        "observed_seconds": 60.0865,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 20.8614,
+          "estimated_source_fraction": 0.9948,
+          "omitted_source_seconds": 0.108,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9999,
+          "offset_in_capture_seconds": -0.108
+        },
+        "voice": [
+          {
+            "text": "My job I play basketball the case because my my girl I there with right my brother many to be and the and I want to play with can see like playing basketball where.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 9.9554375,
+              "peak": 0.9306924343109131,
+              "rms": 0.13945316696239604
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 9.955438
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      },
+      "after": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "21d60bc43bbd5d9751ce95c5789b33ac7d1315a9ee591056338b5e1be4c1a7df",
+        "uploaded_wav_sha256": "72a31821e680aa3e609ebc6f6db8652750cb0869ad79408b261a64786b445e35",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "Um I to about to but I think basically got because because my I grew I the up with more my brother the my to brown and the and I want to play with in me like playing basketball there well.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "Um I to about to but I think basically got because because my I grew I the up with more my brother the my to brown and the and I want to play with in me like playing basketball there well. Is that right?",
+        "input_words": 37,
+        "word_edits": 21,
+        "word_error_operations": {
+          "substitutions": 13,
+          "deletions": 2,
+          "insertions": 6
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "partial",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": true,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "Growing up with a brother, wanting to play and basketball are audible. The pronouns are unclear, so the younger age and causal roles do not survive.",
+          "other_substantive_partial": false,
+          "supported_excerpt": "I grew ... up with ... my brother ... I want to play with ... like playing basketball"
+        },
+        "ordered_content_words": {
+          "reference": 18,
+          "first_draft": 15,
+          "matched_in_order": 7
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "Um I to about to but I think basically got because because my I grew I the up with more my brother the my to brown and the and I want to play with in me like playing basketball there well.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            12,
+            14,
+            16,
+            17,
+            18,
+            19,
+            23,
+            25,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=sport&move=opening",
+            "bytes": 667758,
+            "responseMs": 4067
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "Which sport do you play or watch?",
+        "observed_seconds": 40.414800000000746,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 20.8661,
+          "estimated_source_fraction": 0.9951,
+          "omitted_source_seconds": 0.1033,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9931,
+          "offset_in_capture_seconds": -0.1033
+        },
+        "voice": [
+          {
+            "text": "Um I to about to but I think basically got because because my I grew I the up with more my brother the my to brown and the and I want to play with in me like playing basketball there well.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 11.085,
+              "peak": 0.9296548366546631,
+              "rms": 0.12629774893583418
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 11.085
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      }
+    },
+    {
+      "key": "eduhk-3-S6",
+      "speaker": "3",
+      "part": 1,
+      "topic": "home",
+      "score": 5.0,
+      "main_idea": "hometown has added recreational facilities and expects better transport",
+      "required_details": "mentions a swimming pool and a shopping mall",
+      "seconds": 52.2314,
+      "words": 44,
+      "pcm_sha256": "d015799f28c1d1af7277fb776b8e9cfe03ef1bd23a64d5e80e12df608e29686a",
+      "wav_sha256": "33bd05994b7e2a632770c078da7636d9067fdbe4f73b1555a34ef5c3816bcd26",
+      "source_mp3_sha256": "2a53983636f52888a3af1cbb1983ddf113d7512a712e227d5422f6854c8eecf4",
+      "source": "EdUHK",
+      "source_sample": "Part 1 IELTS Speaking practice test",
+      "transcript_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=3&id=3&partid=1",
+      "audio_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/5.0-M-S6-P1-S6.mp3",
+      "reference_sha256": "487b2615350353bf5d1d7fa8687f8ee4379f96c000b20fa05d5f2dfc7a5163bc",
+      "transcript_notice": "See the university source for the full reference.",
+      "before": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "25e4e4ccab538aa968094cfe92112a4941688a97a7cec6e2bd6705c6f8caaad2",
+        "uploaded_wav_sha256": "6b07d4d94cc7e880f343b8f40f443f544087e3cecc4b9952c66cdc8bbf4e48b5",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "In my uh home town I uh my home to the uh minds um all these years old and uh more well uh I can said it is uh uh uh in my home to uh to to simple shot and my ties uh a case but it uh there have the mind more into.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "In my uh home town I uh my home to the uh minds um all these years old and uh more well uh I can said it is uh uh uh in my home to uh to to simple shot and my ties uh a case but it uh there have the mind more into. Is that right?",
+        "input_words": 44,
+        "word_edits": 46,
+        "word_error_operations": {
+          "substitutions": 35,
+          "deletions": 0,
+          "insertions": 11
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 25,
+          "first_draft": 17,
+          "matched_in_order": 3
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "In my uh home town I uh my home to the uh minds um all these years old and uh more well uh I can said it is uh uh uh in my home to uh to to simple shot and my ties uh a case but it uh there have the mind more into.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            2,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            41,
+            42,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 1,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "bytes": 1663256,
+            "responseMs": 25691
+          }
+        ],
+        "ui": {
+          "phase": "Говорю",
+          "status": "Распознано «In my uh home town I uh my home to the uh minds um all these years old and uh more well uh I can said it is uh uh uh in my home to uh to to simple shot and my ties uh a case but it uh there have the mind more into.». Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": "Звучит ответ."
+        },
+        "setup": [],
+        "prompt": "Where are you from?",
+        "observed_seconds": 89.6936000000015,
+        "mic_reopened": false,
+        "capture_alignment": {
+          "captured_seconds": 51.9754,
+          "estimated_source_fraction": 0.9951,
+          "omitted_source_seconds": 0.2561,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9997,
+          "offset_in_capture_seconds": -0.2556
+        },
+        "voice": [
+          {
+            "text": "In my uh home town I uh my home to the uh minds um all these years old and uh more well uh I can said it is uh uh uh in my home to uh to to simple shot and my ties uh a case but it uh there have the mind more into.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 11.4098125,
+              "peak": 0.8795739412307739,
+              "rms": 0.12575906729746686
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": false,
+            "duration": 11.409813
+          }
+        ],
+        "completed_audible_response": false,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      },
+      "after": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "59e315125ce6664b1dec65596b936b1428e3da0d250b0ecd6f877ca8c4d5f2de",
+        "uploaded_wav_sha256": "66b44535514f8114d25fda43a15828654006bf9b5f5fd63fb4ab9cd08f1027a5",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "My uh home to I uh my home to the uh made um all these years all ate then on the more and well uh I can enter I said it is I do uh in my home to the time tim and uh by ties uh a case but uh the moment.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "My uh home to I uh my home to the uh made um all these years all ate then on the more and well uh I can enter I said it is I do uh in my home to the time tim and uh by ties uh a case but uh the moment. Is that right?",
+        "input_words": 44,
+        "word_edits": 48,
+        "word_error_operations": {
+          "substitutions": 37,
+          "deletions": 1,
+          "insertions": 10
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 25,
+          "first_draft": 18,
+          "matched_in_order": 2
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "My uh home to I uh my home to the uh made um all these years all ate then on the more and well uh I can enter I said it is I do uh in my home to the time tim and uh by ties uh a case but uh the moment.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            38,
+            39,
+            40,
+            41,
+            43,
+            44,
+            45,
+            48,
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "bytes": 1663920,
+            "responseMs": 7245
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [],
+        "prompt": "Where are you from?",
+        "observed_seconds": 74.72539999999852,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 51.9961,
+          "estimated_source_fraction": 0.9955,
+          "omitted_source_seconds": 0.2353,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9954,
+          "offset_in_capture_seconds": -0.2349
+        },
+        "voice": [
+          {
+            "text": "My uh home to I uh my home to the uh made um all these years all ate then on the more and well uh I can enter I said it is I do uh in my home to the time tim and uh by ties uh a case but uh the moment.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 11.0151875,
+              "peak": 0.9232459664344788,
+              "rms": 0.13333566608424682
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 11.015188
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      }
+    },
+    {
+      "key": "eduhk-15-S2",
+      "speaker": "15",
+      "part": 1,
+      "topic": "people",
+      "score": 5.5,
+      "main_idea": "values financial independence from work despite wanting to quit",
+      "required_details": "the job creates pressure the speaker sometimes cannot stand, but keeps going",
+      "seconds": 39.8271,
+      "words": 54,
+      "pcm_sha256": "24efcc5b2e41d8903b061941700ad63e6a5fa94c4ef39459002ab8348335b27e",
+      "wav_sha256": "bc57b09b15b9a9429fd4d91d0f0deee4446a88c6a6f7f413055d5bdf50ad388b",
+      "source_mp3_sha256": "353e33476e0dcaa25a90ce489dcc26cffe7396a85209e1cdb7600bb456ccd333",
+      "source": "EdUHK",
+      "source_sample": "Part 1 IELTS Speaking practice test",
+      "transcript_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=15&id=15&partid=1",
+      "audio_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/5.5-M-S10-P1-S2.mp3",
+      "reference_sha256": "c758cf5a98f8c9736756b6b79e2604347be0bf1f4efd32470b25ce9b2e8bdae1",
+      "transcript_notice": "See the university source for the full reference.",
+      "before": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "ba0121aa24c8838850f7dd14e352cb030febce3447a98d6cd217275b67cd4995",
+        "uploaded_wav_sha256": "c11ee7031a77ca267ef3285b95cb5bb808357990c31d451e21e83e2816d8e994",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "If I say I I I I I was in a pair make me uh and so and then but uh this there too much pass for me and sometimes uh feel I come spend it and no I want to keep it but I still have to uh you know uh to put myself.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "If I say I I I I I was in a pair make me uh and so and then but uh this there too much pass for me and sometimes uh feel I come spend it and no I want to keep it but I still have to uh you know uh to put myself. Is that right?",
+        "input_words": 54,
+        "word_edits": 31,
+        "word_error_operations": {
+          "substitutions": 20,
+          "deletions": 5,
+          "insertions": 6
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 22,
+          "first_draft": 18,
+          "matched_in_order": 9
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "If I say I I I I I was in a pair make me uh and so and then but uh this there too much pass for me and sometimes uh feel I come spend it and no I want to keep it but I still have to uh you know uh to put myself.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            1,
+            6,
+            7,
+            8,
+            10,
+            11,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            30,
+            31,
+            33,
+            34,
+            35,
+            37,
+            41,
+            42,
+            53
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=people&move=opening",
+            "bytes": 1271010,
+            "responseMs": 23612
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "observed_seconds": 80.7455,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 39.7177,
+          "estimated_source_fraction": 0.9973,
+          "omitted_source_seconds": 0.1094,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9985,
+          "offset_in_capture_seconds": -0.1094
+        },
+        "voice": [
+          {
+            "text": "If I say I I I I I was in a pair make me uh and so and then but uh this there too much pass for me and sometimes uh feel I come spend it and no I want to keep it but I still have to uh you know uh to put myself.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 12.1569375,
+              "peak": 0.9302957057952881,
+              "rms": 0.1305274281300397
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 12.156938
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      },
+      "after": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "57dab2da0c0025d3199844204b5ab5c6b300fa4c62be58995562aebb981bfbf1",
+        "uploaded_wav_sha256": "f739b21e0698129f4e7a97c19032046342acc87f9b379dda4dd4a8668461976c",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "To say uh I like I know might to go in a car make me uh f so that uh that's there to my special for me and I sometimes feel I comes sand and no I want to keep it it but I still have to uh you know uh to put myself.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "To say uh I like I know might to go in a car make me uh f so that uh that's there to my special for me and I sometimes feel I comes sand and no I want to keep it it but I still have to uh you know uh to put myself. Is that right?",
+        "input_words": 54,
+        "word_edits": 32,
+        "word_error_operations": {
+          "substitutions": 20,
+          "deletions": 6,
+          "insertions": 6
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 22,
+          "first_draft": 19,
+          "matched_in_order": 8
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "To say uh I like I know might to go in a car make me uh f so that uh that's there to my special for me and I sometimes feel I comes sand and no I want to keep it it but I still have to uh you know uh to put myself.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            2,
+            4,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            15,
+            16,
+            17,
+            18,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30,
+            32,
+            33,
+            35,
+            39,
+            40,
+            41,
+            44,
+            52
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=people&move=opening",
+            "bytes": 1271292,
+            "responseMs": 5502
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "observed_seconds": 62.3705,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 39.7265,
+          "estimated_source_fraction": 0.9975,
+          "omitted_source_seconds": 0.1007,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9848,
+          "offset_in_capture_seconds": -0.1007
+        },
+        "voice": [
+          {
+            "text": "To say uh I like I know might to go in a car make me uh f so that uh that's there to my special for me and I sometimes feel I comes sand and no I want to keep it it but I still have to uh you know uh to put myself.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 12.164625,
+              "peak": 0.9310281872749329,
+              "rms": 0.1355484592364164
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 12.164625
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      }
+    },
+    {
+      "key": "eduhk-29-S7",
+      "speaker": "29",
+      "part": 1,
+      "topic": "people",
+      "score": 6.0,
+      "main_idea": "maturity and travel have changed the speaker's views",
+      "required_details": "now forms opinions on current affairs instead of adopting parents' judgment",
+      "seconds": 42.0771,
+      "words": 69,
+      "pcm_sha256": "3e494dcedfc1ff7d367fd24998ca115ef8b25792b626930ecd62130f7f320a8b",
+      "wav_sha256": "e03c4a3a6c09edb3dd9b2f5392f8495568e151d1e224508189535759b562cbf3",
+      "source_mp3_sha256": "840d3ed3aa603c55e414a4efe8fd19543b2203a275c58b4c7466cb42da20e473",
+      "source": "EdUHK",
+      "source_sample": "Part 1 IELTS Speaking practice test",
+      "transcript_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=29&id=29&partid=1",
+      "audio_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/6.0-M-S11-P1-S7.mp3",
+      "reference_sha256": "39083ada9c5fa9ddc4d53ad9d56438487b3e5be6c0484f233c8681767a1da6b3",
+      "transcript_notice": "See the university source for the full reference.",
+      "before": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "97262fdfd062b7ba44c0eaed894fcb1cf99c08e4cccd8cb1f3f01f110b0cd073",
+        "uploaded_wav_sha256": "6bf2930ebba54aa6d4a585a4cf5a163dc6fb4d34844c69b844e0159b5e08d3b3",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "You yeah of course I have because I'm your mother and and with I was um and I have been to many I is so um uh from and her right my new have are last uh my up into words the words and yeah that interface I had red or a in not but he replied and is a farmer but that are inside uh they are my care is a give it will the years.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "You yeah of course I have because I'm your mother and and with I was um and I have been to many I is so um uh from and her right my new have are last uh my up into words the words and yeah that interface I had red or a in not but he replied and is a farmer but that are inside uh they are my care is a give it will the years. Is that right?",
+        "input_words": 69,
+        "word_edits": 59,
+        "word_error_operations": {
+          "substitutions": 51,
+          "deletions": 0,
+          "insertions": 8
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 27,
+          "first_draft": 19,
+          "matched_in_order": 4
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "You yeah of course I have because I'm your mother and and with I was um and I have been to many I is so um uh from and her right my new have are last uh my up into words the words and yeah that interface I had red or a in not but he replied and is a farmer but that are inside uh they are my care is a give it will the years.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            4,
+            5,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            19,
+            20,
+            21,
+            23,
+            25,
+            28,
+            30,
+            31,
+            33,
+            34,
+            35,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            58,
+            59,
+            60,
+            61,
+            63,
+            64,
+            65,
+            69,
+            70,
+            71,
+            73,
+            74,
+            75,
+            76
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 1,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=people&move=opening",
+            "bytes": 1330806,
+            "responseMs": 35925
+          }
+        ],
+        "ui": {
+          "phase": "Говорю",
+          "status": "Распознано «You yeah of course I have because I'm your mother and and with I was um and I have been to many I is so um uh from and her right my new have are last uh my up into words the words and yeah that interface I had red or a in not but he replied and is a farmer but that are inside uh they are my care is a give it will the years.». Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": "Звучит ответ."
+        },
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "observed_seconds": 85.29020000000298,
+        "mic_reopened": false,
+        "capture_alignment": {
+          "captured_seconds": 41.5863,
+          "estimated_source_fraction": 0.9883,
+          "omitted_source_seconds": 0.4908,
+          "estimated_retained_energy": 0.99999,
+          "alignment_correlation": 0.9932,
+          "offset_in_capture_seconds": -0.4907
+        },
+        "voice": [
+          {
+            "text": "You yeah of course I have because I'm your mother and and with I was um and I have been to many I is so um uh from and her right my new have are last uh my up into words the words and yeah that interface I had red or a in not but he replied and is a farmer but that are inside uh they are my care is a give it will the years.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 17.1896875,
+              "peak": 0.927886962890625,
+              "rms": 0.11975232950034385
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": false,
+            "duration": 17.189688
+          }
+        ],
+        "completed_audible_response": false,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      },
+      "after": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "b8b93044d09b1e1f57e4e02737ddb11547e49fc0cbb2d5f578df519cb9212680",
+        "uploaded_wav_sha256": "db8ee64bb31802373843aa71e68e5475b68d85d66ed387d0bcc15e2203aad920",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "Yeah of course because mm um um and I have been to my so uh uh found then I an I her like might new have to flat uh my option in to worse for was um event or the come interface I have met only option in but in much food I and just a far a day that opinion is uh they are my parents um give me that they are the are john.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "Yeah of course because mm um um and I have been to my so uh uh found then I an I her like might new have to flat uh my option in to worse for was um event or the come interface I have met only option in but in much food I and just a far a day that opinion is uh they are my parents um give me that they are the are john. Is that right?",
+        "input_words": 69,
+        "word_edits": 55,
+        "word_error_operations": {
+          "substitutions": 40,
+          "deletions": 4,
+          "insertions": 11
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "partial",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": true,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "Links parents with giving an opinion. The childhood timing, current independent judgments and the travel explanation are missing.",
+          "other_substantive_partial": false,
+          "supported_excerpt": "that opinion is ... my parents ... give me that"
+        },
+        "ordered_content_words": {
+          "reference": 27,
+          "first_draft": 23,
+          "matched_in_order": 6
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "Yeah of course because mm um um and I have been to my so uh uh found then I an I her like might new have to flat uh my option in to worse for was um event or the come interface I have met only option in but in much food I and just a far a day that opinion is uh they are my parents um give me that they are the are john.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            11,
+            12,
+            14,
+            16,
+            17,
+            18,
+            19,
+            20,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            54,
+            55,
+            56,
+            57,
+            58,
+            60,
+            61,
+            64,
+            66,
+            67,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=people&move=opening",
+            "bytes": 1330742,
+            "responseMs": 10254
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "observed_seconds": 74.54179999999702,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 41.5843,
+          "estimated_source_fraction": 0.9883,
+          "omitted_source_seconds": 0.4928,
+          "estimated_retained_energy": 0.99999,
+          "alignment_correlation": 0.9932,
+          "offset_in_capture_seconds": -0.4927
+        },
+        "voice": [
+          {
+            "text": "Yeah of course because mm um um and I have been to my so uh uh found then I an I her like might new have to flat uh my option in to worse for was um event or the come interface I have met only option in but in much food I and just a far a day that opinion is uh they are my parents um give me that they are the are john.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 17.40575,
+              "peak": 0.930084228515625,
+              "rms": 0.13253161650966416
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 17.40575
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      }
+    },
+    {
+      "key": "eduhk-50-S4",
+      "speaker": "50",
+      "part": 1,
+      "topic": "free time",
+      "score": 7.0,
+      "main_idea": "picnics need planning while cooking at home can be spontaneous",
+      "required_details": "must decide which food to carry outdoors, whereas at home can cook what one feels like eating",
+      "seconds": 16.4808,
+      "words": 72,
+      "pcm_sha256": "4eba00f9cc44bb33ff04ff93435c3f099a0d090e033f94676f54de28a7964d7f",
+      "wav_sha256": "d6050c136de8ecd6be4df535e0f7041e854af8d0d93d8006c1be74bfba0ace39",
+      "source_mp3_sha256": "b4dda85689c3fe0fc27f2db930e298778b8672474ac4d27792b26d75aa34ea62",
+      "source": "EdUHK",
+      "source_sample": "Part 1 IELTS Speaking practice test",
+      "transcript_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=50&id=50&partid=1",
+      "audio_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/7.0_S50_M01_P1_S4.mp3",
+      "reference_sha256": "c7eb8890c888b0dc9f0f0622b5f35bc0afad2eb59643e88c08a86d092873fb46",
+      "transcript_notice": "See the university source for the full reference.",
+      "before": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "716195fb42041271cc0ffde10edbbb7f3de0e656c71cc58c45ef2904e0c9c21c",
+        "uploaded_wav_sha256": "fe030356f7c15dbca6b6183f73fb16827c2b967086d3795817941242536f0646",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "Nice uh you are a very is a hour so it is I I uh I I I I see.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "Nice uh you are a very is a hour so it is I I uh I I I I see. Is that right?",
+        "input_words": 72,
+        "word_edits": 68,
+        "word_error_operations": {
+          "substitutions": 16,
+          "deletions": 52,
+          "insertions": 0
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 37,
+          "first_draft": 5,
+          "matched_in_order": 0
+        },
+        "source": "extended-passage",
+        "confidence": 0.00128,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "Nice uh you are a very is a hour so it is I I uh I I I I see.",
+          "confidence": 0.00128,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=free+time&move=opening",
+            "bytes": 474910,
+            "responseMs": 20475
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "What do you like doing when you have some free time?",
+        "observed_seconds": 44.07109999999776,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 14.8396,
+          "estimated_source_fraction": 0.9004,
+          "omitted_source_seconds": 1.6412,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9915,
+          "offset_in_capture_seconds": -0.5062
+        },
+        "voice": [
+          {
+            "text": "Nice uh you are a very is a hour so it is I I uh I I I I see.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 3.52925,
+              "peak": 0.9198889136314392,
+              "rms": 0.16950261984119297
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 3.52925
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      },
+      "after": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "90ed46131dc724b5b213533087d700dbb1a7fd59de9656b197c6b1be487c568f",
+        "uploaded_wav_sha256": "dc47a1e2649dbd97749049af21d7056ff133f9954a57a4413af5212c61314d5e",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "My some uh okay so that's some how like I was so show of be place I like uh like I was some much around share go and what she you ever.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "My some uh okay so that's some how like I was so show of be place I like uh like I was some much around share go and what she you ever. Is that right?",
+        "input_words": 72,
+        "word_edits": 70,
+        "word_error_operations": {
+          "substitutions": 30,
+          "deletions": 40,
+          "insertions": 0
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "none",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": false,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The draft does not convey a reference proposition or contextually correct registered detail.",
+          "other_substantive_partial": false,
+          "supported_excerpt": ""
+        },
+        "ordered_content_words": {
+          "reference": 37,
+          "first_draft": 16,
+          "matched_in_order": 1
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "My some uh okay so that's some how like I was so show of be place I like uh like I was some much around share go and what she you ever.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=free+time&move=opening",
+            "bytes": 474910,
+            "responseMs": 4820
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "What do you like doing when you have some free time?",
+        "observed_seconds": 32.3995,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 14.8396,
+          "estimated_source_fraction": 0.9004,
+          "omitted_source_seconds": 1.6412,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9915,
+          "offset_in_capture_seconds": -0.5062
+        },
+        "voice": [
+          {
+            "text": "My some uh okay so that's some how like I was so show of be place I like uh like I was some much around share go and what she you ever.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 7.726,
+              "peak": 0.9114658236503601,
+              "rms": 0.13692753863278886
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 7.726
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      }
+    },
+    {
+      "key": "eduhk-61-S4",
+      "speaker": "61",
+      "part": 1,
+      "topic": "free time",
+      "score": 7.5,
+      "main_idea": "few childhood picnics because parents worked and cared for siblings",
+      "required_details": "family had cars and sometimes went on road trips instead",
+      "seconds": 27.6994,
+      "words": 72,
+      "pcm_sha256": "fb4f6908f446136ce44b0ec6fb7b7574996ecb063e10a4bfe1d65ca261e4a895",
+      "wav_sha256": "31091a82650d8dd79d64c6b9c23b6af2e944c4a12339f3570476ca83dbca128e",
+      "source_mp3_sha256": "4f309591a4115477f82d45826bbae215f6c647bcc5080d944220164ab583a07c",
+      "source": "EdUHK",
+      "source_sample": "Part 1 IELTS Speaking practice test",
+      "transcript_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=61&id=61&partid=1",
+      "audio_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/7.5_S61_HKM01_P1_S4.mp3",
+      "reference_sha256": "abe972f3bddf157a72fcddf6c9293c3ff509745539a79fd3b28a0fc45b152db8",
+      "transcript_notice": "See the university source for the full reference.",
+      "before": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "a10ff8ead33488a64d997959251df981a5a0132a6072037bf79355da71020c7a",
+        "uploaded_wav_sha256": "c79255b53627c44e0983d471578df7e7ba9e4c9a9981384df79a15c6ddd5cff5",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "When I when I was up so I think it will go to make and what because my car is a a the free yes they had to work and I still have other things and they had a car and I sometimes need all out to a at about work because I really had case so we might go trips but so um for me?",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "When I when I was up so I think it will go to make and what because my car is a a the free yes they had to work and I still have other things and they had a car and I sometimes need all out to a at about work because I really had case so we might go trips but so um for me? Is that right?",
+        "input_words": 72,
+        "word_edits": 41,
+        "word_error_operations": {
+          "substitutions": 31,
+          "deletions": 8,
+          "insertions": 2
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "partial",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": true,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The car and possible trips survive. The draft does not establish that the family rarely went on picnics or clearly explain why.",
+          "other_substantive_partial": false,
+          "supported_excerpt": "they had a car ... we might go trips"
+        },
+        "ordered_content_words": {
+          "reference": 33,
+          "first_draft": 27,
+          "matched_in_order": 13
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "When I when I was up so I think it will go to make and what because my car is a a the free yes they had to work and I still have other things and they had a car and I sometimes need all out to a at about work because I really had case so we might go trips but so um for me?",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            1,
+            3,
+            5,
+            6,
+            10,
+            12,
+            13,
+            19,
+            20,
+            21,
+            23,
+            24,
+            25,
+            26,
+            33,
+            34,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            53,
+            63
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=free+time&move=opening",
+            "bytes": 811770,
+            "responseMs": 29469
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "What do you like doing when you have some free time?",
+        "observed_seconds": 75.20169999999925,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 25.3664,
+          "estimated_source_fraction": 0.9158,
+          "omitted_source_seconds": 2.333,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9908,
+          "offset_in_capture_seconds": -0.4035
+        },
+        "voice": [
+          {
+            "text": "When I when I was up so I think it will go to make and what because my car is a a the free yes they had to work and I still have other things and they had a car and I sometimes need all out to a at about work because I really had case so we might go trips but so um for me?",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 15.218625,
+              "peak": 0.9298989772796631,
+              "rms": 0.12925233607093245
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 15.218625
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      },
+      "after": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "cbf4d57a27dc3c4fc35b41792ef489a2f1d07e9dc655b4fa2be9ddf391d848a5",
+        "uploaded_wav_sha256": "53aa4b36339af9f693a485dfef899a83351434fae04546316a625829a8859ef2",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "When I where when I was so shall I think I it not go to make and what because my cares the free that's they have to work and I still have the siblings and they have to care of some time to me do o up to like at some go straight because I family had cars so we might go trips but so them for at me?",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "When I where when I was so shall I think I it not go to make and what because my cares the free that's they have to work and I still have the siblings and they have to care of some time to me do o up to like at some go straight because I family had cars so we might go trips but so them for at me? Is that right?",
+        "input_words": 72,
+        "word_edits": 31,
+        "word_error_operations": {
+          "substitutions": 24,
+          "deletions": 5,
+          "insertions": 2
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "partial",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": true,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "Retains caring for siblings and using the family cars for trips. The central contrast with few childhood picnics and the role of the parents are unclear.",
+          "other_substantive_partial": false,
+          "supported_excerpt": "I still have the siblings and they have to care ... I family had cars so we might go trips"
+        },
+        "ordered_content_words": {
+          "reference": 33,
+          "first_draft": 28,
+          "matched_in_order": 17
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "When I where when I was so shall I think I it not go to make and what because my cares the free that's they have to work and I still have the siblings and they have to care of some time to me do o up to like at some go straight because I family had cars so we might go trips but so them for at me?",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            1,
+            2,
+            4,
+            6,
+            7,
+            12,
+            14,
+            15,
+            19,
+            20,
+            22,
+            23,
+            25,
+            32,
+            33,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            55,
+            57,
+            65,
+            67
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=free+time&move=opening",
+            "bytes": 811770,
+            "responseMs": 8998
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "What do you like doing when you have some free time?",
+        "observed_seconds": 55.26910000000149,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 25.3664,
+          "estimated_source_fraction": 0.9158,
+          "omitted_source_seconds": 2.333,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9908,
+          "offset_in_capture_seconds": -0.4035
+        },
+        "voice": [
+          {
+            "text": "When I where when I was so shall I think I it not go to make and what because my cares the free that's they have to work and I still have the siblings and they have to care of some time to me do o up to like at some go straight because I family had cars so we might go trips but so them for at me?",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 16.3528125,
+              "peak": 0.93280029296875,
+              "rms": 0.13062264597707066
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 16.352813
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      }
+    },
+    {
+      "key": "eduhk-65-S7",
+      "speaker": "65",
+      "part": 1,
+      "topic": "sport",
+      "score": 8.0,
+      "main_idea": "likes sports including badminton and swimming",
+      "required_details": "plays badminton with friends and swims when there is time and the weather is not too cold",
+      "seconds": 17.5617,
+      "words": 41,
+      "pcm_sha256": "089f57957e9b9c39f9cc8a58f713767d97bc66b7a7c0a3e5b5df14488da1c8c5",
+      "wav_sha256": "9b1ce578d70cb3188acd3a551ab868390d91b0b6f6a9e985379332b932f87f7f",
+      "source_mp3_sha256": "f1933605713ac2a48052c47e3ea5385573d6bda395fad9118600e967c7a35509",
+      "source": "EdUHK",
+      "source_sample": "Part 1 IELTS Speaking practice test",
+      "transcript_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=65&id=65&partid=1",
+      "audio_url": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/8.0_S65_HKM01_P1_S7.mp3",
+      "reference_sha256": "6ba9b02a4f8c072440e0a32ada42c45ac09244b791db172e65ae45b01d0a4fb9",
+      "transcript_notice": "See the university source for the full reference.",
+      "before": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "66714ec7fd7ec4d98944d3779c5e2df38fda01f5d6291d3ada289deeb8daa641",
+        "uploaded_wav_sha256": "c3c732f527dfd18ec7a638abb8b36be13d1a42a0137799abeb7cb1357a703fad",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "I act um I often play by mention with my friends I have some or it whether is a code of is into kong I should so I see I I not in sports.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "I act um I often play by mention with my friends I have some or it whether is a code of is into kong I should so I see I I not in sports. Is that right?",
+        "input_words": 41,
+        "word_edits": 27,
+        "word_error_operations": {
+          "substitutions": 18,
+          "deletions": 8,
+          "insertions": 1
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "partial",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": true,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "The speaker plays with friends. The sport is unintelligible and swimming is lost.",
+          "other_substantive_partial": false,
+          "supported_excerpt": "I often play ... with my friends"
+        },
+        "ordered_content_words": {
+          "reference": 19,
+          "first_draft": 13,
+          "matched_in_order": 5
+        },
+        "source": "extended-passage",
+        "confidence": 6e-05,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "I act um I often play by mention with my friends I have some or it whether is a code of is into kong I should so I see I I not in sports.",
+          "confidence": 6e-05,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            0,
+            1,
+            3,
+            4,
+            7,
+            11,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            22,
+            23,
+            24,
+            25,
+            28,
+            31,
+            32,
+            33
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=sport&move=opening",
+            "bytes": 519132,
+            "responseMs": 18074
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "Which sport do you play or watch?",
+        "observed_seconds": 48.155,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 16.2215,
+          "estimated_source_fraction": 0.9237,
+          "omitted_source_seconds": 1.3402,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9944,
+          "offset_in_capture_seconds": -0.5497
+        },
+        "voice": [
+          {
+            "text": "I act um I often play by mention with my friends I have some or it whether is a code of is into kong I should so I see I I not in sports.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 8.076,
+              "peak": 0.9157384037971497,
+              "rms": 0.11853485179756713
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 8.076
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      },
+      "after": {
+        "decision": "confirmation",
+        "browser_snapshot_sha256": "24ad35e734e7f6dff3a3affad1daea01cda19c9b0381519d437b642c303efa33",
+        "uploaded_wav_sha256": "d46d81257a533c49d74ea846964f2432f287608277af614b7811ab195e288a81",
+        "first_pass_meaning": false,
+        "exact_auto": false,
+        "useful_partial": false,
+        "judgement": null,
+        "hypothesis": "I actually do um I often play badminton with my friends and I have time or it together is a code of is in to go I should so I see I I not in sports.",
+        "sent": "",
+        "teacher_reply": "",
+        "spoken_response": "I actually do um I often play badminton with my friends and I have time or it together is a code of is in to go I should so I see I I not in sports. Is that right?",
+        "input_words": 41,
+        "word_edits": 23,
+        "word_error_operations": {
+          "substitutions": 16,
+          "deletions": 6,
+          "insertions": 1
+        },
+        "partial_flag": false,
+        "reference_detail_coverage": null,
+        "draft_meaning": "partial",
+        "draft_semantic_coverage": {
+          "all_required_details": false,
+          "any_required_detail": true,
+          "main_idea": false,
+          "material_distortion": false,
+          "note": "Preserves the game and the companions. The second sport and its weather condition are missing.",
+          "other_substantive_partial": false,
+          "supported_excerpt": "I often play badminton with my friends"
+        },
+        "ordered_content_words": {
+          "reference": 19,
+          "first_draft": 13,
+          "matched_in_order": 9
+        },
+        "source": "extended-passage",
+        "confidence": 0,
+        "reason": null,
+        "raw_recognizer_result": {
+          "text": "I actually do um I often play badminton with my friends and I have time or it together is a code of is in to go I should so I see I I not in sports.",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "source": "extended-passage",
+          "heardLanguage": "en",
+          "uncertainWords": [
+            1,
+            2,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            23,
+            24,
+            25,
+            26,
+            27,
+            30,
+            33,
+            34,
+            35
+          ]
+        },
+        "recognizer_responses": 1,
+        "auto_reply_posts": 0,
+        "microphone_streams": 2,
+        "document_visibility_if_observed": null,
+        "listen_requests": [
+          {
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=sport&move=opening",
+            "bytes": 519132,
+            "responseMs": 6071
+          }
+        ],
+        "ui": {
+          "phase": "Жду подтверждения",
+          "status": "Идёт запись · MediaStreamAudioDestinationNode. Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.",
+          "audio": ""
+        },
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "prompt": "Which sport do you play or watch?",
+        "observed_seconds": 36.77260000000149,
+        "mic_reopened": true,
+        "capture_alignment": {
+          "captured_seconds": 16.2215,
+          "estimated_source_fraction": 0.9237,
+          "omitted_source_seconds": 1.3402,
+          "estimated_retained_energy": 1.0,
+          "alignment_correlation": 0.9996,
+          "offset_in_capture_seconds": -0.5497
+        },
+        "voice": [
+          {
+            "text": "I actually do um I often play badminton with my friends and I have time or it together is a code of is in to go I should so I see I I not in sports.",
+            "status": 200,
+            "format": "audio/wav",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 8.9606875,
+              "peak": 0.92608642578125,
+              "rms": 0.13108727282327687
+            }
+          },
+          {
+            "text": "Is that right?",
+            "status": 200,
+            "format": "audio/mpeg",
+            "afterListen": true,
+            "headers": {},
+            "waveform": {
+              "duration": 1.35,
+              "peak": 0.8438941240310669,
+              "rms": 0.11791939831187959
+            }
+          }
+        ],
+        "human_recorded_response_segments": 1,
+        "playback": [
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 8.960688
+          },
+          {
+            "route": "media-element",
+            "started": true,
+            "ended": true,
+            "duration": 1.35
+          }
+        ],
+        "completed_audible_response": true,
+        "chrome": "Chrome/157.0.8103.79",
+        "errors": []
+      }
+    }
+  ],
+  "delivered_audio_analysis": {
+    "protocol": "Primary UI result is retained even if the tab paused before uploading audio. For the first-delivered set, only a source with zero original uploads can use its first successful foreground upload. An incorrect observed transcript is never replaced. A still-unobserved reply to an actual original upload counts as an empty draft in the first-delivered results. The separately named full-observation diagnostic uses a serial repeat only to observe a previously timed-out upload. It is explicitly distinguished from an original first attempt.",
+    "summary": {
+      "first_delivered": {
+        "before": {
+          "recordings": 8,
+          "first_pass_meaning": 0,
+          "decisions": {
+            "confirmation": 8
+          },
+          "word_errors": 321,
+          "draft_conveyed_main_idea": 0,
+          "draft_conveyed_any_required_detail": 3,
+          "draft_conveyed_all_required_details": 0,
+          "ordered_content_words": {
+            "matched_in_order": 41,
+            "reference": 200,
+            "first_draft": 118
+          },
+          "word_error_operations": {
+            "substitutions": 196,
+            "deletions": 94,
+            "insertions": 31
+          },
+          "reference_words": 418,
+          "wer": 0.7679,
+          "nonempty_hypotheses": 8,
+          "draft_meaning": {
+            "none": 5,
+            "partial": 3
+          },
+          "recognition_returned": 8,
+          "recognizer_source_counts": {
+            "extended-passage": 8
+          },
+          "microphone_capture_logged": 8,
+          "source_coverage_at_least_98_percent": 5,
+          "retained_voice_energy_at_least_98_percent": 8,
+          "minimum_capture_correlation": 0.9908,
+          "minimum_source_duration_retained": 0.9004,
+          "mic_reopened": 6,
+          "completed_audible_response": 6,
+          "human_recording_used": 8,
+          "all_response_segments_human": 0,
+          "voice_segments": {
+            "audio/wav": 8,
+            "audio/mpeg": 8
+          }
+        },
+        "after": {
+          "recordings": 8,
+          "first_pass_meaning": 0,
+          "decisions": {
+            "confirmation": 8
+          },
+          "word_errors": 306,
+          "draft_conveyed_main_idea": 0,
+          "draft_conveyed_any_required_detail": 4,
+          "draft_conveyed_all_required_details": 0,
+          "ordered_content_words": {
+            "matched_in_order": 50,
+            "reference": 200,
+            "first_draft": 134
+          },
+          "word_error_operations": {
+            "substitutions": 193,
+            "deletions": 77,
+            "insertions": 36
+          },
+          "reference_words": 418,
+          "wer": 0.7321,
+          "nonempty_hypotheses": 8,
+          "draft_meaning": {
+            "none": 4,
+            "partial": 4
+          },
+          "recognition_returned": 8,
+          "recognizer_source_counts": {
+            "extended-passage": 8
+          },
+          "microphone_capture_logged": 8,
+          "source_coverage_at_least_98_percent": 5,
+          "retained_voice_energy_at_least_98_percent": 8,
+          "minimum_capture_correlation": 0.9848,
+          "minimum_source_duration_retained": 0.9004,
+          "mic_reopened": 8,
+          "completed_audible_response": 8,
+          "human_recording_used": 8,
+          "all_response_segments_human": 0,
+          "voice_segments": {
+            "audio/wav": 8,
+            "audio/mpeg": 8
+          }
+        }
+      },
+      "responses_observed_with_longer_diagnostics": {
+        "before": {
+          "recordings": 8,
+          "first_pass_meaning": 0,
+          "decisions": {
+            "confirmation": 8
+          },
+          "word_errors": 321,
+          "draft_conveyed_main_idea": 0,
+          "draft_conveyed_any_required_detail": 3,
+          "draft_conveyed_all_required_details": 0,
+          "ordered_content_words": {
+            "matched_in_order": 41,
+            "reference": 200,
+            "first_draft": 118
+          },
+          "word_error_operations": {
+            "substitutions": 196,
+            "deletions": 94,
+            "insertions": 31
+          },
+          "reference_words": 418,
+          "wer": 0.7679,
+          "nonempty_hypotheses": 8,
+          "draft_meaning": {
+            "none": 5,
+            "partial": 3
+          },
+          "recognition_returned": 8,
+          "recognizer_source_counts": {
+            "extended-passage": 8
+          },
+          "microphone_capture_logged": 8,
+          "source_coverage_at_least_98_percent": 5,
+          "retained_voice_energy_at_least_98_percent": 8,
+          "minimum_capture_correlation": 0.9908,
+          "minimum_source_duration_retained": 0.9004,
+          "mic_reopened": 6,
+          "completed_audible_response": 6,
+          "human_recording_used": 8,
+          "all_response_segments_human": 0,
+          "voice_segments": {
+            "audio/wav": 8,
+            "audio/mpeg": 8
+          }
+        },
+        "after": {
+          "recordings": 8,
+          "first_pass_meaning": 0,
+          "decisions": {
+            "confirmation": 8
+          },
+          "word_errors": 306,
+          "draft_conveyed_main_idea": 0,
+          "draft_conveyed_any_required_detail": 4,
+          "draft_conveyed_all_required_details": 0,
+          "ordered_content_words": {
+            "matched_in_order": 50,
+            "reference": 200,
+            "first_draft": 134
+          },
+          "word_error_operations": {
+            "substitutions": 193,
+            "deletions": 77,
+            "insertions": 36
+          },
+          "reference_words": 418,
+          "wer": 0.7321,
+          "nonempty_hypotheses": 8,
+          "draft_meaning": {
+            "none": 4,
+            "partial": 4
+          },
+          "recognition_returned": 8,
+          "recognizer_source_counts": {
+            "extended-passage": 8
+          },
+          "microphone_capture_logged": 8,
+          "source_coverage_at_least_98_percent": 5,
+          "retained_voice_energy_at_least_98_percent": 8,
+          "minimum_capture_correlation": 0.9848,
+          "minimum_source_duration_retained": 0.9004,
+          "mic_reopened": 8,
+          "completed_audible_response": 8,
+          "human_recording_used": 8,
+          "all_response_segments_human": 0,
+          "voice_segments": {
+            "audio/wav": 8,
+            "audio/mpeg": 8
+          }
+        }
+      }
+    },
+    "additional_observations": {},
+    "remaining_unobserved_in_extended_window": []
+  },
+  "semantic_review_method": {
+    "reviewers": "Two independent code-assistant assessments of shuffled version-anonymous first-draft/reference pairs, with publisher transcripts and preregistered idea and detail criteria. No model-under-test output was used for training or threshold selection.",
+    "second_review_findings": {
+      "07681b09ee": {
+        "status": "substantial_part_of_main_idea",
+        "quote": "I play basketball the case because my my girl I there with right my brother many to be and the and I want to play with",
+        "finding": "Ясно сказано «я играю в баскетбол», дальше because, упоминание брата и желание играть с кем-то. Контекст поддерживает связь спорта с братом, но не даёт полностью восстановить детство, что брат был младшим и что баскетбол особенно нравился ему."
+      },
+      "0ef24e7200": {
+        "status": "partial_claim_reversed_decision",
+        "quote": "there too much pass for me and sometimes uh feel I come spend it and no I want to keep it",
+        "finding": "Сохранился смысл «для меня это слишком», хотя слово pressure потеряно. Решение искажено в обратную сторону: keep вместо quit. Финансовой независимости в черновике нет."
+      },
+      "2e973c3c76": {
+        "status": "partial_required_detail",
+        "quote": "that opinion is uh they are my parents um give me",
+        "finding": "Слышна связь между родителями и мнением, которое они давали рассказчику. Временной контраст, собственное мнение теперь и причины изменений не выражены надёжно."
+      },
+      "4b629cb6a5": {
+        "status": "partial_claim",
+        "quote": "I have been to many",
+        "finding": "Начало высказывания о том, что человек много где бывал, сохранилось. Конкретный объект прерван; зрелость, изменение взглядов и родительские суждения не восстановлены."
+      },
+      "55ae2607bc": {
+        "status": "partial_required_detail",
+        "quote": "I often play by mention with my friends",
+        "finding": "Распознано, что человек часто играет с друзьями. Игра не названа разборчиво, плавание пропущено, итоговое not in sports противоречит отношению к спорту."
+      },
+      "5bef0a3a96": {
+        "status": "required_detail_and_partial_explanation",
+        "quote": "they have to work and I still have the siblings and they have to care of some time to me do o up to like at some go straight because I family had cars so we might go trips",
+        "finding": "Сохранены работа, наличие братьев или сестёр, забота и особенно связь между семейными машинами и поездками. Из текста нельзя надёжно определить, что это объясняло малое число именно пикников в детстве."
+      },
+      "9fc9bec10a": {
+        "status": "substantial_part_of_main_idea",
+        "quote": "I grew I the up with more my brother the my to brown and the and I want to play with in me like playing basketball",
+        "finding": "Связаны «я рос… с братом» и «я хочу играть с…»; затем назван баскетбол. На месте him / he разборчивого указания нет, поэтому кто с кем играл и кому нравился баскетбол, выводится лишь частично. Младший возраст брата потерян."
+      },
+      "ae2a009bfc": {
+        "status": "required_detail",
+        "quote": "I often play badminton with my friends",
+        "finding": "Целиком сохранён факт о регулярной игре в бадминтон с друзьями. Плавание и условие о холодной погоде не переданы, итоговое отношение к спорту искажено."
+      },
+      "b2a2110a90": {
+        "status": "partial_required_detail",
+        "quote": "they had to work and I still have other things and they had a car and I sometimes need all out to a at about work because I really had case so we might go trips",
+        "finding": "Распознаны чужая необходимость работать, машина и возможность поездок. Неясно, кто именно работал, почему редко ходили на пикники и за кем надо было ухаживать."
+      }
+    },
+    "primary_final_reviewed_unique_pairs_including_diagnostics": 16,
+    "meaning_rule": "A correct isolated topic word or an unlinked number is insufficient. A positive primary decision needs all central propositions and details and a relevant automatic follow-up. Conveying the main idea without all details remains partial."
+  },
+  "runtime_integrity_after_session": {
+    "baseline": {
+      "files": 284,
+      "manifest_sha256": "fe98aee40ca25f3ad344bb8a0dd2603615a8a9b62a64367b03726a557b295a29",
+      "changed_after_evaluation": []
+    },
+    "candidate": {
+      "files": 300,
+      "manifest_sha256": "f782cecfda7fa6965f5b0f196b7a37b88a1eb327fa17be02b7d9fe796e805a47",
+      "changed_after_evaluation": []
+    }
+  }
+}

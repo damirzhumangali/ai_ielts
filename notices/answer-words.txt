@@ -1,0 +1,33 @@
+Offline English answer wording
+
+The local neural language model in models/answer_words.npz was trained for
+this project from random initialization. The training input is the project's
+own models/talk_words.json.gz (SHA-256
+1eb27071f4504b340b450bbd14ccc0552662e4f5c4a50d5f45d90bfe5333e0a1).
+It uses the frequencies of English three-word sequences, not question/answer
+pairs. The model estimates the next word class given two preceding classes.
+It has 195 word classes, 20-dimensional embeddings and one hidden layer with
+48 tanh units. All grammatical constraints and relation/valency annotations
+in answer_realizer.py were authored for this project. Names, values and
+other arguments for the current answer are copied from the supplied fact.
+
+The underlying language corpus consists of 41,515 public-domain (CC0)
+English Tatoeba sentences, 235,491 English sentence texts by Charles Kelly
+(CK) under CC BY 2.0 France, 494 tutor texts, and 2,254 compositional training
+examples authored for this project. Credit: English Sentences with Audio from
+the Tatoeba Project, http://www.manythings.org/tatoeba . This model uses
+sentence-text statistics. For authorship, source URLs, licenses, exact
+export hashes and the corpus sampling procedure see notices/talk-language.txt.
+https://creativecommons.org/publicdomain/zero/1.0/
+https://creativecommons.org/licenses/by/2.0/fr/
+
+To reproduce the model offline, run the following from the repository root
+in an environment with PyTorch and NumPy.
+  python scripts/train_answer_realizer.py
+The deployed decoder itself only needs NumPy. The release was trained on CPU
+with seed 331 for 36 epochs. All observed targets of selected source
+two-word contexts were excluded from fitting. On 83,789 held-out transitions
+the mean negative log likelihood was 2.700 nats per word class, compared
+with 3.839 for a unigram model. These numbers measure word prediction,
+not correctness of factual answers. Novel fact combinations, inflection,
+negation and copying of unseen names are checked by tests/test_answer_realizer.py.

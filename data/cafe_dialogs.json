@@ -1,0 +1,377 @@
+{
+  "about": "Original written English for the A1 café. Groups are authored paraphrase families assigned whole to train, validation or test. Includes queries and negatives. No speech recordings.",
+  "train": [
+    {
+      "intent": "order",
+      "family": "request_would_like",
+      "lines": [
+        "I would like a coffee.",
+        "I'd like tea please.",
+        "I would like a black coffee.",
+        "I'd like a cup of tea with milk.",
+        "I'd like a coffee to go.",
+        "I'd like tea for here, please.",
+        "I'd like some tea without milk.",
+        "I'd like coffee, no milk, to go."
+      ]
+    },
+    {
+      "intent": "order",
+      "family": "request_can_get",
+      "lines": [
+        "Can I get a tea?",
+        "Can I get a coffee to go?",
+        "Could I have some tea?",
+        "May I have a coffee without milk?",
+        "Can I have coffee, please?",
+        "Could I have tea for here?"
+      ]
+    },
+    {
+      "intent": "order",
+      "family": "bare_cup",
+      "lines": [
+        "Coffee, please.",
+        "Tea please.",
+        "Coffee.",
+        "Tea.",
+        "A cup of coffee.",
+        "One tea.",
+        "Black coffee.",
+        "Tea without milk.",
+        "Coffee with milk to go.",
+        "A coffee and no milk, please.",
+        "Tea for here."
+      ]
+    },
+    {
+      "intent": "order",
+      "family": "request_want",
+      "lines": [
+        "I want some tea.",
+        "I want coffee.",
+        "I want a coffee to take away.",
+        "I want tea with milk."
+      ]
+    },
+    {
+      "intent": "milk",
+      "family": "milk_detail",
+      "lines": [
+        "Milk, please.",
+        "Some milk please.",
+        "Add milk.",
+        "A little milk.",
+        "With milk.",
+        "Yes, milk, please.",
+        "I'd like milk.",
+        "Milk and to go, please."
+      ]
+    },
+    {
+      "intent": "milk",
+      "family": "omit_milk",
+      "lines": [
+        "No milk, please.",
+        "Without milk.",
+        "Don't add any milk.",
+        "I don't want milk.",
+        "No milk for me.",
+        "Leave the milk out.",
+        "Black, please.",
+        "I take it black.",
+        "No dairy."
+      ]
+    },
+    {
+      "intent": "milk",
+      "family": "answer_yes_no",
+      "lines": [
+        "Yes.",
+        "No.",
+        "Yes, please.",
+        "No, thank you.",
+        "Yes please, thank you.",
+        "No thanks.",
+        "Yes, thanks.",
+        "Nope."
+      ]
+    },
+    {
+      "intent": "place",
+      "family": "here_request",
+      "lines": [
+        "For here, please.",
+        "Here please.",
+        "For here.",
+        "I'll drink it here.",
+        "I'm staying here.",
+        "Eat in.",
+        "I'd like it for here.",
+        "I will have it here."
+      ]
+    },
+    {
+      "intent": "place",
+      "family": "take_request",
+      "lines": [
+        "To go, please.",
+        "Takeaway, please.",
+        "Can I get it to go?",
+        "To take away.",
+        "Take it away.",
+        "I'll take it with me.",
+        "I'd like it to go.",
+        "Takeout, please."
+      ]
+    },
+    {
+      "intent": "repeat",
+      "family": "repeat_explicit",
+      "lines": [
+        "Could you repeat that?",
+        "Repeat please.",
+        "Can you repeat the question?",
+        "Please repeat.",
+        "Repeat that more slowly.",
+        "Sorry, can you repeat?"
+      ]
+    },
+    {
+      "intent": "repeat",
+      "family": "again",
+      "lines": [
+        "Say it again please.",
+        "Could you say that again?",
+        "One more time, please.",
+        "Can you ask me again?",
+        "Speak more slowly please."
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "cafe_facts",
+      "lines": [
+        "Coffee smells nice.",
+        "My brother drinks tea.",
+        "The coffee shop is on the left.",
+        "I hate the taste of milk.",
+        "Where does coffee grow?",
+        "The tea is hot.",
+        "I spilled my coffee.",
+        "The bag is here.",
+        "My sister likes coffee.",
+        "Coffee is expensive.",
+        "This tea tastes lovely.",
+        "Tea is from China."
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "outside_menu",
+      "lines": [
+        "Two sandwiches please.",
+        "Can I have cake?",
+        "A chocolate milkshake.",
+        "I want orange juice.",
+        "I would like a sandwich.",
+        "What time do you close?",
+        "How much is the coffee?",
+        "Can I have the bill?",
+        "Where is the toilet?",
+        "I have a coffee machine."
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "unrelated_and_unknown",
+      "lines": [
+        "I play tennis.",
+        "Today is Tuesday.",
+        "Tell me a story.",
+        "I don't know.",
+        "Hi there.",
+        "Thanks.",
+        "My name is Elena.",
+        "Maybe.",
+        "I need to go to work.",
+        "My shoes are black.",
+        "I live here.",
+        "What is your name?",
+        "Could you help me with homework?"
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "declines_drink",
+      "lines": [
+        "I don't want coffee.",
+        "No coffee thanks.",
+        "I do not drink tea.",
+        "I don't like tea.",
+        "Not coffee today.",
+        "I can't have tea.",
+        "Neither coffee nor tea."
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "asking_for_recommendations",
+      "lines": [
+        "Could you recommend a tea?",
+        "Can you recommend a coffee?",
+        "Do you recommend black coffee?"
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "personal_preferences",
+      "lines": [
+        "I love black coffee.",
+        "I really like green tea.",
+        "I like it here.",
+        "I love it here."
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "calling_or_leaving",
+      "lines": [
+        "Come here.",
+        "Please come here.",
+        "It's time to go."
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "intent": "order",
+      "family": "could_order",
+      "lines": [
+        "Could I order a tea with milk?",
+        "Could I order coffee for here?",
+        "Could I order black tea?"
+      ]
+    },
+    {
+      "intent": "milk",
+      "family": "extra_milk",
+      "lines": [
+        "A dash of milk, please.",
+        "Just a drop of milk.",
+        "No milk at all."
+      ]
+    },
+    {
+      "intent": "place",
+      "family": "takeaway_singleword",
+      "lines": [
+        "Takeaway.",
+        "Takeout.",
+        "Here."
+      ]
+    },
+    {
+      "intent": "repeat",
+      "family": "unable_hear",
+      "lines": [
+        "I didn't hear that.",
+        "I missed your question.",
+        "Pardon?"
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "holiday_chat",
+      "lines": [
+        "The train is late.",
+        "Tea grows in gardens.",
+        "I want a muffin please.",
+        "My dad bought coffee beans.",
+        "Do you sell milk?"
+      ]
+    }
+  ],
+  "test": [
+    {
+      "intent": "order",
+      "family": "make_it_a",
+      "lines": [
+        "Make mine a coffee, please.",
+        "Make it tea for me.",
+        "Make mine a tea with milk, to go."
+      ]
+    },
+    {
+      "intent": "order",
+      "family": "ill_have",
+      "lines": [
+        "I'll have a coffee, thanks.",
+        "I'll have tea without milk.",
+        "I'll have coffee to drink here."
+      ]
+    },
+    {
+      "intent": "milk",
+      "family": "black_and_splash",
+      "lines": [
+        "Just a splash of milk, thanks.",
+        "Make it black.",
+        "Skip the milk this time."
+      ]
+    },
+    {
+      "intent": "place",
+      "family": "stay_or_carry",
+      "lines": [
+        "I'll stay here this time.",
+        "Take away for me, thanks.",
+        "I'm taking it to go."
+      ]
+    },
+    {
+      "intent": "repeat",
+      "family": "missed_words",
+      "lines": [
+        "Sorry, what did you say?",
+        "I didn't catch what you asked.",
+        "A bit slower, please."
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "asking_and_chatting",
+      "lines": [
+        "Are the cups made here?",
+        "Where do they grow tea?",
+        "Will milk stay fresh?",
+        "My uncle owns a coffee farm.",
+        "I would like a hot dog.",
+        "Can you tell me a joke?",
+        "I don't want a coffee today."
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "advice_to_companion",
+      "lines": [
+        "You might like black coffee.",
+        "You should try a tea.",
+        "Have you tried their coffee?",
+        "I think you would enjoy tea.",
+        "You should have your coffee here.",
+        "You could take your tea to go."
+      ]
+    },
+    {
+      "intent": "other",
+      "family": "reporting_an_opinion",
+      "lines": [
+        "My friend says you make great coffee.",
+        "They tell me the black coffee here is good.",
+        "She says she loves tea.",
+        "Everyone tells me to come here."
+      ]
+    }
+  ]
+}

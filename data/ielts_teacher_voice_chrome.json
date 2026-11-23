@@ -1,0 +1,182 @@
+{
+  "date": "2026-11-22",
+  "chrome": "Chrome/157.0.8103.79",
+  "fixture_purpose": "Voice playback regression cases. These two previously used read-speech samples are separate from the blind spontaneous-speech recognition benchmark.",
+  "playback_method": "Local tutor in installed headless Google Chrome, audio output muted at the device. Browser media events confirm playback to completion. The hands-free cases inject real human audio as a Web Audio media stream.",
+  "new_whole_recordings": 34,
+  "voice_formats": {
+    "audio/mpeg": "Charles Kelly (CK), unmodified whole recording",
+    "audio/wav": "Local English BDL unit-selection synthesizer"
+  },
+  "hands_free": [
+    {
+      "reference": "I live in Boston.",
+      "source_sentence": "https://tatoeba.org/en/sentences/show/2377660",
+      "setup": [],
+      "prompt": "Where are you from?",
+      "recognized": {
+        "text": "I live in boston.",
+        "source": "english-statement",
+        "confidence": 0.97,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "en"
+      },
+      "reply": [
+        {
+          "heard": "I live in boston.",
+          "reply": "What do you like most about living in boston?",
+          "partialExcerpt": false,
+          "groundedTopic": null
+        }
+      ],
+      "played_after_first_recording": [
+        {
+          "text": "What do you like most about Boston?",
+          "format": "audio/mpeg",
+          "duration_seconds": 2.47,
+          "rms": 0.07937589618809744,
+          "playing": true,
+          "ended": true
+        }
+      ],
+      "microphone_streams_opened": 2
+    },
+    {
+      "reference": "My favourite game is football.",
+      "source_sentence": "https://tatoeba.org/en/sentences/show/250854",
+      "setup": [
+        "Next topic",
+        "Next topic",
+        "Next topic",
+        "Next topic"
+      ],
+      "prompt": "Which sport do you play or watch?",
+      "recognized": {
+        "text": "My flat is full.",
+        "source": "english-statement",
+        "confidence": 0.056,
+        "firstPass": false,
+        "confirm": true,
+        "heardLanguage": "en"
+      },
+      "reply": [],
+      "played_after_first_recording": [
+        {
+          "text": "I heard: My flat is full.",
+          "format": "audio/wav",
+          "duration_seconds": 1.7085625,
+          "rms": 0.15916602874906885,
+          "playing": true,
+          "ended": true
+        },
+        {
+          "text": "Is that right?",
+          "format": "audio/mpeg",
+          "duration_seconds": 1.35,
+          "rms": 0.11791939831187959,
+          "playing": true,
+          "ended": true
+        },
+        {
+          "text": "Please answer yes or no.",
+          "format": "audio/mpeg",
+          "duration_seconds": 2.115875,
+          "rms": 0.13532616257262733,
+          "playing": true,
+          "ended": true
+        }
+      ],
+      "microphone_streams_opened": 2
+    }
+  ],
+  "typed_part_commands_and_replays": [
+    {
+      "phase": "preparation",
+      "clips": [
+        {
+          "text": "Describe a place in your area that you enjoy visiting. Think about where it is, what you do there, who else uses it, and why you like spending time there. You can make notes.",
+          "format": "audio/wav",
+          "duration_seconds": 12.08275,
+          "playing": true,
+          "ended": true
+        },
+        {
+          "text": "You have one minute.",
+          "format": "audio/mpeg",
+          "duration_seconds": 1.35,
+          "playing": true,
+          "ended": true
+        }
+      ]
+    },
+    {
+      "phase": "longTurn",
+      "clips": [
+        {
+          "text": "You can start now.",
+          "format": "audio/mpeg",
+          "duration_seconds": 1.7,
+          "playing": true,
+          "ended": true
+        },
+        {
+          "text": "You have up to two minutes.",
+          "format": "audio/wav",
+          "duration_seconds": 1.4885,
+          "playing": true,
+          "ended": true
+        },
+        {
+          "text": "I'm listening.",
+          "format": "audio/mpeg",
+          "duration_seconds": 1.2,
+          "playing": true,
+          "ended": true
+        }
+      ]
+    },
+    {
+      "phase": "discussion",
+      "clips": [
+        {
+          "text": "Why do some neighbourhoods have more places to meet than others?",
+          "format": "audio/wav",
+          "duration_seconds": 3.993063,
+          "playing": true,
+          "ended": true
+        }
+      ]
+    }
+  ],
+  "dynamic_synthesis": {
+    "measurement": "Mean absolute pitch jump at measurable voiced boundaries between different source fragments, in semitones, before global sentence prosody. This is an acoustic measurement, not a listener rating.",
+    "reproduce": "python3 scripts/evaluate_teacher_voice.py",
+    "questions_and_cue_cards": {
+      "count": 30,
+      "before": {
+        "voiced_splices": 215,
+        "mean_semitones": 2.66,
+        "p90_semitones": 5.66
+      },
+      "after": {
+        "voiced_splices": 202,
+        "mean_semitones": 1.24,
+        "p90_semitones": 3.02
+      }
+    },
+    "earlier_voice_prompts": {
+      "count": 35,
+      "before": {
+        "voiced_splices": 232,
+        "mean_semitones": 2.38,
+        "p90_semitones": 4.98
+      },
+      "after": {
+        "voiced_splices": 219,
+        "mean_semitones": 1.08,
+        "p90_semitones": 2.31
+      }
+    }
+  }
+}

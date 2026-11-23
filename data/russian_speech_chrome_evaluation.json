@@ -1,0 +1,2816 @@
+{
+  "description": "First-attempt hands-free Russian speech recognition in the actual local Chrome speaking tutor.",
+  "protocol": {
+    "input": "One real, unchanged human recording played into a Web Audio MediaStream returned to the actual page through getUserMedia. The app performs its usual capture, endpointing, decoding, confidence checks, teacher POST and microphone restart. No transcript is supplied to the app. No physical loudspeaker or room microphone was involved.",
+    "definition": "A first-pass success requires a matching real POST to /api/coach before any confirmation. Comparison lowercases words, ignores punctuation/hyphenation and folds ё to е. WER scores the proposed transcript even when confirmation was requested; no transcript counts as deletions. A supplementary question-core score ignores only leading address words while preserving topics, subjects and negation.",
+    "selection": "12 new Tatoeba recordings from three reserved speakers (four each) and six from the separately published Common Voice 21 Russian validate split, drawn by SHA-256 order of sam-d-first-chrome-holdout-v1/ + recording ID. Each group was divided evenly between 3–5 and 6–10 words, before any recognition. Every case and recording hash is listed. Known C acoustic train/development texts, previous audits and the old phrase list were excluded. Common Voice does not expose speaker identities in this repack.",
+    "fresh_manifest_sha256": "848dc71a616999ef79cc597488531d06b0842990d3a342d758e0d1aa53b015fc",
+    "fresh_chrome_version": "Chrome/157.0.8103.79",
+    "previous_questions": "The 18 previously published questions are a separate repeated benchmark. Their previous Chrome first attempts are taken from data/russian_speech_release.json; the new questions were evaluated anew on a copied frozen baseline.",
+    "cohorts": [
+      "This is a small convenience sample and does not estimate accuracy on arbitrary Russian questions."
+    ],
+    "video": "The first individually spoken question was isolated from 0.00–2.60 s before recognition. It was already part of the legacy lesson library. It is a separate target, not evidence of novel phrasing."
+  },
+  "sources": [
+    "https://tatoeba.org/en/downloads",
+    "https://creativecommons.org/licenses/by/2.0/fr/",
+    "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18",
+    "https://creativecommons.org/licenses/by/4.0/",
+    "https://creativecommons.org/publicdomain/zero/1.0/"
+  ],
+  "overlap": {
+    "ru_training_audio.tsv_data": {
+      "included_train_rows": 540,
+      "overlap": 0
+    },
+    "ru_training_audio_extra.tsv_data": {
+      "included_train_rows": 1360,
+      "overlap": 0
+    },
+    "manifest.tsv_cv": {
+      "included_train_rows": 8611,
+      "overlap": 0
+    },
+    "manifest-0-1-2.tsv_cv-extra": {
+      "included_train_rows": 8972,
+      "overlap": 0
+    },
+    "CV prompts also in complete Tatoeba text export without filtering": {
+      "common_voice_ru_26769413": 0,
+      "common_voice_ru_37409282": 0,
+      "common_voice_ru_32965933": 0,
+      "common_voice_ru_20428897": 0,
+      "common_voice_ru_24886374": 0,
+      "common_voice_ru_24002449": 0
+    },
+    "new_acoustic_training_manifests": {
+      "/tmp/sam-ru-D/stage2/cv-more-middle/manifest.tsv": {
+        "sha256": "bba7bb0f384bdf5a68ce81fb3e8f5b19030fb8f3716f5520dca594b9a5a6b1a2",
+        "rows": 13978,
+        "distinct_train_prompts": 4809,
+        "overlap": {
+          "fresh": 0,
+          "neighbors": 0,
+          "previous": 0,
+          "movie": 0
+        }
+      },
+      "/tmp/sam-ru-D/stage2/cv-more-tail/manifest.tsv": {
+        "sha256": "24d651cea8f9236289de9e886935bbaebc1b3592ba7076ef28ea25b33cc99805",
+        "rows": 9772,
+        "distinct_train_prompts": 3388,
+        "overlap": {
+          "fresh": 0,
+          "neighbors": 0,
+          "previous": 0,
+          "movie": 0
+        }
+      },
+      "/tmp/sam-ru-D/stage2/domain-extra/manifest.tsv": {
+        "sha256": "59096ebec2b46c3882a94bb455adfe2d4d3ae059e88327e45ba8a8b887bded1d",
+        "rows": 64,
+        "distinct_train_prompts": 64,
+        "overlap": {
+          "fresh": 0,
+          "neighbors": 0,
+          "previous": 0,
+          "movie": 0
+        }
+      },
+      "/tmp/sam-ru-D/domain-mics/manifest.tsv": {
+        "sha256": "c70bbb5e2c9add25582ee676f1d6bed892567fb2c0b2e417468c71a673993d75",
+        "rows": 1900,
+        "distinct_train_prompts": 1886,
+        "overlap": {
+          "fresh": 0,
+          "neighbors": 0,
+          "previous": 0,
+          "movie": 0
+        }
+      },
+      "/tmp/sam-ru-D/cv-more-middle/manifest-0-1-2.tsv": {
+        "sha256": "bafc366ef99c00c8c82b356eae45058c76a79a57c736e29bada20b0cb4d35c4b",
+        "rows": 29115,
+        "distinct_train_prompts": 10119,
+        "overlap": {
+          "fresh": 0,
+          "neighbors": 0,
+          "previous": 0,
+          "movie": 0
+        }
+      },
+      "/tmp/sam-ru-D/cv-more-tail/manifest-0-1-2.tsv": {
+        "sha256": "47bb2fb4ba2c8a28ee55e9417bfee0fd73a5776d7274f2b1b9c777a924cd09f5",
+        "rows": 22513,
+        "distinct_train_prompts": 7931,
+        "overlap": {
+          "fresh": 0,
+          "neighbors": 0,
+          "previous": 0,
+          "movie": 0
+        }
+      },
+      "/tmp/sam-ru-D/stage3/domain-extra/manifest.tsv": {
+        "sha256": "71e6242a6b7877cfe97d6a6e261948502d9c32b1e80c2762e61e0c513e1ff433",
+        "rows": 192,
+        "distinct_train_prompts": 192,
+        "overlap": {
+          "fresh": 0,
+          "neighbors": 0,
+          "previous": 0,
+          "movie": 0
+        }
+      }
+    }
+  },
+  "hashes": {
+    "previous": {
+      "coach_bridge.py": "722045c37e49d0dd942339beb53b2f7d8a3f4cf1f6e3a29e99b1d706acdaef8c",
+      "models/ru_ctc.npz": "b4d19ef3d2195660075aa269dc1cb67c5e454d22837dd239490a9ea1cadaf840",
+      "models/ru_letter_lexicon.npz": "8bbb8c823390960f7a4809694d7f2ce4b98f57499cd036db3c83b29091e07ae8",
+      "models/ru_letters.npz": "fca154804b36dc722ea0ed92525b62c75bd55d35f0ae527cd4537659caea210a",
+      "models/ru_letters_verify.npz": "5db63b22220bf726848ac07e80098edb23f6d35dbb5d215c4763066bc2d7fe3a",
+      "models/ru_word_acoustic.npz": "e1be196281ea52b0565b111c21f814b7a4fc2355f04b72b108114153a6f54181",
+      "models/ru_word_lm.npz": "fa7cb082dafc2ea8a9f94fc4119e7f20845a57bcebbdf92807ac5257a477fd94",
+      "models/russian_voice.npz": "c798df8258a0daa2ee468d66ce37d76fc8a628d71f78c3615fa2a5c66a7d7b31",
+      "ru_ctc.py": "c55066b848160fe0e01f2bef75fede115dd476dc11416383173c3844c9185bd4",
+      "ru_letter_beam.py": "507fe66cd49bd4685edcdd15c3a82214483c0ecbef57b3ab622242e839378ce3",
+      "ru_letters.py": "39f2abe4e3eb033c90ded253a0fe9a410f6d37aecd4bbf4970522f8a5e9c275a",
+      "ru_question_language.py": "ac0239e3943373e6567c5a135dd3fbab322c7dee19fbacf6eb12b949d56fb436",
+      "ru_word_acoustic.py": "47278fdeebce5ed01d124f37550426629ed2c999cc6ecc24f89cdf909beb8163",
+      "ru_word_lm.py": "4a1c52f7925c590dc775486f18a3d5d09106b803e4bef29ea8e29b3122f0ccb5",
+      "russian_synthesis.py": "1d6e15a60f5c665d737ef1a37bb12803a7cc135ff461625950d9b333cdae2544",
+      "russian_voice.py": "cbfc166aba40dd62c366d082202b56ceeeaed75cac17043bc7cb8bf7c65c399d",
+      "server.py": "8f5b90ae505185935551220215b08d6079c60ef621b2f553cc13065de3309060",
+      "speaking_coach.py": "4282f43b033b01c52e1630c44e0f2af2699f6892a2b5689739dab9d3589e348b",
+      "static/app.js": "be96744dc78fcb8621fa79442302e16e667beb1f9318d229a638fe87ded99b67",
+      "static/talk.js": "50f7f3e47d84fd28448514160f2e537e83a7c2f97c1d4e79f8c6184a19a1f5fa",
+      "static/voice-turn.js": "b015b54b11775a66d7626dcb5d2ae849b056f1a43830a9b75139bf64f7e74aa6"
+    },
+    "candidate": {
+      "coach_bridge.py": "722045c37e49d0dd942339beb53b2f7d8a3f4cf1f6e3a29e99b1d706acdaef8c",
+      "models/ru_acoustic_confidence.npz": "2cddfa4f8388a92c54a1f74c6da885ffaf807aa063a083d1c656ba9ea0e91cc3",
+      "models/ru_context_lm.npz": "fcb91e13a8a6515c6f862c1d813f47589d28117ca10a89e32a5cddf0956587ee",
+      "models/ru_ctc.npz": "b4d19ef3d2195660075aa269dc1cb67c5e454d22837dd239490a9ea1cadaf840",
+      "models/ru_letter_lexicon.npz": "8bbb8c823390960f7a4809694d7f2ce4b98f57499cd036db3c83b29091e07ae8",
+      "models/ru_letters.npz": "fca154804b36dc722ea0ed92525b62c75bd55d35f0ae527cd4537659caea210a",
+      "models/ru_letters_context.npz": "4cfe52cdd053d40c81da1213f9355cd0f3a65a8513e79ffe3e0339ce91fced7f",
+      "models/ru_letters_verify.npz": "5db63b22220bf726848ac07e80098edb23f6d35dbb5d215c4763066bc2d7fe3a",
+      "models/ru_word_acoustic.npz": "e1be196281ea52b0565b111c21f814b7a4fc2355f04b72b108114153a6f54181",
+      "models/ru_word_lm.npz": "fa7cb082dafc2ea8a9f94fc4119e7f20845a57bcebbdf92807ac5257a477fd94",
+      "models/russian_voice.npz": "c798df8258a0daa2ee468d66ce37d76fc8a628d71f78c3615fa2a5c66a7d7b31",
+      "ru_acoustic_confidence.py": "06afcfd06e267d0e2a940c141f4809c2f419338c58cc22b47f7e20b1e1efd421",
+      "ru_ctc.py": "c55066b848160fe0e01f2bef75fede115dd476dc11416383173c3844c9185bd4",
+      "ru_lesson_consensus.py": "3b7bb820fba1d916899b891e18da7b1263825fb102ecccd64fbfd139e4c1a978",
+      "ru_letter_beam.py": "84d0063723020f4cc6ffb3f30453062d1049ab3469b98e78254117c1f29aefbe",
+      "ru_letters.py": "fcf531f0eba48afcf338c68efe19112fe88a53cc21ba675de24307f29998e833",
+      "ru_open_decoder.py": "35458c529ba82151eb7b47c701e47ce07e25eb20a009309eacb9d14a5c53e8da",
+      "ru_phone_beam.py": "d761bbbf53563271c07452d5785b388a5c3aa56c13a96018534593e72325d60a",
+      "ru_question_language.py": "ac0239e3943373e6567c5a135dd3fbab322c7dee19fbacf6eb12b949d56fb436",
+      "ru_stable_question.py": "221c55cecfcc9aad263267cf55ba221930de06867a1799cf3d47668e32bbd0d5",
+      "ru_word_acoustic.py": "47278fdeebce5ed01d124f37550426629ed2c999cc6ecc24f89cdf909beb8163",
+      "ru_word_lm.py": "4a1c52f7925c590dc775486f18a3d5d09106b803e4bef29ea8e29b3122f0ccb5",
+      "russian_synthesis.py": "1d6e15a60f5c665d737ef1a37bb12803a7cc135ff461625950d9b333cdae2544",
+      "russian_voice.py": "44387895cf3418565cac87d47f43136739c3ec58009843939f8b5c2e8891a7e1",
+      "server.py": "af397e3a06022b01dc2d82a76f8d884c708862f7741c245322d7dbf6df65e8e9",
+      "speaking_coach.py": "4282f43b033b01c52e1630c44e0f2af2699f6892a2b5689739dab9d3589e348b",
+      "static/app.js": "4e336836c561178ba65909da10ba1f39449a36f1880d7ae0960d9c16982cfecb",
+      "static/talk.js": "50f7f3e47d84fd28448514160f2e537e83a7c2f97c1d4e79f8c6184a19a1f5fa",
+      "static/voice-turn.js": "f89a3f49835250f6a1e104c57c048ee5df235d70aac1cdf9646a72a0eb253612"
+    },
+    "harness": "358e4c15645a4460d4d878a522304f709c6cb8e29ab0a98ca2a2f7d794b92dd5"
+  },
+  "movie": {
+    "id": "movie",
+    "reference": "Слушай, а как стать богатым?",
+    "wav_sha256": "17e4b999ca9d4059be07c86e99edaed63656bedd3a4aa8eeac8f87c96f2c30e6",
+    "video_sha256": "4bf8932462aabcf4284f118b310f9a14194881b0e6f8d57615e292245b48fb9e",
+    "seconds": [
+      0.0,
+      2.6
+    ],
+    "previous": {
+      "action": "repeat",
+      "hypothesis": "",
+      "exact": false,
+      "same_question_without_openers": false,
+      "word_errors": 5,
+      "reference_words": 5,
+      "teacher_reply": "",
+      "microphone_reopened": true,
+      "recognizer_source": null
+    },
+    "candidate": {
+      "action": "send",
+      "hypothesis": "Как стать богатым?",
+      "exact": false,
+      "same_question_without_openers": true,
+      "word_errors": 2,
+      "reference_words": 5,
+      "teacher_reply": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски.",
+      "microphone_reopened": true,
+      "recognizer_source": "ru-stable-question"
+    }
+  },
+  "fresh_questions": {
+    "previous": {
+      "recordings": 18,
+      "exact_first_pass": 0,
+      "wrong_first_pass": 0,
+      "same_question_first_pass_after_ignoring_openers": 0,
+      "confirm": 7,
+      "exact_confirm": 3,
+      "repeat": 11,
+      "word_error_rate": 0.7451,
+      "microphone_reopened": 18
+    },
+    "candidate": {
+      "recordings": 18,
+      "exact_first_pass": 1,
+      "wrong_first_pass": 1,
+      "same_question_first_pass_after_ignoring_openers": 1,
+      "confirm": 7,
+      "exact_confirm": 2,
+      "repeat": 9,
+      "word_error_rate": 0.6569,
+      "microphone_reopened": 18
+    },
+    "cases": [
+      {
+        "id": "13332501",
+        "speaker": "retr0ra1n",
+        "audio_id": "1278677",
+        "source": "Tatoeba",
+        "reference": "Вы плавать-то умеете?",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/13332501",
+        "url": "https://audio.tatoeba.org/sentences/rus/13332501.mp3",
+        "duration_seconds": 1.698,
+        "sha256_wav": "4d79bd5ac6d34db179efcfbbc6024e5f94a06324779138e3ad3df251691f0a88",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Как стать программистом?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-word-acoustic"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Как стать программистом?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-word-acoustic"
+        }
+      },
+      {
+        "id": "11154647",
+        "speaker": "EugeneGS",
+        "audio_id": "1274835",
+        "source": "Tatoeba",
+        "reference": "Вам денег не нужно?",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/11154647",
+        "url": "https://audio.tatoeba.org/sentences/rus/11154647.mp3",
+        "duration_seconds": 1.3584,
+        "sha256_wav": "7a4518792e7993e40740c5a8b5925c7c80a4ab874e5435c888b54bc496d0a115",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Вам деле не нужно.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Вам деле не нужно.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      },
+      {
+        "id": "common_voice_ru_26769413",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_26769413",
+        "source": "Common Voice 21 Russian",
+        "reference": "Вы, стало быть, искусства не признаете?",
+        "license": "CC0 1.0",
+        "shard": "validate-00000.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 4.608,
+        "sha256_wav": "cfad1f4cd600545401f61975011fc64ef52e9871d2ee5e1d41ac915811744a4a",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "9386868",
+        "speaker": "EugeneGS",
+        "audio_id": "1270112",
+        "source": "Tatoeba",
+        "reference": "Я вам ещё нравлюсь?",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/9386868",
+        "url": "https://audio.tatoeba.org/sentences/rus/9386868.mp3",
+        "duration_seconds": 1.3584,
+        "sha256_wav": "f353546dc2a4ea16096f9049dcf0219d064042c966fabba3c35bdeb227974ead",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "2197438",
+        "speaker": "EugeneGS",
+        "audio_id": "1264370",
+        "source": "Tatoeba",
+        "reference": "Какая твоя любимая бесплатная прикладная программа?",
+        "license": "CC BY 4.0",
+        "text_author": "EugeneGS",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/2197438",
+        "url": "https://audio.tatoeba.org/sentences/rus/2197438.mp3",
+        "duration_seconds": 2.6384,
+        "sha256_wav": "465fd66229c2b80251c5fc5cb5b3831bea5a7490cc1214ba2f8fc7acf1ff6755",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "2493974",
+        "speaker": "Alex_M",
+        "audio_id": "479823",
+        "source": "Tatoeba",
+        "reference": "Вам нравится французский?",
+        "license": "CC BY 4.0",
+        "text_author": "paul_lingvo",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/2493974",
+        "url": "https://audio.tatoeba.org/sentences/rus/2493974.mp3",
+        "duration_seconds": 2.2695,
+        "sha256_wav": "6522ecc9a676412e4f8568179771574e36cae1b947e94d6cf1932ffded772675",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Вам нравится французский.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 3,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Вам нравится французский.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 3,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "13349635",
+        "speaker": "retr0ra1n",
+        "audio_id": "1278938",
+        "source": "Tatoeba",
+        "reference": "Ты видел сегодня Тома?",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/13349635",
+        "url": "https://audio.tatoeba.org/sentences/rus/13349635.mp3",
+        "duration_seconds": 1.5935,
+        "sha256_wav": "368fc2c1484f9da628c473801511ddde11ce640b67f2b7ab6378264c3b8f6f0e",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Ты видел сегодня тома.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Ты видел сегодня тома.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "common_voice_ru_37409282",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_37409282",
+        "source": "Common Voice 21 Russian",
+        "reference": "Но зачем мы делали это?",
+        "license": "CC0 1.0",
+        "shard": "validate-00000.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 3.168,
+        "sha256_wav": "37480c67a64f32bb0ed76734d09f9d39e111bdb32be36e02ef9b449b5433e257",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Зачем мы делали это?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "13289156",
+        "speaker": "EugeneGS",
+        "audio_id": "1274939",
+        "source": "Tatoeba",
+        "reference": "Ребят, а что вообще тут происходит?",
+        "license": "CC BY 4.0",
+        "text_author": "EugeneGS",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/13289156",
+        "url": "https://audio.tatoeba.org/sentences/rus/13289156.mp3",
+        "duration_seconds": 1.9069,
+        "sha256_wav": "32052fa36d295a37cb9e7bca1227dbce3b25745d99d4b0c9c32283eb41aa423c",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "common_voice_ru_32965933",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_32965933",
+        "source": "Common Voice 21 Russian",
+        "reference": "В самом деле, что ему было делать?",
+        "license": "CC0 1.0",
+        "shard": "validate-00001.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 4.536,
+        "sha256_wav": "1e6257ad92d410676a9c201fa672265f902e7a507e270e9b198b420fa8fd31ea",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "send",
+          "hypothesis": "Самом деле что было делать.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 2,
+          "reference_words": 7,
+          "teacher_reply": "Ты говоришь «Самом деле что было делать». Почему ты выбираешь именно это занятие?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "4584245",
+        "speaker": "Alex_M",
+        "audio_id": "479854",
+        "source": "Tatoeba",
+        "reference": "Мы можем говорить по-французски?",
+        "license": "CC BY 4.0",
+        "text_author": "Kathereenah",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/4584245",
+        "url": "https://audio.tatoeba.org/sentences/rus/4584245.mp3",
+        "duration_seconds": 2.4495,
+        "sha256_wav": "abedbedc4f89df89bba5f4298260a28d0d4e58edafe759b408f7f1d45e6e49cd",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Мы можем говорить по французски.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "send",
+          "hypothesis": "Мы можем говорить по-французски.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 5,
+          "teacher_reply": "Ты говоришь «Мы можем говорить по-французски». Почему ты выбираешь именно это занятие?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "common_voice_ru_20428897",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_20428897",
+        "source": "Common Voice 21 Russian",
+        "reference": "Что же они хотят лечить ее пилюлями и порошками?",
+        "license": "CC0 1.0",
+        "shard": "validate-00000.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 5.712,
+        "sha256_wav": "65e36ffc2a5315ebcc3519efb8eead4de4c1f34c1fe0ef375b3c472226fc7f23",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 9,
+          "reference_words": 9,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 9,
+          "reference_words": 9,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "13339414",
+        "speaker": "retr0ra1n",
+        "audio_id": "1278826",
+        "source": "Tatoeba",
+        "reference": "Можете одолжить мне на час свой велосипед?",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/13339414",
+        "url": "https://audio.tatoeba.org/sentences/rus/13339414.mp3",
+        "duration_seconds": 2.6645,
+        "sha256_wav": "8af58f6909b6328554d680ca6537a9aea065f2b66d23b82c1d3138e60433db08",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Можете одолжить иначе своего спят?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "common_voice_ru_24886374",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_24886374",
+        "source": "Common Voice 21 Russian",
+        "reference": "Слушай, что такое?",
+        "license": "CC0 1.0",
+        "shard": "validate-00000.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 2.484,
+        "sha256_wav": "130defb9c268e3320f4ea0887d733c20bc83a0896c0b63f5a5c5dafb38045346",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 3,
+          "reference_words": 3,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 3,
+          "reference_words": 3,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "11569838",
+        "speaker": "retr0ra1n",
+        "audio_id": "1091553",
+        "source": "Tatoeba",
+        "reference": "Вы в футбол играете или в регби?",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/11569838",
+        "url": "https://audio.tatoeba.org/sentences/rus/11569838.mp3",
+        "duration_seconds": 2.2466,
+        "sha256_wav": "b6e598131215fd9202eeecdb5564f048f6967ed8a3444360f5f68ad61b2b1c05",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "12834941",
+        "speaker": "Alex_M",
+        "audio_id": "1236544",
+        "source": "Tatoeba",
+        "reference": "Сколько времени нужно, чтобы дойти пешком до железнодорожного вокзала?",
+        "license": "CC BY 4.0",
+        "text_author": "Alex_M",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/12834941",
+        "url": "https://audio.tatoeba.org/sentences/rus/12834941.mp3",
+        "duration_seconds": 5.2767,
+        "sha256_wav": "0dcd8d5395c3a229473d35ce3da543b26d65792b16859c27fff69168e9c083c8",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 9,
+          "reference_words": 9,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Сколько времени нужно чтобы дойти пешком до же из дорожного вокзала?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 3,
+          "reference_words": 9,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "common_voice_ru_24002449",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_24002449",
+        "source": "Common Voice 21 Russian",
+        "reference": "Твой отец играет на виолончели?",
+        "license": "CC0 1.0",
+        "shard": "validate-00000.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 3.636,
+        "sha256_wav": "ab70bcd7a16a67e8e4545dd439ac14c5560df7bc0aa6f5bb0d62078c5d33fc98",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "12779143",
+        "speaker": "Alex_M",
+        "audio_id": "1231632",
+        "source": "Tatoeba",
+        "reference": "Могу ли я действительно пойти на такой риск?",
+        "license": "CC BY 4.0",
+        "text_author": "Alex_M",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/12779143",
+        "url": "https://audio.tatoeba.org/sentences/rus/12779143.mp3",
+        "duration_seconds": 2.6645,
+        "sha256_wav": "020e71d2d55f4dea1dc36997c2a1e4af0ae8c42182eea089072333af51099bae",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Могу я действительно пойти на такой риск.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 8,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Могу я действительно пойти на такой риск.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 8,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      }
+    ]
+  },
+  "previously_published_questions": {
+    "previous": {
+      "recordings": 18,
+      "exact_first_pass": 0,
+      "wrong_first_pass": 0,
+      "same_question_first_pass_after_ignoring_openers": 0,
+      "confirm": 6,
+      "exact_confirm": 3,
+      "repeat": 12,
+      "word_error_rate": 0.79,
+      "microphone_reopened": 18
+    },
+    "candidate": {
+      "recordings": 18,
+      "exact_first_pass": 2,
+      "wrong_first_pass": 0,
+      "same_question_first_pass_after_ignoring_openers": 2,
+      "confirm": 9,
+      "exact_confirm": 2,
+      "repeat": 7,
+      "word_error_rate": 0.67,
+      "microphone_reopened": 18
+    },
+    "cases": [
+      {
+        "id": "531650",
+        "reference": "Я могу оставить сообщение?",
+        "speaker": "Alex_M",
+        "source": "Tatoeba",
+        "sentence_id": "531650",
+        "audio_id": "1234044",
+        "license": "CC BY 4.0",
+        "text_author": "Tonari",
+        "url": "https://audio.tatoeba.org/sentences/rus/531650.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/531650",
+        "duration_s": 2.2204,
+        "sha256_pcm_file": "9ad074c180e0592fbc59400f39821b5eeb256bb87a90961eab7d574602f471bd",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Я могу оставить сообщение.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Я могу оставить сообщение.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "700763",
+        "reference": "Это из Франции?",
+        "speaker": "Alex_M",
+        "source": "Tatoeba",
+        "sentence_id": "700763",
+        "audio_id": "479794",
+        "license": "CC BY 4.0",
+        "text_author": "shanghainese",
+        "url": "https://audio.tatoeba.org/sentences/rus/700763.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/700763",
+        "duration_s": 2.1255,
+        "sha256_pcm_file": "d8f87a62f64ac53fdc02f04a25f5120e4bd241ad905215fe4824ab1168029656",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Это из франции.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 3,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "send",
+          "hypothesis": "Это из франции.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 3,
+          "teacher_reply": "Ты говоришь «Это из франции». Почему ты выбираешь именно это занятие?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "2224970",
+        "reference": "Будет ли дождь сегодня днем?",
+        "speaker": "Alex_M",
+        "source": "Tatoeba",
+        "sentence_id": "2224970",
+        "audio_id": "477126",
+        "license": "CC BY 4.0",
+        "text_author": "Alex_M",
+        "url": "https://audio.tatoeba.org/sentences/rus/2224970.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/2224970",
+        "duration_s": 2.5215,
+        "sha256_pcm_file": "149e56c7f9f080e9d14cc8ab5847cdaf13669a9f4c64a8d51d8951b3a9a1574e",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Будет и дождь сегодня днем.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Будет и дождь сегодня днем.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      },
+      {
+        "id": "2493994",
+        "reference": "Вы можете читать по-французски?",
+        "speaker": "Alex_M",
+        "source": "Tatoeba",
+        "sentence_id": "2493994",
+        "audio_id": "479832",
+        "license": "CC BY 4.0",
+        "text_author": "paul_lingvo",
+        "url": "https://audio.tatoeba.org/sentences/rus/2493994.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/2493994",
+        "duration_s": 2.3775,
+        "sha256_pcm_file": "fe6fe4f95947eaa5f0a682b1bdc8563ae8ebae970221f052a3e747421e1f8994",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Вы можете читать по французски.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "send",
+          "hypothesis": "Вы можете читать по французски.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 5,
+          "teacher_reply": "Я работаю с русским и английским. Можешь прислать отрывок на одном из этих языков, и мы разберём его вместе.",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      },
+      {
+        "id": "12796481",
+        "reference": "Есть ли в вашем ящике с инструментом долото?",
+        "speaker": "Alex_M",
+        "source": "Tatoeba",
+        "sentence_id": "12796481",
+        "audio_id": "1234076",
+        "license": "CC BY 4.0",
+        "text_author": "Alex_M",
+        "url": "https://audio.tatoeba.org/sentences/rus/12796481.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/12796481",
+        "duration_s": 3.0563,
+        "sha256_pcm_file": "37ce75c3451b74a74f6eaeb135c6097c5ec42698135410995182821975373c9d",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 8,
+          "reference_words": 8,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 8,
+          "reference_words": 8,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "12796479",
+        "reference": "Есть ли в твоём наборе инструментов стамеска?",
+        "speaker": "Alex_M",
+        "source": "Tatoeba",
+        "sentence_id": "12796479",
+        "audio_id": "1234075",
+        "license": "CC BY 4.0",
+        "text_author": "Alex_M",
+        "url": "https://audio.tatoeba.org/sentences/rus/12796479.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/12796479",
+        "duration_s": 3.0824,
+        "sha256_pcm_file": "a78e1337037165257368442ec9b1ec04f1c1226479acf6032a1601f08d9cec52",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "11844626",
+        "reference": "Том тоже там будет?",
+        "speaker": "EugeneGS",
+        "source": "Tatoeba",
+        "sentence_id": "11844626",
+        "audio_id": "1283483",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/11844626.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/11844626",
+        "duration_s": 1.2539,
+        "sha256_pcm_file": "492b0355d5a253f2a87c0021fb20175c9d9f5926ebdff92414e219dc4b0ce0fa",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Том то том будет.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 2,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "11329034",
+        "reference": "Ты за мной шпионил?",
+        "speaker": "EugeneGS",
+        "source": "Tatoeba",
+        "sentence_id": "11329034",
+        "audio_id": "1283356",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/11329034.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/11329034",
+        "duration_s": 1.3061,
+        "sha256_pcm_file": "bb52ca8b46f459a2455572f2cc900ca463331b46b5ced5640c1d4b1b5865a970",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "6630901",
+        "reference": "Том сказал, почему он это сделал?",
+        "speaker": "EugeneGS",
+        "source": "Tatoeba",
+        "sentence_id": "6630901",
+        "audio_id": "1267645",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/6630901.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/6630901",
+        "duration_s": 1.8024,
+        "sha256_pcm_file": "ab2ca2fda7e064493dfec083adf17c7b902762d7502f78968f03ca427bf7fd30",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Том сказал почему это сделал.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "13214505",
+        "reference": "Может кто-нибудь починить это, пожалуйста?",
+        "speaker": "EugeneGS",
+        "source": "Tatoeba",
+        "sentence_id": "13214505",
+        "audio_id": "1265972",
+        "license": "CC BY 4.0",
+        "text_author": "EugeneGS",
+        "url": "https://audio.tatoeba.org/sentences/rus/13214505.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/13214505",
+        "duration_s": 1.9592,
+        "sha256_pcm_file": "d55e0af6e59219ad4f5b351044a1536705034e20df0771f680329aea05dee9ee",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Муж то их почти то пожалуйста.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "11090009",
+        "reference": "В этот-то раз что не так?",
+        "speaker": "EugeneGS",
+        "source": "Tatoeba",
+        "sentence_id": "11090009",
+        "audio_id": "1264708",
+        "license": "CC BY 4.0",
+        "text_author": "ZegPhig",
+        "url": "https://audio.tatoeba.org/sentences/rus/11090009.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/11090009",
+        "duration_s": 1.7241,
+        "sha256_pcm_file": "d0a4f3adbe779e4a395c29e14afb0f13460f7b14e2638429182490d6816a9253",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Вы это таро совета.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "6808131",
+        "reference": "С кем вы хотите поехать в Бостон?",
+        "speaker": "EugeneGS",
+        "source": "Tatoeba",
+        "sentence_id": "6808131",
+        "audio_id": "1267758",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/6808131.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/6808131",
+        "duration_s": 1.8547,
+        "sha256_pcm_file": "054523568e88cfd433814bc9839307d66a0d266fcc0ec9b3049b8a0d9f132958",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "13332465",
+        "reference": "Так вы их знали?",
+        "speaker": "retr0ra1n",
+        "source": "Tatoeba",
+        "sentence_id": "13332465",
+        "audio_id": "1278647",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/13332465.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/13332465",
+        "duration_s": 1.3584,
+        "sha256_pcm_file": "0182107125af51bdd4f3c0447f05f6697e26bf0ec35b1dd744a0281c97ae3342",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Кстати, в Канаде?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-word-acoustic"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Кстати, в Канаде?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-word-acoustic"
+        }
+      },
+      {
+        "id": "13332511",
+        "reference": "Вы же не передумали?",
+        "speaker": "retr0ra1n",
+        "source": "Tatoeba",
+        "sentence_id": "13332511",
+        "audio_id": "1278680",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/13332511.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/13332511",
+        "duration_s": 1.5674,
+        "sha256_pcm_file": "ef0dd102a55e61ef8b8b36d2e8ef4f3fa58a3b96c9709f3886c375edf26fdaa2",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Вы же не передумали.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "13332554",
+        "reference": "Так вы знаете, где её найти?",
+        "speaker": "retr0ra1n",
+        "source": "Tatoeba",
+        "sentence_id": "13332554",
+        "audio_id": "1278711",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/13332554.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/13332554",
+        "duration_s": 1.9853,
+        "sha256_pcm_file": "f975e493ef8d7261acd1036e58d135adf9124453cfa0ffe445bef85b930d1c27",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Так вы знаете где найти.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Так вы знаете где найти.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "13332525",
+        "reference": "Вы плакать-то не будете?",
+        "speaker": "retr0ra1n",
+        "source": "Tatoeba",
+        "sentence_id": "13332525",
+        "audio_id": "1278691",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/13332525.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/13332525",
+        "duration_s": 1.6719,
+        "sha256_pcm_file": "1a5bb7a0a572a89936735e52f26ad2bddb4a64d67726b829649433936d5575a9",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "11569582",
+        "reference": "В чем разница между симпатией и любовью?",
+        "speaker": "retr0ra1n",
+        "source": "Tatoeba",
+        "sentence_id": "11569582",
+        "audio_id": "1091558",
+        "license": "CC0 1.0",
+        "text_author": "retr0ra1n",
+        "url": "https://audio.tatoeba.org/sentences/rus/11569582.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/11569582",
+        "duration_s": 3.0041,
+        "sha256_pcm_file": "530d28b07ba9b56de89f8bbb0d7e6cddcf19f16abb4987384986110cedd49f09",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "13333217",
+        "reference": "Почему бы тебе нас как-нибудь не навестить?",
+        "speaker": "retr0ra1n",
+        "source": "Tatoeba",
+        "sentence_id": "13333217",
+        "audio_id": "1278744",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "url": "https://audio.tatoeba.org/sentences/rus/13333217.mp3",
+        "sentence_page": "https://tatoeba.org/en/sentences/show/13333217",
+        "duration_s": 2.5339,
+        "sha256_pcm_file": "5015e63984e92d4f49571bfe15041638da9f2d6267ea55d7fd55330f7dcf419b",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 8,
+          "reference_words": 8,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 8,
+          "reference_words": 8,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      }
+    ]
+  },
+  "similar_question_controls": {
+    "previous": {
+      "recordings": 6,
+      "exact_first_pass": 0,
+      "wrong_first_pass": 0,
+      "same_question_first_pass_after_ignoring_openers": 0,
+      "confirm": 1,
+      "exact_confirm": 0,
+      "repeat": 5,
+      "word_error_rate": 0.9655,
+      "microphone_reopened": 6
+    },
+    "candidate": {
+      "recordings": 6,
+      "exact_first_pass": 0,
+      "wrong_first_pass": 1,
+      "same_question_first_pass_after_ignoring_openers": 0,
+      "confirm": 3,
+      "exact_confirm": 0,
+      "repeat": 2,
+      "word_error_rate": 0.6897,
+      "microphone_reopened": 6
+    },
+    "cases": [
+      {
+        "id": "6603696",
+        "speaker": "Alex_M",
+        "audio_id": "479889",
+        "source": "Tatoeba",
+        "reference": "Как у Тома с французским?",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/6603696",
+        "url": "https://audio.tatoeba.org/sentences/rus/6603696.mp3",
+        "duration_seconds": 2.4135,
+        "sha256_wav": "8b84fec7564c137131b5accaf0f7ecca164d78bbc7b1b0f74156bc85f4df9b68",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Как у тома сосиски?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 2,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "12201286",
+        "speaker": "Alex_M",
+        "audio_id": "1234067",
+        "source": "Tatoeba",
+        "reference": "Как правильно пользоваться стамеской?",
+        "license": "CC BY 4.0",
+        "text_author": "al42and",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/12201286",
+        "url": "https://audio.tatoeba.org/sentences/rus/12201286.mp3",
+        "duration_seconds": 2.5078,
+        "sha256_wav": "e720d9331695b346ae2c54af9f971757371aa34da99e60ab95b8ab6abea3f78d",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "11857756",
+        "speaker": "EugeneGS",
+        "audio_id": "1283497",
+        "source": "Tatoeba",
+        "reference": "А Том как поживает?",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/11857756",
+        "url": "https://audio.tatoeba.org/sentences/rus/11857756.mp3",
+        "duration_seconds": 1.4106,
+        "sha256_wav": "e4bc76ebd492c8b00e2e399500283e3236efdc836d5de5c2f74f709a1913f2f5",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "О том как поживает.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "13219584",
+        "speaker": "EugeneGS",
+        "audio_id": "1265997",
+        "source": "Tatoeba",
+        "reference": "О, можно мне это прочитать?",
+        "license": "CC BY 4.0",
+        "text_author": "EugeneGS",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/13219584",
+        "url": "https://audio.tatoeba.org/sentences/rus/13219584.mp3",
+        "duration_seconds": 1.4367,
+        "sha256_wav": "32a36b9890e5c76caa71600f99c32d0be0d32f0880ee9c9f12777eb73af48f15",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "По можно нет прочесть.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "По можно нет прочесть.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      },
+      {
+        "id": "13333228",
+        "speaker": "retr0ra1n",
+        "audio_id": "1278748",
+        "source": "Tatoeba",
+        "reference": "Может, зайдёшь как-нибудь в гости?",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/13333228",
+        "url": "https://audio.tatoeba.org/sentences/rus/13333228.mp3",
+        "duration_seconds": 2.2727,
+        "sha256_wav": "4d23d0be6fad58e2e49b05cd473fb42bc08287de83527c2fb25d9e24de10093a",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "send",
+          "hypothesis": "Может телескоп нибудь кости.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 6,
+          "teacher_reply": "Ты говоришь «Может телескоп нибудь кости». Почему ты выбираешь именно это занятие?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        }
+      },
+      {
+        "id": "382396",
+        "speaker": "retr0ra1n",
+        "audio_id": "1278629",
+        "source": "Tatoeba",
+        "reference": "Добрый вечер, как ваши дела?",
+        "license": "CC0 1.0",
+        "text_author": "Dorenda",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/382396",
+        "url": "https://audio.tatoeba.org/sentences/rus/382396.mp3",
+        "duration_seconds": 2.1943,
+        "sha256_wav": "0f292856a68dd1f25ad11501b7df93cc39e8fcab15560bb8db25354a14364c55",
+        "text_license": "Tatoeba CC BY 2.0 France or a more permissive contribution license",
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      }
+    ],
+    "selection": "Two additional short held-out questions per Tatoeba speaker, selected before decoding via lexical overlap with opening words of the movie question and seeded hash order. All six have a different meaning from the movie question."
+  },
+  "continuous_movie": {
+    "previous": {
+      "chrome": "Chrome/157.0.8103.79",
+      "input": "Web Audio media stream",
+      "timelineSeconds": 39.16219999999972,
+      "listens": [],
+      "voice": [
+        {
+          "text": "Скажи то же самое чуть короче.",
+          "status": 200
+        },
+        {
+          "text": "Скажи то же самое чуть короче.",
+          "status": 200
+        }
+      ],
+      "replies": [],
+      "streams": [
+        {
+          "sampleRate": 48000,
+          "label": "MediaStreamAudioDestinationNode"
+        },
+        {
+          "sampleRate": 48000,
+          "label": "MediaStreamAudioDestinationNode"
+        },
+        {
+          "sampleRate": 48000,
+          "label": "MediaStreamAudioDestinationNode"
+        }
+      ],
+      "restarted": true,
+      "startTime": 1020.8000000002794,
+      "inputDuration": 36.059125,
+      "exceptions": []
+    },
+    "candidate": {
+      "chrome": "Chrome/157.0.8103.79",
+      "input": "Web Audio media stream",
+      "timelineSeconds": 39.15710000000056,
+      "listens": [
+        {
+          "text": "Как стать богатым?",
+          "source": "ru-stable-question",
+          "confidence": 0.96,
+          "confirm": false,
+          "firstPass": true
+        }
+      ],
+      "voice": [
+        {
+          "text": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски.",
+          "status": 200
+        },
+        {
+          "text": "Скажи то же самое чуть короче.",
+          "status": 200
+        }
+      ],
+      "replies": [
+        {
+          "heard": "Как стать богатым?",
+          "reply": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски."
+        }
+      ],
+      "streams": [
+        {
+          "sampleRate": 48000,
+          "label": "MediaStreamAudioDestinationNode"
+        },
+        {
+          "sampleRate": 48000,
+          "label": "MediaStreamAudioDestinationNode"
+        },
+        {
+          "sampleRate": 48000,
+          "label": "MediaStreamAudioDestinationNode"
+        }
+      ],
+      "errors": [],
+      "restarted": true,
+      "startTime": 1136.7999999998137,
+      "inputDuration": 36.059125,
+      "exceptions": []
+    },
+    "playback": "Whole 36-second soundtrack; source playhead advances while Sam talks or has the microphone closed. Captures and recognized turns can differ from the isolated first speaker.",
+    "final_signal_alignment": [
+      {
+        "file": "candidate-movie-first.wav",
+        "samples": 41599,
+        "seconds": 2.5999375,
+        "offset_samples": 2,
+        "source_start": 0.000125,
+        "source_end": 2.6000625,
+        "matching_windows": 15,
+        "median_correlation": 0.99996,
+        "offset_range": [
+          2,
+          2
+        ]
+      },
+      {
+        "file": "candidate-full-first.wav",
+        "samples": 43592,
+        "seconds": 2.7245,
+        "offset_samples": 2,
+        "source_start": 0.000125,
+        "source_end": 2.724625,
+        "matching_windows": 15,
+        "median_correlation": 0.9971,
+        "offset_range": [
+          0,
+          2
+        ]
+      }
+    ]
+  },
+  "additional_closed_reserve": {
+    "note": "12 independently selected additional questions, three per speaker group, including three unknown-identity Common Voice recordings. Two 3–5 word examples and one 6–10 word example per group. Excluded all primary and earlier questions, nearby controls and final training transcripts before decoding. Only the same already-frozen candidate was played. The copied previous release was then tested on the same 12 recordings for a paired comparison.",
+    "manifest_sha256": "118d639793704391db11e74ba51a4bef963834057a35512de7b3b19c9590585b",
+    "candidate": {
+      "recordings": 12,
+      "exact_first_pass": 3,
+      "wrong_first_pass": 0,
+      "same_question_first_pass_after_ignoring_openers": 3,
+      "confirm": 6,
+      "exact_confirm": 0,
+      "repeat": 3,
+      "word_error_rate": 0.5484,
+      "microphone_reopened": 12
+    },
+    "cases": [
+      {
+        "id": "11671432",
+        "speaker": "EugeneGS",
+        "audio_id": "1283422",
+        "source": "Tatoeba",
+        "reference": "Куда ты дел деньги?",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/11671432",
+        "url": "https://audio.tatoeba.org/sentences/rus/11671432.mp3",
+        "duration_seconds": 1.3584,
+        "sha256_wav": "173a003e677336e3b847b05719ad89ca60ff82a25231ceb7f59a6059fba7ab6c",
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Кто дел деньги?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 2,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Ко ты дел деньги.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      },
+      {
+        "id": "11852523",
+        "speaker": "EugeneGS",
+        "audio_id": "1264853",
+        "source": "Tatoeba",
+        "reference": "Сколько тебе бутеров?",
+        "license": "CC BY 4.0",
+        "text_author": "ZegPhig",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/11852523",
+        "url": "https://audio.tatoeba.org/sentences/rus/11852523.mp3",
+        "duration_seconds": 1.1233,
+        "sha256_wav": "a1843adf336dbd6cfc16b59aa3c41ac2a1951ebe7e65af2d5a5f3c5ca5e83440",
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 3,
+          "reference_words": 3,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 3,
+          "reference_words": 3,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "3893855",
+        "speaker": "Alex_M",
+        "audio_id": "1232763",
+        "source": "Tatoeba",
+        "reference": "Ты будешь на собрании?",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/3893855",
+        "url": "https://audio.tatoeba.org/sentences/rus/3893855.mp3",
+        "duration_seconds": 1.8286,
+        "sha256_wav": "1a297d8ffe43cd2c545c994cce3da46d7a003d6cbfe2319293a0208b6327fe8b",
+        "candidate": {
+          "action": "send",
+          "hypothesis": "Ты будешь на собрании.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "Ты спрашиваешь про «будешь на собрании». Хочешь узнать, как сказать это по-английски, или спрашиваешь о самом действии?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "previous": {
+          "action": "send",
+          "hypothesis": "Ты будешь на собрании.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "Ты спрашиваешь про «будешь на собрании». Хочешь узнать, как сказать это по-английски, или спрашиваешь о самом действии?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      },
+      {
+        "id": "6823103",
+        "speaker": "EugeneGS",
+        "audio_id": "1267773",
+        "source": "Tatoeba",
+        "reference": "Хочешь, я отвезу тебя в аэропорт?",
+        "license": "CC BY 4.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/6823103",
+        "url": "https://audio.tatoeba.org/sentences/rus/6823103.mp3",
+        "duration_seconds": 1.9592,
+        "sha256_wav": "d6ca5982934d8fb3a7ea49653929ecd9daec87ff245d5cd71869b579d475c223",
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 6,
+          "reference_words": 6,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "13332571",
+        "speaker": "retr0ra1n",
+        "audio_id": "1278724",
+        "source": "Tatoeba",
+        "reference": "Ты водить-то умеешь?",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/13332571",
+        "url": "https://audio.tatoeba.org/sentences/rus/13332571.mp3",
+        "duration_seconds": 1.6458,
+        "sha256_wav": "c295f77984147f595840406fc44316eddf09961b49774926c208cc213ee27993",
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Ты водить умеешь.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 1,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 4,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "13339412",
+        "speaker": "retr0ra1n",
+        "audio_id": "1278825",
+        "source": "Tatoeba",
+        "reference": "Можешь одолжить мне на час свой велосипед?",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/13339412",
+        "url": "https://audio.tatoeba.org/sentences/rus/13339412.mp3",
+        "duration_seconds": 2.5339,
+        "sha256_wav": "6d7e8f912c25683c5259722801151f93607fb7e34b2498ac54387b21173b4e3b",
+        "candidate": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        },
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "12808329",
+        "speaker": "Alex_M",
+        "audio_id": "1236528",
+        "source": "Tatoeba",
+        "reference": "Хотите, чтобы я купил это для вас?",
+        "license": "CC BY 4.0",
+        "text_author": "Alex_M",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/12808329",
+        "url": "https://audio.tatoeba.org/sentences/rus/12808329.mp3",
+        "duration_seconds": 2.1943,
+        "sha256_wav": "afde81216b5f522f64dabf3e09fd7282a8808889e5e6ed92c4d6710234ffe130",
+        "candidate": {
+          "action": "send",
+          "hypothesis": "Хотите чтобы я купил это для вас.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 7,
+          "teacher_reply": "Ты говоришь «Хотите чтобы я купил это для вас». Почему ты выбираешь именно это занятие?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Хотите чтобы я купил это для вас.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 7,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      },
+      {
+        "id": "common_voice_ru_39814998",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_39814998",
+        "source": "Common Voice 21 Russian",
+        "reference": "Но на какой планете будет жить этот ребенок?",
+        "license": "CC0 1.0",
+        "shard": "validate-00000.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 4.5,
+        "sha256_wav": "b98873a3b83f8730953608a59730f308953143e03595e8cb56c973d5227bb6d0",
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Молоко планете буду жить это ты белок.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 7,
+          "reference_words": 8,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 8,
+          "reference_words": 8,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "common_voice_ru_36670044",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_36670044",
+        "source": "Common Voice 21 Russian",
+        "reference": "Сколько букв в украинском алфавите?",
+        "license": "CC0 1.0",
+        "shard": "validate-00001.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 2.952,
+        "sha256_wav": "df0e988113e7049edf5ac0db55290ecdc7e15bd6fc706e2c700c50fe6ea82254",
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Сколько букв украински уходите?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 3,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "11569847",
+        "speaker": "retr0ra1n",
+        "audio_id": "1091550",
+        "source": "Tatoeba",
+        "reference": "Чем вам Том не понравился?",
+        "license": "CC0 1.0",
+        "text_author": "marafon",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/11569847",
+        "url": "https://audio.tatoeba.org/sentences/rus/11569847.mp3",
+        "duration_seconds": 1.8808,
+        "sha256_wav": "ca146fb8717074dbe84876ab2c1a29c2607bca466862378765b9440164c71b19",
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Чем он тебе понравился?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 3,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "previous": {
+          "action": "repeat",
+          "hypothesis": "",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 5,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": null
+        }
+      },
+      {
+        "id": "common_voice_ru_31935166",
+        "speaker": "unspecified",
+        "audio_id": "common_voice_ru_31935166",
+        "source": "Common Voice 21 Russian",
+        "reference": "Готов ли я на это?",
+        "license": "CC0 1.0",
+        "shard": "validate-00000.tar",
+        "url": "https://huggingface.co/datasets/Sh1man/common_voice_21_ru/tree/9868a070163572c0ebda83ebb96c7f56f8b56e18/validate",
+        "duration_seconds": 3.06,
+        "sha256_wav": "6a1a1936875b1ef92fb4b5b85b592c5c46113b49369645ad64caeeb91794d88b",
+        "candidate": {
+          "action": "confirm",
+          "hypothesis": "Да кто я на это.",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 2,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Да то ли я на это?",
+          "exact": false,
+          "same_question_without_openers": false,
+          "word_errors": 2,
+          "reference_words": 5,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      },
+      {
+        "id": "2890656",
+        "speaker": "Alex_M",
+        "audio_id": "1232760",
+        "source": "Tatoeba",
+        "reference": "Это что-то новое?",
+        "license": "CC BY 4.0",
+        "text_author": "Werther",
+        "sentence_url": "https://tatoeba.org/en/sentences/show/2890656",
+        "url": "https://audio.tatoeba.org/sentences/rus/2890656.mp3",
+        "duration_seconds": 1.1755,
+        "sha256_wav": "8614a0ea2a723da1ac0900fbafceab735890352f24f08b31b578a3af317e1715",
+        "candidate": {
+          "action": "send",
+          "hypothesis": "Это что то новое.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "Ты говоришь «Это что то новое». Почему ты выбираешь именно это занятие?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "previous": {
+          "action": "confirm",
+          "hypothesis": "Это что то новое.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        }
+      }
+    ],
+    "previous": {
+      "recordings": 12,
+      "exact_first_pass": 1,
+      "wrong_first_pass": 0,
+      "same_question_first_pass_after_ignoring_openers": 1,
+      "confirm": 4,
+      "exact_confirm": 2,
+      "repeat": 7,
+      "word_error_rate": 0.6613,
+      "microphone_reopened": 12
+    }
+  },
+  "all_30_new_questions": {
+    "previous": {
+      "recordings": 30,
+      "exact_first_pass": 1,
+      "wrong_first_pass": 0,
+      "same_question_first_pass_after_ignoring_openers": 1,
+      "confirm": 11,
+      "exact_confirm": 5,
+      "repeat": 18,
+      "word_error_rate": 0.7134,
+      "microphone_reopened": 30
+    },
+    "candidate": {
+      "recordings": 30,
+      "exact_first_pass": 4,
+      "wrong_first_pass": 1,
+      "same_question_first_pass_after_ignoring_openers": 4,
+      "confirm": 13,
+      "exact_confirm": 2,
+      "repeat": 12,
+      "word_error_rate": 0.6159,
+      "microphone_reopened": 30
+    }
+  },
+  "candidate_correct_submissions": [
+    {
+      "cohort": "fresh",
+      "reference": "Мы можем говорить по-французски?",
+      "sent": "Мы можем говорить по-французски.",
+      "reply": "Ты говоришь «Мы можем говорить по-французски». Почему ты выбираешь именно это занятие?"
+    },
+    {
+      "cohort": "retested",
+      "reference": "Это из Франции?",
+      "sent": "Это из франции.",
+      "reply": "Ты говоришь «Это из франции». Почему ты выбираешь именно это занятие?"
+    },
+    {
+      "cohort": "retested",
+      "reference": "Вы можете читать по-французски?",
+      "sent": "Вы можете читать по французски.",
+      "reply": "Я работаю с русским и английским. Можешь прислать отрывок на одном из этих языков, и мы разберём его вместе."
+    },
+    {
+      "cohort": "reserve",
+      "reference": "Ты будешь на собрании?",
+      "sent": "Ты будешь на собрании.",
+      "reply": "Ты спрашиваешь про «будешь на собрании». Хочешь узнать, как сказать это по-английски, или спрашиваешь о самом действии?"
+    },
+    {
+      "cohort": "reserve",
+      "reference": "Хотите, чтобы я купил это для вас?",
+      "sent": "Хотите чтобы я купил это для вас.",
+      "reply": "Ты говоришь «Хотите чтобы я купил это для вас». Почему ты выбираешь именно это занятие?"
+    },
+    {
+      "cohort": "reserve",
+      "reference": "Это что-то новое?",
+      "sent": "Это что то новое.",
+      "reply": "Ты говоришь «Это что то новое». Почему ты выбираешь именно это занятие?"
+    }
+  ],
+  "movie_other_speech": {
+    "note": "Four additional soundtrack windows have no independent reference transcript. Report only submissions/candidates and whether the opening words were substituted.",
+    "cases": [
+      {
+        "id": "movie-other-0",
+        "start": 5.5,
+        "end": 8.1,
+        "trace": {
+          "chrome": "Chrome/157.0.8103.79",
+          "input": "Web Audio media stream",
+          "timelineSeconds": 8.809200000000187,
+          "listens": [
+            {
+              "text": "",
+              "confidence": 0,
+              "reason": "unknown"
+            }
+          ],
+          "voice": [
+            {
+              "text": "Я не разобрал фразу. Повтори, пожалуйста.",
+              "status": 200
+            }
+          ],
+          "replies": [],
+          "streams": [
+            {
+              "sampleRate": 48000,
+              "label": "MediaStreamAudioDestinationNode"
+            },
+            {
+              "sampleRate": 48000,
+              "label": "MediaStreamAudioDestinationNode"
+            }
+          ],
+          "errors": [],
+          "restarted": true,
+          "startTime": 773,
+          "inputDuration": 2.6,
+          "exceptions": []
+        }
+      },
+      {
+        "id": "movie-other-1",
+        "start": 12.0,
+        "end": 14.6,
+        "trace": {
+          "chrome": "Chrome/157.0.8103.79",
+          "input": "Web Audio media stream",
+          "timelineSeconds": 12.053,
+          "listens": [
+            {
+              "text": "Мам ты будешь продолжать на диване и спрашивать.",
+              "source": "ru-open-context",
+              "confidence": 0.85,
+              "confirm": true,
+              "firstPass": false
+            }
+          ],
+          "voice": [
+            {
+              "text": "Я услышал: Мам ты будешь продолжать на диване и спрашивать. Верно? Скажи да или нет.",
+              "status": 200
+            }
+          ],
+          "replies": [],
+          "streams": [
+            {
+              "sampleRate": 48000,
+              "label": "MediaStreamAudioDestinationNode"
+            },
+            {
+              "sampleRate": 48000,
+              "label": "MediaStreamAudioDestinationNode"
+            }
+          ],
+          "errors": [],
+          "restarted": true,
+          "startTime": 755.7999999998137,
+          "inputDuration": 2.6,
+          "exceptions": []
+        }
+      },
+      {
+        "id": "movie-other-2",
+        "start": 19.1,
+        "end": 21.7,
+        "trace": {
+          "chrome": "Chrome/157.0.8103.79",
+          "input": "Web Audio media stream",
+          "timelineSeconds": 8.61210000000056,
+          "listens": [
+            {
+              "text": "",
+              "confidence": 0,
+              "reason": "unknown"
+            }
+          ],
+          "voice": [
+            {
+              "text": "Я не разобрал фразу. Повтори, пожалуйста.",
+              "status": 200
+            }
+          ],
+          "replies": [],
+          "streams": [
+            {
+              "sampleRate": 48000,
+              "label": "MediaStreamAudioDestinationNode"
+            },
+            {
+              "sampleRate": 48000,
+              "label": "MediaStreamAudioDestinationNode"
+            }
+          ],
+          "errors": [],
+          "restarted": true,
+          "startTime": 754.5,
+          "inputDuration": 2.6,
+          "exceptions": []
+        }
+      },
+      {
+        "id": "movie-other-3",
+        "start": 25.0,
+        "end": 27.6,
+        "trace": {
+          "chrome": "Chrome/157.0.8103.79",
+          "input": "Web Audio media stream",
+          "timelineSeconds": 8.607799999999814,
+          "listens": [
+            {
+              "text": "",
+              "confidence": 0,
+              "reason": "unknown"
+            }
+          ],
+          "voice": [
+            {
+              "text": "Я не разобрал фразу. Повтори, пожалуйста.",
+              "status": 200
+            }
+          ],
+          "replies": [],
+          "streams": [
+            {
+              "sampleRate": 48000,
+              "label": "MediaStreamAudioDestinationNode"
+            },
+            {
+              "sampleRate": 48000,
+              "label": "MediaStreamAudioDestinationNode"
+            }
+          ],
+          "errors": [],
+          "restarted": true,
+          "startTime": 747.7000000001863,
+          "inputDuration": 2.6,
+          "exceptions": []
+        }
+      }
+    ]
+  },
+  "movie_endpoint_development_check": {
+    "protocol": "During endpoint development the existing reference movie was replayed in Chrome. The saved first WAV posted to /api/coach/listen was aligned by normalized waveform cross-correlation against the original soundtrack. This diagnostic was not used as an independent test of phrasing.",
+    "alignments": [
+      {
+        "file": "movie-isolated-browser-dev.wav",
+        "samples": 41599,
+        "seconds": 2.5999375,
+        "offset_samples": 2,
+        "source_start": 0.000125,
+        "source_end": 2.6000625,
+        "matching_windows": 15,
+        "median_correlation": 0.99901,
+        "offset_range": [
+          2,
+          2
+        ]
+      },
+      {
+        "file": "movie-browser-dev.wav",
+        "samples": 42997,
+        "seconds": 2.6873125,
+        "offset_samples": 2,
+        "source_start": 0.000125,
+        "source_end": 2.6874375,
+        "matching_windows": 15,
+        "median_correlation": 0.99433,
+        "offset_range": [
+          2,
+          4
+        ]
+      }
+    ]
+  },
+  "page_startup": {
+    "protocol": "Three concurrent fresh Chrome profiles, 18 page loads in each condition. No microphone use. SHA-256 equal for the HTML, CSS and five JS responses. The only server change in this check was the TCP connection backlog.",
+    "previous_queue": 5,
+    "previous_ready": 7,
+    "updated_queue": 64,
+    "updated_ready": 18,
+    "total_per_condition": 18
+  },
+  "post_audit_dialogue_check": {
+    "purpose": "Known regression cases only. The five prior correctly heard questions which received an unhelpful/incorrect reply and the movie opening were replayed on the default local production port after only the dialogue changes. They are not a fresh holdout for the updated response logic. Earlier acoustic metrics and teacher replies above are unchanged. A separate deliberately spoken confirmation, when needed, is never counted as a first-attempt send.",
+    "cases": [
+      {
+        "id": "4584245",
+        "reference": "Мы можем говорить по-французски?",
+        "voice": {
+          "action": "send",
+          "hypothesis": "Мы можем говорить по-французски.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 5,
+          "teacher_reply": "Я работаю с русским и английским. На каком из них продолжим?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "earlier_reply": "Ты говоришь «Мы можем говорить по-французски». Почему ты выбираешь именно это занятие?"
+      },
+      {
+        "id": "700763",
+        "reference": "Это из Франции?",
+        "voice": {
+          "action": "send",
+          "hypothesis": "Это из франции.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 3,
+          "teacher_reply": "О ком или о чём ты спрашиваешь? Назови человека или предмет, чьё происхождение тебя интересует.",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "earlier_reply": "Ты говоришь «Это из франции». Почему ты выбираешь именно это занятие?"
+      },
+      {
+        "id": "3893855",
+        "reference": "Ты будешь на собрании?",
+        "voice": {
+          "action": "send",
+          "hypothesis": "Ты будешь на собрании.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "На собрании меня не будет. Я могу помочь здесь, в чате. Что подготовим заранее?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-letters"
+        },
+        "earlier_reply": "Ты спрашиваешь про «будешь на собрании». Хочешь узнать, как сказать это по-английски, или спрашиваешь о самом действии?"
+      },
+      {
+        "id": "12808329",
+        "reference": "Хотите, чтобы я купил это для вас?",
+        "voice": {
+          "action": "send",
+          "hypothesis": "Хотите чтобы я купил это для вас.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 7,
+          "teacher_reply": "Спасибо за предложение! Мне как виртуальному собеседнику покупки не нужны. А что это за вещь?",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "earlier_reply": "Ты говоришь «Хотите чтобы я купил это для вас». Почему ты выбираешь именно это занятие?"
+      },
+      {
+        "id": "2890656",
+        "reference": "Это что-то новое?",
+        "voice": {
+          "action": "send",
+          "hypothesis": "Это что то новое.",
+          "exact": true,
+          "same_question_without_openers": true,
+          "word_errors": 0,
+          "reference_words": 4,
+          "teacher_reply": "О чём именно ты спрашиваешь? Назови предмет или опиши ситуацию.",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-open-context"
+        },
+        "earlier_reply": "Ты говоришь «Это что то новое». Почему ты выбираешь именно это занятие?"
+      },
+      {
+        "id": "movie",
+        "reference": "Слушай, а как стать богатым?",
+        "voice": {
+          "action": "send",
+          "hypothesis": "Как стать богатым?",
+          "exact": false,
+          "same_question_without_openers": true,
+          "word_errors": 2,
+          "reference_words": 5,
+          "teacher_reply": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски.",
+          "microphone_reopened": true,
+          "recognizer_source": "ru-stable-question"
+        },
+        "earlier_reply": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски."
+      }
+    ],
+    "continuous_movie": {
+      "note": "The complete original soundtrack was replayed without cuts on the default local production server after the dialogue-only follow-up. This is a known example.",
+      "trace": {
+        "chrome": "Chrome/157.0.8103.79",
+        "input": "Web Audio media stream",
+        "timelineSeconds": 39.2405,
+        "listens": [
+          {
+            "text": "Как стать богатым?",
+            "source": "ru-stable-question",
+            "confidence": 0.96,
+            "confirm": false,
+            "firstPass": true
+          }
+        ],
+        "voice": [
+          {
+            "text": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски.",
+            "status": 200
+          },
+          {
+            "text": "Скажи то же самое чуть короче.",
+            "status": 200
+          }
+        ],
+        "replies": [
+          {
+            "heard": "Как стать богатым?",
+            "reply": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски."
+          }
+        ],
+        "streams": [
+          {
+            "sampleRate": 48000,
+            "label": "MediaStreamAudioDestinationNode"
+          },
+          {
+            "sampleRate": 48000,
+            "label": "MediaStreamAudioDestinationNode"
+          },
+          {
+            "sampleRate": 48000,
+            "label": "MediaStreamAudioDestinationNode"
+          }
+        ],
+        "errors": [],
+        "restarted": true,
+        "startTime": 788.2000000001863,
+        "inputDuration": 36.059125,
+        "exceptions": []
+      },
+      "first_source_alignment": {
+        "file": "full-first.wav",
+        "samples": 45619,
+        "seconds": 2.8511875,
+        "offset_samples": 2,
+        "source_start": 0.000125,
+        "source_end": 2.8513125,
+        "matching_windows": 15,
+        "median_correlation": 0.99994,
+        "offset_range": [
+          2,
+          2
+        ]
+      }
+    },
+    "dialogue_sha256": {
+      "coach_bridge.py": "f7309f58d876ce93dba0a98dd74d7d9b20ffe24092093dd9b2a5ff7678243dfd",
+      "speaking_coach.py": "fd2b64fb98c60c1393481baec1fcabfb638a77de8ea9daf729c2d2224e1ce108",
+      "coach_language.py": "82b868a05ce9e4bafef6c689002c6b88bccf67f11ced001fa7e2cfce2698ff99",
+      "ru_conversation_intent.py": "b6e4d1e68a371576fa82674175b35fad7ac7b6cc470b5ccdd9f88e0792e8182e",
+      "server.py": "a42388c9348586b602578aa86f53f187b3729fc2751594a12500ba9f94d4ccbb"
+    },
+    "unchanged_acoustic_weights_and_recognition_code": true
+  }
+}

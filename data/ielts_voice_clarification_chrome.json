@@ -1,0 +1,325 @@
+{
+  "date": "2026-11-22",
+  "browser": "Chrome/157.0.8103.79",
+  "route": "/#ielts",
+  "method": "Chrome received recorded human speech through a Web Audio microphone stream. The chat handled recording, local recognition, tutor playback and automatic microphone reopening. No physical microphone was used.",
+  "recognition_mode_legend": {
+    "yes": "binary confirmation grammar",
+    "no": "open speech"
+  },
+  "interaction_regression": {
+    "method": "The same previously tested recordings were replayed in order in each version. A recording was spoken on each successive opening of the microphone.",
+    "sessions": [
+      {
+        "language": "en",
+        "recordings": [
+          {
+            "key": "coraal-DCA_se3_ag1_m_03_1-426-438",
+            "source": "CORAAL",
+            "speaker": "DCA_se3_ag1_m_03",
+            "reference": "We made a pen for him using uh, an old door as the uh, bottom, and we used some chicken wire and screened it in.",
+            "license": "CC BY-NC-SA 4.0"
+          },
+          {
+            "key": "coraal-DCA_se1_ag4_m_02_1-1022-1024",
+            "source": "CORAAL",
+            "speaker": "DCA_se1_ag4_m_02",
+            "reference": "Oh it wasn't so bad. But all I'm saying now I just can't get around like I used to. Leg had been busted two times in football.",
+            "license": "CC BY-NC-SA 4.0"
+          }
+        ],
+        "before": {
+          "trace_sha256": "1e2d4d680cad734b1a485b760dd5a6f35b458503973a6f81bf9313012289a8af",
+          "recognition_mode": [
+            "no",
+            "yes"
+          ],
+          "first_pass": [
+            false,
+            false
+          ],
+          "heard": [
+            "He made a plan for the national forest are essential for him.",
+            ""
+          ],
+          "spoken_by_sam_after_input": [
+            "He made a plan for the national forest are essential for him.",
+            "Is that right?",
+            "He made a plan for the national forest are essential for him.",
+            "Is that right?"
+          ],
+          "submitted_text": [],
+          "skipped_question": false,
+          "microphone_openings": 3,
+          "last_screen_state": "Жду подтверждения",
+          "browser_errors": []
+        },
+        "after": {
+          "trace_sha256": "ae62e26a5c48a2c4c3842e90d235af03eb3ea78b9140a7ac296faf44c7e367ad",
+          "recognition_mode": [
+            "no",
+            "no"
+          ],
+          "first_pass": [
+            false,
+            false
+          ],
+          "heard": [
+            "In japan for new novel was a war hero of the four of food and after the war of africa.",
+            "Well well to be well was the like I think do I think really in control and all."
+          ],
+          "spoken_by_sam_after_input": [
+            "I didn't catch that.",
+            "Where are you from?",
+            "Let's skip that question.",
+            "What's your neighborhood like?"
+          ],
+          "submitted_text": [],
+          "skipped_question": true,
+          "microphone_openings": 3,
+          "last_screen_state": "Слушаю",
+          "browser_errors": []
+        }
+      },
+      {
+        "language": "en",
+        "recordings": [
+          {
+            "key": "tt-1113472",
+            "source": "Tatoeba",
+            "speaker": "Them",
+            "reference": "I spent my vacation in Tunisia.",
+            "license": "CC BY 4.0"
+          },
+          {
+            "key": "tt-1130949",
+            "source": "Tatoeba",
+            "speaker": "CK",
+            "reference": "I was born in a small hospital.",
+            "license": "CC BY-NC-ND 3.0"
+          }
+        ],
+        "before": {
+          "trace_sha256": "80f91c3c4422f214647a8284a0aaded1d7977eb7a085d0733c1f1c925b79228b",
+          "recognition_mode": [
+            "no",
+            "yes"
+          ],
+          "first_pass": [
+            false,
+            false
+          ],
+          "heard": [
+            "I spent evaluation in to use.",
+            ""
+          ],
+          "spoken_by_sam_after_input": [
+            "I heard: I spent evaluation in to use.",
+            "Is that right?",
+            "Please answer yes or no.",
+            "I heard: I spent evaluation in to use.",
+            "Is that right?",
+            "Please answer yes or no."
+          ],
+          "submitted_text": [],
+          "skipped_question": false,
+          "microphone_openings": 3,
+          "last_screen_state": "Жду подтверждения",
+          "browser_errors": []
+        },
+        "after": {
+          "trace_sha256": "ea640471f72f65ade487806f58cda37f0dd6233973954681f88f4571793d9f28",
+          "recognition_mode": [
+            "no",
+            "no"
+          ],
+          "first_pass": [
+            false,
+            true
+          ],
+          "heard": [
+            "I spent evaluation in to use.",
+            "I was born in a small hospital."
+          ],
+          "spoken_by_sam_after_input": [
+            "I didn't catch that.",
+            "Where are you from?",
+            "Can you tell me more?"
+          ],
+          "submitted_text": [
+            "I was born in a small hospital."
+          ],
+          "skipped_question": false,
+          "microphone_openings": 3,
+          "last_screen_state": "Слушаю",
+          "browser_errors": []
+        }
+      },
+      {
+        "language": "ru",
+        "recordings": [
+          {
+            "source": "Tatoeba",
+            "id": "13214494",
+            "speaker": "EugeneGS",
+            "reference": "Почему у тебя нет стула?"
+          },
+          {
+            "source": "Tatoeba",
+            "id": "3565889",
+            "speaker": "Alex_M",
+            "reference": "Мы можем выключить телевизор?"
+          }
+        ],
+        "before": {
+          "trace_sha256": "3c6f9e5a6161c70d2561354e4a2b8e1dd10a9a8b0d6f68faa001e8afc46cb8e5",
+          "recognition_mode": [
+            "no",
+            "yes"
+          ],
+          "first_pass": [
+            false,
+            false
+          ],
+          "heard": [
+            "Почему три стула?",
+            ""
+          ],
+          "spoken_by_sam_after_input": [
+            "Я услышал: Почему три стула? Верно? Скажи да или нет.",
+            "Я услышал: Почему три стула? Верно? Скажи да или нет."
+          ],
+          "submitted_text": [],
+          "skipped_question": false,
+          "microphone_openings": 3,
+          "last_screen_state": "Жду подтверждения",
+          "browser_errors": []
+        },
+        "after": {
+          "trace_sha256": "d52403b2d3b9b9064ffb2df913a9ab42745f251ec166a161debfed59e6b66bcc",
+          "recognition_mode": [
+            "no",
+            "no"
+          ],
+          "first_pass": [
+            false,
+            false
+          ],
+          "heard": [
+            "Почему три стула?",
+            "Мы можем выключить телевизор."
+          ],
+          "spoken_by_sam_after_input": [
+            "Я не разобрал ответ. Из какого ты города или страны?",
+            "Пропустим этот вопрос. Какой у тебя район?"
+          ],
+          "submitted_text": [],
+          "skipped_question": true,
+          "microphone_openings": 3,
+          "last_screen_state": "Слушаю",
+          "browser_errors": []
+        }
+      }
+    ]
+  },
+  "familiar_video": {
+    "reference": "Как стать богатым?",
+    "after": {
+      "trace_sha256": "07ab440b2bad7ef1d68cdf24b7742f6637fe6e483f712118b68e1be16e1712d5",
+      "recognition_mode": [
+        "no"
+      ],
+      "first_pass": [
+        true
+      ],
+      "heard": [
+        "Как стать богатым?"
+      ],
+      "spoken_by_sam_after_input": [
+        "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски."
+      ],
+      "submitted_text": [
+        "Как стать богатым?"
+      ],
+      "skipped_question": false,
+      "microphone_openings": 2,
+      "last_screen_state": "Слушаю",
+      "browser_errors": []
+    }
+  },
+  "new_ielts_answers": {
+    "method": "Two separate sessions with different EdUHK learner recordings. Recording IDs, names, hashes and full reference texts had no matches in the searched local English/IELTS manifests and previous reports. An answer counts only when the meaning and details were correctly submitted on the first attempt.",
+    "correct_first_try": 2,
+    "recordings": 2,
+    "sessions": [
+      {
+        "id": "12-S8",
+        "speaker": "12",
+        "source": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=12&id=12&partid=1",
+        "audio": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/5.5-M-S7-P1-S8.mp3",
+        "duration_seconds": 33.22,
+        "wav_sha256": "b098dc4e3fb54c8c89241d7fea339d81a5e32310a765db8f1227ec30a6eb6b4d",
+        "source_question": "Now let’s talk about sports. Sports, do you like sports?",
+        "sam_question": "Which sport do you play or watch?",
+        "reference_summary": "Причина увлечения спортом, профессия отца, совместные занятия и первое место в школе.",
+        "understood_without_clarification": true,
+        "chrome": {
+          "trace_sha256": "ba00472eac7cb7a4f8c0ede3e03ca315d33d9f07c7ec443d56cc6a68f550c967",
+          "recognition_mode": [
+            "no"
+          ],
+          "first_pass": [
+            true
+          ],
+          "heard": [
+            "Yeah I that's all the cost my uh my father is a just sport teacher and uh when I was a kid uh he always round with me and the some for this me and so when I for all and um and I think and uh I got the first place in my in middle school and so I as so I I like to it some for."
+          ],
+          "spoken_by_sam_after_input": [
+            "What draws you to that sport?"
+          ],
+          "submitted_text": [
+            "Yeah I that's all the cost my uh my father is a just sport teacher and uh when I was a kid uh he always round with me and the some for this me and so when I for all and um and I think and uh I got the first place in my in middle school and so I as so I I like to it some for."
+          ],
+          "skipped_question": false,
+          "microphone_openings": 2,
+          "last_screen_state": "Слушаю",
+          "browser_errors": []
+        }
+      },
+      {
+        "id": "51-S10",
+        "speaker": "51",
+        "source": "https://lml-elearning.eduhk.hk/englishspeechcorpus/ViewTaskPart.aspx?categoryid=1&displayid=51&id=51&partid=1",
+        "audio": "https://lml-elearning.eduhk.hk/englishspeechcorpus/audio/record/7.0_S51_M02_P1_S10.mp3",
+        "duration_seconds": 25.9,
+        "wav_sha256": "d4582027f3ccfd48494e3d32ee336012c386d2bf38bd17ccb4147f0ce4cffb0f",
+        "source_question": "Did you do anything special last weekend?",
+        "sam_question": "What do you like doing when you have some free time?",
+        "reference_summary": "Поход, пропущенная лодка и долгое возвращение пешком.",
+        "understood_without_clarification": true,
+        "chrome": {
+          "trace_sha256": "52c72cf6383e22389c0acfc1d2a7a4bac6bfbfb94101eacf926b7f2d8253c92e",
+          "recognition_mode": [
+            "no"
+          ],
+          "first_pass": [
+            true
+          ],
+          "heard": [
+            "I see you uh yes I would might think and where all like really really um time it as you went to um what were to in high it when you we I I love this um just get those like we want to very way and and there of time I was very I."
+          ],
+          "spoken_by_sam_after_input": [
+            "What makes you choose that activity?"
+          ],
+          "submitted_text": [
+            "I see you uh yes I would might think and where all like really really um time it as you went to um what were to in high it when you we I I love this um just get those like we want to very way and and there of time I was very I."
+          ],
+          "skipped_question": false,
+          "microphone_openings": 2,
+          "last_screen_state": "Слушаю",
+          "browser_errors": []
+        }
+      }
+    ]
+  }
+}

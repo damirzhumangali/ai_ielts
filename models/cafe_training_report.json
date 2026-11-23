@@ -1,0 +1,111 @@
+{
+  "purpose": "Offline comparison of two café intent classifiers on written utterances, before dialogue rules.",
+  "training_examples": {
+    "previous": 123,
+    "candidate": 133
+  },
+  "new_test_families": [
+    "advice_to_companion",
+    "reporting_an_opinion"
+  ],
+  "published_model": "previous",
+  "reason": "The candidate improved on new non-order examples but lost one formerly correct place request on the original set.",
+  "sha256": {
+    "previous": "618e294763d6b58d96594ec385544dd7abb20701c7e06671acfb6e14fbdd427d",
+    "candidate": "d976314ca941085868f093e33aa509a45576a2af36017e765312fb4e62f1e496"
+  },
+  "results": {
+    "validation": {
+      "examples": 17,
+      "expected_per_intent": {
+        "milk": 3,
+        "order": 3,
+        "other": 5,
+        "place": 3,
+        "repeat": 3
+      },
+      "previous": {
+        "correct": 13,
+        "correct_per_intent": {
+          "milk": 3,
+          "order": 3,
+          "other": 3,
+          "place": 3,
+          "repeat": 1
+        }
+      },
+      "candidate": {
+        "correct": 13,
+        "correct_per_intent": {
+          "milk": 3,
+          "order": 3,
+          "other": 3,
+          "place": 3,
+          "repeat": 1
+        }
+      }
+    },
+    "original_test": {
+      "examples": 22,
+      "expected_per_intent": {
+        "milk": 3,
+        "order": 6,
+        "other": 7,
+        "place": 3,
+        "repeat": 3
+      },
+      "previous": {
+        "correct": 19,
+        "correct_per_intent": {
+          "milk": 3,
+          "order": 5,
+          "other": 6,
+          "place": 3,
+          "repeat": 2
+        }
+      },
+      "candidate": {
+        "correct": 19,
+        "correct_per_intent": {
+          "milk": 3,
+          "order": 6,
+          "other": 6,
+          "place": 2,
+          "repeat": 2
+        }
+      }
+    },
+    "new_test": {
+      "examples": 10,
+      "expected_per_intent": {
+        "other": 10
+      },
+      "previous": {
+        "correct": 1,
+        "correct_per_intent": {
+          "other": 1
+        }
+      },
+      "candidate": {
+        "correct": 5,
+        "correct_per_intent": {
+          "other": 5
+        }
+      }
+    }
+  },
+  "changed_original_answers": [
+    {
+      "phrase": "I'll have a coffee, thanks.",
+      "expected": "order",
+      "previous": "other",
+      "candidate": "order"
+    },
+    {
+      "phrase": "I'll stay here this time.",
+      "expected": "place",
+      "previous": "place",
+      "candidate": "other"
+    }
+  ]
+}

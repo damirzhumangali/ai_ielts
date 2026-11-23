@@ -1,0 +1,22 @@
+English spelling verification for IELTS Speaking
+
+The tutor compares candidate English transcripts against a character-level connectionist temporal classification (CTC) network. The network sees log-mel measurements and posterior probabilities from the project's own English phone recognizer at 20-ms intervals. Its local NumPy implementation sums the probabilities of the possible timings of an entire spelling, including word boundaries, contractions and doubled letters. Each new tensor started from a fixed random initialization. The warm and continuation stages use only checkpoints trained by this project.
+
+The final selection contains 6,134 actual utterances. The training split comprises 5,685 utterances and the utterance-text-disjoint development split comprises 449. The latter contains 38,815 reference characters, counting spaces. Greedy spelling on that split made 16,036 character edits. This measure describes the acoustic spelling check before combining it with word search. The new selection includes no exact normalized reference among the 42 sealed English browser recordings. No Tatoeba or AMI audio was used to fit this character model. Calibration of the word-level decision is documented separately.
+
+Sources
+
+Carnegie Mellon University, Language Technologies Institute. CMU ARCTIC 0.95 BDL and SLT speakers. Prompt text http://festvox.org/cmu_arctic/cmuarctic.data, SHA-256 60e3d9a4dc33732c9100baadd747312bdc1a200fc891766507397289753a25c7. Exclude numeric utterance indices divisible by eight. Preserve the original terms in CMU-ARCTIC-BDL-COPYING.txt and CMU-ARCTIC-SLT-COPYING.txt.
+
+LibriSpeech © 2014 Vassil Panayotov, read public-domain audiobooks, training partition train-clean-100, CC BY 4.0 https://www.openslr.org/12/. FLEURS, Alexis Conneau and contributors, US English training partition, CC BY 4.0 https://huggingface.co/datasets/google/fleurs. speechocean762, Junbo Zhang, Zhiwen Zhang, Yongqing Wang, Zhiyong Yan, Qiong Song, Yukai Huang, Ke Li, Daniel Povey and Yujun Wang, official train partition, CC BY 4.0 https://www.openslr.org/101/. Terms https://creativecommons.org/licenses/by/4.0/. These sources were decoded to mono audio, converted to acoustic features and used to estimate network parameters. For the exact source releases and archive hashes see english-answer-phones.txt. The downloaded speechocean762 archive SHA-256 was 876c34b828c2ebcc35ba2ff1ba5947d50e6b0162fc4a4af91db0942422b3bdd5.
+
+Reproduction
+
+Follow the source preparation in english-answer-phones.txt to produce the TSV manifest of LibriSpeech, FLEURS and speechocean762. Put the two ARCTIC speakers under corpus/slt and corpus/bdl. Supply the original CMU arctic.data text. data/english_spelling_training.tsv.gz records the source utterance key, transcript hash, split and original warm-stage sampling order. The --release-stage option checks the text hash for every selected item. The training environment uses NumPy, PyTorch and imageio-ffmpeg for decoding. Only NumPy is needed by the application.
+
+python scripts/train_english_spelling.py prepare /tmp/en-characters /path/to/manifest.tsv --arctic-text /path/to/arctic.data
+python scripts/train_english_spelling.py train /tmp/en-characters /tmp/en-warm.npz --release-stage warm --steps 600 --check-every 100 --batch 12 --width 80 --device mps
+python scripts/train_english_spelling.py train /tmp/en-characters /tmp/en-full.npz --release-stage full --resume /tmp/en-warm.npz --steps 2300 --check-every 150 --batch 14 --width 80 --lr .0011 --device mps
+python scripts/train_english_spelling.py train /tmp/en-characters models/english_spelling.npz --release-stage full --resume /tmp/en-full.npz --rate-jitter --steps 2400 --check-every 200 --batch 14 --width 80 --lr .0008 --seed 1931 --device mps
+
+Model SHA-256 f4428932a4f86c9330a7c0965129e6fdf01a392d1d252a7efddbe711eeae7fdb. Floating-point training can vary across backends. Use --device cpu on systems without Apple Metal support.

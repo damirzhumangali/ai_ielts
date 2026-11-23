@@ -1,0 +1,29 @@
+English acoustic word segments for IELTS Speaking
+
+The release used 96,825 training word segments from 8,686 utterances that yielded usable segments. Those training segments include 20,324 from AMI and 8,004 from ASCEND. A further 8,470 development segments were prepared. The classifier has 5,138 outputs including the background class <other>. Each input contains twelve time bins with 141 values per bin and a separate duration feature. Acoustic observations and phoneme and letter scores come from the project's local models.
+
+Building the training shards
+
+Prepare a JSONL or tab-separated index of utterances with the columns key, path, text, group, speaker and split. Use train or dev for split. The path is relative to the index or absolute. Supply a mono PCM16 WAV containing one utterance, or a NumPy array of shape (frames, 70) from english_spelling.observations at one frame per 20 ms. Optional word annotations use a words column with triples of [word, start, end]. In TSV, encode this column as JSON. Times are relative to the start of the supplied audio or features. The optional time_unit is seconds by default or frames for 20 ms indices. Example JSONL row:
+
+    {"key":"example-1","path":"audio/turn.wav","text":"Good morning","group":"ami","speaker":"speaker-1","split":"train","words":[["good",0.10,0.35],["morning",0.35,0.85]]}
+
+Use the source keys, speakers and splits recorded in data/english_word_segments_training.tsv.gz for the release. This selection also verifies normalized transcript hashes. For annotated AMI excerpts, express word times relative to the padded clip, including the leading 120 ms when available. The broad reading material uses the general phoneme CTC for alignment. ASCEND uses the conversational phoneme CTC and falls back to the letter model for transcript words without a dictionary pronunciation. A word span of 2 to 90 frames can enter training. Unalignable utterances are skipped. For unannotated WAVs the script applies the project's microphone preparation before extracting features. Input row order and shard ordering affect training with a fixed pseudorandom seed.
+
+    python scripts/prepare_english_word_segments.py path/to/utterances.jsonl build/word-shards --selection data/english_word_segments_training.tsv.gz
+    python scripts/train_english_word_segments.py build/word-shards --manifest data/english_word_segments_training.tsv.gz --out build/english_word_segments.npz
+
+The preparation needs NumPy and the project's local phoneme and spelling checkpoints. PyTorch is used by the classifier trainer. The shards store x, word, duration, key, group, speaker and split. For a separate training experiment, provide your own selection with the same columns as the release manifest and keep evaluation utterances separate from training.
+
+Source credits
+
+AMI Meeting Corpus, AMI Consortium. Audio and manual word annotations are distributed under CC BY 4.0. The project extracted utterances and word times from individual headset recordings and converted them to local acoustic features. Original corpus and licence: https://groups.inf.ed.ac.uk/ami/corpus/ and https://creativecommons.org/licenses/by/4.0/. Source files and AMI annotation version are documented in english-connected-speech.txt.
+
+ASCEND, A Spontaneous Chinese-English Dataset for Code-switching in Multi-turn Conversation, Holy Lovenia, Samuel Cahyawijaya, Genta Indra Winata and colleagues, CAiRE/HKUST, LREC 2022. English turns from the authors' published training split were converted to features and aligned to their transcripts. The dataset is provided under CC BY-SA 4.0. Source and licence: https://huggingface.co/datasets/CAiRE/ASCEND and https://creativecommons.org/licenses/by-sa/4.0/. The derived ASCEND segment data retain CC BY-SA 4.0 attribution and share-alike terms.
+
+Read speech includes CMU ARCTIC BDL and SLT (Carnegie Mellon University, Language Technologies Institute, see CMU-ARCTIC-BDL-COPYING.txt and CMU-ARCTIC-SLT-COPYING.txt), LibriSpeech (Vassil Panayotov and contributors), FLEURS (Alexis Conneau and contributors) and speechocean762 (Junbo Zhang and contributors). The latter three corpora are distributed under CC BY 4.0. Exact release URLs, attribution, preparation commands and source checksums are in english-spelling.txt and english-answer-phones.txt. CMUdict supplies the pronunciation dictionary under the terms in CMUdict-LICENSE.txt.
+
+Presence calibration uses 8,720 proposed words from 186 development utterances with at least one candidate. There are 17 numerical features per proposal, and 289 proposals have an exact reference-word match. Labels represent only whether the individual word occurred. They do not certify the transcript or the learner's opinion. The microphone path also checks that both phonetic searches support the word and only allows an individual word to prompt a follow-up during an ordinary Part 1 or Part 3 English answer. It leaves the exam sample count unchanged.
+
+Regenerate the released confidence coefficients with:
+python scripts/train_word_spotting_confidence.py --fit data/english_word_spotting_fit.npz --out models/english_word_spotting.npz

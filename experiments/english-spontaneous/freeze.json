@@ -1,0 +1,27 @@
+{
+  "checkpoint": "/tmp/sam-asr-next/tune4600.pt",
+  "checkpoint_info": "step 4600 filename; exact internal checkpoint step provided in summary",
+  "threshold": 0.65,
+  "browser_gate": ">=2 additional complete substantive agreements with documented v4 confirmations, with no increase in wrong automatic full replies",
+  "files": {
+    "/tmp/sam-asr-next/tune4600.pt": "b0e27f5323844ff6feb80b0fdcd92129e8654f620ae73b8eaba1fe780ffc3e61",
+    "/tmp/sam-asr-next/final-policy.npz": "e5a5910e29fde0efe7835e70b3931e3bcb184ae429a008f73e32e4ba8e417b82",
+    "/tmp/sam-asr-next/net.py": "f311558ff3fe244f7c8be4bae31ede0ae23ef6fb5987edf06e87500691248226",
+    "/tmp/sam-asr-next/decoder.py": "c7007be70018dfdce0a50d0016eb0311823f46e6fd036abe3a6767356b6d7baf",
+    "/tmp/sam-asr-next/segments.py": "80e37bf7e1fec72f74170370dd3d6fa0847e6730a461ab1fa80e51ef8ac4fcde",
+    "/tmp/sam-asr-next/joint.py": "9009004596c0ddab318051178de336171ff1847ece855dbc5dd9bcb0ffea4bc1",
+    "/tmp/sam-asr-next/evidence.py": "290c0305b43e9e59e77b531f15511c7db0fef7feb7a280480eb968af8d80bc13",
+    "/tmp/sam-asr-next/eval_final.py": "a9e6b5d4d52bacbd8298095fb24927cbd84e9ab041b916cb03b3e640293272c8",
+    "/tmp/sam-asr-next/policy.py": "fa4fc068bf3c9ef646cc83c56c7e9a10d72bc75afce4c07417a489ce8bde9f03",
+    "/tmp/sam-asr-next/sealed_compare.py": "b55fd9065224a3ad6774d495d823befec74f0c969d188bb21f52f78eebcb8af3",
+    "/tmp/sam-lm-next/grammar.gz": "d8f4fa0f24222697e803e956be6dabdfb3f4a77714a56a3572cded2f62e91bc9",
+    "/tmp/sam-lm-next/ctcsegments.py": "a631304c59571181203414427dbbd86568ea34e7f112693808d7b7b18260a650",
+    "/tmp/sam-lm-next/word_finetune/english_word_segments_ami.npz": "2bff1178aa75cf0fad43ad0c26940d819b959720bd736d908f89b2f3793938ff"
+  },
+  "input_digests": {
+    "/tmp/sam-asr-next/closed.json": "eaf5ca1327aa99c3a6c22058107459a439faca27d22f5a4ff7278ef9faa9493c",
+    "/tmp/sam-asr-next-data/fresh-control.jsonl": "2149847eccbb6923c9a73b48d8cc4ba702d1ec1094147677da00ba02303c4cb6"
+  },
+  "created": "2026-11-22 20:53:10",
+  "allowed_input": "pre-existing 70d observations only; no raw audio acquisition; both recognizers get the same matrix"
+}

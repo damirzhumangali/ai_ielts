@@ -1,0 +1,35 @@
+{
+  "purpose": "Word n-gram selection on development speakers only, preceding the 30 independently selected Chrome recordings.",
+  "model": "intermediate long2 acoustic checkpoint, fixed word-vote weights, paired on the same features",
+  "corpus": "Only the 5024 train records in data/english_edacc_conversations.jsonl.gz",
+  "training_count": 5024,
+  "new_dictionary_words": 334,
+  "development_groups": {
+    "all": {
+      "recordings": 76,
+      "reference_words": 1452,
+      "prior_errors": 1081,
+      "adapted_errors": 1066
+    },
+    "ami": {
+      "recordings": 18,
+      "reference_words": 195,
+      "prior_errors": 108,
+      "adapted_errors": 108
+    },
+    "ascend": {
+      "recordings": 18,
+      "reference_words": 246,
+      "prior_errors": 180,
+      "adapted_errors": 175
+    },
+    "edacc": {
+      "recordings": 40,
+      "reference_words": 1011,
+      "prior_errors": 793,
+      "adapted_errors": 783
+    }
+  },
+  "sha256": "15e89f35e38f1065a5c9fee41baae886bf120bc36d340a316057b85ef8a6f551",
+  "runtime_selection": "With the final acoustic checkpoint, the initial grammar was selected on 108 independent development recordings (1431 word errors vs 1445 with the EdAcc language-model adaptation). Active path: experiments/english-spontaneous/grammar.gz. The EdAcc acoustic training remains in the release."
+}

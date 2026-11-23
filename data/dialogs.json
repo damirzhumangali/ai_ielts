@@ -1,0 +1,438 @@
+{
+  "about": "Handwritten A1 introductions. Each label names an intent, not a model response. Train fits weights, validation sets the rejection threshold, test is reserved for reporting. Synthetic examples, not learner recordings.",
+  "train": {
+    "name": [
+      "My name is Ella.",
+      "I'm called Max.",
+      "I'm Ali.",
+      "I am Ben.",
+      "They call me Eva.",
+      "You can call me May.",
+      "Hello, my name is Janet.",
+      "It's Alice.",
+      "My first name is Ava.",
+      "Hi there, I am Noah.",
+      "People call me Jo.",
+      "Call me Val.",
+      "I go by Lee.",
+      "My name's Robin.",
+      "I'm named Ash.",
+      "My friends call me Kim.",
+      "Hey, I'm Tom.",
+      "Well, my name is Aida.",
+      "Hi, it's Mia here.",
+      "The name is Mike.",
+      "i am molly",
+      "my name is yusuf",
+      "my name is lara",
+      "My name is June.",
+      "Hi, I'm Ruth.",
+      "Please call me Don.",
+      "Everyone calls me Walt.",
+      "Sometimes people call me Beth.",
+      "I'm Joy.",
+      "It's Tess.",
+      "I usually go by Manny.",
+      "Among friends I go by Lu.",
+      "At work everyone calls me Nia.",
+      "I go by Vivi with my family.",
+      "My nickname is Kit.",
+      "Back home they call me Ade."
+    ],
+    "city": [
+      "I am from Kenya.",
+      "I'm from Spain.",
+      "I come from Brazil.",
+      "I'm originally from Japan.",
+      "I live in Rome.",
+      "I was born in Italy.",
+      "I'm from a city in France.",
+      "I grew up in Florida.",
+      "My hometown is Leeds.",
+      "I come from a town in England.",
+      "I was born and raised in Peru.",
+      "From Helsinki.",
+      "My home is in Oslo.",
+      "Originally I'm from Sweden.",
+      "Well, I live in Seoul.",
+      "My family and I are from Cuba.",
+      "I grew up near Oxford.",
+      "My country is India.",
+      "I am from there too.",
+      "I live near the sea.",
+      "My hometown is on the coast.",
+      "I was raised in Palermo.",
+      "I moved here from Malta.",
+      "I used to live in Porto.",
+      "I was born overseas and grew up in Albany.",
+      "Right now I live in Braga."
+    ],
+    "short": [
+      "Jo.",
+      "Mila",
+      "Almaty.",
+      "New York.",
+      "Ana",
+      "San Francisco",
+      "Tom",
+      "France",
+      "Ava.",
+      "Berlin",
+      "Sam.",
+      "Kazakhstan",
+      "Los Angeles",
+      "Mary Ann",
+      "Aigerim",
+      "London",
+      "Portugal."
+    ],
+    "ask_name": [
+      "What's your name?",
+      "What is your name?",
+      "Can I ask your name?",
+      "How shall I call you?",
+      "What should I call you?",
+      "Tell me your name.",
+      "What's your first name?",
+      "Who are you?",
+      "May I know your name?",
+      "How do I address you?",
+      "What name do you go by?",
+      "Could you tell me your name?",
+      "Do you have a nickname?",
+      "How would you like me to address you?"
+    ],
+    "ask_city": [
+      "Where are you from?",
+      "And where do you come from?",
+      "Where did you grow up?",
+      "Which country are you from?",
+      "What's your hometown?",
+      "Where is your home?",
+      "Where were you born?",
+      "Tell me where you're from.",
+      "What city are you from?",
+      "Where do you live?",
+      "Where are you originally from?",
+      "What country do you come from?",
+      "Did you grow up around here?",
+      "Can you tell me the name of your home town?"
+    ],
+    "ask_back": [
+      "How about you, my friend?",
+      "What about you?",
+      "How about you?",
+      "You?",
+      "And what about yourself?",
+      "What about yourself?",
+      "Your turn!",
+      "Now you.",
+      "How about yourself?"
+    ],
+    "repeat": [
+      "Please repeat.",
+      "Sorry, can you repeat that?",
+      "Again please.",
+      "Can you say that again?",
+      "I didn't hear you.",
+      "I don't understand.",
+      "Could you speak more slowly?",
+      "Pardon?",
+      "Say it again.",
+      "Can you slow down?",
+      "I missed your question.",
+      "One more time please.",
+      "Repeat the question.",
+      "What did you say?",
+      "Could you repeat the last part?",
+      "Speak slowly please.",
+      "Sorry, I didn't catch that."
+    ],
+    "fix_name": [
+      "My name Julia.",
+      "My name Vera.",
+      "my name Liam",
+      "Hello, my name Isla.",
+      "Hi, my name Bruno.",
+      "my name Naya",
+      "My name Juan.",
+      "Well, my name Oliver."
+    ],
+    "fix_city": [
+      "I from Tokyo.",
+      "I from Armenia.",
+      "I from a town in Sweden.",
+      "Hello, I from Bangladesh.",
+      "I from the United States.",
+      "I from Europe.",
+      "Well, I from Paris.",
+      "I from Peru."
+    ],
+    "other": [
+      "I like pizza.",
+      "My name is hard to pronounce.",
+      "My name is not on the list.",
+      "I am tired.",
+      "I'm hungry.",
+      "I am fine.",
+      "I'm a student.",
+      "I'm happy today.",
+      "It is sunny.",
+      "My cat is sleeping.",
+      "My friend is from Rome.",
+      "Where is the bus?",
+      "Can I have some water?",
+      "Is it raining?",
+      "I like swimming.",
+      "I work in a bank.",
+      "Nice to meet you!",
+      "Thanks.",
+      "Yes.",
+      "No.",
+      "Hello.",
+      "Bye.",
+      "Maybe.",
+      "Pizza.",
+      "Coffee",
+      "What's the weather?",
+      "I am eating dinner.",
+      "I am from",
+      "my name is",
+      "I don't know.",
+      "the weather",
+      "a book",
+      "I have a dog.",
+      "I want to talk about games.",
+      "London is nice.",
+      "I am very happy.",
+      "You live in London.",
+      "My name is a secret.",
+      "I'm good.",
+      "My name is unknown.",
+      "I am learning English.",
+      "From.",
+      "I come from.",
+      "I'm very excited.",
+      "I'm glad to meet you.",
+      "I am studying.",
+      "I am cold.",
+      "My mother comes from Portugal.",
+      "My friend lives in Lisbon.",
+      "I am.",
+      "my first name",
+      "I from",
+      "My name sounds sad.",
+      "Can I choose another topic?",
+      "My family is from Cuba.",
+      "Our neighbour grew up on an island.",
+      "They were born in the mountains.",
+      "He comes from a small village.",
+      "My aunt was raised in Georgia.",
+      "Her hometown is on the coast.",
+      "We talked about where he lives.",
+      "Is my cousin from Iceland?",
+      "What is her first name?",
+      "Where did they grow up?",
+      "How old are the twins?",
+      "What is your favourite colour?",
+      "Are you ready?",
+      "You don't need to tell me your name.",
+      "I wasn't born in Dubai.",
+      "I don't come from this island.",
+      "I'm not called Leon.",
+      "My name isn't Faye.",
+      "I don't want to say.",
+      "I am not sure.",
+      "I'm so pleased.",
+      "I am busy.",
+      "I live in.",
+      "I grew up.",
+      "My hometown is.",
+      "Fine."
+    ]
+  },
+  "validation": {
+    "name": [
+      "My name's Derek.",
+      "Friends call me Nell.",
+      "I go by Sue."
+    ],
+    "city": [
+      "I'm originally from Bangkok.",
+      "My hometown is Kyoto.",
+      "I come from a village."
+    ],
+    "short": [
+      "Geneva",
+      "Port Arthur.",
+      "Evan"
+    ],
+    "ask_name": [
+      "And what's your first name?",
+      "What do I call you?"
+    ],
+    "ask_city": [
+      "Which city did you grow up in?",
+      "Tell me your hometown."
+    ],
+    "ask_back": [
+      "And you",
+      "How about you then?"
+    ],
+    "repeat": [
+      "Repeat it more slowly, please.",
+      "I could not hear the question."
+    ],
+    "fix_name": [
+      "My name Sonya.",
+      "Hi, my name Eric."
+    ],
+    "fix_city": [
+      "I from Montreal.",
+      "I from a village near Dublin."
+    ],
+    "other": [
+      "What's for dinner?",
+      "Can you swim?",
+      "I read newspapers.",
+      "I'd like an apple.",
+      "I'm thirsty.",
+      "Today is Monday.",
+      "blah blah"
+    ]
+  },
+  "dev": {
+    "name": [
+      "My full name is Nina.",
+      "Everybody calls me Jess.",
+      "Please call me Irina.",
+      "Hello! I'm Chen.",
+      "It's Theo.",
+      "I am Alex.",
+      "My name is Damir."
+    ],
+    "city": [
+      "I come from Kazakhstan.",
+      "I grew up in a small town.",
+      "Originally, I'm from Lima.",
+      "I live in Astana now.",
+      "I'm from the UK.",
+      "My hometown is Tbilisi."
+    ],
+    "short": [
+      "Aruzhan.",
+      "New Delhi",
+      "Karaganda.",
+      "Nur Ali."
+    ],
+    "ask_name": [
+      "Would you tell me your first name?",
+      "What's your name, then?",
+      "What should I call you, please?"
+    ],
+    "ask_city": [
+      "In which country were you born?",
+      "Which town are you from?",
+      "And where do you live?"
+    ],
+    "ask_back": [
+      "What about you then?",
+      "And how about you?"
+    ],
+    "repeat": [
+      "Sorry, please say it again.",
+      "I didn't catch your question.",
+      "Can you repeat it slowly?",
+      "Could you say that one more time?"
+    ],
+    "fix_name": [
+      "My name Lila.",
+      "Hello, my name Daniel."
+    ],
+    "fix_city": [
+      "I from Scotland.",
+      "I from a city in Malaysia."
+    ],
+    "other": [
+      "Do you play football?",
+      "I love cooking.",
+      "I'm ready for class.",
+      "I am happy.",
+      "My sister is from Germany.",
+      "I am an engineer.",
+      "What time is lunch?",
+      "Blue cheese tastes nice.",
+      "I'm from",
+      "my name",
+      "weather",
+      "Yes please."
+    ]
+  },
+  "test": {
+    "name": [
+      "Hello there, my name is Pavel.",
+      "Well, call me Rita.",
+      "My first name is Rosa.",
+      "I go by Pete at school.",
+      "Hi, it's Zoya.",
+      "I'm Julian.",
+      "my name is arman"
+    ],
+    "city": [
+      "I live near Glasgow.",
+      "Originally I'm from Tunisia.",
+      "I was born in a little town in China.",
+      "I'm from northern Italy.",
+      "I grew up near the coast.",
+      "I come from a village in Poland."
+    ],
+    "short": [
+      "Quebec.",
+      "Rio Grande",
+      "Dinara",
+      "Kostanay"
+    ],
+    "ask_name": [
+      "What's your first name, please?",
+      "What name should I call you by?",
+      "Would you mind telling me your name?"
+    ],
+    "ask_city": [
+      "Where were you born, Sam?",
+      "Where did you grow up as a kid?",
+      "What country did you come from?"
+    ],
+    "ask_back": [
+      "What about you, Sam?",
+      "And yourself"
+    ],
+    "repeat": [
+      "Please speak a bit more slowly.",
+      "Sorry, can I hear the question again?",
+      "Can you say it once more?",
+      "One more time, please, Sam."
+    ],
+    "fix_name": [
+      "Hi, my name Boris.",
+      "My name Valentina."
+    ],
+    "fix_city": [
+      "I from Lisbon.",
+      "Hello, I from Central Asia."
+    ],
+    "other": [
+      "What day is it?",
+      "There are birds outside.",
+      "I'm a driver.",
+      "My father was born in Chile.",
+      "I really like noodles.",
+      "We need a break.",
+      "I play the violin.",
+      "What is two plus two?",
+      "My name is a long story.",
+      "I went shopping.",
+      "I have a cat.",
+      "I am hungry now."
+    ]
+  }
+}

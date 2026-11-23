@@ -1,0 +1,18 @@
+VoxPopuli English speech and transcriptions
+Changhan Wang, Morgane Rivière, Ann Lee, Anne Wu, Chaitanya Talnikar, Daniel Haziza,
+Mary Williamson, Juan Pino, and Emmanuel Dupoux (2021). VoxPopuli: A Large-Scale
+Multilingual Speech Corpus for Representation Learning, Semi-Supervised Learning
+and Interpretation. Proceedings of ACL-IJCNLP.
+https://aclanthology.org/2021.acl-long.80/
+
+Recordings come from the European Parliament. The publisher identifies the
+VoxPopuli data license as CC0 and refers users to the European Parliament's
+legal notice for the source recordings.
+https://github.com/facebookresearch/voxpopuli#license
+https://www.europarl.europa.eu/legal-notice/en/
+
+Sam uses English clips from the publisher's training split with a speaker ID and
+is_gold_transcript=true. Normalized transcripts accompany locally extracted
+20-millisecond acoustic measurements. The English test and validation files are
+excluded, and a deterministic group of training speakers is reserved for checks.
+https://huggingface.co/datasets/facebook/voxpopuli/tree/42f01879c780b4a2e90ec0b4f616c2ece526e4f1/en

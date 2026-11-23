@@ -1,0 +1,5086 @@
+{
+  "chrome": "Chrome/157.0.8103.79",
+  "date": "2026-11-22",
+  "protocol": "Primary cohort: the 30 previously unused Tatoeba English recordings specified in sealed-refs.json. Separate spontaneous cohort: 12 unaltered excerpts of spontaneous participant speech from different AMI headset microphones, selected using human transcripts and word boundaries. These were never elicited by the IELTS tutor. All cohorts and prompts were locked before inspecting any recognition results. Usual lesson Part 1 topic switches and Part 3 controls are entered through the visible form before one actual Chrome microphone turn per sample. Some recorded responses are related to the lesson topic without directly answering the displayed question.\nPrimary outcome: strict exact words actually sent automatically on the sole first recording, out of every recording, ignoring case/punctuation, preserving word order and English contractions. Wrong automatic sends, readbacks, repeats, correction/review, and empty sends are counted separately. Exact text needing confirmation is not a first-pass success. WER uses first raw ASR hypothesis including empty ones, summed token edit costs divided by reference word count. Equivalent exactness metric expands standard English contractions without treating missing or invented semantic facts as equivalent. No result-driven removal or replacement; browser sessions may be rerun only when zero audio was captured. Missing/incomplete captures remain explicit. Temporal variant runs (e.g., zero-byte failure prior to capture) are checked. Compare identical original recording bytes in separate fresh Chrome profiles in the two versions. The waveform captured by Chrome can vary in edge silence, so exact captured PCM replay to both versions is a useful secondary check.\nSecondary semantic audit of non-identically worded automatic sends, blinded to baseline versus release: a transcript preserves meaning only if it preserves the activity, entities, named place, polarity, person, modality, and substantive reason/qualifier/time/quantity. Harmless punctuation, discourse fillers, case, or full/contraction variants are acceptable. Unclear cases are conservatively scored wrong. This is a model-assisted judgement, not a human listening panel. All first responses and raw transcripts remain visible for inspection.\n",
+  "source_links": {
+    "Tatoeba": "https://en.wiki.tatoeba.org/articles/show/faq",
+    "AMI, University of Edinburgh and AMI Consortium": "https://groups.inf.ed.ac.uk/ami/download/"
+  },
+  "selection_sha256": "6e9e068c7ede448b8aa32506ca2e8b77b03a0c83592b7f36b10a11d892bd1eb2",
+  "runtime_hashes": {
+    "baseline_tree_manifest_sha256": "ee7b871770deecf8cceea0c6c6e7b61f51f1dfb9ea378ff78239e761ffabbe9f",
+    "baseline_models": {
+      "talk_multispeaker.npz": "8df487496e41079ee437dabeb7082dc3911873fb6b56d52444e57ecbd38528e2",
+      "starter_asr.npz": "627a3ecf432d453dd131fdc3350605c1bd32a68ce2731d5131ea38696f46970b",
+      "talk_words.json.gz": "1eb27071f4504b340b450bbd14ccc0552662e4f5c4a50d5f45d90bfe5333e0a1",
+      "talk_acoustic.npz": "f83d97820802a7b40a1f6552c89b2ca2779eb34919e248b0f19d9af1b3504162",
+      "coach_language_id.npz": "8a09f4f3cd3eca69b7ec436f3b36d318c5fb2bde8098b01575485fbb35e36a25",
+      "starter_asr_report.json": "05b8617bb74e71b9c898bdfdff05daea57cc1c4f83b146b76258717ffdcc971b",
+      "talk_confirmation.npz": "88c1f9774222d0d6d2cf13acfd0c5b41d359dccf03a2a728e394b16b68cf17ae"
+    },
+    "shipped_models": {
+      "talk_multispeaker.npz": "8df487496e41079ee437dabeb7082dc3911873fb6b56d52444e57ecbd38528e2",
+      "starter_asr.npz": "627a3ecf432d453dd131fdc3350605c1bd32a68ce2731d5131ea38696f46970b",
+      "english_statement_policy.npz": "6a54f02d844a8307f946d9d1c4b9e11090f1ab803a63fc6858a17adbae039fd9",
+      "english_answer_phones.npz": "d9452b018df3833bbc882add9a121251edbe1950fdeb13de0afcf28d319f5ca0",
+      "talk_words.json.gz": "1eb27071f4504b340b450bbd14ccc0552662e4f5c4a50d5f45d90bfe5333e0a1",
+      "talk_acoustic.npz": "f83d97820802a7b40a1f6552c89b2ca2779eb34919e248b0f19d9af1b3504162",
+      "english_spelling.npz": "f4428932a4f86c9330a7c0965129e6fdf01a392d1d252a7efddbe711eeae7fdb",
+      "coach_language_id.npz": "8a09f4f3cd3eca69b7ec436f3b36d318c5fb2bde8098b01575485fbb35e36a25",
+      "english_statement_words.json.gz": "a11eb810a866f2d32998c9404e04c632a95a6ca6791495fd6ba3f38e6bd39f6d",
+      "starter_asr_report.json": "05b8617bb74e71b9c898bdfdff05daea57cc1c4f83b146b76258717ffdcc971b",
+      "talk_confirmation.npz": "88c1f9774222d0d6d2cf13acfd0c5b41d359dccf03a2a728e394b16b68cf17ae"
+    }
+  },
+  "selection_note": "Tatoeba: read sentences, four to sixteen words, capped at four per reader, balanced across six opening topic prompts using a deterministic random ranking by audio ID after lexical eligibility. All single-reader in the export. AMI: 12 statement spans curated from manual transcript and timing for broad subject relevance and distinct speaker IDs before listening or decoding. These meeting turns include hesitation and repetition; this is not an IELTS candidate sample.",
+  "freshness": {
+    "duplicate_pcm_within_test": 0,
+    "compared_directories": {
+      "corpus": {
+        "unique_pcm": 2264,
+        "unique_mp3": 0,
+        "pcm_intersections": 0,
+        "mp3_intersections": 0
+      },
+      "native_lines": {
+        "unique_pcm": 0,
+        "unique_mp3": 13,
+        "pcm_intersections": 0,
+        "mp3_intersections": 0
+      },
+      "recordings": {
+        "unique_pcm": 2,
+        "unique_mp3": 0,
+        "pcm_intersections": 0,
+        "mp3_intersections": 0
+      },
+      "learner-audio": {
+        "unique_pcm": 3,
+        "unique_mp3": 3,
+        "pcm_intersections": 0,
+        "mp3_intersections": 0
+      },
+      "extra-audio": {
+        "unique_pcm": 12,
+        "unique_mp3": 12,
+        "pcm_intersections": 0,
+        "mp3_intersections": 0
+      },
+      "sam-ielts-validation": {
+        "unique_pcm": 5,
+        "unique_mp3": 5,
+        "pcm_intersections": 0,
+        "mp3_intersections": 0
+      },
+      "ielts-hometown-independent": {
+        "unique_pcm": 67,
+        "unique_mp3": 40,
+        "pcm_intersections": 0,
+        "mp3_intersections": 0
+      }
+    },
+    "unique_prior_pcm": 2352,
+    "unique_prior_mp3": 72,
+    "baseline_text_matches": {
+      "tt-1055374": [
+        "baseline selected CK pool"
+      ],
+      "tt-24036": [
+        "baseline selected CK pool"
+      ],
+      "tt-155317": [
+        "baseline selected CK pool"
+      ],
+      "tt-605142": [
+        "baseline selected CK pool"
+      ]
+    },
+    "text_match_count": 4,
+    "sealed_reference_digest": "6e9e068c7ede448b8aa32506ca2e8b77b03a0c83592b7f36b10a11d892bd1eb2",
+    "source_sha": {
+      "ami-annotations.zip": "b56e5babb2496b8795deeeda7e71178d7fbc9963f94276cf2a3f4b56ebbc9f9d",
+      "eng-cc0.bz2": "c2e2edd063a31cbbc8e416a4858225e934bbb0afff485031821e59f230ccf1ca",
+      "en-audio.bz2": "9f821f7e400e7fc546417e1fd2879114bdf82215f52b4725d61b9bb4d3fc36a1",
+      "en-text.bz2": "3a0e7a2fdd7cbad76f226de4c28371a15a2fc4d115001617288b16a35c6293db"
+    },
+    "new_training_audit": {
+      "sam-en-spelling/spell-full.training.tsv": {
+        "rows": 6134,
+        "unique_texts": 5113,
+        "exact_reference_keys": [],
+        "near_reference_keys": [],
+        "audio_id_intersections": 0,
+        "sha256": "b6848922c5884b4e9d9119aa35a3a192dabb8a04c864074854b2712440ac6e3e"
+      },
+      "sam-en-spelling/spell-rate.training.tsv": {
+        "rows": 6134,
+        "unique_texts": 5113,
+        "exact_reference_keys": [],
+        "near_reference_keys": [],
+        "audio_id_intersections": 0,
+        "sha256": "b6848922c5884b4e9d9119aa35a3a192dabb8a04c864074854b2712440ac6e3e"
+      },
+      "sam-en-spelling/spell-warm.training.tsv": {
+        "rows": 1325,
+        "unique_texts": 1291,
+        "exact_reference_keys": [],
+        "near_reference_keys": [],
+        "audio_id_intersections": 0,
+        "sha256": "3d327865ec90655ded8fba3a2d2f948ae929a0a728eb85e7c8a0d6c44db2800c"
+      },
+      "sam-en-phone-v2/manifest.tsv": {
+        "rows": 2261,
+        "unique_texts": 2222,
+        "exact_reference_keys": [],
+        "near_reference_keys": [],
+        "audio_id_intersections": 0,
+        "sha256": "839d799e79f85e1e56ec065698380385eb3ce4b05c36b6441117922aad7fa1d8"
+      },
+      "sam-en-phone-v2/fleurs-train.tsv": {
+        "rows": 2517,
+        "unique_texts": 0,
+        "exact_reference_keys": [],
+        "near_reference_keys": [],
+        "audio_id_intersections": 0,
+        "sha256": "3ccfc83672cc03a835143e325abb38b4163e3a21725bc1a7d1165bc309b95852"
+      },
+      "sam-statement-v2/manifest.json": {
+        "rows": 529,
+        "unique_texts": 529,
+        "exact_reference_keys": [],
+        "near_reference_keys": [],
+        "audio_id_intersections": 0,
+        "sha256": "69b174a508299b840ffb1d9a3909682b38e3c0408f1f3319b9dbe07fa9334ca9"
+      }
+    },
+    "near_match_definition": "At least five reference words and edit distance ≤1, or at least ten and distance ≤2. Excludes exact matches, which are tabulated separately. Applies to training manifests with full stored sentences.",
+    "new_statement_language_filter": "The new statement word LM excluded any normalized Tatoeba sentence with published English audio as well as all 42 reserved normalized transcripts. Its developer reported zero intersections after filtering. The four legacy whole-sentence text matches are retained and scored separately.",
+    "frozen_policy_sha256": "6a54f02d844a8307f946d9d1c4b9e11090f1ab803a63fc6858a17adbae039fd9"
+  },
+  "summary": {
+    "all": {
+      "before": {
+        "recordings": 42,
+        "speakers": 24,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 41,
+        "exact_awaiting_confirmation": 0,
+        "repeats_or_review": 1,
+        "wer": 0.7747,
+        "word_edits": 282,
+        "reference_words": 364,
+        "captures": 42,
+        "mic_reopened": 42,
+        "errors": 0
+      },
+      "after": {
+        "recordings": 42,
+        "speakers": 24,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 42,
+        "exact_awaiting_confirmation": 4,
+        "repeats_or_review": 0,
+        "wer": 0.6731,
+        "word_edits": 245,
+        "reference_words": 364,
+        "captures": 42,
+        "mic_reopened": 42,
+        "errors": 0
+      },
+      "gains": 0,
+      "losses": 0,
+      "exact_paired_mcnemar_two_sided": 1,
+      "exact_rate_difference_speaker_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "wer_difference_speaker_bootstrap_95": [
+        -0.1501,
+        -0.0584
+      ]
+    },
+    "read_Tatoeba": {
+      "before": {
+        "recordings": 30,
+        "speakers": 12,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 29,
+        "exact_awaiting_confirmation": 0,
+        "repeats_or_review": 1,
+        "wer": 0.7207,
+        "word_edits": 160,
+        "reference_words": 222,
+        "captures": 30,
+        "mic_reopened": 30,
+        "errors": 0
+      },
+      "after": {
+        "recordings": 30,
+        "speakers": 12,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 30,
+        "exact_awaiting_confirmation": 4,
+        "repeats_or_review": 0,
+        "wer": 0.5811,
+        "word_edits": 129,
+        "reference_words": 222,
+        "captures": 30,
+        "mic_reopened": 30,
+        "errors": 0
+      },
+      "gains": 0,
+      "losses": 0,
+      "exact_paired_mcnemar_two_sided": 1,
+      "exact_rate_difference_speaker_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "wer_difference_speaker_bootstrap_95": [
+        -0.2163,
+        -0.0842
+      ]
+    },
+    "spontaneous_AMI": {
+      "before": {
+        "recordings": 12,
+        "speakers": 12,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 12,
+        "exact_awaiting_confirmation": 0,
+        "repeats_or_review": 0,
+        "wer": 0.8592,
+        "word_edits": 122,
+        "reference_words": 142,
+        "captures": 12,
+        "mic_reopened": 12,
+        "errors": 0
+      },
+      "after": {
+        "recordings": 12,
+        "speakers": 12,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 12,
+        "exact_awaiting_confirmation": 0,
+        "repeats_or_review": 0,
+        "wer": 0.8169,
+        "word_edits": 116,
+        "reference_words": 142,
+        "captures": 12,
+        "mic_reopened": 12,
+        "errors": 0
+      },
+      "gains": 0,
+      "losses": 0,
+      "exact_paired_mcnemar_two_sided": 1,
+      "exact_rate_difference_speaker_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "wer_difference_speaker_bootstrap_95": [
+        -0.098,
+        0.0149
+      ]
+    },
+    "read_non_home_topics": {
+      "before": {
+        "recordings": 26,
+        "speakers": 12,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 25,
+        "exact_awaiting_confirmation": 0,
+        "repeats_or_review": 1,
+        "wer": 0.7292,
+        "word_edits": 140,
+        "reference_words": 192,
+        "captures": 26,
+        "mic_reopened": 26,
+        "errors": 0
+      },
+      "after": {
+        "recordings": 26,
+        "speakers": 12,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 26,
+        "exact_awaiting_confirmation": 4,
+        "repeats_or_review": 0,
+        "wer": 0.5729,
+        "word_edits": 110,
+        "reference_words": 192,
+        "captures": 26,
+        "mic_reopened": 26,
+        "errors": 0
+      },
+      "gains": 0,
+      "losses": 0,
+      "exact_paired_mcnemar_two_sided": 1,
+      "exact_rate_difference_speaker_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "wer_difference_speaker_bootstrap_95": [
+        -0.2595,
+        -0.0899
+      ]
+    },
+    "part3_spontaneous": {
+      "before": {
+        "recordings": 7,
+        "speakers": 7,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 7,
+        "exact_awaiting_confirmation": 0,
+        "repeats_or_review": 0,
+        "wer": 0.7927,
+        "word_edits": 65,
+        "reference_words": 82,
+        "captures": 7,
+        "mic_reopened": 7,
+        "errors": 0
+      },
+      "after": {
+        "recordings": 7,
+        "speakers": 7,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 7,
+        "exact_awaiting_confirmation": 0,
+        "repeats_or_review": 0,
+        "wer": 0.7195,
+        "word_edits": 59,
+        "reference_words": 82,
+        "captures": 7,
+        "mic_reopened": 7,
+        "errors": 0
+      },
+      "gains": 0,
+      "losses": 0,
+      "exact_paired_mcnemar_two_sided": 1,
+      "exact_rate_difference_speaker_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "wer_difference_speaker_bootstrap_95": [
+        -0.1354,
+        0.0156
+      ]
+    },
+    "outside_legacy_text_sources": {
+      "before": {
+        "recordings": 38,
+        "speakers": 23,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 37,
+        "exact_awaiting_confirmation": 0,
+        "repeats_or_review": 1,
+        "wer": 0.7874,
+        "word_edits": 263,
+        "reference_words": 334,
+        "captures": 38,
+        "mic_reopened": 38,
+        "errors": 0
+      },
+      "after": {
+        "recordings": 38,
+        "speakers": 23,
+        "exact_auto": 0,
+        "meaningful_auto": 0,
+        "wrong_words_sent": 0,
+        "wrong_meaning_sent": 0,
+        "confirmations": 38,
+        "exact_awaiting_confirmation": 3,
+        "repeats_or_review": 0,
+        "wer": 0.6826,
+        "word_edits": 228,
+        "reference_words": 334,
+        "captures": 38,
+        "mic_reopened": 38,
+        "errors": 0
+      },
+      "gains": 0,
+      "losses": 0,
+      "exact_paired_mcnemar_two_sided": 1,
+      "exact_rate_difference_speaker_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "wer_difference_speaker_bootstrap_95": [
+        -0.1534,
+        -0.0585
+      ]
+    }
+  },
+  "recordings": [
+    {
+      "source": "Tatoeba",
+      "key": "tt-574612",
+      "sentence_id": "7734191",
+      "audio_id": "574612",
+      "speaker": "CK",
+      "license": "CC BY-NC-ND 3.0",
+      "reference": "The house I grew up in was demolished last week.",
+      "topic": "home",
+      "text_author": "CK",
+      "credit": "http://www.manythings.org/tatoeba",
+      "audio_url": "https://tatoeba.org/en/audio/download/574612",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/7734191",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/7734191.mp3",
+      "source_sha256": "d61816aa1aff9c57fb78f60348bebbaa35bd40a9ec7b383e1a031a5a4c062714",
+      "wav_sha256": "db861e549f48396ad4e62fc4f0e94c304b756724616b4021cc29fca82de1ae3f",
+      "pcm_sha256": "fb4017f1163a98da2e74a0cb9e33db62ea56739ce877f40a8caf4ae1e96d26f9",
+      "seconds": 3.384,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "The house I drop it was too small just last week.",
+        "confidence": 0.863,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 10,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "cb25190ee29d70de12f8a6ec241d4ff6c85ff77a2232545a01ae212585fbbbdf",
+        "prompt": "Where are you from?",
+        "setup": [],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "The house I grow up it was them all just last week.",
+        "confidence": 0.032,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 5,
+        "reference_words": 10,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "cb25190ee29d70de12f8a6ec241d4ff6c85ff77a2232545a01ae212585fbbbdf",
+        "prompt": "Where are you from?",
+        "setup": [],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -155,
+          "coverage_energy": 1.0,
+          "similarity": 0.9884,
+          "input_seconds": 3.384,
+          "posted_seconds": 3.3744
+        },
+        "after": {
+          "lag_samples": -155,
+          "coverage_energy": 1.0,
+          "similarity": 0.9884,
+          "input_seconds": 3.384,
+          "posted_seconds": 3.3744
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "The house I drop it was too small just last week.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "The house I grow up it was them all just last week.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1063455",
+      "sentence_id": "272678",
+      "audio_id": "1063455",
+      "speaker": "Auride",
+      "license": "CC BY-SA 4.0",
+      "reference": "I just started learning flower arrangement last month, so I'm still a beginner.",
+      "topic": "learning",
+      "text_author": "CK",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1063455",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/272678",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/272678.mp3",
+      "source_sha256": "e55aa4deee161f6ef6c73ebad7e2729b9b018af88d952622344c347b1e79354e",
+      "wav_sha256": "1b3b20575e88363fe51ad298c27b54c868b3552326d6654cd807e8301fd57871",
+      "pcm_sha256": "57e5ba76f5a0f28a0a4048e8d4e37506441ea0a5299ab7663cd8bead393bf5b1",
+      "seconds": 4.519,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Why did you start your current and restaurants on october?",
+        "confidence": 0.464,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 13,
+        "reference_words": 13,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "d9f16c7d7926b6f7bb750b36ca4424f138cddab98bf60f6da089bf1c737ab622",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Why did you start your current and restaurants on october?",
+        "confidence": 0.463,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 13,
+        "reference_words": 13,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "3f03a1fad14b70ad76cdbb41621a873a136e56035bcfd8bfa8e148cdadb367fe",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -195,
+          "coverage_energy": 1.0,
+          "similarity": 0.9999,
+          "input_seconds": 4.5192,
+          "posted_seconds": 4.4698
+        },
+        "after": {
+          "lag_samples": -195,
+          "coverage_energy": 1.0,
+          "similarity": 0.9933,
+          "input_seconds": 4.5192,
+          "posted_seconds": 4.4698
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Why did you start your current and restaurants on october?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "Why did you start your current and restaurants on october?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1130467",
+      "sentence_id": "9345736",
+      "audio_id": "1130467",
+      "speaker": "Them",
+      "license": "CC BY 4.0",
+      "reference": "My language learning journey is never over.",
+      "topic": "travel",
+      "text_author": "DJ_Saidez",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1130467",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/9345736",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/9345736.mp3",
+      "source_sha256": "6d34c709f62eaa8860b2508fdb68c89f97680846f6e3732409eecc305d366aef",
+      "wav_sha256": "e6fccf75f7cf04950102eab8f5b2947f69d9cdc63c2f72d6951db814291e3d22",
+      "pcm_sha256": "c7b8e0cdd7d806fb31e397c2c4ba637abc38aeadfdf83113bf65762c7ebeef8b",
+      "seconds": 1.855,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Most American transgender.",
+        "confidence": 0.347,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 7,
+        "reference_words": 7,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "1f32afd65476f825af070fa94aedf0be8d9d9a713a755b2be5b5722fbe149d20",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "My aunt is learning journey is never.",
+        "confidence": 0.023,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 7,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "f290a6ca1e51b77ee6c7902be5a1f32094559498e0fd998e5b673e29608f7a5e",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 6,
+          "coverage_energy": 1.0,
+          "similarity": 0.5379,
+          "input_seconds": 1.8547,
+          "posted_seconds": 1.8215
+        },
+        "after": {
+          "lag_samples": -154,
+          "coverage_energy": 1.0,
+          "similarity": 0.9907,
+          "input_seconds": 1.8547,
+          "posted_seconds": 1.8104
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Most American transgender.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I was learning journey is never.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-14875",
+      "sentence_id": "250854",
+      "audio_id": "14875",
+      "speaker": "BE",
+      "license": "CC BY-NC 4.0",
+      "reference": "My favourite game is football.",
+      "topic": "sport",
+      "text_author": "BE",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/14875",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/250854",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/250854.mp3",
+      "source_sha256": "6360bfca1c249e029d3003a7f9e6587fb545e39a37a585a10f118c0b67ae83db",
+      "wav_sha256": "41d2a56c2aa3438e6191bdc817bcd731c6426c7245f6f2c666fa4206b092b7e0",
+      "pcm_sha256": "8121825596517f2afd549637bda9904fc8b5a74bfef88084546f11e73b5deeb8",
+      "seconds": 1.656,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I felt very useful.",
+        "confidence": 0.606,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 5,
+        "reference_words": 5,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "443adb275c06017a9e7e59b8a6a6b2545b4d4d05958593de6a7aaf257c42b96c",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "My flat is full.",
+        "confidence": 0.056,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 5,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "443adb275c06017a9e7e59b8a6a6b2545b4d4d05958593de6a7aaf257c42b96c",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -158,
+          "coverage_energy": 1.0,
+          "similarity": 0.9995,
+          "input_seconds": 1.656,
+          "posted_seconds": 1.6461
+        },
+        "after": {
+          "lag_samples": -158,
+          "coverage_energy": 1.0,
+          "similarity": 0.9995,
+          "input_seconds": 1.656,
+          "posted_seconds": 1.6461
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I felt very useful.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "My flat is full.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-3776",
+      "sentence_id": "21083",
+      "audio_id": "3776",
+      "speaker": "Susan1430",
+      "license": "CC BY-NC 4.0",
+      "reference": "I have yet to find a perfect husband.",
+      "topic": "people",
+      "text_author": "CK",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/3776",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/21083",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/21083.mp3",
+      "source_sha256": "ec83ea74ee9697da4b59fc03bfebbf6ddf1ba3f58728652b1f8f75cf93efb7cf",
+      "wav_sha256": "b714668770bcc983db8b63572d5ba99c0df5c2646fb170c0351a49992cdc7a73",
+      "pcm_sha256": "b305cccaddd58acce3fc67747a920cb73a4a935c059441c0d762b06b2f903189",
+      "seconds": 3.168,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I have to find a perfect sense.",
+        "confidence": 0.734,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 8,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "847e3de16cafae8b2040a33851adccaaf58408e2c8119fd5acc29659cb4937e3",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I have yet to find a perfect husband.",
+        "confidence": 0.112,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": true,
+        "first_pass_meaning": false,
+        "error_words": 0,
+        "reference_words": 8,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "ba94edb5940f60215d9ba6c185e827003660990b63d4a0f823e9b9ecd7e91e40",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -152,
+          "coverage_energy": 1.0,
+          "similarity": 0.7132,
+          "input_seconds": 3.168,
+          "posted_seconds": 3.1566
+        },
+        "after": {
+          "lag_samples": -152,
+          "coverage_energy": 1.0,
+          "similarity": 0.9821,
+          "input_seconds": 3.168,
+          "posted_seconds": 3.1467
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I have to find a perfect sense.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I have yet to find a perfect husband.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1219074",
+      "sentence_id": "713144",
+      "audio_id": "1219074",
+      "speaker": "cblanken",
+      "license": "CC BY-NC 4.0",
+      "reference": "I asked him if I could read his book.",
+      "topic": "free time",
+      "text_author": "Zifre",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1219074",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/713144",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/713144.mp3",
+      "source_sha256": "0d4bec7c5e6fbb207c5e844d866542799187298ef8c1655274e13ad7c5cec907",
+      "wav_sha256": "4023c839d77d1b875a2920c08b317b3b694e825704cb3ccd062240ef59e4d3af",
+      "pcm_sha256": "12eb75ed160cddb54d49ff075df7788643359e9e4bb32e9538b176f8ede76246",
+      "seconds": 2.136,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I asked him for his help.",
+        "confidence": 0.603,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 5,
+        "reference_words": 9,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "f51b70f30cce5c1882ec239a9eaffd3f318244299a6f3209c54a00e8be8d6c88",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I asked him if I could result.",
+        "confidence": 0.045,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 9,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "d944888b7b44bc922d466fcedcecaec875cae602953822cabcb40d972c7eb65c",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -849,
+          "coverage_energy": 1.0,
+          "similarity": 0.992,
+          "input_seconds": 2.136,
+          "posted_seconds": 2.0489
+        },
+        "after": {
+          "lag_samples": -850,
+          "coverage_energy": 1.0,
+          "similarity": 0.992,
+          "input_seconds": 2.136,
+          "posted_seconds": 2.0489
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I asked him for his help.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I asked him if I could result.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-155317",
+      "sentence_id": "2643035",
+      "audio_id": "155317",
+      "speaker": "rhys_mcg",
+      "license": "CC BY-NC 4.0",
+      "reference": "I'm originally from Australia.",
+      "topic": "home",
+      "text_author": "CK",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/155317",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/2643035",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/2643035.mp3",
+      "source_sha256": "043f1e7a65f127a604960e0f7cee8772dcf25d2c8048d7ef48cf078af81f8693",
+      "wav_sha256": "59e9dab19b277f31957b74c8ed4c463f3101e17a5a56462a083e41dd9df1be01",
+      "pcm_sha256": "9663a386dd855ed910bcc6ad9f9a5b58d1b7551a9fbe702dc0b991802f45b550",
+      "seconds": 2.448,
+      "part": 1,
+      "seen_in_legacy_text_sources": [
+        "baseline selected CK pool"
+      ],
+      "before": {
+        "hypothesis": "Are these really from australia?",
+        "confidence": 0.486,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "00c257905e6e763159b20dbf3223a4e5504f56b7f10d3e2120c143d2fd22aa9c",
+        "prompt": "Where are you from?",
+        "setup": [],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Are these really from australia?",
+        "confidence": 0.487,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "7fe029249208815a9c625fa48b370f1bf54d635190224d8a217457188a79fce3",
+        "prompt": "Where are you from?",
+        "setup": [],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -182,
+          "coverage_energy": 1.0,
+          "similarity": 0.9908,
+          "input_seconds": 2.448,
+          "posted_seconds": 2.4366
+        },
+        "after": {
+          "lag_samples": -182,
+          "coverage_energy": 1.0,
+          "similarity": 0.9656,
+          "input_seconds": 2.448,
+          "posted_seconds": 2.4366
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Are these really from australia?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "Are these really from australia?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1247435",
+      "sentence_id": "7748836",
+      "audio_id": "1247435",
+      "speaker": "rul",
+      "license": "CC BY 4.0",
+      "reference": "I taught my wife some Berber.",
+      "topic": "learning",
+      "text_author": "Amastan",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1247435",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/7748836",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/7748836.mp3",
+      "source_sha256": "6374942ff284d977f4e67adab1208d9b1666962055f31a388b2d0bfa4252d7ec",
+      "wav_sha256": "d77ddf80d831fea6c7850f0901f71301745a763142d0454135a67f65fc41744b",
+      "pcm_sha256": "2c8764e6e338ae900b75baa45f78e5378746cfb9966f5d9198e5701b4261d730",
+      "seconds": 2.247,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Tom writes under.",
+        "confidence": 0.62,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "4c0146c27aeea02161f1380d162152e4a6c0befeb7bc8ca3f417936e1c5d674c",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Tom English to berber.",
+        "confidence": 0.015,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 5,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "813c95458f1446986bd36ea49842bd31442569f900ca6d31b67132570eec08cc",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -388,
+          "coverage_energy": 1.0,
+          "similarity": 0.9854,
+          "input_seconds": 2.2466,
+          "posted_seconds": 2.1799
+        },
+        "after": {
+          "lag_samples": -388,
+          "coverage_energy": 1.0,
+          "similarity": 0.9854,
+          "input_seconds": 2.2466,
+          "posted_seconds": 2.18
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Tom writes under.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "Tom English to berber.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-467182",
+      "sentence_id": "4665081",
+      "audio_id": "467182",
+      "speaker": "jendav",
+      "license": "CC BY-NC-ND 3.0",
+      "reference": "I'm a retired flight attendant.",
+      "topic": "travel",
+      "text_author": "CK",
+      "credit": "https://tatoeba.org/eng/user/profile/jendav",
+      "audio_url": "https://tatoeba.org/en/audio/download/467182",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/4665081",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/4665081.mp3",
+      "source_sha256": "32c88d9bdeca10362ae0c951798dbe14bcd5113e0c47c5f8fec51272efc4926a",
+      "wav_sha256": "e3e1ef8f5353efd124a5e37a5834ab75523b62651d09b6d06df3f122f1ac485a",
+      "pcm_sha256": "d06f2b9df3a835d41cb8bd44763158ed2c9e18893e4dc74c2264cf0bb45ecb08",
+      "seconds": 2.196,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Tom retired last night.",
+        "confidence": 0.432,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 4,
+        "reference_words": 5,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "7405bcdfc34fa74a7ea741a608424c5c73337101a93226f336fef88b0d8d2ec4",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I'm retired flight attendant.",
+        "confidence": 0.228,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 1,
+        "reference_words": 5,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "7405bcdfc34fa74a7ea741a608424c5c73337101a93226f336fef88b0d8d2ec4",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -4819,
+          "coverage_energy": 0.999998,
+          "similarity": 0.9964,
+          "input_seconds": 2.196,
+          "posted_seconds": 1.8947
+        },
+        "after": {
+          "lag_samples": -4819,
+          "coverage_energy": 0.999998,
+          "similarity": 0.9964,
+          "input_seconds": 2.196,
+          "posted_seconds": 1.8947
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Tom retired last night.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I'm retired flight attendant.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-230476",
+      "sentence_id": "3777924",
+      "audio_id": "230476",
+      "speaker": "CK",
+      "license": "CC BY-NC-ND 3.0",
+      "reference": "I want to play tennis with you someday.",
+      "topic": "sport",
+      "text_author": "CK",
+      "credit": "http://www.manythings.org/tatoeba",
+      "audio_url": "https://tatoeba.org/en/audio/download/230476",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/3777924",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/3777924.mp3",
+      "source_sha256": "fce1b789e96012d46b3fcb6274cd21179ed6a5d12876aebf9b461c4c2a35d9c4",
+      "wav_sha256": "67a1bbf34999cf0063dad28fea6cda4ce48d49f3be0d436208ba7be0347119df",
+      "pcm_sha256": "651342ca19a19d2338558bcfef3a9f48cdee5a23a06192fbacb845adb8fa4ad0",
+      "seconds": 2.7,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I want to play tennis with us today.",
+        "confidence": 0.795,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 8,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "3dabc3452101c82cb9f37029f765d172ceafc0810abd9ac746e508e98fdbfb2f",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I want to play tennis with you someday.",
+        "confidence": 0.406,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": true,
+        "first_pass_meaning": false,
+        "error_words": 0,
+        "reference_words": 8,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "24cf1b8b2c750a861ba9b7baa6a60836074c697e7824d3a900ee5c417f9a64f9",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -152,
+          "coverage_energy": 1.0,
+          "similarity": 0.9965,
+          "input_seconds": 2.7,
+          "posted_seconds": 2.6905
+        },
+        "after": {
+          "lag_samples": -152,
+          "coverage_energy": 1.0,
+          "similarity": 0.9877,
+          "input_seconds": 2.7,
+          "posted_seconds": 2.6905
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I want to play tennis with us today.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I want to play tennis with you someday.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-697035",
+      "sentence_id": "1470237",
+      "audio_id": "697035",
+      "speaker": "RB",
+      "license": "CC BY-NC 4.0",
+      "reference": "She's about the same age as my older sister.",
+      "topic": "people",
+      "text_author": "CK",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/697035",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/1470237",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/1470237.mp3",
+      "source_sha256": "ac236c57f05823e41342eb02f048b4b5ab8b4eb89832c65ba12f0392c5b58f05",
+      "wav_sha256": "610cba1d40807b2af16e044ed86d550c819a1802d4bccefdbd6a82b7f2892195",
+      "pcm_sha256": "6b5af91215e24a8d5d270b94f4e8af1352b8dae5f8d3ad03906ae1c3f489163b",
+      "seconds": 2.196,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "It wasn't a prisoner.",
+        "confidence": 0.494,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 9,
+        "reference_words": 9,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "92932f150fc341c9898bcd2f624b8d2b0be5f0d8504d18975e2a3ba9dcbfc03a",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "He is the same age as her sister.",
+        "confidence": 0.012,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 4,
+        "reference_words": 9,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "92932f150fc341c9898bcd2f624b8d2b0be5f0d8504d18975e2a3ba9dcbfc03a",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -556,
+          "coverage_energy": 1.0,
+          "similarity": 0.9955,
+          "input_seconds": 2.196,
+          "posted_seconds": 2.1497
+        },
+        "after": {
+          "lag_samples": -556,
+          "coverage_energy": 1.0,
+          "similarity": 0.9955,
+          "input_seconds": 2.196,
+          "posted_seconds": 2.1497
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "It wasn't a prisoner.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "He is the same age as her sister.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-997118",
+      "sentence_id": "50890",
+      "audio_id": "997118",
+      "speaker": "Auride",
+      "license": "CC BY-SA 4.0",
+      "reference": "The morning after I arrived there, I took a walk into the woods of oaks.",
+      "topic": "free time",
+      "text_author": "CM",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/997118",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/50890",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/50890.mp3",
+      "source_sha256": "3ac5b2c32700766f561004c857af402a7ebce1fb9bf82cc6b4b292404e762ef0",
+      "wav_sha256": "2502ca44cd62c39c2bbb97ad61505decb502a291eb9c538faecc83a82e7fd16d",
+      "pcm_sha256": "8db6a8c542ad111a22e69f17239936cfa23f35b66b32868fabcad45b8e763067",
+      "seconds": 3.553,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Tom already left for an important work tomorrow.",
+        "confidence": 0.613,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 15,
+        "reference_words": 15,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "6898c9fbdd65a1df6591e7caf0b886c02a15be8d7282bab6efafbb1e9dc812b5",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I'm on a trip to walk in the woods alone.",
+        "confidence": 0.005,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 12,
+        "reference_words": 15,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "6898c9fbdd65a1df6591e7caf0b886c02a15be8d7282bab6efafbb1e9dc812b5",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -93,
+          "coverage_energy": 1.0,
+          "similarity": 0.9955,
+          "input_seconds": 3.5527,
+          "posted_seconds": 3.5309
+        },
+        "after": {
+          "lag_samples": -93,
+          "coverage_energy": 1.0,
+          "similarity": 0.9955,
+          "input_seconds": 3.5527,
+          "posted_seconds": 3.5309
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Tom already left for an important work tomorrow.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I'm on a trip to walk in the woods alone.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1111794",
+      "sentence_id": "11510637",
+      "audio_id": "1111794",
+      "speaker": "Them",
+      "license": "CC BY 4.0",
+      "reference": "I'm glad I live in the universe where you exist.",
+      "topic": "home",
+      "text_author": "espamatics",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1111794",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/11510637",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/11510637.mp3",
+      "source_sha256": "a9fd8c27ecad43d00aba9232be9a58a0d285abc1d8938094c2eab9153473b065",
+      "wav_sha256": "a319b6e9c717cf465f638e053ba81f14f57f7f7c9ea03283a8084c37d37ed6e9",
+      "pcm_sha256": "4ba3d94e4fc303ba099035ce96684470eef5511fff6061cf6a86b7763f26ef81",
+      "seconds": 1.959,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "How many years were you this?",
+        "confidence": 0.549,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 9,
+        "reference_words": 10,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "c602ea3fba7dcaab0bdac72fa45576d7e1427ae6a0e2178d39603cd87e3bd7fe",
+        "prompt": "Where are you from?",
+        "setup": [],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "How many years were you this?",
+        "confidence": 0.549,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 9,
+        "reference_words": 10,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "35aad6c70a18818d83306170139cf399b20c4f1561021fcb576ae8b5b9b11610",
+        "prompt": "Where are you from?",
+        "setup": [],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -138,
+          "coverage_energy": 1.0,
+          "similarity": 0.9911,
+          "input_seconds": 1.9592,
+          "posted_seconds": 1.9219
+        },
+        "after": {
+          "lag_samples": -138,
+          "coverage_energy": 1.0,
+          "similarity": 0.9911,
+          "input_seconds": 1.9592,
+          "posted_seconds": 1.9218
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "How many years were you this?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "How many years were you this?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-541863",
+      "sentence_id": "7480491",
+      "audio_id": "541863",
+      "speaker": "samir_t",
+      "license": "CC BY-NC 4.0",
+      "reference": "I don't speak French or German.",
+      "topic": "learning",
+      "text_author": "CK",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/541863",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/7480491",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/7480491.mp3",
+      "source_sha256": "f07cd1549fe801ac9e369dd28093b016f0e8cb2726c810fa07033b637f42cbc1",
+      "wav_sha256": "fc31f294be18bac737541f1b8574e0e09ccb584a077ea6ca0c457bb44e7f4f34",
+      "pcm_sha256": "d5ef3da6d7c73825f099b5b736be7c5939aea1c575f17e5e2badf2a9acf3e6bf",
+      "seconds": 2.304,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I don't speak French to order.",
+        "confidence": 0.62,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "86f9ccfc64ed6da12957c9727a01858fd009c825d87dc36de22c18584d434ad4",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I don't speak French or German.",
+        "confidence": 0.306,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": true,
+        "first_pass_meaning": false,
+        "error_words": 0,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "5bcd4f2946732fa42da28b3efeac9afdd4572d8353c4e947a4924bdd74f602a7",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -167,
+          "coverage_energy": 1.0,
+          "similarity": 0.9948,
+          "input_seconds": 2.304,
+          "posted_seconds": 2.2933
+        },
+        "after": {
+          "lag_samples": -167,
+          "coverage_energy": 1.0,
+          "similarity": 0.9997,
+          "input_seconds": 2.304,
+          "posted_seconds": 2.2933
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I don't speak French to order.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I don't speak French or German.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-167076",
+      "sentence_id": "2811681",
+      "audio_id": "167076",
+      "speaker": "rhys_mcg",
+      "license": "CC BY-NC 4.0",
+      "reference": "I really like travelling by ship.",
+      "topic": "travel",
+      "text_author": "patgfisher",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/167076",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/2811681",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/2811681.mp3",
+      "source_sha256": "e793bf1f4d94020a766b5cbcbb500ff37012dcd599210dd9b49f197deb72d8da",
+      "wav_sha256": "48ab680b74e73d924853c53cb8e829490ff050f49eef67a93b33e4ef093f380d",
+      "pcm_sha256": "7bdbd852c35122222f905ddec0734b0bce923d2d574b15ec2a08761beec655d3",
+      "seconds": 2.34,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I really like traveling by ship.",
+        "confidence": 0.858,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 1,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "ff7d6a1a1d3c3bd32b6ac5015c63acd2a478e637796bb0c3975410c7c1294688",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I really like traveling by ship.",
+        "confidence": 0.061,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 1,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "ff7d6a1a1d3c3bd32b6ac5015c63acd2a478e637796bb0c3975410c7c1294688",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -169,
+          "coverage_energy": 1.0,
+          "similarity": 0.9997,
+          "input_seconds": 2.34,
+          "posted_seconds": 2.3292
+        },
+        "after": {
+          "lag_samples": -169,
+          "coverage_energy": 1.0,
+          "similarity": 0.9997,
+          "input_seconds": 2.34,
+          "posted_seconds": 2.3292
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I really like traveling by ship.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I really like traveling by ship.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1249080",
+      "sentence_id": "6091539",
+      "audio_id": "1249080",
+      "speaker": "rul",
+      "license": "CC BY 4.0",
+      "reference": "I regularly run in the park.",
+      "topic": "sport",
+      "text_author": "carlosalberto",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1249080",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/6091539",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/6091539.mp3",
+      "source_sha256": "f7882308f8873ad3f84f0a8190ba39370c1fa945c4136863491f4e32656feb54",
+      "wav_sha256": "9f861296472c6e393d46bdaf0bea65b84f559141177e6e0027ea1f1a935bc749",
+      "pcm_sha256": "09a5852d5b882f0f2c32043a65ef93ddb9669e6ef426660b55afeb58954ec4f1",
+      "seconds": 2.403,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I read the report.",
+        "confidence": 0.454,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 4,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "d9f42cb2152142e1f6c6d5f4992bf41e5cb790ee268dbad91080703ebe282755",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I literally when the park.",
+        "confidence": 0.049,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "28e35b745b3c9d21267492dcfcbc11b00af07850366ee85d1a745c6bdc8ddbd8",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -388,
+          "coverage_energy": 0.999999,
+          "similarity": 0.9873,
+          "input_seconds": 2.4033,
+          "posted_seconds": 2.3398
+        },
+        "after": {
+          "lag_samples": -388,
+          "coverage_energy": 0.999999,
+          "similarity": 0.9999,
+          "input_seconds": 2.4033,
+          "posted_seconds": 2.3398
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I read the report.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I literally when the park.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-24036",
+      "sentence_id": "320620",
+      "audio_id": "24036",
+      "speaker": "pencil",
+      "license": "CC BY-NC 4.0",
+      "reference": "I was not a good mother.",
+      "topic": "people",
+      "text_author": "CK",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/24036",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/320620",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/320620.mp3",
+      "source_sha256": "adf673a1ccc1f2785b358b6005f850d7a90c6a3fed7ab09abf59e990caa82e25",
+      "wav_sha256": "e0044368b026dd54d86ff43f197ccd1bc22ec113443d1eca53ea4438ce0593b5",
+      "pcm_sha256": "b430645fccaddf131858450f06c8317515414e588903a8fa2dc60c970cfaae62",
+      "seconds": 1.656,
+      "part": 1,
+      "seen_in_legacy_text_sources": [
+        "baseline selected CK pool"
+      ],
+      "before": {
+        "hypothesis": "I was not a doctor.",
+        "confidence": 0.581,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "785e54eda6592093ee3206a7504bd4f9a206dc85311eeeb445bb7837e0473bf0",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I was not a good mother.",
+        "confidence": 0.445,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": true,
+        "first_pass_meaning": false,
+        "error_words": 0,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "ef7a1df9bc2dcd75edec797d24fd3814a7807dcca27d521c59410037cf33d2fb",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -3410,
+          "coverage_energy": 1.0,
+          "similarity": 0.9997,
+          "input_seconds": 1.656,
+          "posted_seconds": 1.3203
+        },
+        "after": {
+          "lag_samples": -3410,
+          "coverage_energy": 1.0,
+          "similarity": 0.9938,
+          "input_seconds": 1.656,
+          "posted_seconds": 1.3203
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I was not a doctor.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I was not a good mother.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1197616",
+      "sentence_id": "2470",
+      "audio_id": "1197616",
+      "speaker": "cblanken",
+      "license": "CC BY-NC 4.0",
+      "reference": "I wish she would stop playing that stupid music.",
+      "topic": "free time",
+      "text_author": "bmorsello",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1197616",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/2470",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/2470.mp3",
+      "source_sha256": "025a435bd88465407008923791ee1be0aa632fb886538aff94700d9978574b12",
+      "wav_sha256": "dfdc7a1748c1eaa3ec41a1c266753204e0565bec20a68cae8ce650a0899fe757",
+      "pcm_sha256": "eba203aab870e0c26d18ce8cce27e12a06f3b94da6c2e91b1f59e381820f121f",
+      "seconds": 2.612,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I wish you'd stop calling me a stupid idea.",
+        "confidence": 0.813,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 9,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "af5b89c0d363016bb85596270bc04a394d493edfa7c15e86a133f983063bd450",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I wish you'd stop calling me a stupid idea.",
+        "confidence": 0.006,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 9,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "fe21c113d51b45b32d4773dede7737ae6152d32f3f3c3d0c22b76952bcf88dae",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -141,
+          "coverage_energy": 1.0,
+          "similarity": 0.9773,
+          "input_seconds": 2.6122,
+          "posted_seconds": 2.5795
+        },
+        "after": {
+          "lag_samples": -142,
+          "coverage_energy": 1.0,
+          "similarity": 0.9773,
+          "input_seconds": 2.6122,
+          "posted_seconds": 2.5795
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I wish you'd stop calling me a stupid idea.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I wish you'd stop calling me a stupid idea.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1130983",
+      "sentence_id": "11927317",
+      "audio_id": "1130983",
+      "speaker": "CK",
+      "license": "CC BY-NC-ND 3.0",
+      "reference": "I was born in a car.",
+      "topic": "home",
+      "text_author": "CK",
+      "credit": "http://www.manythings.org/tatoeba",
+      "audio_url": "https://tatoeba.org/en/audio/download/1130983",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/11927317",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/11927317.mp3",
+      "source_sha256": "288137f4f67d8e1b5851e67c9dff3e31475f5d6314c9b11205680a7098059314",
+      "wav_sha256": "466a39235f6c22ac72d2e61a657ad671b19a7a61fd55d41690a71408c46fb7e3",
+      "pcm_sha256": "58ddb21de712a47cdde1cbff2b5f4aa02c62f2ddc1b767a3493099c0ff869acc",
+      "seconds": 2.011,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Why was I born in a car?",
+        "confidence": 0.748,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "8d1737c1cf2e5d8b11b22028b548b12c8bf3c0d69f3bb97266c3b1cac83f523b",
+        "prompt": "Where are you from?",
+        "setup": [],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Why was I born in a car?",
+        "confidence": 0.748,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "8d1737c1cf2e5d8b11b22028b548b12c8bf3c0d69f3bb97266c3b1cac83f523b",
+        "prompt": "Where are you from?",
+        "setup": [],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -124,
+          "coverage_energy": 1.0,
+          "similarity": 0.9968,
+          "input_seconds": 2.0114,
+          "posted_seconds": 1.9809
+        },
+        "after": {
+          "lag_samples": -124,
+          "coverage_energy": 1.0,
+          "similarity": 0.9968,
+          "input_seconds": 2.0114,
+          "posted_seconds": 1.9809
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Why was I born in a car?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "Why was I born in a car?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-81413",
+      "sentence_id": "1844699",
+      "audio_id": "81413",
+      "speaker": "BE",
+      "license": "CC BY-NC 4.0",
+      "reference": "I've learnt to cook.",
+      "topic": "learning",
+      "text_author": "AlanF_US",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/81413",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/1844699",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/1844699.mp3",
+      "source_sha256": "fa72fecbd3005987e6f6a888af959ef36a6da54327d7157ab4cbd4867765074e",
+      "wav_sha256": "6c52c9ad6b04e69622db41459b5988d800157d9354480aba557c877010cd8f66",
+      "pcm_sha256": "8abb5bae5b2f19682f4d7e8b3876f04d2ff809907749af4e18d9e5778b1bc31c",
+      "seconds": 1.152,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I've been told.",
+        "confidence": 0.656,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "9bbcfafef24d945c43c1807c6bc660602582e38ac63ae20045075faae26337dd",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I've been told.",
+        "confidence": 0.65,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "e56b1dce833cd10becc69a55856d805eb40aa3d3baa396a59011f83dac1d6f05",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -170,
+          "coverage_energy": 1.0,
+          "similarity": 0.9862,
+          "input_seconds": 1.152,
+          "posted_seconds": 1.1414
+        },
+        "after": {
+          "lag_samples": -170,
+          "coverage_energy": 1.0,
+          "similarity": 0.9996,
+          "input_seconds": 1.152,
+          "posted_seconds": 1.1414
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I've been told.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I've been told.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1055374",
+      "sentence_id": "287385",
+      "audio_id": "1055374",
+      "speaker": "Auride",
+      "license": "CC BY-SA 4.0",
+      "reference": "If I'd known about his illness, I would've visited him in the hospital.",
+      "topic": "travel",
+      "text_author": "CK",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1055374",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/287385",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/287385.mp3",
+      "source_sha256": "bd20fd750c2e16de7f28bd36cc8966cbee147a8168a5760022fafd50efe34187",
+      "wav_sha256": "af924160ee63aad089a21909ec0ccf53d5d623ea96d4f18e7ddad8042e106e3b",
+      "pcm_sha256": "3b524ffa0c5156820d473a540a81346e143f9ec604a3655fd737458a06e425f8",
+      "seconds": 3.657,
+      "part": 1,
+      "seen_in_legacy_text_sources": [
+        "baseline selected CK pool"
+      ],
+      "before": {
+        "hypothesis": "What are tom's older sisters are not at all?",
+        "confidence": 0.464,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 13,
+        "reference_words": 13,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "9b9767e1ea78ae803d9c0990fd547a708c6586a7e5c58afdeff85eacda781ea0",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "What are tom's older sisters are not at all?",
+        "confidence": 0.475,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 13,
+        "reference_words": 13,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "2547f792b0bc14f1e334020a64be9198f5fc0d2d37de42e2922893d234c0dba7",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -191,
+          "coverage_energy": 1.0,
+          "similarity": 0.9951,
+          "input_seconds": 3.6572,
+          "posted_seconds": 3.6183
+        },
+        "after": {
+          "lag_samples": -31,
+          "coverage_energy": 1.0,
+          "similarity": 0.852,
+          "input_seconds": 3.6572,
+          "posted_seconds": 3.6282
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "What are tom's older sisters are not at all?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "What are tom's older sisters are not at all?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-38531",
+      "sentence_id": "510849",
+      "audio_id": "38531",
+      "speaker": "BE",
+      "license": "CC BY-NC 4.0",
+      "reference": "Tennis is my favourite sport.",
+      "topic": "sport",
+      "text_author": "wma",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/38531",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/510849",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/510849.mp3",
+      "source_sha256": "aa8aa9c217c7064d258d627c0619243233c888a47b14f1d1d29a82588095075e",
+      "wav_sha256": "cf0d3d65321f4acd57d872557e98ad17f51cc501adf6bdf340e368324337779c",
+      "pcm_sha256": "eb916be84f77075bc041e4ab0ff7e79887a6e208dabf61c2510da1b05f96655e",
+      "seconds": 1.692,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "",
+        "confidence": 0,
+        "asr_source": "",
+        "heard_language": "",
+        "decision": "repeat_or_review",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 5,
+        "reference_words": 5,
+        "reason": "unrecognized",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "ab494dab8f189c114cf3c4c744f082a613277defbae3ee5d0e961b7410ca3611",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Tom is my favorite is blue.",
+        "confidence": 0.03,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 4,
+        "reference_words": 5,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "114e65e9ecbe4eae414f99494ddeea13da43a1b444f7725686acb3f02c07cd29",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -237,
+          "coverage_energy": 1.0,
+          "similarity": 0.9614,
+          "input_seconds": 1.692,
+          "posted_seconds": 1.6872
+        },
+        "after": {
+          "lag_samples": -237,
+          "coverage_energy": 1.0,
+          "similarity": 0.9848,
+          "input_seconds": 1.692,
+          "posted_seconds": 1.6772
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "",
+          "action": "repeat"
+        },
+        "after": {
+          "hypothesis": "Tom is my favorite is blue.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-38946",
+      "sentence_id": "528148",
+      "audio_id": "38946",
+      "speaker": "Susan1430",
+      "license": "CC BY-NC 4.0",
+      "reference": "My husband always reads in bed.",
+      "topic": "people",
+      "text_author": "fanty",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/38946",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/528148",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/528148.mp3",
+      "source_sha256": "2a5257e7772e71b0ea32d1cc744ac1e353be1741e119774c281bf1015809015e",
+      "wav_sha256": "c1459349308db3fe07cdb1f9eb754763eebe30f732efcbf278210bcd84e54fb6",
+      "pcm_sha256": "eff977578ef16aac98c0b5c4d28df36961078058dd1dfa094a5e79845e26f3a7",
+      "seconds": 2.592,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "My husband is always the reason that.",
+        "confidence": 0.768,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 4,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "194ab17474dc6ee324055a9df6b2cef1b139c144918ca487e3058575ece70a14",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "My husband always reason that.",
+        "confidence": 0.03,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 3,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "a3cf958aee6a71bf3b6ced290a2d675b047be1bd4cc95b90b8fbfafa9d7426f2",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -213,
+          "coverage_energy": 1.0,
+          "similarity": 0.9969,
+          "input_seconds": 2.592,
+          "posted_seconds": 2.5787
+        },
+        "after": {
+          "lag_samples": -213,
+          "coverage_energy": 1.0,
+          "similarity": 0.9876,
+          "input_seconds": 2.592,
+          "posted_seconds": 2.5787
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "My husband is always the reason that.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "My husband always reason that.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-605142",
+      "sentence_id": "3618720",
+      "audio_id": "605142",
+      "speaker": "jendav",
+      "license": "CC BY-NC-ND 3.0",
+      "reference": "I won't dance, so don't ask me.",
+      "topic": "free time",
+      "text_author": "CK",
+      "credit": "https://tatoeba.org/eng/user/profile/jendav",
+      "audio_url": "https://tatoeba.org/en/audio/download/605142",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/3618720",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/3618720.mp3",
+      "source_sha256": "805dba541c4ec9377c1fed65b47d41d299b7d53dd8eda2ffa6fa3303f5ab06b8",
+      "wav_sha256": "e5e24478c78b71d02dbf1ae52a2e2364e010499a2218fb5907134dc60909234d",
+      "pcm_sha256": "d59114033bf47c803b672b16713c5d30785d883591e4191448488c2289999a0b",
+      "seconds": 2.7,
+      "part": 1,
+      "seen_in_legacy_text_sources": [
+        "baseline selected CK pool"
+      ],
+      "before": {
+        "hypothesis": "I won't get so don't ask me.",
+        "confidence": 0.874,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 1,
+        "reference_words": 7,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "17468364c3e372a64e0d9dc3263dc7daa8a05b639c379f2191e4c29b847a3f9c",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I won't get so don't ask me.",
+        "confidence": 0.028,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 1,
+        "reference_words": 7,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "778a4aa809665af3e4ada315547eb10bc2cd6bfda90853e2bf29104f536b11d0",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -172,
+          "coverage_energy": 1.0,
+          "similarity": 0.9877,
+          "input_seconds": 2.7,
+          "posted_seconds": 2.6889
+        },
+        "after": {
+          "lag_samples": -172,
+          "coverage_energy": 1.0,
+          "similarity": 0.9966,
+          "input_seconds": 2.7,
+          "posted_seconds": 2.6889
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I won't get so don't ask me.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I won't get so don't ask me.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1285315",
+      "sentence_id": "1530313",
+      "audio_id": "1285315",
+      "speaker": "rul",
+      "license": "CC BY 4.0",
+      "reference": "I'm studying Toki Pona.",
+      "topic": "learning",
+      "text_author": "shekitten",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1285315",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/1530313",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/1530313.mp3",
+      "source_sha256": "d68dd2a859698c8364eff00c2b9901f5a06b8a919634ec5983b82349ef84c50f",
+      "wav_sha256": "2cc7df29ae51067f10bf4f29c8ac8ab55b23881882a520c2149d8fc17e75010b",
+      "pcm_sha256": "7dd97284cf4fa26bb15409645347d38029bb426f73a2aee30c433c6a4ed2b254",
+      "seconds": 2.743,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I'm starting to get caught.",
+        "confidence": 0.635,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 4,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "065feabd9de7aef3adbeb7449476d4f79731aa538dfdfaa6096994e5e0fc993e",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I am starting to get on.",
+        "confidence": 0.003,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "fd1279327d57062abb87b52284968d6af850920d80c9c164529b25e179d8ea8d",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -3702,
+          "coverage_energy": 0.999946,
+          "similarity": 0.9887,
+          "input_seconds": 2.7429,
+          "posted_seconds": 2.5024
+        },
+        "after": {
+          "lag_samples": -3648,
+          "coverage_energy": 0.999948,
+          "similarity": 0.9887,
+          "input_seconds": 2.7429,
+          "posted_seconds": 2.5058
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I'm starting to get caught.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I'm starting to get on.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1113455",
+      "sentence_id": "8145156",
+      "audio_id": "1113455",
+      "speaker": "Them",
+      "license": "CC BY 4.0",
+      "reference": "I visited a mosque.",
+      "topic": "travel",
+      "text_author": "Amastan",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1113455",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/8145156",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/8145156.mp3",
+      "source_sha256": "b586b0520ddbb3f8c2751406faaf6323948cd6e25a359ed0c01a248885cdfe4d",
+      "wav_sha256": "9e985bdebeefca322fbcadab33d8ad8735c83f7d785d00e0647155079e358a41",
+      "pcm_sha256": "bc3e49a57b515e7acc4f09c6809bd2a9914ed49b20f410c45b5ec6db87be5349",
+      "seconds": 1.071,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I visited my boss.",
+        "confidence": 0.771,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "4742aed4261844a268108ef4a0ae807df10adbf433a2250ab6221dcffd963aff",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I visit a mosque.",
+        "confidence": 0.254,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 1,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "3568210908156b96dbfc299d37d9b117d967bd65162659e0a3f9c899a6e7a327",
+        "prompt": "Tell me about a trip you remember. Where did you go?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -168,
+          "coverage_energy": 1.0,
+          "similarity": 0.9922,
+          "input_seconds": 1.0711,
+          "posted_seconds": 1.0304
+        },
+        "after": {
+          "lag_samples": -168,
+          "coverage_energy": 1.0,
+          "similarity": 0.9999,
+          "input_seconds": 1.0711,
+          "posted_seconds": 1.0304
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I visited my boss.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I visit a mosque.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1056427",
+      "sentence_id": "11027775",
+      "audio_id": "1056427",
+      "speaker": "CK",
+      "license": "CC BY-NC-ND 3.0",
+      "reference": "We watched football on television.",
+      "topic": "sport",
+      "text_author": "sundown",
+      "credit": "http://www.manythings.org/tatoeba",
+      "audio_url": "https://tatoeba.org/en/audio/download/1056427",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/11027775",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/11027775.mp3",
+      "source_sha256": "ff617f275959fa6f2050c1191ae1402f9273d3112b84488ab474820296679d84",
+      "wav_sha256": "806eb8f6e700b28c962cb67d6317d9f17f3bde4d8287b580a46c21bece18ccac",
+      "pcm_sha256": "4e012b77e6d017a5ed879f63e621c7d494634bc13a8e66334c167b13bfa553c0",
+      "seconds": 2.56,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "We watched a football on tv.",
+        "confidence": 0.862,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 5,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "b3d00e6c8b0058478b780195f5bb640a47ca887ab9efcd2c06743b7cb220d4cc",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "We watch football on television.",
+        "confidence": 0.049,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 1,
+        "reference_words": 5,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "a03df44ac2a75bdc99b560bafbd3033d8c46a1ff223667527aec1992fb629296",
+        "prompt": "Which sport do you play or watch?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -3052,
+          "coverage_energy": 0.999998,
+          "similarity": 0.9999,
+          "input_seconds": 2.56,
+          "posted_seconds": 2.3465
+        },
+        "after": {
+          "lag_samples": -3052,
+          "coverage_energy": 0.999998,
+          "similarity": 0.995,
+          "input_seconds": 2.56,
+          "posted_seconds": 2.3466
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "We watched a football on tv.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "We watch football on television.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-695928",
+      "sentence_id": "1903888",
+      "audio_id": "695928",
+      "speaker": "RB",
+      "license": "CC BY-NC 4.0",
+      "reference": "She's not my sister.",
+      "topic": "people",
+      "text_author": "CM",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/695928",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/1903888",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/1903888.mp3",
+      "source_sha256": "4a290400ef21f85aaec41c1946a754cca0705ba94288b9d905055a4f5db7628f",
+      "wav_sha256": "da92bc701514c2652a8970431ed698e93246f670041115a8381e27e9cc3349c6",
+      "pcm_sha256": "7b7ab875b8e40671d8d920ffd528f4871231fcac92b7fb2df7c66596a89bf68e",
+      "seconds": 1.656,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Does tom like his father?",
+        "confidence": 0.495,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 5,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "c51567df3106c5ee1cbe3dfba5beea5bc4cd7b017d50c3e56f4d4547c9ff68b5",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Does tom like his father?",
+        "confidence": 0.494,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 5,
+        "reference_words": 4,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "ab21b0a417dbb675aa546487c320bca890bdefb3a46fe60f781761acd8380f4e",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -5189,
+          "coverage_energy": 1.0,
+          "similarity": 0.9139,
+          "input_seconds": 1.656,
+          "posted_seconds": 1.3128
+        },
+        "after": {
+          "lag_samples": -5189,
+          "coverage_energy": 1.0,
+          "similarity": 0.9139,
+          "input_seconds": 1.656,
+          "posted_seconds": 1.3129
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Does tom like his father?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "Does tom like his father?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-1206593",
+      "sentence_id": "34912",
+      "audio_id": "1206593",
+      "speaker": "cblanken",
+      "license": "CC BY-NC 4.0",
+      "reference": "Never did I dream that I would take first place in the piano contest.",
+      "topic": "free time",
+      "text_author": "Zifre",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/1206593",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/34912",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/34912.mp3",
+      "source_sha256": "bce2b553a0e60c25e9f0c297478512e9418c8ff797b651f67978b8fab7a28444",
+      "wav_sha256": "ab160d1ef05db450e4170463d7912ac98b6c56dbe5f6147d8f83b9609cf39e67",
+      "pcm_sha256": "1de2da54217c8b51e5307273203d12ee1435a3a648c9ba2673352afacff53f1e",
+      "seconds": 4.272,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Where did you turn down tom's interest rates in Paris?",
+        "confidence": 0.422,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 12,
+        "reference_words": 14,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "150c3f7aa22248222140a67022ee819315b96e9825d737362573363870477dc5",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Where did tom learn how to cook rice or so depressed?",
+        "confidence": 0.402,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 13,
+        "reference_words": 14,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "f40689ad7219a342a122557338c01fefd3005b3408d81b427100eefdde3ef013",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -1497,
+          "coverage_energy": 1.0,
+          "similarity": 0.9768,
+          "input_seconds": 4.272,
+          "posted_seconds": 4.1298
+        },
+        "after": {
+          "lag_samples": -1497,
+          "coverage_energy": 1.0,
+          "similarity": 0.9768,
+          "input_seconds": 4.272,
+          "posted_seconds": 4.1298
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Where did you turn down tom's interest rates in Paris?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "Where did you turn down tom's interest rates in Paris?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "Tatoeba",
+      "key": "tt-269421",
+      "sentence_id": "4737176",
+      "audio_id": "269421",
+      "speaker": "rhys_mcg",
+      "license": "CC BY-NC 4.0",
+      "reference": "I tear up whenever I hear that song.",
+      "topic": "free time",
+      "text_author": "patgfisher",
+      "credit": "",
+      "audio_url": "https://tatoeba.org/en/audio/download/269421",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/4737176",
+      "single_reader_static_url": "https://audio.tatoeba.org/sentences/eng/4737176.mp3",
+      "source_sha256": "e46f3cdcdd529a7c5cd7b211d58946fafc442b529eaff7e6625e3f382c95b19f",
+      "wav_sha256": "2bc542d70f129cd0f09c49c6c954e0cece6a8ba1aaeb65b396a08b7420560282",
+      "pcm_sha256": "4d43dac187b0b3ab4de31f756c566f547703f96307dc78d998a04839b2978472",
+      "seconds": 2.484,
+      "part": 1,
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I eat here whenever he can swim.",
+        "confidence": 0.738,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 8,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "68d143766718f667707f3667c4eb228cf1c2f3278a775eceec984511565c5cb8",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I tried whenever you some.",
+        "confidence": 0.025,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 8,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "d290aaf91e83df693904ff1fc81c508514aad5538b6e3b817d179e601b4186b3",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -344,
+          "coverage_energy": 1.0,
+          "similarity": 0.9994,
+          "input_seconds": 2.484,
+          "posted_seconds": 2.4626
+        },
+        "after": {
+          "lag_samples": -344,
+          "coverage_energy": 1.0,
+          "similarity": 0.9901,
+          "input_seconds": 2.484,
+          "posted_seconds": 2.4625
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I eat here whenever he can swim.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I tried whenever you some.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-ES2009a.B.310",
+      "topic": "free time",
+      "speaker": "MEE034",
+      "reference": "Yeah that's the music I grew up listening to.",
+      "meeting": "ES2009a",
+      "channel": 1,
+      "segment_id": "ES2009a.sync.310",
+      "start_word": 655.88,
+      "end_word": 658.04,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "9adaed4e46595df7bd1ff4ec3e7ed67aa3c92e35f9078e28ffc82d134fe2a2b8",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2009a/audio/ES2009a.Headset-1.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 1,
+      "byte_range": [
+        20983084,
+        21063083
+      ],
+      "clip_start": 655.72,
+      "clip_end": 658.22,
+      "seconds": 2.5,
+      "pcm_sha256": "a0e9b1ccf2e7c6af8a6ee4dedf9fc7cc30d5c2c62844f5fe5499c37d46f02133",
+      "wav_sha256": "364613ab7f32ef7c78ffb5e09ac98c73521965ed41ba0107464b6c118bbbd459",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Uranus is a purpose didn't you.",
+        "confidence": 0.786,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 9,
+        "reference_words": 9,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "e8091a9f451c9ce99aeedd6fba7bcfa19059f5598a5f2792a6796a2b96a27207",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Uranus is a better person to.",
+        "confidence": 0.02,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 8,
+        "reference_words": 9,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "ba8137d5005dc2e23f30827348850815a07fa940b7e08ab365d6d372413d51c4",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -13,
+          "coverage_energy": 1.0,
+          "similarity": 0.9745,
+          "input_seconds": 2.5,
+          "posted_seconds": 2.4992
+        },
+        "after": {
+          "lag_samples": -13,
+          "coverage_energy": 1.0,
+          "similarity": 0.9987,
+          "input_seconds": 2.5,
+          "posted_seconds": 2.4992
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Uranus is a purpose didn't you.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "Uranus is a better person to.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-IB4010.A.190",
+      "topic": "free time",
+      "speaker": "FIE038",
+      "reference": "I'm a movie buff I know way too much about movies and actors and everything.",
+      "meeting": "IB4010",
+      "channel": 0,
+      "segment_id": "IB4010.sync.190",
+      "start_word": 1138.24,
+      "end_word": 1142.44,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "1a53f416b451d95f78607365efebe43e2badc2f000f97361d29e7663d04ff8ba",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/IB4010/audio/IB4010.Headset-0.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 1,
+      "byte_range": [
+        36418604,
+        36563883
+      ],
+      "clip_start": 1138.08,
+      "clip_end": 1142.62,
+      "seconds": 4.54,
+      "pcm_sha256": "9c863d2a45b8c5ef0cab095d1b9327c6888f0a132bd8b392159ac8330f09a99a",
+      "wav_sha256": "ea23726b82351b06bb73a56d2d31c2d9d5312ee491467e867e16823ec054dac1",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "How are you going to try to find a way to write about leaving that there's nothing I can?",
+        "confidence": 0.61,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 17,
+        "reference_words": 15,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "8668aa552923649701766c1ec14936e657f2193fb43cb7b4938cebc9081b0b7a",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "How are you going to try to find a way to write about leaving that there's nothing I can?",
+        "confidence": 0.61,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 17,
+        "reference_words": 15,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "6f8df60a0a21e9768c47712e16505c219d704b119b46d0ff3d18183a871e9a37",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9926,
+          "input_seconds": 4.54,
+          "posted_seconds": 4.54
+        },
+        "after": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9926,
+          "input_seconds": 4.54,
+          "posted_seconds": 4.5401
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "How are you going to try to find a way to write about leaving that there's nothing I can?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "How are you going to try to find a way to write about leaving that there's nothing I can?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-IB4010.B.595",
+      "topic": "free time",
+      "speaker": "MIO036",
+      "reference": "Uh I I've seen very few movies from the list about ten out of the first fifty.",
+      "meeting": "IB4010",
+      "channel": 1,
+      "segment_id": "IB4010.sync.595",
+      "start_word": 978.61,
+      "end_word": 983.94,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "f1d12fe2138e459f35df618a78d0797bbaf44d33771c27eafb567719b483cf53",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/IB4010/audio/IB4010.Headset-1.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 1,
+      "byte_range": [
+        31310444,
+        31491883
+      ],
+      "clip_start": 978.45,
+      "clip_end": 984.12,
+      "seconds": 5.67,
+      "pcm_sha256": "fc5d86724c41992b2bd451d7af0fddf1d99833cdd43a3e8ac924157d4b30da12",
+      "wav_sha256": "86a86c972974f1b5c905d9af97a9ab197ddd86da37cee6df59854ecaeb5f82d8",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Can I see you for a few more weeks from the truth about the first thing you did?",
+        "confidence": 0.464,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 14,
+        "reference_words": 17,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "a32e22c958028d161dc882c69529275c221f3d6f9daa2c868ad4f9d5a29ddac0",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Can I see you for a few more weeks from the truth about the first thing you did?",
+        "confidence": 0.462,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 14,
+        "reference_words": 17,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "970cea394f575ad129790a58ae0d14f43daf44ef599783abb2c66120c267a9b1",
+        "prompt": "What do you like doing when you have some free time?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9995,
+          "input_seconds": 5.67,
+          "posted_seconds": 5.6701
+        },
+        "after": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9963,
+          "input_seconds": 5.67,
+          "posted_seconds": 5.6701
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Can I see you for a few more weeks from the truth about the first thing you did?",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "Can I see you for a few more weeks from the truth about the first thing you did?",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-IB4011.D.1242",
+      "topic": "free time",
+      "speaker": "MIO046",
+      "reference": "I I've heard some people in the in the theatre saying oh now we have to see it again.",
+      "meeting": "IB4011",
+      "channel": 3,
+      "segment_id": "IB4011.sync.1242",
+      "start_word": 485.8,
+      "end_word": 489.85,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "d1988dca13d7ee703422d910548490d2216131b49976e54ecf0e3b2af1ae6050",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/IB4011/audio/IB4011.Headset-3.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 3,
+      "byte_range": [
+        15540524,
+        15681003
+      ],
+      "clip_start": 485.64,
+      "clip_end": 490.03,
+      "seconds": 4.39,
+      "pcm_sha256": "9097a59cb9ae8fcc62a7228a58ccd15b5f0a0061fd0775b241750df4b0ed4450",
+      "wav_sha256": "d57d4c352d15d98503a695f7c53973fceba036bd010e44b33d6f47c6dc434376",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I haven't opened an interesting place to see it again.",
+        "confidence": 0.491,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 14,
+        "reference_words": 19,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "192ba315674a1633c33913b9bf94ebda60b0fd877369f4f1f78e77c2cfeb9ded",
+        "prompt": "Why do people sometimes give up hobbies they enjoy?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I have some day alone in the center sailing only to see it again.",
+        "confidence": 0.004,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 11,
+        "reference_words": 19,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "9d28333eef3d66531af07e504554e53d37e6884d6a7fa005f536d52ccb402cae",
+        "prompt": "Why do people sometimes give up hobbies they enjoy?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9972,
+          "input_seconds": 4.39,
+          "posted_seconds": 4.3901
+        },
+        "after": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9999,
+          "input_seconds": 4.39,
+          "posted_seconds": 4.3901
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I haven't opened an interesting place to see it again.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I have some day alone in the center sailing only to see it again.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-TS3012b.B.689",
+      "topic": "learning",
+      "speaker": "MTD047UID",
+      "reference": "We need to adjust to the technology.",
+      "meeting": "TS3012b",
+      "channel": 1,
+      "segment_id": "TS3012b.sync.689",
+      "start_word": 1964.28,
+      "end_word": 1967.18,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "4c523d160f376d893fd5cd4e2ba889cc0865e41f616aa8614d3ec312d09bea3f",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/TS3012b/audio/TS3012b.Headset-1.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 3,
+      "byte_range": [
+        62851884,
+        62955563
+      ],
+      "clip_start": 1964.12,
+      "clip_end": 1967.36,
+      "seconds": 3.24,
+      "pcm_sha256": "a8aa8a9b8a8edb0d36ae3855a1c2fc953164f9356641a10bb904476585ceb4db",
+      "wav_sha256": "4f1896a1f221c0752018e591cc04e96f2d67885b0ccb4611bb1e46ab8e891ad8",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "We need to go to the toilet.",
+        "confidence": 0.679,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 7,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "3cecb9e32a6b72819d4048cf6c1ebe2627564c2edfd96e838460627ff1f6e242",
+        "prompt": "What makes it easier for adults to learn a new skill?",
+        "setup": [
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "We need to go to the toilet.",
+        "confidence": 0.002,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 2,
+        "reference_words": 7,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "3cecb9e32a6b72819d4048cf6c1ebe2627564c2edfd96e838460627ff1f6e242",
+        "prompt": "What makes it easier for adults to learn a new skill?",
+        "setup": [
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -1,
+          "coverage_energy": 1.0,
+          "similarity": 0.9999,
+          "input_seconds": 3.24,
+          "posted_seconds": 3.24
+        },
+        "after": {
+          "lag_samples": -1,
+          "coverage_energy": 1.0,
+          "similarity": 0.9999,
+          "input_seconds": 3.24,
+          "posted_seconds": 3.24
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "We need to go to the toilet.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "We need to go to the toilet.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-TS3008c.D.1,193",
+      "topic": "learning",
+      "speaker": "MTD032ME",
+      "reference": "Well I've done some research again about trends on the internet.",
+      "meeting": "TS3008c",
+      "channel": 3,
+      "segment_id": "TS3008c.sync.1,193",
+      "start_word": 856.61,
+      "end_word": 860.83,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "32bf9db504675d3cd8889b40072829b294cdaebe52d2beb9ee4f2ec7f3fd9ce3",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/TS3008c/audio/TS3008c.Headset-3.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 1,
+      "byte_range": [
+        27406444,
+        27552363
+      ],
+      "clip_start": 856.45,
+      "clip_end": 861.01,
+      "seconds": 4.56,
+      "pcm_sha256": "f0c66b868d08ee545017e26d4d824304ffda46e12fd349591b0972a5835ba44a",
+      "wav_sha256": "f9be4dbd918b803ec46100241c4f76962148ffcb27a349b1385fa2f1ada39c01",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Tom doesn't really have to sell our house anymore.",
+        "confidence": 0.615,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 11,
+        "reference_words": 11,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "86f769d4fcc6841ecad85a280d384dc6dc6eb547231ee292f7d5e875cf274d9d",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "All of us when we have to get the prince and rima.",
+        "confidence": 0.002,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 12,
+        "reference_words": 11,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "86f769d4fcc6841ecad85a280d384dc6dc6eb547231ee292f7d5e875cf274d9d",
+        "prompt": "What is something you learned to do outside school?",
+        "setup": [
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -2,
+          "coverage_energy": 1.0,
+          "similarity": 0.9928,
+          "input_seconds": 4.56,
+          "posted_seconds": 4.5599
+        },
+        "after": {
+          "lag_samples": -2,
+          "coverage_energy": 1.0,
+          "similarity": 0.9928,
+          "input_seconds": 4.56,
+          "posted_seconds": 4.5599
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Tom doesn't really have to sell our house anymore.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "All of us when we have to get the prince and rima.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-IS1008d.B.360",
+      "topic": "people",
+      "speaker": "FIE073",
+      "reference": "people are getting used to buying things online that they can't touch before buying.",
+      "meeting": "IS1008d",
+      "channel": 1,
+      "segment_id": "IS1008d.sync.360",
+      "start_word": 956.6,
+      "end_word": 960.96,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "15f5cfa14182e363c9b86906dc7b1e761db48cdd911f6ffb5f743881ade364ef",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/IS1008d/audio/IS1008d.Headset-1.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 3,
+      "byte_range": [
+        30606124,
+        30756523
+      ],
+      "clip_start": 956.44,
+      "clip_end": 961.14,
+      "seconds": 4.7,
+      "pcm_sha256": "bb8f06c7fc08d8e28e5dd703a281e59d4034eaac3bdbbd8d6cdd94ba2229cc73",
+      "wav_sha256": "49a4e5df8cb48c3c75317347c009445d02903f563bdbe36a228a27dcd73be04b",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "It's a nice time things tom wants a cash before line.",
+        "confidence": 0.749,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 12,
+        "reference_words": 14,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "5d903f61f9ca8bc0081ce9c9b75d94ac3d7052d13a137adf48afbf87636fc745",
+        "prompt": "What helps friendships last when people move apart?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I'm going to stop finding someone tickets for the time.",
+        "confidence": 0.001,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 13,
+        "reference_words": 14,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "5d903f61f9ca8bc0081ce9c9b75d94ac3d7052d13a137adf48afbf87636fc745",
+        "prompt": "What helps friendships last when people move apart?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9932,
+          "input_seconds": 4.7,
+          "posted_seconds": 4.7001
+        },
+        "after": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9932,
+          "input_seconds": 4.7,
+          "posted_seconds": 4.7001
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "It's a nice time things tom wants a cash before line.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I'm going to stop finding someone tickets for the time.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-IS1004c.D.961",
+      "topic": "people",
+      "speaker": "MIO047",
+      "reference": "people want an easy to use device.",
+      "meeting": "IS1004c",
+      "channel": 3,
+      "segment_id": "IS1004c.sync.961",
+      "start_word": 172.15,
+      "end_word": 174.49,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "f792172307385291ecea57cd9fe147f39f5916f9a3e5fabe02031ac8a4966cdf",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/IS1004c/audio/IS1004c.Headset-3.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 3,
+      "byte_range": [
+        5503724,
+        5589483
+      ],
+      "clip_start": 171.99,
+      "clip_end": 174.67,
+      "seconds": 2.68,
+      "pcm_sha256": "0909c6aedc094587eeb75849b9e6c2ca510062255126cce2f55d1a74d2e51d47",
+      "wav_sha256": "5b3a88174412afe5c2597def34e21e67b0d47b6639b3a917bc7b54e0c412fe08",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Tom wasn't planning to do that right.",
+        "confidence": 0.547,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 7,
+        "reference_words": 7,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "01e2143a3d7cc7be653cd8184225aef53ceab78bd676aa63edcb7dca0ff62196",
+        "prompt": "What helps friendships last when people move apart?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "The ball went on to the right.",
+        "confidence": 0.002,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 7,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "407d9f0430c06a61c6c0b9c46893dce93e4e08132c895ef42d3da1975a630dd0",
+        "prompt": "What helps friendships last when people move apart?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9953,
+          "input_seconds": 2.68,
+          "posted_seconds": 2.68
+        },
+        "after": {
+          "lag_samples": 160,
+          "coverage_energy": 1.0,
+          "similarity": 0.9952,
+          "input_seconds": 2.68,
+          "posted_seconds": 2.6901
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Tom wasn't planning to do that right.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "The ball went on to the right.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-TS3009b.D.1,270",
+      "topic": "learning",
+      "speaker": "MTD036ME",
+      "reference": "Yeah but people don't read manuals.",
+      "meeting": "TS3009b",
+      "channel": 3,
+      "segment_id": "TS3009b.sync.1,270",
+      "start_word": 637.08,
+      "end_word": 638.56,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "8c7c20f0f154fd9bf014435736b8b20c87637461791c156c0b0df54414e8f855",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/TS3009b/audio/TS3009b.Headset-3.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 3,
+      "byte_range": [
+        20381484,
+        20439723
+      ],
+      "clip_start": 636.92,
+      "clip_end": 638.74,
+      "seconds": 1.82,
+      "pcm_sha256": "dbd917fafed76a3bdc4116bd6edf83ca03d7e578cea71710947c35a0d128740e",
+      "wav_sha256": "c566e47efb003bf739d61cc1e0f18d4fa08c0ad4aac094317e9c7ac9a30dce85",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "Haven't you done that.",
+        "confidence": 0.5,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "9afd098bb7b8a07ca2f7353b5012e6e196776b89cf9c245d22fbdb46edf2109d",
+        "prompt": "What makes it easier for adults to learn a new skill?",
+        "setup": [
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "The medical treatment.",
+        "confidence": 0,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 6,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "9afd098bb7b8a07ca2f7353b5012e6e196776b89cf9c245d22fbdb46edf2109d",
+        "prompt": "What makes it easier for adults to learn a new skill?",
+        "setup": [
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9973,
+          "input_seconds": 1.82,
+          "posted_seconds": 1.82
+        },
+        "after": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9973,
+          "input_seconds": 1.82,
+          "posted_seconds": 1.82
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "Haven't you done that.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "The medical treatment.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-ES2007c.D.1118",
+      "topic": "people",
+      "speaker": "FEE028",
+      "reference": "I can say in this country you'll get you know lots of people wanting something really funky and cool.",
+      "meeting": "ES2007c",
+      "channel": 3,
+      "segment_id": "ES2007c.sync.1118",
+      "start_word": 1863.78,
+      "end_word": 1871.14,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "461957ff2631772b14496c3250bb66f2b5ee95eefb244bcf0e18c94c750e9898",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2007c/audio/ES2007c.Headset-3.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 3,
+      "byte_range": [
+        59635884,
+        59882283
+      ],
+      "clip_start": 1863.62,
+      "clip_end": 1871.32,
+      "seconds": 7.7,
+      "pcm_sha256": "8b6ecaf3f0a09e079ef140625c3f72827d28e777b198c3fa58e4ac1b26580ea6",
+      "wav_sha256": "9f7203365261e81296138f51ce464168016c6d9ce6aafa8b2a8eeefcd64267e8",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "I can't stand this country is going through a lot of people are buying something we go.",
+        "confidence": 0.741,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 14,
+        "reference_words": 19,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "7e5342fae9318e98314ebe699d640a4448a642e84b7679e05b0d57860783496c",
+        "prompt": "What helps friendships last when people move apart?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I can't stand this country you get a lot of people watching something really cold.",
+        "confidence": 0.005,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 11,
+        "reference_words": 19,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "ae55f42bbd951c22b59d36dd947e3fa1243591c7e1aac30b5e8ecb74966dd343",
+        "prompt": "What helps friendships last when people move apart?",
+        "setup": [
+          "Next topic",
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9966,
+          "input_seconds": 7.7,
+          "posted_seconds": 7.7
+        },
+        "after": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9999,
+          "input_seconds": 7.7,
+          "posted_seconds": 7.7
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "I can't stand this country is going through a lot of people are buying something we go.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I can't stand this country you get a lot of people watching something really cool.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-ES2008d.B.852",
+      "topic": "people",
+      "speaker": "FEE030",
+      "reference": "Um I think we worked together pretty well.",
+      "meeting": "ES2008d",
+      "channel": 1,
+      "segment_id": "ES2008d.sync.852",
+      "start_word": 1636.46,
+      "end_word": 1638.88,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "ae4738bd470b78283bf65147f33a1a98afc1250b106001e9dffba32df13d809a",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/ES2008d/audio/ES2008d.Headset-1.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 1,
+      "byte_range": [
+        52361644,
+        52449963
+      ],
+      "clip_start": 1636.3,
+      "clip_end": 1639.06,
+      "seconds": 2.76,
+      "pcm_sha256": "36dbc3f5dd9842f3bac8e8df8a9fb0ed092296e5022117bd161c13678deec9e6",
+      "wav_sha256": "baff809f7714149817c9ea2a7d2a2773ec265dec69a47feeda8bb0c2188bb53f",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "They worked together to.",
+        "confidence": 0.675,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 8,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "e728ef6305965ddaa3c8fd4aa66cb5f4427405f3379d3b5719047bd99af34e2b",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "Why don't we work together to work?",
+        "confidence": 0.502,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 6,
+        "reference_words": 8,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "168ea52672aeb32092cce5011e252eefcd8266ab16bfa24a447b8ca7161b8ff1",
+        "prompt": "Tell me about someone you enjoy spending time with. Who comes to mind?",
+        "setup": [
+          "Next topic",
+          "Next topic"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": -9494,
+          "coverage_energy": 0.804961,
+          "similarity": 0.9987,
+          "input_seconds": 2.76,
+          "posted_seconds": 2.1667
+        },
+        "after": {
+          "lag_samples": -3,
+          "coverage_energy": 1.0,
+          "similarity": 0.9988,
+          "input_seconds": 2.76,
+          "posted_seconds": 2.7598
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "They worked together to.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "They worked together to.",
+          "action": "confirm"
+        }
+      }
+    },
+    {
+      "source": "AMI",
+      "key": "ami-IB4003.D.828",
+      "topic": "learning",
+      "speaker": "MIO039",
+      "reference": "And you can bring your coffee in the reading room.",
+      "meeting": "IB4003",
+      "channel": 3,
+      "segment_id": "IB4003.sync.828",
+      "start_word": 1917.19,
+      "end_word": 1919.31,
+      "annotation": "AMI manual 1.6.2",
+      "annotation_sha256": "b975dcdc2e499dcc7efcf42ff17e59bdfb9f86561af938def7f246bf23322672",
+      "audio_url": "https://groups.inf.ed.ac.uk/ami/AMICorpusMirror/amicorpus/IB4003/audio/IB4003.Headset-3.wav",
+      "license": "CC BY 4.0",
+      "credit": "AMI Consortium and participating speakers; University of Edinburgh",
+      "corpus_url": "https://groups.inf.ed.ac.uk/ami/corpus/",
+      "part": 3,
+      "byte_range": [
+        61345004,
+        61423723
+      ],
+      "clip_start": 1917.03,
+      "clip_end": 1919.49,
+      "seconds": 2.46,
+      "pcm_sha256": "f77bebeccd9ce00be71d3072f277afb7430ea7f94af96547227956254918f9a2",
+      "wav_sha256": "1e3725dc079c3f42baf95ca53ff69005a04489899a5cbde204e49dca7ba43dcb",
+      "seen_in_legacy_text_sources": [],
+      "before": {
+        "hypothesis": "That made you laugh didn't have to do that.",
+        "confidence": 0.552,
+        "asr_source": "dictation",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 10,
+        "reference_words": 10,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "06860ea268ef159bfa1d52de7cf7f76e3d0c4135f9dbc0256a02a0b1c27ff569",
+        "prompt": "What makes it easier for adults to learn a new skill?",
+        "setup": [
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "after": {
+        "hypothesis": "I intended to go find him.",
+        "confidence": 0,
+        "asr_source": "english-statement",
+        "heard_language": "en",
+        "decision": "confirmation",
+        "sent": "",
+        "exact_auto": false,
+        "exact_confirmed": false,
+        "first_pass_meaning": false,
+        "error_words": 10,
+        "reference_words": 10,
+        "reason": "",
+        "teacher_reply": "",
+        "mic_reopened": true,
+        "captured": true,
+        "errors": [],
+        "input_rate": 48000,
+        "captured_sha256": "93d4f289a1d987417ac91042c15311bfa7fb1d766569fc7c8793b9b0eae47c87",
+        "prompt": "What makes it easier for adults to learn a new skill?",
+        "setup": [
+          "Next topic",
+          "Start Part 3"
+        ],
+        "chrome": "Chrome/157.0.8103.79"
+      },
+      "capture_alignment": {
+        "before": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9991,
+          "input_seconds": 2.46,
+          "posted_seconds": 2.4601
+        },
+        "after": {
+          "lag_samples": 0,
+          "coverage_energy": 1.0,
+          "similarity": 0.9991,
+          "input_seconds": 2.46,
+          "posted_seconds": 2.46
+        }
+      },
+      "on_identical_baseline_chrome_wav": {
+        "before": {
+          "hypothesis": "That made you laugh didn't have to do that.",
+          "action": "confirm"
+        },
+        "after": {
+          "hypothesis": "I intended to go find him.",
+          "action": "confirm"
+        }
+      }
+    }
+  ],
+  "identical_pcm_replay": {
+    "method": "Post each original Chrome capture byte-for-byte to both local recognizers with the original active lesson state. Apply each build's actual browser send/readback policy.",
+    "baseline_exact_json_reproduced": 42,
+    "summary": {
+      "all": {
+        "before": {
+          "exact_first_pass": 0,
+          "wrong_first_pass": 0,
+          "confirmations": 41,
+          "repeats_or_review": 1,
+          "exact_confirm": 0,
+          "recordings": 42,
+          "word_edits": 282,
+          "reference_words": 364,
+          "wer": 0.7747
+        },
+        "after": {
+          "exact_first_pass": 0,
+          "wrong_first_pass": 0,
+          "confirmations": 42,
+          "repeats_or_review": 0,
+          "exact_confirm": 4,
+          "recordings": 42,
+          "word_edits": 241,
+          "reference_words": 364,
+          "wer": 0.6621
+        }
+      },
+      "read_Tatoeba": {
+        "before": {
+          "exact_first_pass": 0,
+          "wrong_first_pass": 0,
+          "confirmations": 29,
+          "repeats_or_review": 1,
+          "exact_confirm": 0,
+          "recordings": 30,
+          "word_edits": 160,
+          "reference_words": 222,
+          "wer": 0.7207
+        },
+        "after": {
+          "exact_first_pass": 0,
+          "wrong_first_pass": 0,
+          "confirmations": 30,
+          "repeats_or_review": 0,
+          "exact_confirm": 4,
+          "recordings": 30,
+          "word_edits": 126,
+          "reference_words": 222,
+          "wer": 0.5676
+        }
+      },
+      "spontaneous_AMI": {
+        "before": {
+          "exact_first_pass": 0,
+          "wrong_first_pass": 0,
+          "confirmations": 12,
+          "repeats_or_review": 0,
+          "exact_confirm": 0,
+          "recordings": 12,
+          "word_edits": 122,
+          "reference_words": 142,
+          "wer": 0.8592
+        },
+        "after": {
+          "exact_first_pass": 0,
+          "wrong_first_pass": 0,
+          "confirmations": 12,
+          "repeats_or_review": 0,
+          "exact_confirm": 0,
+          "recordings": 12,
+          "word_edits": 115,
+          "reference_words": 142,
+          "wer": 0.8099
+        }
+      }
+    }
+  },
+  "capture_alignment": {
+    "method": "Align submitted waveform to the original human recording by cross-correlation. Fraction of original energy present is approximate.",
+    "summary": {
+      "all": {
+        "before": {
+          "min_original_energy_covered": 0.804961,
+          "mean_original_energy_covered": 0.9954,
+          "below_90_percent_covered": 1
+        },
+        "after": {
+          "min_original_energy_covered": 0.999948,
+          "mean_original_energy_covered": 1.0,
+          "below_90_percent_covered": 0
+        }
+      },
+      "read_Tatoeba": {
+        "before": {
+          "min_original_energy_covered": 0.999946,
+          "mean_original_energy_covered": 1.0,
+          "below_90_percent_covered": 0
+        },
+        "after": {
+          "min_original_energy_covered": 0.999948,
+          "mean_original_energy_covered": 1.0,
+          "below_90_percent_covered": 0
+        }
+      },
+      "spontaneous_AMI": {
+        "before": {
+          "min_original_energy_covered": 0.804961,
+          "mean_original_energy_covered": 0.9837,
+          "below_90_percent_covered": 1
+        },
+        "after": {
+          "min_original_energy_covered": 1.0,
+          "mean_original_energy_covered": 1.0,
+          "below_90_percent_covered": 0
+        }
+      }
+    }
+  },
+  "replay_command": "python3 scripts/evaluate_ielts_first_pass.py /tmp/ielts-english-originals /tmp/ielts-english-replay --download",
+  "separate_microphone_development_check": {
+    "method": "Prior English developer clips, synthetic test replay through local WebAudio in real Google Chrome; no physical microphone or human-subject recording in this audit. Identical backend source for old and new frontend. No held-out test data. Old and new microphone source copied to isolated ports 18361 and 18362.",
+    "conditions": {
+      "normal": {
+        "audio_id": "942565",
+        "speaker": "Auride",
+        "text": "I had lived in Sendai for ten years before I came to Tokyo."
+      },
+      "pause": {
+        "audio_id": "942565",
+        "speaker": "Auride",
+        "text": "I had lived in Sendai for ten years before I came to Tokyo.",
+        "inserted_pause_seconds": 2,
+        "insertion_seconds": 2.25
+      },
+      "quiet": {
+        "audio_id": "1158111",
+        "speaker": "Them",
+        "text": "I'm trying to explain my ideas.",
+        "gain": 0.03736069136295661,
+        "max_sliding_125ms_rms": 0.00545
+      },
+      "room": {
+        "source": "CMU ARCTIC SLT real studio room tone, taken only from annotated initial pau before the first spoken phoneme",
+        "rms": 0.00032,
+        "seconds": 10
+      },
+      "shortpause": {
+        "audio_ids": [
+          "1110067",
+          "1111786"
+        ],
+        "speaker": "Them",
+        "text": "We speak Swedish. [2s] I understand Polish."
+      }
+    },
+    "scope": "Four original A/B conditions recorded on the initial patch (12 voiced frames before the 2.4-second pause); the short-clause test was additionally repeated in real Chrome on the final 6-frame patch. Existing read-back and yes/no controls are separate branches.",
+    "results": [
+      {
+        "version": "old",
+        "case": "normal",
+        "source_seconds": 3.866,
+        "post_seconds": 3.826,
+        "first_speech_correlation": 0.993,
+        "last_speech_correlation": 0.996,
+        "requests": 1,
+        "asr": {
+          "text": "I have lived in sunlight for ten years before I came to open.",
+          "source": "english-statement",
+          "confidence": 0.027,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "source_energy_coverage": 1.0
+      },
+      {
+        "version": "old",
+        "case": "pause",
+        "source_seconds": 5.866,
+        "post_seconds": 2.243,
+        "first_speech_correlation": 0.993,
+        "last_speech_correlation": 0.488,
+        "requests": 1,
+        "asr": {
+          "text": "I have lived in sunlight for ten years.",
+          "source": "english-statement",
+          "confidence": 0.113,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "source_energy_coverage": 0.7303762
+      },
+      {
+        "version": "old",
+        "case": "quiet",
+        "source_seconds": 2.808,
+        "post_seconds": 0.0,
+        "first_speech_correlation": 0.0,
+        "last_speech_correlation": 0.0,
+        "requests": 0,
+        "asr": null
+      },
+      {
+        "version": "old",
+        "case": "room",
+        "source_seconds": 10.0,
+        "post_seconds": 0.0,
+        "first_speech_correlation": 0.0,
+        "last_speech_correlation": 0.0,
+        "requests": 0,
+        "asr": null
+      },
+      {
+        "version": "old",
+        "case": "shortpause",
+        "source_seconds": 4.728,
+        "post_seconds": 0.981,
+        "first_speech_correlation": 1.0,
+        "last_speech_correlation": 0.196,
+        "requests": 1,
+        "asr": {
+          "text": "Is it serious?",
+          "confidence": 0.603,
+          "source": "dictation",
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "source_energy_coverage": 0.3131287
+      },
+      {
+        "version": "new",
+        "case": "normal",
+        "source_seconds": 3.866,
+        "post_seconds": 3.826,
+        "first_speech_correlation": 0.993,
+        "last_speech_correlation": 0.996,
+        "requests": 1,
+        "asr": {
+          "text": "I have lived in sunlight for ten years before I came to open.",
+          "source": "english-statement",
+          "confidence": 0.027,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "source_energy_coverage": 1.0
+      },
+      {
+        "version": "new",
+        "case": "pause",
+        "source_seconds": 5.866,
+        "post_seconds": 5.826,
+        "first_speech_correlation": 0.993,
+        "last_speech_correlation": 0.996,
+        "requests": 1,
+        "asr": {
+          "text": "I have lived in sunlight for ten years before I came to know you.",
+          "source": "english-statement",
+          "confidence": 0.015,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "source_energy_coverage": 1.0
+      },
+      {
+        "version": "new",
+        "case": "quiet",
+        "source_seconds": 2.808,
+        "post_seconds": 1.464,
+        "first_speech_correlation": 0.985,
+        "last_speech_correlation": 0.991,
+        "requests": 1,
+        "asr": {
+          "text": "Translate my ideas.",
+          "source": "english-statement",
+          "confidence": 0.024,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "source_energy_coverage": 0.9999988
+      },
+      {
+        "version": "new",
+        "case": "room",
+        "source_seconds": 10.0,
+        "post_seconds": 0.0,
+        "first_speech_correlation": 0.0,
+        "last_speech_correlation": 0.0,
+        "requests": 0,
+        "asr": null
+      },
+      {
+        "version": "new",
+        "case": "shortpause",
+        "source_seconds": 4.728,
+        "post_seconds": 4.159,
+        "first_speech_correlation": 0.996,
+        "last_speech_correlation": 0.983,
+        "requests": 1,
+        "asr": {
+          "text": "Is this really a scientist and politics?",
+          "confidence": 0.794,
+          "source": "dictation",
+          "confirm": true,
+          "heardLanguage": "en"
+        }
+      }
+    ],
+    "included_in_blind_scores": false
+  },
+  "round": 1,
+  "comparison": "original release vs first candidate release (v1)"
+}

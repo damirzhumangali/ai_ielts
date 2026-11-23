@@ -1,0 +1,101 @@
+path	text	speaker	split	sentence_id	audio_id	text_author	single_audio	audio_license
+664587.wav	Хотел бы я, чтобы каждое утро метро не было таким переполненным.	fjay69	train	6950234	664587	fjay69	1	CC BY 4.0
+28670.wav	Наконец-то мы встретились! Я так долго ждал этого дня!	Inego	train	351200	28670	al_ex_an_der	1	CC BY 4.0
+31103.wav	Мне очень нравится эта квартира, положение хорошее, и, кроме того, плата за аренду небольшая.	Inego	train	381041	31103	al_ex_an_der	1	CC BY 4.0
+727721.wav	Пожалуйста, пишите карандашом.	fjay69	train	1081559	727721	ae5s	1	CC BY 4.0
+738503.wav	Поезжай туда завтра.	fjay69	train	7166390	738503	marafon	1	CC BY 4.0
+217417.wav	Мы споём.	Inego	train	3554857	217417	marafon	1	CC BY 4.0
+926774.wav	Теперь твоя подача.	Inego	train	3270839	926774	Inego	1	CC BY 4.0
+738707.wav	Я был тяжело ранен.	fjay69	train	8404193	738707	fjay69	1	CC BY 4.0
+1744.wav	Я всего лишь говорю!	Inego	train	5477	1744	shanghainese	1	CC BY 4.0
+655408.wav	Том не умел сдерживать злость.	fjay69	train	6465248	655408	fjay69	1	CC BY 4.0
+726795.wav	Том раздет до пояса.	fjay69	train	4945840	726795	odexed	1	CC BY 4.0
+165740.wav	Не реви.	Inego	train	2757532	165740	marafon	1	CC BY 4.0
+655866.wav	Я работаю каждый день, кроме субботы.	fjay69	train	6442411	655866	fjay69	1	CC BY 4.0
+664534.wav	Том утверждал, что он может бежать быстрее Мэри.	fjay69	train	6800131	664534	fjay69	1	CC BY 4.0
+187205.wav	Том - гном.	Inego	train	3165667	187205	odexed	1	CC BY 4.0
+651090.wav	Я хочу ещё немного подумать над этим.	fjay69	train	6459805	651090	fjay69	1	CC BY 4.0
+678571.wav	Он безразличен к политике.	fjay69	train	8225529	678571	fjay69	1	CC BY 4.0
+724859.wav	С этой машиной, похоже, что-то не так.	fjay69	train	4348157	724859	marafon	1	CC BY 4.0
+726749.wav	Позвоните мне в полседьмого, пожалуйста.	fjay69	train	2906199	726749	marafon	1	CC BY 4.0
+668817.wav	Она занята подготовкой к поездке в Америку.	fjay69	train	7575426	668817	fjay69	1	CC BY 4.0
+655372.wav	У вас что-то упало.	fjay69	train	6398444	655372	fjay69	1	CC BY 4.0
+726772.wav	Сегодня собираюсь пораньше лечь спать.	fjay69	train	3664818	726772	soniamiku	1	CC BY 4.0
+152581.wav	Я шутил.	Inego	train	2606578	152581	Olya	1	CC BY 4.0
+653970.wav	Ветер сдул её шляпу.	fjay69	train	6555280	653970	fjay69	1	CC BY 4.0
+670044.wav	Том говорит, что ты хорошо готовишь.	fjay69	train	8085618	670044	fjay69	1	CC BY 4.0
+651048.wav	Нам лучше вызвать полицейских.	fjay69	train	6390363	651048	fjay69	1	CC BY 4.0
+681309.wav	А я и не знал, что здесь есть пруд.	fjay69	train	4391184	681309	sharptoothed	1	CC BY 4.0
+1897.wav	Мы видим вещи не такими, какие они есть, а такими, каковы мы сами.	Inego	train	5631	1897	Yukarin	1	CC BY 4.0
+687200.wav	Том привязал к воздушному змею нитку.	fjay69	train	5024207	687200	sharptoothed	1	CC BY 4.0
+664474.wav	Глядя на этот вид, я не мог не засмеяться.	fjay69	train	6615708	664474	fjay69	1	CC BY 4.0
+655380.wav	Том был весьма славным парнем.	fjay69	train	6400396	655380	fjay69	1	CC BY 4.0
+679302.wav	Впервые вижу такую большую клубнику.	fjay69	train	3871782	679302	sharptoothed	1	CC BY 4.0
+656012.wav	Мы уверены в успехе Тома.	fjay69	train	7798947	656012	fjay69	1	CC BY 4.0
+926511.wav	Привлеки внимание Тома.	Inego	train	3257274	926511	Inego	1	CC BY 4.0
+738519.wav	Весной здесь часто идут дожди.	fjay69	train	7645483	738519	marafon	1	CC BY 4.0
+654032.wav	Его объяснение меня убедило.	fjay69	train	6978276	654032	fjay69	1	CC BY 4.0
+650074.wav	Возможно, я ошибался.	fjay69	train	6397402	650074	fjay69	1	CC BY 4.0
+29178.wav	Воспитанность важнее, чем знатный род.	Inego	train	370851	29178	reiji	1	CC BY 4.0
+1808.wav	Я испытываю страх, если не вижу тебя в онлайне в течение всего дня.	Inego	train	5541	1808	Ann74	1	CC BY 4.0
+726742.wav	Вы совершенно правы.	fjay69	train	2513738	726742	marafon	1	CC BY 4.0
+668791.wav	Я планирую обсудить эту проблему с Томом.	fjay69	train	7422649	668791	fjay69	1	CC BY 4.0
+31083.wav	Она дала путешественнику еду и одежду.	Inego	train	381018	31083	al_ex_an_der	1	CC BY 4.0
+655468.wav	Родители проводили меня до аэропорта.	fjay69	train	6552754	655468	fjay69	1	CC BY 4.0
+678478.wav	Ревность - это могила любви.	fjay69	train	6393790	678478	fjay69	1	CC BY 4.0
+926556.wav	Думаю, это справедливо.	Inego	train	3264831	926556	Inego	1	CC BY 4.0
+668827.wav	Когда Том был подростком, он любил писать стихи.	fjay69	train	7634335	668827	fjay69	1	CC BY 4.0
+28987.wav	Я ему заплатил на прошлой неделе.	Inego	train	366818	28987	Tassadar	1	CC BY 4.0
+739297.wav	Не неси околесицу, Том!	fjay69	train	2639335	739297	Olya	1	CC BY 4.0
+928144.wav	Хватит орать!	Inego	train	2526829	928144	marafon	1	CC BY 4.0
+727793.wav	Тарелки грязные.	fjay69	train	5468983	727793	marafon	1	CC BY 4.0
+670023.wav	Вчера мы обедали с Томом.	fjay69	train	8075602	670023	fjay69	1	CC BY 4.0
+654033.wav	Пошли домой со мной.	fjay69	train	6983903	654033	fjay69	1	CC BY 4.0
+664518.wav	Я купил кружевные занавески для окон моей спальни.	fjay69	train	6698574	664518	fjay69	1	CC BY 4.0
+678486.wav	Время пролетело быстро.	fjay69	train	6455090	678486	fjay69	1	CC BY 4.0
+140388.wav	Так темно.	Inego	train	2517924	140388	paul_lingvo	1	CC BY 4.0
+661081.wav	Иногда он пишет письма своей матери.	fjay69	train	6714571	661081	fjay69	1	CC BY 4.0
+31058.wav	Я хочу, чтобы ты вернул мне книгу, которую взял на днях.	Inego	train	380990	31058	al_ex_an_der	1	CC BY 4.0
+655868.wav	Я потом всё объясню об этом.	fjay69	train	6444269	655868	fjay69	1	CC BY 4.0
+178610.wav	Ты лгун.	Inego	train	3013718	178610	marafon	1	CC BY 4.0
+184226.wav	Дай их ему.	Inego	train	3136640	184226	marafon	1	CC BY 4.0
+654077.wav	Тому нравится оранжевый цвет.	fjay69	train	7486248	654077	fjay69	1	CC BY 4.0
+738691.wav	Я продал его и выплатил долг.	fjay69	train	3710027	738691	Selena777	1	CC BY 4.0
+738716.wav	Том перепрыгнул через канаву.	fjay69	train	8418749	738716	fjay69	1	CC BY 4.0
+738714.wav	Я не смогу помочь тебе сегодня.	fjay69	train	8417349	738714	fjay69	1	CC BY 4.0
+25314.wav	Подумай об этом, пожалуйста.	Inego	train	329905	25314	YURY0608	1	CC BY 4.0
+738718.wav	Он мой самый интересный друг.	fjay69	train	8438335	738718	fjay69	1	CC BY 4.0
+655526.wav	У Тома опасная работа.	fjay69	train	7978019	655526	fjay69	1	CC BY 4.0
+664500.wav	Один из её друзей заботился о ней.	fjay69	train	6638397	664500	fjay69	1	CC BY 4.0
+679309.wav	Пожалуйста, поспешите.	fjay69	train	4758861	679309	sharptoothed	1	CC BY 4.0
+177806.wav	Не бегите.	Inego	train	2991715	177806	marafon	1	CC BY 4.0
+651206.wav	Я чувствовал себя потерянным без Тома.	fjay69	train	7976516	651206	fjay69	1	CC BY 4.0
+217442.wav	Я не тощий.	Inego	train	3556510	217442	astru	1	CC BY 4.0
+28049.wav	Город подвергся бомбардировке вражеских самолётов.	Inego	train	337439	28049	Olya	1	CC BY 4.0
+650141.wav	Сделай как следует.	fjay69	train	6740836	650141	fjay69	1	CC BY 4.0
+30794.wav	Извините за опоздание, у меня было много работы.	Inego	train	379984	30794	al_ex_an_der	1	CC BY 4.0
+739377.wav	В последнее время курица не несла яиц.	fjay69	train	8609612	739377	marafon	1	CC BY 4.0
+928135.wav	Снимайте одежду!	Inego	train	2521740	928135	marafon	1	CC BY 4.0
+104196.wav	Не лги мне.	Inego	train	2174039	104196	sharptoothed	1	CC BY 4.0
+926646.wav	Положение улучшилось.	Inego	train	5561012	926646	Inego	1	CC BY 4.0
+687140.wav	Я думаю, тебе нужно больше есть, Том.	fjay69	train	3611501	687140	sharptoothed	1	CC BY 4.0
+1894.wav	Изумление, удивление - это первый шаг на пути к постижению.	Inego	train	5628	1894	Dorenda	1	CC BY 4.0
+724830.wav	Он попросил помощи у друзей.	fjay69	train	2633758	724830	sharptoothed	1	CC BY 4.0
+168183.wav	Вы умны.	Inego	train	2837623	168183	odexed	1	CC BY 4.0
+928187.wav	Мы обречены.	Inego	train	2553879	928187	marafon	1	CC BY 4.0
+681381.wav	Пожалуйста, не беспокойтесь.	fjay69	train	4920409	681381	sharptoothed	1	CC BY 4.0
+29046.wav	Я вегетарианец.	Inego	train	367944	29046	rike	1	CC BY 4.0
+167042.wav	Том умный.	Inego	train	2808056	167042	marafon	1	CC BY 4.0
+664540.wav	В тот момент Том был не особо счастлив.	fjay69	train	6815509	664540	fjay69	1	CC BY 4.0
+650144.wav	Том уделал меня.	fjay69	train	6881860	650144	fjay69	1	CC BY 4.0
+928108.wav	Температура понижается.	Inego	train	2496037	928108	marafon	1	CC BY 4.0
+204738.wav	Ты повар.	Inego	train	3388490	204738	odexed	1	CC BY 4.0
+178352.wav	Верни это.	Inego	train	3004544	178352	marafon	1	CC BY 4.0
+1886.wav	Пожалуйста, не плачь.	Inego	train	5620	1886	zmoo	1	CC BY 4.0
+738721.wav	Солнце показалось из-за облаков.	fjay69	train	8447662	738721	fjay69	1	CC BY 4.0
+926618.wav	Перестань оправдываться.	Inego	train	3276115	926618	Inego	1	CC BY 4.0
+661151.wav	Том прибыл в Бостон вчера ночью.	fjay69	train	7063787	661151	fjay69	1	CC BY 4.0
+1876.wav	Одна лишь правда красива.	Inego	train	5610	1876	al_ex_an_der	1	CC BY 4.0
+679256.wav	Зонтик не забудь!	fjay69	train	3228536	679256	sharptoothed	1	CC BY 4.0
+678573.wav	У Мэри очень хорошая память.	fjay69	train	8253451	678573	fjay69	1	CC BY 4.0
+655369.wav	Я должен приготовить их завтрак.	fjay69	train	6397346	655369	fjay69	1	CC BY 4.0

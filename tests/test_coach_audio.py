@@ -1,0 +1,197 @@
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+import coach_audio as mic
+
+
+def voice(seconds):
+    t = np.arange(int(seconds * mic.RATE)) / mic.RATE
+    return (.05 * np.sin(2 * np.pi * 210 * t) + .03 * np.sin(2 * np.pi * 510 * t)).astype('f')
+
+
+class InterviewAudioTests(unittest.TestCase):
+    def test_counts_inner_pause_without_counting_leading_and_trailing_silence(self):
+        sound = np.concatenate([np.zeros(16000), voice(1.2), np.zeros(19200), voice(.6), np.zeros(32000)])
+        info = mic.timing(sound, mic.activity(sound))
+        self.assertEqual(info['durationSeconds'], 6.)
+        self.assertAlmostEqual(info['spanSeconds'], 3., delta=.05)
+        self.assertAlmostEqual(info['speakingSeconds'], 1.8, delta=.05)
+        self.assertEqual(info['longPauses'], 1)
+        self.assertAlmostEqual(info['longestPauseSeconds'], 1.2, delta=.05)
+
+    def test_short_reply_survives_a_long_quiet_recording_but_a_click_does_not(self):
+        sound = np.zeros(120 * mic.RATE, dtype='f')
+        sound[mic.RATE] = .99
+        self.assertFalse(mic.activity(sound))
+        sound[55000:62840] = voice(.49)
+        self.assertTrue(mic.activity(sound))
+
+    def test_quiet_and_excessive_audio(self):
+        self.assertEqual(mic.long_turn(mic.wave_bytes(np.zeros(mic.RATE))), {
+            'durationSeconds': 1., 'spanSeconds': 0., 'speakingSeconds': 0., 'longPauses': 0,
+            'longestPauseSeconds': 0., 'speechDetected': False, 'transcript': '', 'transcriptComplete': False})
+        with self.assertRaises(ValueError):
+            mic.long_turn(mic.wave_bytes(np.zeros((mic.LONG_SECONDS + 1) * mic.RATE)))
+
+    def test_incomplete_long_transcription_never_looks_like_a_full_answer(self):
+        sound = np.concatenate([voice(1), np.zeros(20000), voice(.75)])
+        good = {'text': 'My home is nearby.', 'confidence': .95, 'heardLanguage': 'en'}
+        with patch.object(mic, '_one', side_effect=[good, {'text': '', 'confidence': 0.}]):
+            result = mic.long_turn(mic.wave_bytes(sound))
+        self.assertTrue(result['speechDetected'])
+        self.assertFalse(result['transcriptComplete'])
+        self.assertEqual(result['transcript'], '')
+
+    def test_confident_second_language_and_tentative_readback(self):
+        with patch.object(mic, '_english', return_value={'text': '', 'confidence': 0.}), \
+             patch.object(mic.russian_voice, 'recognize') as hear:
+            hear.return_value = {'text': 'Что это значит?', 'confidence': .96}
+            self.assertEqual(mic._one(b'', 'en', (), False, True)['heardLanguage'], 'ru')
+            hear.return_value = {'text': 'Что это значит?', 'confidence': .83}
+            self.assertTrue(mic._one(b'', 'en', (), False, True)['confirm'])
+
+    def test_spoken_language_precedes_the_language_of_the_last_teacher_turn(self):
+        with patch.object(mic.coach_language_id, 'language', return_value='ru'), \
+             patch.object(mic.russian_voice, 'recognize', return_value={'text': '', 'confidence': 0.}), \
+             patch.object(mic, '_english') as english:
+            result = mic._one(b'', 'en', (), False, True, np.zeros(mic.RATE))
+            self.assertEqual(result['text'], '')
+            english.assert_not_called()
+
+    def test_language_identifier_abstains_on_silence(self):
+        self.assertIsNone(mic.coach_language_id.language(np.zeros(mic.RATE, dtype='f')))
+
+    def test_sustained_english_uses_a_single_tentative_reading(self):
+        sound = np.zeros(8 * mic.RATE, dtype="f")
+        draft = {"text": "We visited the coast.", "confirm": True, "firstPass": False, "confidence": .32}
+        with patch.object(mic.starter, "prepare_mic", return_value=sound), \
+                patch.object(mic.coach_language_id, "developed_probability", return_value=.1), \
+                patch.object(mic.english_spelling, "observations", return_value=np.zeros((400,70))), \
+                patch.object(mic.english_extended_speech, "recognize", return_value=draft) as review:
+            result = mic._continuous_answer(sound, "en", True)
+            self.assertEqual(result, {**draft, "heardLanguage": "en"})
+            self.assertEqual(review.call_args.args[0].shape, (400,70))
+        with patch.object(mic.starter, "prepare_mic", return_value=sound), \
+                patch.object(mic.coach_language_id, "developed_probability", return_value=.98):
+            self.assertIsNone(mic._continuous_answer(sound, "en", True))
+
+    def test_long_turn_keeps_audible_clauses_and_checks_overlap(self):
+        from english_passage import combine, windows
+        rate = mic.RATE
+        signal = np.ones(23*rate, dtype="f")
+        parts = list(windows(signal, [(0,7*rate), (8*rate,15*rate), (16*rate,len(signal))]))
+        self.assertEqual([(s,e) for s,e,_ in parts], [(0, int(7.5*rate)), (int(7.5*rate), int(15.5*rate)), (int(15.5*rate), 23*rate)])
+        first = {"text":"i walked through the park","firstPass":True,"confidence":.9}
+        last = {**first,"text":"the park was closed"}
+        result = combine([(first,False), (last,True)])
+        self.assertTrue(result["firstPass"])
+        self.assertEqual(result["text"], "i walked through the park was closed")
+        uncertain = combine([(first,False), ({"text":"", "confirm":True},True)])
+        self.assertFalse(uncertain["firstPass"])
+        self.assertTrue(uncertain["partialExcerpt"])
+        self.assertTrue(uncertain["detailOnly"])
+        self.assertFalse(combine([(first,False), (last,False)])["text"] == result["text"])
+
+    def test_overlapping_audio_only_collapses_the_same_spoken_occurrence(self):
+        from english_passage import combine
+        left = {"text": "I met my cousin", "firstPass": True, "confidence": .96,
+                "_wordSpans": [(0, 5), (6, 14), (15, 21), (22, 42)]}
+        same = {"text": "cousin after lunch", "firstPass": True, "confidence": .95,
+                "_wordSpans": [(23, 41), (43, 57), (58, 75)]}
+        joined = combine([(left, False), (same, True)])
+        self.assertTrue(joined["firstPass"])
+        self.assertEqual(joined["text"], "I met my cousin after lunch")
+        later = {**same, "text": "my cousin drove home",
+                 "_wordSpans": [(50, 55), (56, 70), (71, 84), (85, 101)]}
+        uncertain = combine([(left, False), (later, True)])
+        self.assertFalse(uncertain["firstPass"])
+        self.assertIn("my cousin … my cousin", uncertain["draft"])
+
+    def test_uncertain_window_retains_both_sides_in_the_editable_draft(self):
+        from english_passage import combine
+        first = {"text": "my aunt took a taxi", "firstPass": True, "confidence": .93}
+        last = {"text": "the last bus had gone", "firstPass": True, "confidence": .95}
+        joined = combine([(first, False), ({"text": "", "confirm": True}, False), (last, False)])
+        self.assertEqual(joined["draft"], "my aunt took a taxi … the last bus had gone")
+        self.assertFalse(joined["firstPass"])
+        self.assertTrue(joined["detailOnly"])
+        with patch.object(mic, "_continuous_answer", return_value=joined):
+            wav = mic.wave_bytes(np.concatenate((np.zeros(mic.RATE), voice(2), np.zeros(mic.RATE))))
+            timing = mic.long_turn(wav)
+        self.assertEqual(timing["draft"], joined["draft"])
+        self.assertEqual(timing["transcript"], "")
+        self.assertFalse(timing["transcriptComplete"])
+
+    def test_repeated_phrase_after_missing_window_survives_in_the_draft(self):
+        from english_passage import combine
+        first = {"text": "she said take your time", "firstPass": True, "confidence": .94}
+        last = {"text": "take your time again", "firstPass": True, "confidence": .95}
+        result = combine([(first, False), ({}, True), (last, True)])
+        self.assertEqual(result["draft"], "she said take your time … take your time again")
+        self.assertFalse(result["firstPass"])
+        self.assertTrue(result["confirm"])
+
+    def test_failed_worker_window_keeps_the_words_before_and_after_it(self):
+        sound = voice(24)
+        first = {"text": "my aunt took a taxi", "firstPass": True, "confidence": .95}
+        last = {"text": "the last bus had gone", "firstPass": True, "confidence": .94}
+        windows = [(i * 8 * mic.RATE, (i + 1) * 8 * mic.RATE, False) for i in range(3)]
+        with patch.object(mic.starter, "prepare_mic", return_value=sound), \
+             patch.object(mic.english_passage, "windows", return_value=windows), \
+             patch.object(mic.english_spelling, "observations", return_value=np.zeros((400, 70))), \
+             patch.object(mic.english_extended_speech, "recognize",
+                          side_effect=[first, TimeoutError(), last]) as decode:
+            result = mic._continuous_answer(sound, "en", False)
+        self.assertEqual(decode.call_count, 3)
+        self.assertEqual(result["draft"], "my aunt took a taxi … the last bus had gone")
+        self.assertFalse(result["firstPass"])
+        self.assertTrue(result["confirm"])
+
+    def test_unavailable_worker_uses_the_numpy_reader_for_the_whole_short_take(self):
+        import english_conversational_ctc
+        sound = voice(7)
+        expected = {"text": "we arrived on Friday", "confidence": .4, "confirm": True}
+        with patch.object(mic.starter, "prepare_mic", return_value=sound), \
+             patch.object(mic.english_spelling, "observations", return_value=np.zeros((350, 70))), \
+             patch.object(mic.english_extended_speech, "recognize", side_effect=FileNotFoundError()), \
+             patch.object(english_conversational_ctc, "review", return_value=expected) as legacy:
+            result = mic._continuous_answer(sound, "en", False)
+        self.assertEqual(result["text"], expected["text"])
+        self.assertTrue(result["confirm"])
+        self.assertIs(legacy.call_args.args[0], sound)
+
+    def test_verified_fallback_uses_the_spoken_ielts_answer_limit(self):
+        wav = mic.wave_bytes(voice(20))
+        words = "We met again after work and took our children to the park. " * 10
+        verified = {"text": words.strip(), "firstPass": True, "confidence": .96}
+        state = {"topic": "home", "move": "reason", "phase": "discussion"}
+        with patch.object(mic, "_continuous_answer", return_value=None), \
+             patch.object(mic, "_passage", return_value=verified):
+            self.assertEqual(mic.listen(wav, "en", state), verified)
+            self.assertFalse(mic.listen(wav, "en", None)["text"])
+
+    def test_only_quiet_pauses_are_shortened_for_the_decoder(self):
+        from english_passage import speech_with_pauses
+        sound = np.concatenate([voice(1), np.zeros(4*mic.RATE), voice(.8)])
+        spans = [(0,mic.RATE), (5*mic.RATE,len(sound))]
+        clipped = speech_with_pauses(sound,spans)
+        np.testing.assert_array_equal(clipped[:mic.RATE], sound[:mic.RATE])
+        np.testing.assert_array_equal(clipped[-int(.8*mic.RATE):], sound[5*mic.RATE:])
+        self.assertEqual(len(clipped),round(2.3*mic.RATE))
+        sound[3*mic.RATE:4*mic.RATE] = voice(1)*.02
+        self.assertIs(speech_with_pauses(sound,spans),sound)
+
+    def test_thinking_pause_joins_only_independently_verified_clauses(self):
+        sound = np.concatenate((voice(1.7), np.zeros(16800), voice(1.8)))
+        wav = mic.wave_bytes(sound)
+        unsure = {'text': 'I like a thing.', 'confirm': True, 'confidence': .55, 'heardLanguage': 'en'}
+        first = {'text': 'I like cycling.', 'firstPass': True, 'confidence': .91, 'heardLanguage': 'en'}
+        last = {**first, 'text': 'It helps me relax.'}
+        with patch.object(mic, '_one', side_effect=[unsure, first, last]):
+            result = mic.listen(wav, 'en', None)
+            self.assertTrue(result['firstPass'])
+            self.assertEqual(result['text'], 'I like cycling. It helps me relax.')
+        with patch.object(mic, '_one', side_effect=[unsure, first, {**last, 'confirm': True}]):
+            self.assertEqual(mic.listen(wav, 'en', None), unsure)

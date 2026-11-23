@@ -1,0 +1,28 @@
+Acoustic models for English free conversation
+
+Carnegie Mellon University, Language Technologies Institute, CMU ARCTIC 0.95
+http://festvox.org/cmu_arctic/
+The original terms for each speaker are reproduced in CMU-ARCTIC-{SLT,BDL,CLB,RMS}-COPYING.txt.
+
+The project uses 16 kHz recording features and timed phoneme annotations from these four releases to train its four-layer acoustic network from random weights. Input context spans 240 ms. The project applies frequency warping during training and exports trained weights for NumPy inference. The smaller spoken-confirmation model uses SLT, BDL and CLB. Parameters for spoken confirmation are stored in half precision. The runtime processes microphone audio locally.
+
+The final word-dictation model uses four speakers and 3,676 training / 288 validation utterances. The separate confirmation model uses three speakers and 2,757 training / 216 validation utterances. Prompts with number divisible by eight are excluded entirely from fitting; other prompts numbered 1 modulo 16 form validation. The same prompt-number split is used for every speaker. The best validation checkpoint is exported.
+
+To reproduce on a machine with the project's training dependencies, run from the project root. The scripts/prepare_corpus.py script keeps recordings, timed annotations and attribution. The SLT and BDL folders are the same ones used for the starter recognizer.
+
+mkdir -p corpus
+for speaker in slt bdl clb rms; do
+  curl -fL -o "corpus/$speaker.tar.bz2" "http://festvox.org/cmu_arctic/cmu_arctic/packed/cmu_us_${speaker}_arctic-0.95-release.tar.bz2"
+  python3 scripts/prepare_corpus.py "corpus/$speaker.tar.bz2" "corpus/$speaker"
+done
+
+python3 scripts/train_talk_acoustic.py corpus/slt corpus/bdl corpus/clb corpus/rms --output models/talk_acoustic.npz
+python3 scripts/train_talk_acoustic.py corpus/slt corpus/bdl corpus/clb --compact --output models/talk_confirmation.npz
+
+Release-archive SHA-256 for the two additional speakers used in the shipped weights
+CLB 399e49e8a3ad310e5aa1ab57b215dc4abb06013da634e09a0f800220ec19ed35
+RMS 86fbf03c366775e962bb576597fb47bcfe7805206b35b5aee564c0920f9e00f1
+
+Shipped model SHA-256
+talk_acoustic.npz f83d97820802a7b40a1f6552c89b2ca2779eb34919e248b0f19d9af1b3504162
+talk_confirmation.npz 88c1f9774222d0d6d2cf13acfd0c5b41d359dccf03a2a728e394b16b68cf17ae

@@ -1,0 +1,140 @@
+{
+  "fit": {
+    "ami": 1540,
+    "edacc": 1520,
+    "regional": 145,
+    "ru-cv": 2802,
+    "ru-read": 21
+  },
+  "margin": {
+    "ami": 260,
+    "edacc": 280,
+    "regional": 22,
+    "ru-cv": 498,
+    "ru-read": 6
+  },
+  "evaluation": {
+    "regional": {
+      "count": 133,
+      "prior_correct": 99,
+      "developed_correct": 109,
+      "fixed": 10,
+      "regressed": 0
+    },
+    "edacc": {
+      "count": 34,
+      "prior_correct": 34,
+      "developed_correct": 34,
+      "fixed": 0,
+      "regressed": 0
+    },
+    "ascend": {
+      "count": 13,
+      "prior_correct": 12,
+      "developed_correct": 12,
+      "fixed": 0,
+      "regressed": 0
+    },
+    "ami": {
+      "count": 47,
+      "prior_correct": 45,
+      "developed_correct": 45,
+      "fixed": 0,
+      "regressed": 0
+    },
+    "ru-cv": {
+      "count": 185,
+      "prior_correct": 176,
+      "developed_correct": 183,
+      "fixed": 7,
+      "regressed": 0
+    },
+    "ru-fleurs": {
+      "count": 32,
+      "prior_correct": 32,
+      "developed_correct": 32,
+      "fixed": 0,
+      "regressed": 0
+    }
+  },
+  "switch_below": -3.222565201791219,
+  "switch_above": 2.0,
+  "min_frames": 180,
+  "training_manifest_sha256": {
+    "ready.jsonl@sam-ielts-long-edacc": "b981e28e3501c4c8c0ba350a584bae11c1170cea64dc3fbdf35e8443ef24d7f4",
+    "features.jsonl@sam-asr-next-data": "9ac2436479acb404380a3c628962c94b43b0b19404186b01807d00624d309802",
+    "train.jsonl@sam-regional-english-v6": "54b373e8f4df5707d50fe05f4025cdbab0a4db1b6868c541c24cf74dbc4515a9",
+    "manifest.tsv@cv": "5fc2ca7d7ea1058ced5cfd90a4cabe4cbcdfc9a323e4166de9c6206cd5bd6692",
+    "manifest.tsv@domain": "f932bf7209ff0406d2b6657610c092e632635da83c57914eff98e90997b1b4f4",
+    "manifest.tsv@domain-extra": "004ab88d1a27367ac78b50c4eb97f4bee3731d28f054787c7e0eb8dc52d96df8"
+  },
+  "control_note": "All long dev recordings; Common Voice dev is file-disjoint, speaker IDs unavailable. AMI includes fresh-control and internal extended dev. FLEURS tested directly from the audio waveform.",
+  "comparison_without_regional_training": {
+    "evaluation": {
+      "regional": {
+        "count": 133,
+        "prior_correct": 99,
+        "developed_correct": 105,
+        "fixed": 6,
+        "regressed": 0
+      },
+      "edacc": {
+        "count": 34,
+        "prior_correct": 34,
+        "developed_correct": 34,
+        "fixed": 0,
+        "regressed": 0
+      },
+      "ascend": {
+        "count": 13,
+        "prior_correct": 12,
+        "developed_correct": 12,
+        "fixed": 0,
+        "regressed": 0
+      },
+      "ami": {
+        "count": 47,
+        "prior_correct": 45,
+        "developed_correct": 45,
+        "fixed": 0,
+        "regressed": 0
+      },
+      "ru-cv": {
+        "count": 185,
+        "prior_correct": 176,
+        "developed_correct": 182,
+        "fixed": 6,
+        "regressed": 0
+      },
+      "ru-fleurs": {
+        "count": 32,
+        "prior_correct": 32,
+        "developed_correct": 32,
+        "fixed": 0,
+        "regressed": 0
+      }
+    },
+    "switch_below": -3.333577849001833,
+    "switch_above": 2.0
+  },
+  "model_sha256": "d5060e94f6148b7ab11bf38afad507635b42adb183b9a1ba9acdf381e44d8ab9",
+  "source_notice": "notices/coach-language-id.txt",
+  "regional_selected_source_identities": {
+    "train": "bbbc91a29dd0236aee4f16c6fb8713a232845daeccf49d678e43ab9573b4e857",
+    "dev": "12dff215726a3854b910fe7ef1a4a1b64c25092172f98407a487da36ca91ad77"
+  },
+  "regional_selection": "data/coach_developed_regional_selection.json",
+  "public_waveform_api_checks": {
+    "ru_fleurs": {
+      "recordings": 32,
+      "prior_correct": 32,
+      "developed_correct": 32
+    },
+    "short_waveforms_with_bit_identical_probability": 32,
+    "ascend_available_long_wavs": {
+      "recordings": 13,
+      "prior_correct": 11,
+      "developed_correct": 11
+    }
+  }
+}

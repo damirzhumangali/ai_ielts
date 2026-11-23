@@ -1,0 +1,84 @@
+Additional acoustic model for English conversation
+
+The project trained models/talk_multispeaker.npz with a fixed random initialization.
+The four temporal convolution layers classify phonemes from 16 kHz audio. Input
+features include 28 log-mel energies with utterance-specific channel centering
+and a relative energy channel. Training also predicts phoneme sequences and two
+phases of each phoneme. The runtime exports only the frame classification head.
+
+Sources and attribution
+
+  * CMU ARCTIC 0.95, SLT and BDL, Carnegie Mellon University, Language Technologies
+    Institute. Timed phoneme annotations and recordings.
+    http://festvox.org/cmu_arctic/
+    notices/CMU-ARCTIC-SLT-COPYING.txt and notices/CMU-ARCTIC-BDL-COPYING.txt
+
+  * LibriSpeech (c) 2014 Vassil Panayotov. Read audiobook recordings and transcriptions.
+    Mini LibriSpeech train-clean-5 and LibriSpeech dev-clean were both used as sources
+    of training material for this release. Both are available under Creative Commons
+    Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+    https://www.openslr.org/31/ and https://www.openslr.org/12/
+
+  * speechocean762, Junbo Zhang, Zhiwen Zhang, Yongqing Wang, Zhiyong Yan, Qiong Song,
+    Yukai Huang, Ke Li, Daniel Povey and Yujun Wang, Interspeech 2021. The official
+    training split provides recordings of English by native speakers of Mandarin,
+    transcriptions and pronunciation scores. Creative Commons Attribution 4.0
+    International, https://creativecommons.org/licenses/by/4.0/
+    https://www.openslr.org/101/
+
+  * CMU Pronouncing Dictionary. See notices/CMUdict-LICENSE.txt.
+
+Training details
+
+The project paired public transcripts with the project's own four-speaker ARCTIC
+recognizer (models/talk_acoustic.npz) for phoneme alignment, with alternative
+pronunciations and optional word pauses. Unknown-name frames have no loss.
+The data were transformed to acoustic features and augmented with frequency
+warping and spectral masking. This distribution contains the resulting weights.
+
+Weights were fit to 6,442 eligible recordings, comprising 1,838 ARCTIC prompts,
+3,148 LibriSpeech utterances and 1,456 speechocean762 utterances. The source
+speaker counts are 2, 62 and 108, respectively. The total is
+4,053,172 frames (roughly 11.3 hours at a 10 ms frame step).
+
+Exclusions were made before fitting:
+
+  * ARCTIC prompt IDs divisible by eight or equal to 1 modulo 16.
+  * LibriSpeech final utterance indices divisible by eight and speakers 1272,
+    2035, 260, 3752, 5142, 6241, 7850 and 8842. Utterances outside 0.5–32 seconds,
+    with more than 30% unknown words, or with weak alignment were skipped.
+  * The entire official test split of speechocean762. Additionally, the first
+    fifteen of its official training speakers sorted by SHA-256 of
+    "acoustic_dev" followed by the zero-padded speaker ID were held out. The
+    release used utterances rated at least 5 for accuracy and 8 for completeness,
+    using the values in resource/scores.json. Short and poorly aligned utterances
+    were filtered before training.
+  * No personal microphone recordings were used.
+
+The deployed checkpoint is epoch 16, selected on development speech. The seed
+is 31. Each of the 175 batches per epoch samples 12 ARCTIC, 22 LibriSpeech and
+14 speechocean762 segments of 80 frames. The initial AdamW learning rate is
+0.0014 and is halved after epochs 7 and 11. See scripts/train_multispeaker.py.
+
+Reproducing or extending the model
+
+Obtain the sources cited above. Prepare corpus/bdl and corpus/slt as described
+in notices/talk-acoustic.txt. Extract the public LibriSpeech and speechocean762
+releases. Use a separate training environment with NumPy, PyTorch and SoundFile.
+The application requires only NumPy for acoustic inference. From the project root:
+
+  python scripts/train_multispeaker.py prepare --cache /path/to/features \
+    --arctic corpus/slt corpus/bdl \
+    --libri /path/to/LibriSpeech/train-clean-5 /path/to/LibriSpeech/dev-clean \
+    --speechocean /path/to/speechocean762
+  python scripts/train_multispeaker.py train --cache /path/to/features \
+    --epochs 16 --batches 175 --output models/talk_multispeaker.npz
+
+To add other transcribed LibriSpeech chapters, pass the extra split directories
+to --libri during preparation. Train and evaluate with speaker-disjoint splits,
+retaining an independent test set before selecting new parameters.
+
+SHA-256
+  train-clean-5.tar.gz       47805806c8b15f7549f3c51bd6b7da72ec0128a34d32830c8014a88658c0292d
+  speechocean762.tar.gz      876c34b828c2ebcc35ba2ff1ba5947d50e6b0162fc4a4af91db0942422b3bdd5
+  talk_multispeaker.npz      8df487496e41079ee437dabeb7082dc3911873fb6b56d52444e57ecbd38528e2

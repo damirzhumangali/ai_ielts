@@ -1,0 +1,793 @@
+{
+  "model": "Sam extended spoken English, aligned word and subword CTC",
+  "lineage": "All neural weights originate in Sam training runs on human-labeled data. The character encoder and phoneme teacher were trained in this project. No pretrained third-party speech model, external inference service or remote transcription is used.",
+  "features": "70 project acoustic measurements every 20 ms. The expanded five-block encoder has 1,993,310 parameters and predicts letters, 192 BPE units, phones and 792 mixed units (the 192 BPE units plus 600 common whole-word units). It retains the ability to spell unseen words. The previous independently frozen four-block, 1,604,726-parameter encoder supplies the initial search. A separately trained word classifier and the expanded encoder review local identities.",
+  "training": {
+    "adapter": "Earlier project broad checkpoint step 5100, 1200 steps emphasizing joined same-meeting turns, 1500 mixed steps on the first 1515 EdAcc turns, 1200-selected mixed steps on the full collection, and a further speaker-filtered mixed stage. Released EdAcc checkpoint selected at step 1600 of that last stage.",
+    "optimizer": "AdamW with a decaying cosine learning rate, EMA checkpoint selection on internal loss, speed perturbation, feature/channel masking, and distillation from an independently project-trained phone network.",
+    "inherited_read_speech_sources": [
+      "LibriSpeech",
+      "FLEURS",
+      "SpeechOcean762",
+      "CMU Arctic"
+    ],
+    "spontaneous_sources": [
+      "AMI",
+      "ASCEND",
+      "EdAcc",
+      "CORAAL regional interviews, outside the DCA/ROC evaluation components"
+    ],
+    "edacc": "5,024 rows from 58 speakers were available; 4,885 satisfy the encoder length/CTC limits. All examples from the two held EdAcc conversations C11/C13 are excluded from its weight training. The publisher test is excluded.",
+    "joins": "3,134 additional sequences assembled from transcribed neighboring turns of one training speaker in the same recorded AMI meeting, separated by at most 350 milliseconds. They are augmented sequences.",
+    "local_trainer": "scripts/train_extended_acoustic.py",
+    "calibration": "776 labeled training or internal calibration readouts, 92 speakers, for choosing among aligned word alternatives. Three speaker-separated development folds on 214 turns with at least eight words gave 2,263 -> 2,239 word edits (3,288 human words). This is internal fitting evidence, distinct from both the 76-utterance comparison and the Chrome test.",
+    "stage_mixture_counts": {
+      "broad-mixture": {
+        "eligible_examples": 36215,
+        "speakers": 294,
+        "groups": {
+          "libri": 1595,
+          "fleurs": 361,
+          "ocean": 1859,
+          "arctic-bdl": 910,
+          "arctic-slt": 910,
+          "ascend": 1641,
+          "ami": 20920,
+          "edacc": 4885,
+          "joined": 3134
+        }
+      },
+      "historical-filter": {
+        "eligible_examples": 34769,
+        "speakers": 284,
+        "groups": {
+          "libri": 1595,
+          "fleurs": 361,
+          "ocean": 1859,
+          "arctic-bdl": 910,
+          "arctic-slt": 910,
+          "ascend": 195,
+          "ami": 20920,
+          "edacc": 4885,
+          "joined": 3134
+        }
+      },
+      "regional-initial": {
+        "eligible_examples": 35602,
+        "speakers": 291,
+        "groups": {
+          "libri": 1595,
+          "fleurs": 361,
+          "ocean": 1859,
+          "arctic-bdl": 910,
+          "arctic-slt": 910,
+          "ascend": 194,
+          "ami": 20917,
+          "edacc": 4883,
+          "regional": 840,
+          "joined": 3133
+        }
+      },
+      "regional-full": {
+        "eligible_examples": 38000,
+        "speakers": 309,
+        "groups": {
+          "libri": 1595,
+          "fleurs": 361,
+          "ocean": 1859,
+          "arctic-bdl": 910,
+          "arctic-slt": 910,
+          "ascend": 194,
+          "ami": 20917,
+          "edacc": 4883,
+          "regional": 3238,
+          "joined": 3133
+        }
+      }
+    },
+    "regional": "A 1,200-update mix of the clean state and locally transcribed, permitted training interviews used 840 CORAAL clips. A further 1,200 updates used 3,238 clips from 25 speakers across five training components.",
+    "example_edacc_only_command": ".venv/bin/python scripts/train_extended_acoustic.py --training data/english_edacc_conversations.jsonl.gz --development data/english_edacc_conversations.jsonl.gz --feature-root corpus/edacc-conversations --initial models/english_extended_acoustic.npz --output /tmp/sam-additional-acoustic.npz --device mps --steps 1900",
+    "current_acoustic_stages": {
+      "parent_sha256": "9b6e6c95c351ebb7c70ca3697fb302ed475d25ef1ba8bcafcd6d224ec27178f6",
+      "recipe": "Progressive expansion of the earlier Sam-only acoustic checkpoint. A new residual encoder block initially represents the identity. The new mixed CTC output starts from the project BPE weights. Existing subword emissions align whole words or out-of-vocabulary subword labels with the reference speech. Word identity is learned by cross-entropy on aligned frames alongside four CTC losses and the attention decoder token loss. The final two stages temper excess frequency of the most common labels. Invalid repeated-label CTC alignments are excluded explicitly. Local packed features are loaded per batch.",
+      "steps": {
+        "inherit": 1400,
+        "initial-vox": 200,
+        "mix": 1600,
+        "expanded": 1600,
+        "long-answers": 700
+      },
+      "seeds": {
+        "inherit": 134212,
+        "initial-vox": 134212,
+        "mix": 134212,
+        "expanded": 134212,
+        "long-answers": 309815
+      },
+      "stage_names": "These identifiers correspond to the word-acoustics- labels in the training TSV. initial-vox uses the EMA snapshot at step 200. The final long-answer stage selected step 700 by internal development loss (5.3685).",
+      "eligible_examples": "Counts describe the sampling pool, including the inherited 3,133 synthetic neighboring-utterance joins. Minibatches sample with replacement. They do not imply that every eligible recording was visited by every stage.",
+      "eligible_stages": {
+        "inherit": {
+          "utterances": 38000,
+          "speakers": 309,
+          "groupCounts": {
+            "libri": 1595,
+            "fleurs": 361,
+            "ocean": 1859,
+            "arctic-bdl": 910,
+            "arctic-slt": 910,
+            "ascend": 194,
+            "ami": 20917,
+            "edacc": 4883,
+            "regional": 3238,
+            "joined": 3133
+          },
+          "files": {
+            "train.jsonl.gz": "be5269277f0efd4c0c77386efb68d3f17c7e9a1c6430603b8c91cb3234a960a9"
+          }
+        },
+        "initial-vox": {
+          "utterances": 38548,
+          "speakers": 532,
+          "groupCounts": {
+            "libri": 1595,
+            "fleurs": 361,
+            "ocean": 1859,
+            "arctic-bdl": 910,
+            "arctic-slt": 910,
+            "ascend": 194,
+            "ami": 20917,
+            "edacc": 4883,
+            "regional": 3238,
+            "joined": 3133,
+            "voxpopuli": 548
+          },
+          "files": {
+            "train.jsonl.gz": "be5269277f0efd4c0c77386efb68d3f17c7e9a1c6430603b8c91cb3234a960a9",
+            "en-00-0.jsonl": "791509d4f70b4f7e55f5ca78dff68b331c3e392e2922194ea8474dca558ba276"
+          }
+        },
+        "mix": {
+          "utterances": 42065,
+          "speakers": 675,
+          "groupCounts": {
+            "libri": 1595,
+            "fleurs": 361,
+            "ocean": 1859,
+            "arctic-bdl": 910,
+            "arctic-slt": 910,
+            "ascend": 194,
+            "ami": 20917,
+            "edacc": 4883,
+            "regional": 5688,
+            "joined": 3133,
+            "voxpopuli": 1615
+          },
+          "files": {
+            "train.jsonl.gz": "be5269277f0efd4c0c77386efb68d3f17c7e9a1c6430603b8c91cb3234a960a9",
+            "region-stage3.jsonl.gz": "878e9c0d2ef36164e32b9e8d3c3787f3769121139e3050ce25b905f2384556b4",
+            "en-00-0.jsonl": "791509d4f70b4f7e55f5ca78dff68b331c3e392e2922194ea8474dca558ba276",
+            "en-00-1.jsonl": "737c08d5b3520d48ccb1bfeb75f4ecadec9b17f570bc764152903afb1a48f8f3",
+            "en-00-2.jsonl": "fbd63234e21e32a195ffa761dfb97e66440736776c745c1373e1b2673f952006"
+          }
+        },
+        "expanded": {
+          "utterances": 51992,
+          "speakers": 823,
+          "groupCounts": {
+            "libri": 1595,
+            "fleurs": 361,
+            "ocean": 1859,
+            "arctic-bdl": 910,
+            "arctic-slt": 910,
+            "ascend": 194,
+            "ami": 20917,
+            "edacc": 4883,
+            "regional": 11306,
+            "joined": 3133,
+            "voxpopuli": 5924
+          },
+          "files": {
+            "train.jsonl.gz": "be5269277f0efd4c0c77386efb68d3f17c7e9a1c6430603b8c91cb3234a960a9",
+            "region-final.jsonl.gz": "a8f14cc7f8407932986a3a119252e9c114990f776772b1d6a1bc655ac2896cc4",
+            "en-00-0.jsonl": "791509d4f70b4f7e55f5ca78dff68b331c3e392e2922194ea8474dca558ba276",
+            "en-00-1.jsonl": "737c08d5b3520d48ccb1bfeb75f4ecadec9b17f570bc764152903afb1a48f8f3",
+            "en-00-2.jsonl": "fbd63234e21e32a195ffa761dfb97e66440736776c745c1373e1b2673f952006",
+            "en-00-3.jsonl": "fdec2d3b6091e2b345069473f1e3ba0588cc19f5bf04fd91ab1e10be00f04a38",
+            "en-00-4.jsonl": "1736a4c4b8c7e98a43fb0e8a20fe9637d8f54ac89a38004371c8024065907bee",
+            "en-01-0.jsonl": "58cb03015d1132e1930d136a87a15ef9e91765fa3e9eb4f6198f5eb2376a1271",
+            "en-01-1.jsonl": "69af0d67bf82abab39003c1b9d19bd71de12a8c1ade6c4dd3d94ec8c016d7947",
+            "en-01-2.jsonl": "3ae19c4f80624494077a8236b72baf9dc1ae0f7026eb27b6d1c1b179bdd8b42f",
+            "en-01-3.jsonl": "84f76741a86d499eff8f709d348194b8d22d7c931031698fae6d36fce6b3620f",
+            "en-01-4.jsonl": "55f6c86e286a9948f6500077fee2daf7292378197cb000c238e599c392b5ac8b",
+            "en-01-5.jsonl": "4ca73abc4d463158d2f1bdecb43d19da0f784cd31b24baa637e319ee2c33f12d",
+            "en-01-6.jsonl": "d9564f81a9eea7607ee8a898d9b2737ecaf3dedf1f30ec64fecf0438ee88eb2d"
+          }
+        },
+        "long-answers": {
+          "utterances": 55800,
+          "speakers": 845,
+          "groupCounts": {
+            "libri": 1595,
+            "fleurs": 361,
+            "ocean": 1859,
+            "arctic-bdl": 910,
+            "arctic-slt": 910,
+            "ascend": 194,
+            "ami": 20917,
+            "edacc": 4883,
+            "regional": 11990,
+            "joined": 3133,
+            "interview-long": 471,
+            "voxpopuli": 8577
+          },
+          "files": {
+            "train.jsonl.gz": "be5269277f0efd4c0c77386efb68d3f17c7e9a1c6430603b8c91cb3234a960a9",
+            "region-last.jsonl.gz": "9c204b97767117f6aa7f640687ceb77606be82e7e86560e9b4a2c29882b6462d",
+            "long-final.jsonl.gz": "051f58487aa72242ad875d989f5a8f450ea616935a047186f49c2bdc7db6a134",
+            "en-00-0.jsonl": "791509d4f70b4f7e55f5ca78dff68b331c3e392e2922194ea8474dca558ba276",
+            "en-00-1.jsonl": "737c08d5b3520d48ccb1bfeb75f4ecadec9b17f570bc764152903afb1a48f8f3",
+            "en-00-2.jsonl": "fbd63234e21e32a195ffa761dfb97e66440736776c745c1373e1b2673f952006",
+            "en-00-3.jsonl": "fdec2d3b6091e2b345069473f1e3ba0588cc19f5bf04fd91ab1e10be00f04a38",
+            "en-00-4.jsonl": "1736a4c4b8c7e98a43fb0e8a20fe9637d8f54ac89a38004371c8024065907bee",
+            "en-01-0.jsonl": "58cb03015d1132e1930d136a87a15ef9e91765fa3e9eb4f6198f5eb2376a1271",
+            "en-01-1.jsonl": "69af0d67bf82abab39003c1b9d19bd71de12a8c1ade6c4dd3d94ec8c016d7947",
+            "en-01-2.jsonl": "3ae19c4f80624494077a8236b72baf9dc1ae0f7026eb27b6d1c1b179bdd8b42f",
+            "en-01-3.jsonl": "84f76741a86d499eff8f709d348194b8d22d7c931031698fae6d36fce6b3620f",
+            "en-01-4.jsonl": "55f6c86e286a9948f6500077fee2daf7292378197cb000c238e599c392b5ac8b",
+            "en-01-5.jsonl": "4ca73abc4d463158d2f1bdecb43d19da0f784cd31b24baa637e319ee2c33f12d",
+            "en-01-6.jsonl": "d9564f81a9eea7607ee8a898d9b2737ecaf3dedf1f30ec64fecf0438ee88eb2d",
+            "en-02-0.jsonl": "64d8a520b87bbff7fff81827f8efd77acb84fc6c1eaa5e1ed1796c50e31d3d3d",
+            "en-02-1.jsonl": "30aae3b7ed53180191ed8cff7c7df0b1b30660e4ab0d484db63a1ba1df7bcf05",
+            "en-02-2.jsonl": "7ff11754d3b1a5edda6f6d608a6017e77a0dd7820b71a48c1231f42ef69ed847",
+            "en-02-3.jsonl": "1688c15acc786d5e96353b1069abbddbcf57ac3307837f4eb1de553cfa11f1c9",
+            "en-02-4.jsonl": "3849c19231a84bbcfe711bf29ca622b2f9dbb9215b67f1c0d9ef521adb58043e"
+          }
+        }
+      },
+      "last_pool": "55,800 eligible sequences with 845 corpus speaker identifiers. This includes 8,577 VoxPopuli English source-train recordings, 11,990 regional interview phrases and 471 long unbroken speech excerpts from later spans of training interviews. Separate sampling of long excerpts exposes their within-answer pauses. Publisher test material is excluded.",
+      "calibration": {
+        "path": "data/english_extended_word_calibration.jsonl.gz",
+        "speakers": 87,
+        "utterances": 158,
+        "trained_against": "Calibration reference alternatives and raw transcripts from an earlier project decoder; the confidence margin was estimated on already-reviewed drafts using speaker-separated folds. The 87 calibration speakers are disjoint from the final internal 105 and 108 recording evaluations. Training uses no IELTS prompt, target reference candidates or external model.",
+        "cv_before_after_reference_words": [
+          1651,
+          1649,
+          2567
+        ],
+        "min_score_difference": 3.0,
+        "scope": "20-ms emission windows are bounded by a forced BPE alignment to the editable draft. Local letter, BPE, phone and mixed-unit CTC likelihoods, candidate agreement and spelling similarity feed the fitted linear choice model. An accepted full response is never edited by this module.",
+        "trainer": "scripts/train_english_word_choice.py",
+        "reproduction": "Run scripts/train_english_word_choice.py with the calibration JSONL.GZ, released acoustic checkpoint, output NPY, --retained-search, --reviewed-calibration pointing at the same JSONL.GZ, and --margin-output pointing to an output NPY. Training references, acoustic inputs, alternatives and both editable anchors are present locally. Supply --package-output with a destination .npz to include the fitted word-choice coefficients and selected margin in a deployable model."
+      }
+    }
+  },
+  "independence": {
+    "evaluation": "A separate evaluator selected 30 fresh transcript hashes and 22 hashed speaker IDs. No matches were found in the previous raw 28,377 training candidates, the full broad/filtered training mixture, or any labeled EdAcc records used in weight training. Known source-specific speaker aliases were checked.",
+    "historical": "An older 48-example Chrome demonstration included six official ASCEND training utterances and ten voices later included by the earlier acoustic pipeline. The final filtering stage excludes those 1,446 prior examples. Inherited project weights still saw these speakers; that older demonstration cannot evaluate this model. The overlaps are unrelated to the fresh Chrome set.",
+    "full_training_check": "All 38,000 eligible examples in the final regionally adapted mixture were checked, including speaker aliases and all grouped neighboring-utterance texts. The 30 fresh Chrome text hashes and 22 speaker exclusion hashes produced zero intersections.",
+    "additional_opaque_check": "All eight reserved EdUHK digest values were compared with training and word-calibration normalized text, available audio digests and speaker identifiers. No match. EdAcc official test, CORAAL DCA/ROC, and the reserved AMI evaluation sessions are excluded from every new acoustic stage."
+  },
+  "development": {
+    "scope": "Frozen internal speech-feature evaluations. The 108- and 105-recording cohorts overlap and should not be pooled. Internal data were used for acoustic training-stage selection and decoder development. The fresh real-audio Chrome results are a separate evaluation.",
+    "metric": "wordErrors is case-normalized word edit distance, including filler words. Content is a multiset of canonical reference tokens after removing the policy.FUNCTION list. contentHits uses multiset intersection and hypothesisContent counts content in the hypothesis. Meaning and first-pass performance on held real audio require separate judgement.",
+    "development_108": {
+      "baseline": {
+        "utterances": 108,
+        "referenceWords": 1957,
+        "wordErrors": 1431,
+        "contentHits": 118,
+        "referenceContent": 757,
+        "hypothesisContent": 350
+      },
+      "detail": {
+        "utterances": 108,
+        "referenceWords": 1957,
+        "wordErrors": 1339,
+        "contentHits": 155,
+        "referenceContent": 757,
+        "hypothesisContent": 377
+      },
+      "new": {
+        "utterances": 108,
+        "referenceWords": 1957,
+        "wordErrors": 1336,
+        "contentHits": 158,
+        "referenceContent": 757,
+        "hypothesisContent": 376
+      }
+    },
+    "development_108_exact_transcripts": 1,
+    "development_108_first_pass": 0,
+    "speaker_evaluation_105": {
+      "baseline": {
+        "utterances": 105,
+        "referenceWords": 2042,
+        "wordErrors": 1610,
+        "contentHits": 93,
+        "referenceContent": 833,
+        "hypothesisContent": 344
+      },
+      "detail": {
+        "utterances": 105,
+        "referenceWords": 2042,
+        "wordErrors": 1521,
+        "contentHits": 116,
+        "referenceContent": 833,
+        "hypothesisContent": 364
+      },
+      "new": {
+        "utterances": 105,
+        "referenceWords": 2042,
+        "wordErrors": 1519,
+        "contentHits": 119,
+        "referenceContent": 833,
+        "hypothesisContent": 368
+      }
+    },
+    "speaker_evaluation_105_first_pass": 0,
+    "subset_of_105_with_no_utterance_in_the_acoustic_selection_108": {
+      "baseline": {
+        "utterances": 74,
+        "referenceWords": 1497,
+        "wordErrors": 1215,
+        "contentHits": 66,
+        "referenceContent": 640,
+        "hypothesisContent": 266
+      },
+      "detail": {
+        "utterances": 74,
+        "referenceWords": 1497,
+        "wordErrors": 1148,
+        "contentHits": 86,
+        "referenceContent": 640,
+        "hypothesisContent": 280
+      },
+      "new": {
+        "utterances": 74,
+        "referenceWords": 1497,
+        "wordErrors": 1146,
+        "contentHits": 89,
+        "referenceContent": 640,
+        "hypothesisContent": 285
+      }
+    },
+    "release_choice": "A provisional interpolated acoustic search with direct word review gave 1,375 edits on the 108-recording cohort. The deployed system retains the previous search and applies the expanded acoustic model to disputed words after the detail reviewer. It produced 1,336 edits on those same recordings. Comparing the added lexical pass alone after detail review, errors were 1,339 to 1,336, with 155 to 158 correct content tokens out of 757.",
+    "signal_check": "18 available paired human-recorded ASCEND WAVs and cached features had identical frame counts. Median per-utterance mean absolute feature difference 0.000223. On 40 packed EdAcc and 32 regional clips, respectively 4.01% and 0.39% of mel coordinates occupied the lowest quantizer bin.",
+    "previous_release_development": {
+      "scope": "76 spontaneous utterances of at least eight words. 18 AMI and 18 ASCEND from existing development, and 40 EdAcc utterances from four speakers in the two completely held conversations. WER compares the earlier project research encoder to the new encoder/word consensus using the very same archived word grammar. AMI/ASCEND are development, not blind test. No new Chrome transcripts were available to this training run.",
+      "recordings": 76,
+      "reference_words": 1452,
+      "archive_errors": 1092,
+      "clean_errors": 1056,
+      "archive_exact": 0,
+      "clean_exact": 0,
+      "archive_auto": 0,
+      "clean_auto": 0,
+      "by_corpus": {
+        "AMI": [
+          18,
+          195,
+          109,
+          104
+        ],
+        "ASCEND": [
+          18,
+          246,
+          173,
+          169
+        ],
+        "EdAcc": [
+          40,
+          1011,
+          810,
+          783
+        ]
+      },
+      "tempo": "36 common development recordings contained 550 reference words. Original-rate/slow-rate/acoustic posterior mix/both-rate aligned word consensus made 415/420/424/412 edits. Production keeps the single native-rate pass.",
+      "frozen_operating_grammar": "archived",
+      "full_comparison": {
+        "selection": "First compare false exact-transcript accepts, then total word edits. Paired on 108 internal development turns before the independent Chrome test. 32 are from four additional CORAAL speakers never used for weight training; the fifth reserved speaker was not needed for these 32. All acoustic checkpoints use exactly the same paired audio. Each checkpoint evaluated with both word grammars.",
+        "checkpoint_ids": {
+          "long3": "EdAcc clean selected at step 1600",
+          "regional": "1200 updates using the initial 840 regional examples",
+          "regional_all": "1200 further updates on the complete regional training pool"
+        },
+        "selected": "regional_all-oldgrammar",
+        "results": {
+          "long3": {
+            "all": {
+              "recordings": 108,
+              "words": 1957,
+              "word_errors": 1510,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami": {
+              "recordings": 18,
+              "words": 195,
+              "word_errors": 107,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami-ascend-edacc": {
+              "recordings": 76,
+              "words": 1452,
+              "word_errors": 1073,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ascend": {
+              "recordings": 18,
+              "words": 246,
+              "word_errors": 173,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "edacc": {
+              "recordings": 40,
+              "words": 1011,
+              "word_errors": 793,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 437,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional-only": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 437,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            }
+          },
+          "long3-oldgrammar": {
+            "all": {
+              "recordings": 108,
+              "words": 1957,
+              "word_errors": 1493,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami": {
+              "recordings": 18,
+              "words": 195,
+              "word_errors": 104,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami-ascend-edacc": {
+              "recordings": 76,
+              "words": 1452,
+              "word_errors": 1056,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ascend": {
+              "recordings": 18,
+              "words": 246,
+              "word_errors": 169,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "edacc": {
+              "recordings": 40,
+              "words": 1011,
+              "word_errors": 783,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 437,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional-only": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 437,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            }
+          },
+          "regional": {
+            "all": {
+              "recordings": 108,
+              "words": 1957,
+              "word_errors": 1483,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami": {
+              "recordings": 18,
+              "words": 195,
+              "word_errors": 91,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami-ascend-edacc": {
+              "recordings": 76,
+              "words": 1452,
+              "word_errors": 1070,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ascend": {
+              "recordings": 18,
+              "words": 246,
+              "word_errors": 180,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "edacc": {
+              "recordings": 40,
+              "words": 1011,
+              "word_errors": 799,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 413,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional-only": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 413,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            }
+          },
+          "regional-oldgrammar": {
+            "all": {
+              "recordings": 108,
+              "words": 1957,
+              "word_errors": 1489,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami": {
+              "recordings": 18,
+              "words": 195,
+              "word_errors": 90,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami-ascend-edacc": {
+              "recordings": 76,
+              "words": 1452,
+              "word_errors": 1070,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ascend": {
+              "recordings": 18,
+              "words": 246,
+              "word_errors": 181,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "edacc": {
+              "recordings": 40,
+              "words": 1011,
+              "word_errors": 799,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 419,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional-only": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 419,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            }
+          },
+          "regional_all": {
+            "all": {
+              "recordings": 108,
+              "words": 1957,
+              "word_errors": 1445,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami": {
+              "recordings": 18,
+              "words": 195,
+              "word_errors": 89,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami-ascend-edacc": {
+              "recordings": 76,
+              "words": 1452,
+              "word_errors": 1037,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ascend": {
+              "recordings": 18,
+              "words": 246,
+              "word_errors": 167,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "edacc": {
+              "recordings": 40,
+              "words": 1011,
+              "word_errors": 781,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 408,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional-only": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 408,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            }
+          },
+          "regional_all-oldgrammar": {
+            "all": {
+              "recordings": 108,
+              "words": 1957,
+              "word_errors": 1431,
+              "exact": 1,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami": {
+              "recordings": 18,
+              "words": 195,
+              "word_errors": 87,
+              "exact": 1,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ami-ascend-edacc": {
+              "recordings": 76,
+              "words": 1452,
+              "word_errors": 1023,
+              "exact": 1,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "ascend": {
+              "recordings": 18,
+              "words": 246,
+              "word_errors": 167,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "edacc": {
+              "recordings": 40,
+              "words": 1011,
+              "word_errors": 769,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 408,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            },
+            "regional-only": {
+              "recordings": 32,
+              "words": 505,
+              "word_errors": 408,
+              "exact": 0,
+              "first_pass": 0,
+              "wrong_first_pass": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "runtime": {
+    "runtime": "The persistent local worker decodes the complete initial draft with the retained encoder and its original open word/subword/phone readers. In the same audio window, the expanded five-block encoder evaluates competing spellings. After the time-aligned detail review, a disputed draft word changes only if the learned margin is met. The UI applies a revision only while its source draft matches. The project uses local NumPy and PyTorch with no remote inference.",
+    "licenses": [
+      "Original Sam/AMI/ASCEND/EdAcc-derived components retain their listed terms. EdAcc and ASCEND recordings are CC BY-SA 4.0. Regional CORAAL speech, normalized transcripts and newly derived local training inputs are CC BY-NC-SA 4.0. This model is for local noncommercial use.",
+      "notices/english-regional-interviews.txt",
+      "notices/english-edacc.txt",
+      "experiments/english-spontaneous/README.md",
+      "notices/english-spelling.txt",
+      "notices/english-connected-speech.txt",
+      "notices/english-voxpopuli.txt"
+    ],
+    "training_manifest": "data/english_extended_training.tsv.gz",
+    "explained_evaluation": "data/english_extended_development.jsonl.gz",
+    "current_lexical_evaluation": "data/english_extended_lexical_report.jsonl.gz"
+  },
+  "sha256": {
+    "models/english_extended_acoustic.npz": "e50e171bc37968d5d46f3db33a3e23330c7d53507d666a2d670ef967d9bc6c3e",
+    "models/english_extended_word_votes.npy": "b32bb126f99da4b1d06f7cc460e88062a161d728ca49d785e29f9ecaef49088f",
+    "data/english_extended_training.tsv.gz": "f811194601814b92fdb4753529217ecd34fa61619d8f6ceffdb031b31dd11e75",
+    "models/english_detail_encoder.npz": "9b6e6c95c351ebb7c70ca3697fb302ed475d25ef1ba8bcafcd6d224ec27178f6",
+    "models/english_detail_words.npz": "a11a4218ed046c94d59575833e76d15fc9d43057096fc7b4a4999333ebe35478",
+    "models/english_detail_selection.npz": "7ed9b57b14e227757053d3e496c989f2b7a552efdf765938e65f854f21509bae",
+    "data/english_extended_word_calibration.jsonl.gz": "23f62dc9d31522783da362282075b0ce360caeb9f2e3cb9cbc823c4d511bac28",
+    "corpus/english-word-calibration/features.npy": "9d8773da09051944b1a250cc2903b8923075e5053524aeb55f1bcb44ba145bdc",
+    "data/english_extended_development.jsonl.gz": "9e89490deb6dbde0ede2e1845e5cbee3d51386a2da489007365f28569c827112",
+    "data/english_extended_lexical_report.jsonl.gz": "ca06488550f8369d0c6f76a20488304af06a839cfa0049c458a956679d885192",
+    "scripts/english_extended_worker.py": "706d6175673a339ca499df33a176e66d09ec077d7862ba216f33cd2987fb0632",
+    "english_extended_speech.py": "33c6ff824f93b2369e2be9ce74c29124f278602cdfa290577a7a61e7cdc30324",
+    "english_extended_units.py": "987de57fa599c111dfe7ad7b8bb4d7589182919a5ea1855ca6b89ee3fd21b8b4",
+    "english_extended_word_choice.py": "7abb2e91cdc8a75d2af64a4ab0381aaed56808d9b8dcdf0480c40f8660b84ad1",
+    "models/english_detail_context.npz": "a279e4f36db8f41416ef0262d49dea13312f3044c12e37a5d97690e67e89ca0f",
+    "models/english_detail_pairs.npz": "f73e299ca3985c99f966fb29c0a2b04cebab6ed17f470113ac5c63009f52ad79",
+    "english_detail_acoustic.py": "657e3fffc46ed21e38beb9955218b4fbe61771b47bc427e7ee82efa344e77c97",
+    "experiments/english-spontaneous/net.py": "591133ec93ba0f86034f4f78834e5cc5341e7db21a6ab526e9fbf328f46d200c",
+    "experiments/english-spontaneous/inference.py": "59b9fddbfa7165836c62210c34939505c059e98585897d5fc49c5e676329af48",
+    "experiments/english-spontaneous/decoder.py": "86e061503e4c12005207d4ae7c6b898e8a0f9a2e141ce310869d5917833bfbe2",
+    "experiments/english-spontaneous/tokenizer.json": "0faaf1897d18f4139d412913ece50adb963b8d43ec003894230919545cabba1b",
+    "experiments/english-spontaneous/grammar.gz": "d8f4fa0f24222697e803e956be6dabdfb3f4a77714a56a3572cded2f62e91bc9",
+    "experiments/english-spontaneous/final-policy.npz": "e5a5910e29fde0efe7835e70b3931e3bcb184ae429a008f73e32e4ba8e417b82",
+    "scripts/train_extended_acoustic.py": "7fabab45f3b8fa940aca5a83fabb3944671173140373f36a1bf55ae4fb576109",
+    "scripts/train_english_word_choice.py": "c851e9505c569fbd63d94a451e66ec5da3eb83425b13cb8e015bf65f1763dfe5"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "train": {
+    "name": ["What is your name?", "What's my name?", "What do people call you?", "Do you remember my name?", "Tell me your name.", "How should I address you?", "What should I call you?", "Как тебя зовут?", "Ты помнишь моё имя?", "What was your first name again?", "Which name do you go by?", "How do your friends address you?", "What name did I give you?"],
+    "home": ["Where do you live?", "Which city do I live in?", "Where are you based?", "What city do you call home?", "Where is your home?", "Do you remember where I live?", "Где ты живёшь?", "В каком городе я живу?", "Which place do you live in now?", "What town do you call home these days?", "What's your current city?", "Where is it that I live?"],
+    "origin": ["Where are you from?", "Where do I come from?", "What country are you from?", "What's your hometown?", "Where did you grow up?", "Where do you come from originally?", "Откуда ты?", "Откуда я родом?", "What part of the world are you originally from?", "Where was I born?", "What place did you grow up in?", "What's my country of origin?"],
+    "interest": ["What do you like to do?", "What do you do for fun?", "What are my hobbies?", "What is your favorite sport?", "What do you enjoy doing in your free time?", "What's my favourite colour?", "Do you know my favorite food?", "What are you interested in?", "Что ты любишь делать?", "Какой мой любимый цвет?", "Is there a hobby you enjoy?", "What's your idea of fun?", "What do you do with your time off?", "How do you like to relax in your spare time?", "Which activities do I enjoy?", "Did I tell you about my hobby?", "What do you do in your leisure time?"],
+    "work": ["What do you do for a living?", "What is my job?", "What kind of work do you do?", "What is your occupation?", "Where do I work?", "What do you do?", "Кем ты работаешь?", "Какая у меня профессия?", "What sort of job do you have?", "What field do you work in?", "What is it you do for work?", "Did I mention my occupation?"],
+    "age": ["How old are you?", "Do you remember my age?", "What is your age?", "How old am I?", "Can you tell me your age?", "Сколько тебе лет?", "Сколько мне лет?", "What age are you now?", "Do you know what my age is?"],
+    "mood": ["How are you?", "How are you doing?", "How do you feel?", "Are you okay?", "How am I feeling?", "How's it going?", "Как дела?", "Как твоё настроение?", "How are things going with you?", "How are you feeling right now?"],
+    "day": ["How was your day?", "What did you do today?", "How did your weekend go?", "What did I do yesterday?", "How was your weekend?", "Did I tell you what I did today?", "Как прошёл твой день?", "Что я делал сегодня?", "What did you get up to yesterday?", "How did your day turn out?"],
+    "practice": ["How can I get better at speaking English?", "How can I practise speaking?", "How do I speak English more fluently?", "Can you help me practice conversational English?", "How can I improve my spoken English?", "Как улучшить разговорный английский?", "Как тренировать спикинг?", "What would help me speak more confidently?", "Got any tips on conversational fluency?", "Any suggestions for improving my speaking skills?", "How do I feel less nervous when I speak English?", "How do I get more speaking practice?"],
+    "vocabulary": ["How can I remember new words?", "How do I learn vocabulary?", "How should I practise vocabulary?", "I keep forgetting new words. How do I remember them?", "How can I build my vocabulary?", "Как запоминать новые слова?", "Any advice on learning new phrases?", "How do you make new words stick?", "What's an effective way to increase my vocabulary?", "Can you suggest a way to memorize English words?", "Got any vocabulary tips?", "How should I review the words I've learned?"],
+    "ability": ["What can you do?", "How can you help me?", "What are you able to help with?", "Can we chat in English?", "What can I do here?", "Are you an English tutor?", "Что ты умеешь?", "What kinds of things can we talk about?", "What English practice do you offer?"],
+    "other": ["How do I fix my car?", "What is the meaning of life?", "What time does it open?", "How do you grow potatoes?", "Who is your favourite actor's wife?", "Where do penguins live?", "What is a job interview?", "Do you know my friend's name?", "What does she do for a living?", "Where is the train station?", "How old is the universe?", "What is the stock price today?", "How are computers built?", "What is the name of your city?", "What will you do tomorrow?", "How can you improve the economy?", "Which city is your cousin from?", "Where did my neighbour grow up?", "What hobby does her brother have?", "Which country exports the most coffee?", "What does a new word cost to trademark?", "What's the name of my boss?", "Could you tell me if the shop is open?", "How much would my apartment sell for?"]
+  },
+  "validation": {
+    "name": ["Would you tell me your name?"], "home": ["Tell me which city I live in."],
+    "origin": ["Do you remember where I am from?"], "interest": ["Do you know what I do for fun?"],
+    "work": ["Tell me what your job is."], "age": ["Do you know how old I am?"],
+    "mood": ["How are you feeling?"], "day": ["What did you do over the weekend?"],
+    "practice": ["Can you give me advice on speaking English?"], "vocabulary": ["How can I learn new English words?"],
+    "ability": ["Can you help me with my English?"], "other": ["What is a work permit?", "Where do foxes like to live?", "How is my uncle doing?"]
+  },
+  "test": {
+    "name": ["May I ask your name?", "Did I mention my name?"],
+    "home": ["Which town do you live in?", "Do you recall the place where I live?"],
+    "origin": ["Which country do you come from?"], "interest": ["How do you spend your free time?", "What is my favorite food?"],
+    "work": ["Could you tell me what you do for a living?"], "age": ["Can you remember how old I am?"],
+    "mood": ["How are things going for you?"], "day": ["Tell me about your day."],
+    "practice": ["Any tips to improve my English speaking?"], "vocabulary": ["What's a good way to remember vocabulary?"],
+    "ability": ["Can you help me practise English conversation?"], "other": ["How many people live on Earth?", "What year was this school built?", "Which country is my friend from?"]
+  }
+}

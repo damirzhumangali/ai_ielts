@@ -1,0 +1,271 @@
+{
+  "dataset": "EdAcc (Edinburgh International Accents of English Corpus)",
+  "authors": [
+    "Ramon Sanabria",
+    "Nikolay Bogoychev",
+    "Nina Markl",
+    "Andrea Carmantini",
+    "Ondrej Klejch",
+    "Peter Bell"
+  ],
+  "license": "CC BY-SA 4.0",
+  "homepage": "https://groups.inf.ed.ac.uk/edacc/",
+  "publisher": "https://huggingface.co/datasets/edinburghcstr/edacc",
+  "protocol": {
+    "role": "internal tune; two whole dyads from the official development split. Entire official test unused.",
+    "selection": "Two smallest SHA256(sam-ielts-long-edacc-internal-v1/ + conversation) among whole-looking dyads (>=140 indexed clips) in first source validation shard, before any model scoring.",
+    "held_conversations": [
+      "C11",
+      "C13"
+    ],
+    "held_speaker_ids": [
+      "EDACC-C11-A",
+      "EDACC-C11-B",
+      "EDACC-C13-A",
+      "EDACC-C13-B"
+    ]
+  },
+  "source_archives": {
+    "0000": {
+      "path": "default/validation/0000.parquet",
+      "url": "https://huggingface.co/datasets/edinburghcstr/edacc/resolve/refs%2Fconvert%2Fparquet/default/validation/0000.parquet",
+      "sha256": "20644a158cebbf3bad980719bc4aae2226d88dfe270d13785f76bb0ade86f899",
+      "bytes": 457088416,
+      "feature_shards": {
+        "train-0000.q8.npy": "592fd5860dccb54b250feebc1f7542d6e4b582f75dbfa7df7a6433e26036d99e",
+        "tune-0000.q8.npy": "ea47ddb68500c7cb7e0700cd91680e12dd3f733b7dfa118320a58bf1311613e1"
+      }
+    },
+    "0001": {
+      "path": "default/validation/0001.parquet",
+      "url": "https://huggingface.co/datasets/edinburghcstr/edacc/resolve/refs%2Fconvert%2Fparquet/default/validation/0001.parquet",
+      "sha256": "c0e2335bd3e992d7fd3b371de9c1b90778337f7ecd0b90f4f6986b68e225c3fe",
+      "bytes": 478249304,
+      "feature_shards": {
+        "train-0001.q8.npy": "fddb8f628f4b15402757d48c8f3388fe5555110691cbac3f7134ffc05278f0f6"
+      }
+    },
+    "0002": {
+      "path": "default/validation/0002.parquet",
+      "url": "https://huggingface.co/datasets/edinburghcstr/edacc/resolve/refs%2Fconvert%2Fparquet/default/validation/0002.parquet",
+      "sha256": "7eb542898afb1239fc2cdc7a751b192ceff47ba52f8ed50fba79fbc370407692",
+      "bytes": 445536279,
+      "feature_shards": {
+        "train-0002.q8.npy": "f25f90d2a615186bd414c188a84aa0dc78474449e0c1893cc737610383a19b4e"
+      }
+    },
+    "0003": {
+      "path": "default/validation/0003.parquet",
+      "url": "https://huggingface.co/datasets/edinburghcstr/edacc/resolve/refs%2Fconvert%2Fparquet/default/validation/0003.parquet",
+      "sha256": "03c26e00c5e921d8316301a1088723e217e3f85c860f454565358e5bf27a01bf",
+      "bytes": 491614484,
+      "feature_shards": {
+        "train-0003.q8.npy": "023ada692df11aa696699d2737d81e77ffc3e51656898ca61409c58e6f8bc708"
+      }
+    },
+    "0004": {
+      "path": "default/validation/0004.parquet",
+      "url": "https://huggingface.co/datasets/edinburghcstr/edacc/resolve/refs%2Fconvert%2Fparquet/default/validation/0004.parquet",
+      "sha256": "aaab611405faacf6ea737f824ebd032e150c7b0d61fb2a9f7f9f82c42ba0cc3a",
+      "bytes": 786779035,
+      "feature_shards": {
+        "train-0004.q8.npy": "50cd2f98638e91f976f828212cd333813267a9afc14685e1a406f7879f3ae025"
+      }
+    },
+    "0005": {
+      "path": "default/validation/0005.parquet",
+      "url": "https://huggingface.co/datasets/edinburghcstr/edacc/resolve/refs%2Fconvert%2Fparquet/default/validation/0005.parquet",
+      "sha256": "64354f3e802541733dbca0a6d7c1f0949bb3ccf2b58ae863e9cc87c3e4450b7b",
+      "bytes": 676041286,
+      "feature_shards": {
+        "train-0005.q8.npy": "7a6f37a10f20897a9e764d8f364d1cf1ef3d6b6d9561567e8c0f8c75357551d1"
+      }
+    }
+  },
+  "statistics": {
+    "train": {
+      "recordings": 5024,
+      "speakers": 58,
+      "conversations": 29,
+      "feature_hours_20ms": 7.847,
+      "twelve_or_more_words": 2515,
+      "twenty_or_more_words": 1430,
+      "thirty_or_more_words": 727
+    },
+    "dev": {
+      "recordings": 190,
+      "speakers": 4,
+      "conversations": 2,
+      "feature_hours_20ms": 0.359,
+      "twelve_or_more_words": 120,
+      "twenty_or_more_words": 83,
+      "thirty_or_more_words": 56
+    }
+  },
+  "selection": "Checked spoken human transcript. 3\u201390 normalized words, 0.3\u201323 seconds trimmed microphone input, 0.48\u20136.3 words per second, informative CTC length. Drop annotation and session markers and deduplicate normalized text and source WAV bytes. Some repetitions occurring naturally in earlier training sources are permissible for train records.",
+  "independent_controls": {
+    "previous_and_new_plain_hash_count": 6145,
+    "salted_hash_count": 173,
+    "fresh_chrome_recordings": 30,
+    "initial_28_text_list_sha256": "d73f643090e79c76d0024eacc26826dfbb42f03a98f3b94f1302a1c839e48ec9",
+    "supplementary_two_text_list_sha256": "160138a898c37f244bce0ef3c42469a137a81740acc610d252676b53cc7f92a7",
+    "dev_versus_previous_training_text_hash_count": 27526,
+    "normalized_reference_overlaps": 0,
+    "within_selection_audio_or_feature_collisions": 0,
+    "internal_tuning_speakers_in_training": 0
+  },
+  "manifest_file": "english_edacc_conversations.jsonl.gz",
+  "manifest_sha256": "11466d10ebd1016fb6f8d99b0d459f7848d6120a245e6b6eeb3efedbb1c8572f",
+  "quantizer": {
+    "low": [
+      -15.453125,
+      -16.046875,
+      -16.244312286376953,
+      -16.03247833251953,
+      -16.038166046142578,
+      -15.5859375,
+      -15.0546875,
+      -14.567468643188477,
+      -14.2890625,
+      -14.3046875,
+      -14.640625,
+      -14.829894065856934,
+      -15.031242370605469,
+      -15.039765357971191,
+      -14.8984375,
+      -15.6875,
+      -15.5234375,
+      -15.009048461914062,
+      -15.28125,
+      -14.828125,
+      -15.222475051879883,
+      -15.00656795501709,
+      -15.2734375,
+      -15.3515625,
+      -15.015625,
+      -14.03125,
+      -13.919208526611328,
+      -13.59375,
+      -17.571016311645508,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "step": [
+      0.08412571996450424,
+      0.0836278572678566,
+      0.08171684294939041,
+      0.08280165493488312,
+      0.0868641808629036,
+      0.08657979220151901,
+      0.08638516813516617,
+      0.0847269594669342,
+      0.0803646370768547,
+      0.08224325627088547,
+      0.08440559357404709,
+      0.08484183251857758,
+      0.08600286394357681,
+      0.08524774760007858,
+      0.08198041468858719,
+      0.08417616039514542,
+      0.08384298533201218,
+      0.08103376626968384,
+      0.08597195148468018,
+      0.0855913832783699,
+      0.08361218124628067,
+      0.08601544052362442,
+      0.08433634787797928,
+      0.0915064662694931,
+      0.092330202460289,
+      0.09157611429691315,
+      0.08724264055490494,
+      0.08183209598064423,
+      0.09047698229551315,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563,
+      0.003921568859368563
+    ]
+  },
+  "feature_extractor": {
+    "frame_stride_seconds": 0.02,
+    "dimensions": 70,
+    "input_rate_hz": 16000,
+    "preparation_script_sha256": "88b6a5ba3031c624b94b9dfb098f9a4c75df5b7f1f73558e92330a7c069d7677"
+  }
+}

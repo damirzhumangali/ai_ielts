@@ -1,0 +1,19 @@
+{
+  "rows": 598,
+  "speakers": 94,
+  "cross_validation": {
+    "word": {
+      "positions": 4487,
+      "brier": 0.186,
+      "flagged": 2661,
+      "fraction_incorrect_among_flagged": 0.7031
+    },
+    "gap": {
+      "positions": 5085,
+      "brier": 0.1039,
+      "flagged": 282,
+      "fraction_incorrect_among_flagged": 0.5567
+    }
+  },
+  "task": "Highlight low-confidence words in a tentative transcript; evaluation by left-out speaker on development traces, not whole-answer understanding."
+}

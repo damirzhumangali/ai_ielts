@@ -1,0 +1,731 @@
+{
+  "description": "Additional source recordings and reproducible acoustic measurements for Sam. Counts describe prepared data; the acoustic model card identifies the exact frozen subset used in each training stage.",
+  "manifest": "english_new_speech_records.jsonl.gz",
+  "manifest_sha256": "bdcb69225a771b1adb2295e46f9cde89d82c05993f37d50925eb6983b5952749",
+  "selection_counts": {
+    "voxpopuli": {
+      "train": {
+        "utterances": 9451,
+        "speakers": 509,
+        "feature_hours": 22.529,
+        "words": 219614
+      },
+      "validation": {
+        "utterances": 412,
+        "speakers": 29,
+        "feature_hours": 0.926,
+        "words": 9026
+      }
+    },
+    "conversations": {
+      "train": {
+        "utterances": 8753,
+        "speakers": 38,
+        "feature_hours": 6.49,
+        "words": 83985
+      }
+    },
+    "developed": {
+      "train": {
+        "utterances": 1138,
+        "speakers": 25,
+        "feature_hours": 1.189,
+        "words": 17939
+      }
+    }
+  },
+  "voxpopuli": {
+    "source": "https://huggingface.co/datasets/facebook/voxpopuli",
+    "revision": "42f01879c780b4a2e90ec0b4f616c2ece526e4f1",
+    "notice": "notices/english-voxpopuli.txt",
+    "selection": "English publisher train split, labelled is_gold_transcript=true, known speaker, bounded duration and spoken word density. Stable SHA256 of speaker assigns validation before training. Distinct source IDs and normalized transcripts.",
+    "shards": [
+      {
+        "path": "en/train-00000-of-00030.parquet",
+        "size": 3233431440,
+        "sha256": "1b8c8c36caabc4796f42017ed10b78669369f4dce44a3df23f0bedd7b5c5051a"
+      },
+      {
+        "path": "en/train-00001-of-00030.parquet",
+        "size": 3269125676,
+        "sha256": "7948745b67871656b5a06564a663b69c8e7ea342062517f95968cb47171df4dd"
+      },
+      {
+        "path": "en/train-00002-of-00030.parquet",
+        "size": 3219051327,
+        "sha256": "5f82edd14a55c9e89d1d9bc78255594cbb277e8a25f9156ab53633f5898654b6"
+      }
+    ],
+    "rebuild": "Run scripts/prepare_english_voxpopuli.py with --shards selecting these shards, --replay-manifest data/english_new_speech_records.jsonl.gz and an empty --out. Training-only dependency: pyarrow."
+  },
+  "regional": {
+    "source": "https://oraal.github.io/coraal-components",
+    "notice": "notices/english-regional-interviews.txt",
+    "index": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/",
+    "new_speakers": "In each of ATL, DTA, LES, PRV and VLD, ranks 7–17 among available primary interviewees by the published sam-interview-v6-split/ salted order. Earlier 30 participants excluded. At most 18 MiB or 1800 seconds per selected file.",
+    "developed": "Later portions from the 25 original training speakers only. Start at or after second 881; at most 24 MiB or 2300 seconds. At least twelve words per turn, real gaps up to 1.3 seconds, no missing intervening transcript line.",
+    "source_files": {
+      "conversations": [
+        {
+          "record": "LES_se0_ag2_f_02_1",
+          "speaker": "LES_se0_ag2_f_02",
+          "split": "train",
+          "count": 234,
+          "transcript_sha256": "d920727fb304e2811f1b4ef919ba00b865827cb621a1139f128f3aeba1134e7b",
+          "prefix_mp3_sha256": "2481310f3f4bcfc1a3e1f412739e6d6779294fe57cc40ee931cf73c3e094dc7e",
+          "prefix_bytes": 17838957
+        },
+        {
+          "record": "VLD_se0_ag2_m_01_1",
+          "speaker": "VLD_se0_ag2_m_01",
+          "split": "train",
+          "count": 325,
+          "transcript_sha256": "45cfaa72e049d60107fed25eaaf99753aadd8392f7311089abf5f139e617b072",
+          "prefix_mp3_sha256": "b3af48d453a5db6fe618478fe676e766b63394b9e6a98dc585cd7a947ed35cfe",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "ATL_se0_ag1_m_03_1",
+          "speaker": "ATL_se0_ag1_m_03",
+          "split": "train",
+          "count": 207,
+          "transcript_sha256": "9be9bb920fb8b6cbd5c0038f03f6fda589834d73a560602a120af35e262d2761",
+          "prefix_mp3_sha256": "d73ee8aa3306b10a2fa5acfd9f65fd6c5493dc4bf172cb461a8e2c7fefd79cae",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "DTA_se1_ag3_m_02_1",
+          "speaker": "DTA_se1_ag3_m_02",
+          "split": "train",
+          "count": 262,
+          "transcript_sha256": "675376661edbdee968d22191922596f36deb15cd7b154a218f97dff018ba0599",
+          "prefix_mp3_sha256": "896cc1c83a14b149f9b8c0bba00f343ff0e2e13f7ac6acc7ae9cbf71f66d9cbb",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "VLD_se0_ag3_m_01_1",
+          "speaker": "VLD_se0_ag3_m_01",
+          "split": "train",
+          "count": 229,
+          "transcript_sha256": "d77812bedd6a8b77f565e75972abd92aa8ede2e34b0eb82afbdc03d4adbab5b1",
+          "prefix_mp3_sha256": "4732103be69c8c36c7c51cb44da2d91b2580ace7d578b532c1f8f46c1eb3debd",
+          "prefix_bytes": 9706725
+        },
+        {
+          "record": "LES_se0_ag4_f_02_1",
+          "speaker": "LES_se0_ag4_f_02",
+          "split": "train",
+          "count": 197,
+          "transcript_sha256": "4df423af05a4ecdc57307d1ef81a6e3abdf4530d34af84d408f6225f655c0933",
+          "prefix_mp3_sha256": "006d8f5c70981340939da8890173ff76951fb34a59d71ad6cd67d4590e9355df",
+          "prefix_bytes": 13353001
+        },
+        {
+          "record": "DTA_se2_ag1_m_01_1",
+          "speaker": "DTA_se2_ag1_m_01",
+          "split": "train",
+          "count": 183,
+          "transcript_sha256": "b63c0d8d7f9cc461f220e16831fc067a650bfa93083439709987f0d1d28958ea",
+          "prefix_mp3_sha256": "bac0b925cead89b1b0480577a9610207662375158c32ec59e802f7046790b361",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "VLD_se0_ag4_m_02_1",
+          "speaker": "VLD_se0_ag4_m_02",
+          "split": "train",
+          "count": 304,
+          "transcript_sha256": "d623c8a4ceaab6e1bfc72b364ece5a18290006edf6edd38e79c0e12febf39e1f",
+          "prefix_mp3_sha256": "f77e70f6f648f0ff5036382bbfe3db47d0fa3f871a53c224ae0e81e0e222a419",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "DTA_se2_ag4_f_01_1",
+          "speaker": "DTA_se2_ag4_f_01",
+          "split": "train",
+          "count": 235,
+          "transcript_sha256": "b927863c2c10ebf7b41f8b9d1c2a13dc10c415efa922654fbae02060f3776a46",
+          "prefix_mp3_sha256": "d1c27266ebc8aa1ff0c4395e39873b6115e2638c624b2a4d88f54bd2ce60d957",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "PRV_se0_ag2_f_02_1",
+          "speaker": "PRV_se0_ag2_f_02",
+          "split": "train",
+          "count": 274,
+          "transcript_sha256": "635fc00ed9f4a57888060f06a8eae39f66440918e7c1822a66bd750b5477a45c",
+          "prefix_mp3_sha256": "8cae3dd8c852ea66e292e0f84802eac80fbd2a922673778d01c911c19d120ac6",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "ATL_se0_ag2_f_02_1",
+          "speaker": "ATL_se0_ag2_f_02",
+          "split": "train",
+          "count": 133,
+          "transcript_sha256": "a57271dea04775d8772a289f000ca21c7356f296c64c688d71cc0f3ce837dfec",
+          "prefix_mp3_sha256": "c224547f5a66d10e0c6ccb451e684d32549dfc08ceb98b40e94fd9c089732462",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "DTA_se2_ag4_m_02_1",
+          "speaker": "DTA_se2_ag4_m_02",
+          "split": "train",
+          "count": 286,
+          "transcript_sha256": "71852cdcdb9592bc36a5320f237720d3170410331567221c571aaaa129994b82",
+          "prefix_mp3_sha256": "52a9ce81027382f2d2047780d755ee3bb7663ac540363ee87a1dc2c30e26c5d5",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "ATL_se0_ag1_m_04_1",
+          "speaker": "ATL_se0_ag1_m_04",
+          "split": "train",
+          "count": 73,
+          "transcript_sha256": "096a75fb65d2823cdb1d5e577220eb207f7f8d04b4c81e4fa67631f43b401982",
+          "prefix_mp3_sha256": "89eb8435670afea444dcf306ce9e875b590a3ac07634fe17256489c229ede1bb",
+          "prefix_bytes": 9050738
+        },
+        {
+          "record": "VLD_se0_ag3_f_02_1",
+          "speaker": "VLD_se0_ag3_f_02",
+          "split": "train",
+          "count": 353,
+          "transcript_sha256": "9e6a410f5996e83e682f5dcf0e5bbb40c03c41bb804d54ffa59536d30252dec7",
+          "prefix_mp3_sha256": "fc0e92964b431b55d4a8299f3f4c3d2a58e661597d330ea0011880b6dfe896fa",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "DTA_se3_ag3_f_02_1",
+          "speaker": "DTA_se3_ag3_f_02",
+          "split": "train",
+          "count": 282,
+          "transcript_sha256": "2d1d85fc2b5f1472e61ddc629a9521b9faad8e8f5894b8852c949b8c45ca0bc5",
+          "prefix_mp3_sha256": "48346f71b2af6a15a229e389e78426f7c881d538de507d1635e7f099288bc5ce",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "LES_se0_ag2_f_01_1",
+          "speaker": "LES_se0_ag2_f_01",
+          "split": "train",
+          "count": 236,
+          "transcript_sha256": "96fdf14443eab49c9ec62ccee8accc5f4131a00d5320efe4639a1ddae287b879",
+          "prefix_mp3_sha256": "beb847f9d8aa40d53c90f955f6c588a99864b103bb2288143d996545012a9da8",
+          "prefix_bytes": 12714568
+        },
+        {
+          "record": "PRV_se0_ag3_f_01_1",
+          "speaker": "PRV_se0_ag3_f_01",
+          "split": "train",
+          "count": 291,
+          "transcript_sha256": "006d0456b40aafffe4c58230c92970a322cf55542d097eabb111c8afcda257c6",
+          "prefix_mp3_sha256": "f9efcd446f4be31e6665464f8b1b93fd9742ad42a8ee2bb9a83ab171989ffa78",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "PRV_se0_ag1_m_01_1",
+          "speaker": "PRV_se0_ag1_m_01",
+          "split": "train",
+          "count": 218,
+          "transcript_sha256": "e573d9e55d00e84855302f84e5af2b676e3566c4916f9a41f192d7766882bda2",
+          "prefix_mp3_sha256": "aa58cd3c5f685f6c77ab6ecb288a8c703e8d7f66a29228be206d3ebabf4f91eb",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "PRV_se0_ag3_m_02_1",
+          "speaker": "PRV_se0_ag3_m_02",
+          "split": "train",
+          "count": 175,
+          "transcript_sha256": "dde346dfc0cfe683b786a6b34a471ed3db381d29736c9a42bdd00c05dfaac564",
+          "prefix_mp3_sha256": "369293d37af6883093d720f5b587219af3f19bbec1f8039aaff27cfd2e954321",
+          "prefix_bytes": 9447381
+        },
+        {
+          "record": "VLD_se0_ag2_f_01_1",
+          "speaker": "VLD_se0_ag2_f_01",
+          "split": "train",
+          "count": 298,
+          "transcript_sha256": "81a42231da9f29b6f2178a59a9ff70241c5fbda83dee145a6143e9fa593560c7",
+          "prefix_mp3_sha256": "2f19fcfa0b12e33dc2184739d9921dc59d01e6f3ceb75809771a091fb3177a72",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "DTA_se2_ag3_f_03_1",
+          "speaker": "DTA_se2_ag3_f_03",
+          "split": "train",
+          "count": 397,
+          "transcript_sha256": "9cf83e0f88986644a18da15818f74ee269a1bc667cf1c05af1295437dd4c99e3",
+          "prefix_mp3_sha256": "5ed89360e22115d7843fd764351da237f8b8c9a454fe0983a2554eb92c3f6a2b",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "VLD_se0_ag4_m_01_1",
+          "speaker": "VLD_se0_ag4_m_01",
+          "split": "train",
+          "count": 349,
+          "transcript_sha256": "718088b5005ad2192059fb26cea0329fc7175913abd3bb26baf745b9c071bbdf",
+          "prefix_mp3_sha256": "8e82141a5fd30f7b9f2e0735a1a731cd821bd38ad3f00f5b8dd577effd57cd9d",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "PRV_se0_ag3_f_02_1",
+          "speaker": "PRV_se0_ag3_f_02",
+          "split": "train",
+          "count": 248,
+          "transcript_sha256": "db8c85af65901b59a69dde50495949cc048684bab69954a6af43224241535891",
+          "prefix_mp3_sha256": "aebc2396a0852f4b2b14e1b092d9e2bbfdc160d347da950973834eec8adc4632",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "PRV_se0_ag1_f_01_1",
+          "speaker": "PRV_se0_ag1_f_01",
+          "split": "train",
+          "count": 304,
+          "transcript_sha256": "ef1509d38cd2982db5be1fa9359cd057e12b71395f75396505d375302356a2e4",
+          "prefix_mp3_sha256": "e6b7c5dea917a98a47b413e6c2a1b7df6e2a9928507a04d00c259259b69a23df",
+          "prefix_bytes": 17674699
+        },
+        {
+          "record": "LES_se0_ag3_f_01_1",
+          "speaker": "LES_se0_ag3_f_01",
+          "split": "train",
+          "count": 172,
+          "transcript_sha256": "7471269ccf5afd1d62db7f017607aa196d442bba9dd88ed772e46f0f806fa64a",
+          "prefix_mp3_sha256": "e575e994b44aac2b36c33ef9742b0c3a34a15d3f82ea337aa2f236da8d87f982",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "DTA_se3_ag1_m_04_1",
+          "speaker": "DTA_se3_ag1_m_04",
+          "split": "train",
+          "count": 194,
+          "transcript_sha256": "dad9fafc254155b814d02929a0a4145829f2783c10215d8a5a4d518f24cf32e4",
+          "prefix_mp3_sha256": "a57ae9b079b416dd40f02eec66c18cc26e9686323fe66fc1f769218416371c66",
+          "prefix_bytes": 16932869
+        },
+        {
+          "record": "DTA_se3_ag1_m_01_1",
+          "speaker": "DTA_se3_ag1_m_01",
+          "split": "train",
+          "count": 246,
+          "transcript_sha256": "57072b6ea8a86dbe50f49539376f1e999c0aabe5f615a8f4a1246eb59992666a",
+          "prefix_mp3_sha256": "1a9239495ab5720ba1f40d51a0ff241d0d65a8e70eded8aefd598d3dbd07b77b",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "PRV_se0_ag1_f_02_1",
+          "speaker": "PRV_se0_ag1_f_02",
+          "split": "train",
+          "count": 242,
+          "transcript_sha256": "9d7e6f922b1fb4f38abe524eec0338c2a001451368ab19350f05f83d9b36f77c",
+          "prefix_mp3_sha256": "fa7da27cc9d360c62b6ce9f50ac3d7066a16847e8b161ebb0ac3c8a5a27f7583",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "ATL_se0_ag1_f_01_1",
+          "speaker": "ATL_se0_ag1_f_01",
+          "split": "train",
+          "count": 123,
+          "transcript_sha256": "23314e204535de548b8cf16d4a268d32b72ad085b0b61da840c0786affb383c5",
+          "prefix_mp3_sha256": "2a240c9f5a50a69219ec2e2b521e6b4fd3ddebdaacca134d306b19c325106385",
+          "prefix_bytes": 14906555
+        },
+        {
+          "record": "DTA_se3_ag4_f_03_1",
+          "speaker": "DTA_se3_ag4_f_03",
+          "split": "train",
+          "count": 166,
+          "transcript_sha256": "e131d7bf4af57e0761e8d8fef26a3e3847659b978461f844030faec5d74c2716",
+          "prefix_mp3_sha256": "246f3a5eb3638677b1ea5e1d69f120a5047d53f8d0972968744354e48a1889d7",
+          "prefix_bytes": 13385702
+        },
+        {
+          "record": "ATL_se0_ag1_f_03_1",
+          "speaker": "ATL_se0_ag1_f_03",
+          "split": "train",
+          "count": 187,
+          "transcript_sha256": "df61f638b1642cc1d90d43736f7c4defaca004f8550782084c9e05872ff5bc5c",
+          "prefix_mp3_sha256": "90503465ae2798c9e802a432425278f780905b4db87d6d4131ccfc3a12361f63",
+          "prefix_bytes": 14473132
+        },
+        {
+          "record": "DTA_se1_ag4_f_02_1",
+          "speaker": "DTA_se1_ag4_f_02",
+          "split": "train",
+          "count": 151,
+          "transcript_sha256": "f3b3008dc5cc426de814b0a28aff601a470329f559f3f3f35a696807864d4c76",
+          "prefix_mp3_sha256": "4045267caab8aa0f3b3d0f6b23860f41726eef60132dfbf96be67818a16c0a82",
+          "prefix_bytes": 15908869
+        },
+        {
+          "record": "ATL_se0_ag2_m_03_1",
+          "speaker": "ATL_se0_ag2_m_03",
+          "split": "train",
+          "count": 149,
+          "transcript_sha256": "23c65d9c923010434e8c0adc866fabd8aa5530a789990973a463861943dbe58e",
+          "prefix_mp3_sha256": "c5b7c1f5abd431379ca888f05aff79dbc7ab21828d507b327f8ab7507274b052",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "PRV_se0_ag3_f_04_1",
+          "speaker": "PRV_se0_ag3_f_04",
+          "split": "train",
+          "count": 265,
+          "transcript_sha256": "b9b0f604b36ce877f5319e5a3ad68d9cd1bb0cbea6ec9bce3a75bc7172c97791",
+          "prefix_mp3_sha256": "636a9fd59539408af9e12cc5b25c4964a5c91f9beb8d6ea5a42c249830152d51",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "PRV_se0_ag2_f_03_1",
+          "speaker": "PRV_se0_ag2_f_03",
+          "split": "train",
+          "count": 81,
+          "transcript_sha256": "e02dd9ac4e3d2192b1639ded8d73e6b7afa87a264707c0bcce53de8d5f427f8c",
+          "prefix_mp3_sha256": "a1141590823ca6123a5958ee623e34490fd2debd06f591137c0320c37cdff9ee",
+          "prefix_bytes": 4618699
+        },
+        {
+          "record": "DTA_se1_ag1_m_01_1",
+          "speaker": "DTA_se1_ag1_m_01",
+          "split": "train",
+          "count": 148,
+          "transcript_sha256": "4b14a7d3ec5e793cc612562edff6a09b91a082c299a6cb64a753caff77f7061c",
+          "prefix_mp3_sha256": "8c16688c7d8b75000d5281897d454754d3550488060473ce9bbd7212207ec785",
+          "prefix_bytes": 16977800
+        },
+        {
+          "record": "PRV_se0_ag2_m_02_1",
+          "speaker": "PRV_se0_ag2_m_02",
+          "split": "train",
+          "count": 247,
+          "transcript_sha256": "99f84c37efbf598c96e3d619eb60b39e5336ef6b3c6f0c7244254050bb1298a5",
+          "prefix_mp3_sha256": "9150079aeb980d8c23fec26d5b66e0251b4790222563ebe9d38075cee956845d",
+          "prefix_bytes": 18874368
+        },
+        {
+          "record": "ATL_se0_ag2_f_01_1",
+          "speaker": "ATL_se0_ag2_f_01",
+          "split": "train",
+          "count": 289,
+          "transcript_sha256": "89fe0ae8ec67505d8cb795e722bce041d7d4fbdfc90200c5c4462c442ddb3c95",
+          "prefix_mp3_sha256": "cd9e0c3828ed11db786d874fc542198076fee9ef972b359b694f64272c80bdbb",
+          "prefix_bytes": 18730673
+        }
+      ],
+      "developed": [
+        {
+          "record": "LES_se0_ag4_m_02_1",
+          "speaker": "LES_se0_ag4_m_02",
+          "split": "train",
+          "count": 73,
+          "transcript_sha256": "f761c3642927cf955eb3bcf52992fc4a5a737a9b009ec65c38b31ef19926b91c",
+          "prefix_mp3_sha256": "3cb5cc2b6b65774d4a6d2a4a0599d47c73052cf4cd2b027955d9b3d4aac69672",
+          "prefix_bytes": 23158742
+        },
+        {
+          "record": "PRV_se0_ag2_m_01_1",
+          "speaker": "PRV_se0_ag2_m_01",
+          "split": "train",
+          "count": 5,
+          "transcript_sha256": "ef0c731a6f8518e62bebccb9c7c3114748cfe8c012c2d72854eb77b1cd8bf487",
+          "prefix_mp3_sha256": "53242474200d05c5b408db4381a46b9309fa3d4446db360bb38584e0f522b766",
+          "prefix_bytes": 22021057
+        },
+        {
+          "record": "ATL_se0_ag1_m_02_1",
+          "speaker": "ATL_se0_ag1_m_02",
+          "split": "train",
+          "count": 21,
+          "transcript_sha256": "34220434fef9902893d16f5aab5068c820313122cb302ec5d520b2d2f0ee7ab4",
+          "prefix_mp3_sha256": "ea566f4d287dd2d9f8f94ca13575d7aa73139440b9354f622e312115b34fc9ad",
+          "prefix_bytes": 19481119
+        },
+        {
+          "record": "PRV_se0_ag3_f_03_1",
+          "speaker": "PRV_se0_ag3_f_03",
+          "split": "train",
+          "count": 42,
+          "transcript_sha256": "066f9d3a2b6b2b99670da243ec3e8b70e1410519e8bd0fdcfaf9efafe4654779",
+          "prefix_mp3_sha256": "635e12e3c000b5efdd132cf03c7f43998a21a9342494d3e1e359332ef762f0fa",
+          "prefix_bytes": 21589096
+        },
+        {
+          "record": "VLD_se0_ag3_m_03_1",
+          "speaker": "VLD_se0_ag3_m_03",
+          "split": "train",
+          "count": 79,
+          "transcript_sha256": "34488c1f823f0f14c4882361a3aa7fa87f01f17c227226c598f7649ba045bc01",
+          "prefix_mp3_sha256": "29d31b8cadaab29f7fba9759467333d061e779190760b17fe9639ded565d193f",
+          "prefix_bytes": 25165824
+        },
+        {
+          "record": "DTA_se1_ag4_f_01_1",
+          "speaker": "DTA_se1_ag4_f_01",
+          "split": "train",
+          "count": 17,
+          "transcript_sha256": "93eec4fbff93fde36997fa8a607dd0024b3f6da51ac58f7f683ced92b2d09a2b",
+          "prefix_mp3_sha256": "6fc4f568336756e344ffe5b7e83b5532a79b6c9cd74dba4596a76f7c16bb1808",
+          "prefix_bytes": 16107661
+        },
+        {
+          "record": "LES_se0_ag2_m_01_1",
+          "speaker": "LES_se0_ag2_m_01",
+          "split": "train",
+          "count": 76,
+          "transcript_sha256": "b4a70864411a2ff6fcb96e8cd74a5e881fb9a0579953e8bc5d667a22e3192b3f",
+          "prefix_mp3_sha256": "74423737f13874fe04a19f4c5cb6506c97731a9f4ec918afc7d4aee9dbb6777d",
+          "prefix_bytes": 23573148
+        },
+        {
+          "record": "PRV_se0_ag2_f_01_1",
+          "speaker": "PRV_se0_ag2_f_01",
+          "split": "train",
+          "count": 47,
+          "transcript_sha256": "db533bf3aceff9b55d10f0466bb2e16227d32e68b6cc42e5b0ff9e62cdfb96c6",
+          "prefix_mp3_sha256": "e70d945247f5a925a9f0d300c8cda7bb5e9b3f413af2c52820a4123748407af6",
+          "prefix_bytes": 15709037
+        },
+        {
+          "record": "PRV_se0_ag1_m_02_1",
+          "speaker": "PRV_se0_ag1_m_02",
+          "split": "train",
+          "count": 32,
+          "transcript_sha256": "2e123cac7cb4b12a50f992db3d7205316c90ddf422b9960865e9b7adda8040ae",
+          "prefix_mp3_sha256": "a50009db00090a4c8797d4601445ecd2f07f0480cb2b647447327a63d658c792",
+          "prefix_bytes": 22060345
+        },
+        {
+          "record": "LES_se0_ag3_m_02_1",
+          "speaker": "LES_se0_ag3_m_02",
+          "split": "train",
+          "count": 57,
+          "transcript_sha256": "fa8dd48c0f96b72bde6e9d8b889fb3b613dbfac997301776389edb81279f964b",
+          "prefix_mp3_sha256": "b16dfc99973370dc8f5a69c2e51effcbe963091c31584e29622ba2b822f5bdf3",
+          "prefix_bytes": 25165824
+        },
+        {
+          "record": "VLD_se0_ag3_m_02_1",
+          "speaker": "VLD_se0_ag3_m_02",
+          "split": "train",
+          "count": 22,
+          "transcript_sha256": "cba86613e99255dcb273106f8349ecaae1143e6877e6d0ccab5a303fdd19b0b4",
+          "prefix_mp3_sha256": "4acfbfa48b5b9b1dc6e759c16ca22a728cc9963e532cdebdbc1bfce0f49cd5b4",
+          "prefix_bytes": 23306699
+        },
+        {
+          "record": "ATL_se0_ag1_f_02_1",
+          "speaker": "ATL_se0_ag1_f_02",
+          "split": "train",
+          "count": 41,
+          "transcript_sha256": "3ef232b70a482311458e693ad6978ef176013b29028c0cf09b78b5f90efb8fc9",
+          "prefix_mp3_sha256": "eeef93547e6caf574c1ba4ecfc5119d84e420fcff12f4a0f1f1b01722d197e60",
+          "prefix_bytes": 17697060
+        },
+        {
+          "record": "ATL_se0_ag1_m_01_1",
+          "speaker": "ATL_se0_ag1_m_01",
+          "split": "train",
+          "count": 48,
+          "transcript_sha256": "9cda6871dce1f9d7e12e53a5bf72372f168863ae7c534952c7d749e3ab180688",
+          "prefix_mp3_sha256": "8667942bcf62227577ec1166733184ed96e27a1c9cdfd376fc11e460cedc1d84",
+          "prefix_bytes": 22054703
+        },
+        {
+          "record": "VLD_se0_ag3_f_01_1",
+          "speaker": "VLD_se0_ag3_f_01",
+          "split": "train",
+          "count": 61,
+          "transcript_sha256": "5ee9a804e8c4fad2e68e296bc1e1ab67b775a01eb817aef37364c6731d2556af",
+          "prefix_mp3_sha256": "031056f7284e68d57cdff6ed20d4ffd579a752cb4266381b0746934809d5d0cb",
+          "prefix_bytes": 22146654
+        },
+        {
+          "record": "DTA_se3_ag1_f_01_1",
+          "speaker": "DTA_se3_ag1_f_01",
+          "split": "train",
+          "count": 56,
+          "transcript_sha256": "316e392f87bf49237f6aa3447be00e3f1f30f1cc20df97671ebbd5d443b11dc4",
+          "prefix_mp3_sha256": "5e3b2a3308af9b60650726c0cfe5b85e18cdce4a4c36f0542f118f011e9d45d8",
+          "prefix_bytes": 22922747
+        },
+        {
+          "record": "VLD_se0_ag4_f_02_1",
+          "speaker": "VLD_se0_ag4_f_02",
+          "split": "train",
+          "count": 43,
+          "transcript_sha256": "f9238fd074709463150c8288cf3cc1e98cd902e03f5f9f30fcd4c3160101ed01",
+          "prefix_mp3_sha256": "fdd80738e19043f780a1dbe231507eb661156cbc7aca7acc3aa1bc670551e23a",
+          "prefix_bytes": 23142650
+        },
+        {
+          "record": "ATL_se0_ag1_m_05_1",
+          "speaker": "ATL_se0_ag1_m_05",
+          "split": "train",
+          "count": 84,
+          "transcript_sha256": "7a4bc17b4b53f999f75a842bb821e4eb8cc02964498a1d657e664d65541b2a0f",
+          "prefix_mp3_sha256": "5dd5fa3928d15138449a8cae734a51edb469d1534e3d288af52800d46f84e9d7",
+          "prefix_bytes": 18820325
+        },
+        {
+          "record": "ATL_se0_ag2_m_01_1",
+          "speaker": "ATL_se0_ag2_m_01",
+          "split": "train",
+          "count": 56,
+          "transcript_sha256": "a191520140e6cdbb2437cb822b1e4f03d9653a92889fded087697df905d08dec",
+          "prefix_mp3_sha256": "d954aad6dfe271043c79d05f4388c1a26aa5a7951aea68b2995e06aa1e1a3f50",
+          "prefix_bytes": 19534618
+        },
+        {
+          "record": "DTA_se3_ag1_f_03_1",
+          "speaker": "DTA_se3_ag1_f_03",
+          "split": "train",
+          "count": 24,
+          "transcript_sha256": "13980c0740caba5abad391b57b1b735481a1b345dc7651e538066eca886da931",
+          "prefix_mp3_sha256": "d1bd04f916ca4a70239e27dd0be2ea6a49c24369a92b21649f07c3ec00d88c9c",
+          "prefix_bytes": 22220314
+        },
+        {
+          "record": "VLD_se0_ag4_f_01_1",
+          "speaker": "VLD_se0_ag4_f_01",
+          "split": "train",
+          "count": 57,
+          "transcript_sha256": "503f2344e80bb0c7aea60fbfc10a0758ae5341241a72aaeb7e8753b132a2b7af",
+          "prefix_mp3_sha256": "9dd7c6214b4b5b7c57e45f0d5beecfbb6ba367603c22bb18aab1c9258f4ea73d",
+          "prefix_bytes": 25165824
+        },
+        {
+          "record": "LES_se0_ag3_m_01_1",
+          "speaker": "LES_se0_ag3_m_01",
+          "split": "train",
+          "count": 44,
+          "transcript_sha256": "30f538e29333655145aac2b99928ee9121f0b41fd8a7fdff2da63f4f8dc201ab",
+          "prefix_mp3_sha256": "728395c6f3e571a013c332177d804da3e089294aaf1ae31bbac783d88f1223e9",
+          "prefix_bytes": 19694696
+        },
+        {
+          "record": "LES_se0_ag4_m_01_1",
+          "speaker": "LES_se0_ag4_m_01",
+          "split": "train",
+          "count": 41,
+          "transcript_sha256": "2921d47b94815828e3449e07e4a3931d0750b4e7d1bd5871dc454d9517515847",
+          "prefix_mp3_sha256": "9acadb342b8b8665a7ee68e1ee4fadba6d6eca3baa5c158ae5dea28d700592e6",
+          "prefix_bytes": 20866654
+        },
+        {
+          "record": "DTA_se3_ag1_m_02_1",
+          "speaker": "DTA_se3_ag1_m_02",
+          "split": "train",
+          "count": 46,
+          "transcript_sha256": "7cad609c1db1a896d9d67d8f53dc261330a2b943c484aab8bed969b0f262080b",
+          "prefix_mp3_sha256": "cd0539c0ff0d0d89ace11af2bed02ca1cc05381a37167a3951858f5f081ed7cd",
+          "prefix_bytes": 25165824
+        },
+        {
+          "record": "PRV_se0_ag3_m_01_1",
+          "speaker": "PRV_se0_ag3_m_01",
+          "split": "train",
+          "count": 26,
+          "transcript_sha256": "0d01272ac65b3958f56c3791f5676d50f19451eceb450be7078437e62887e5af",
+          "prefix_mp3_sha256": "a4c6cf6b42eef897fe3fc8947289f5d7e3ce796e045040a61e258744a1d577bb",
+          "prefix_bytes": 21894624
+        },
+        {
+          "record": "DTA_se2_ag1_f_01_1",
+          "speaker": "DTA_se2_ag1_f_01",
+          "split": "train",
+          "count": 40,
+          "transcript_sha256": "0c923216e6d5ddd96d5efe652490103f76191fa53ff411c7547c19704021c64f",
+          "prefix_mp3_sha256": "a900db835c8208d400c482b8a47da1a44f1d95c40db1c59e545fd36ab3104104",
+          "prefix_bytes": 23259727
+        }
+      ]
+    },
+    "rebuild": "Use scripts/collect_english_regional_interviews.py with the specified source names under --only, --per-city 17 --audio-mib 18 --seconds 1800 for the new speakers, or --per-city 6 --audio-mib 24 --seconds 2300 --after-seconds 881 --developed for extended turns. Copy the common quantizer beside the packed files."
+  },
+  "exclusions": "Entire CORAAL DCA and ROC and the EDUHK IELTS sample corpus were excluded from preparation. Exact normalized transcripts were cross-checked against both new sealed evaluations. VoxPopuli has no overlap between local train and validation speakers. Development and evaluation speakers in the earlier five CORAAL components are absent from both new regional selections.",
+  "features": "The same local 70-coordinate observations as the English microphone path, 20 milliseconds per row, packed using corpus/ami-conversations/scale.npz. Feature hours count frames after microphone preparation.",
+  "packed_sha256": {
+    "corpus/regional-developed-turns/ATL_se0_ag1_f_02_1.q8.npy": "017b2186f5490f50a72afe0f7cc266253f08a0c576927e819002afa66dcf5338",
+    "corpus/regional-developed-turns/ATL_se0_ag1_m_01_1.q8.npy": "e3bdd7a10500281df3e5a7ae41414e10aab18e44f6d2856a0257216f91f7d708",
+    "corpus/regional-developed-turns/ATL_se0_ag1_m_02_1.q8.npy": "ce532c18d6f25782ca5f050efe9d9a9ef9b0e41c7f7a652247e733d75f40c037",
+    "corpus/regional-developed-turns/ATL_se0_ag1_m_05_1.q8.npy": "910247eb190a0b465ee91f3ece52a9494aad479d7e9058da1a7ebf2542d25917",
+    "corpus/regional-developed-turns/ATL_se0_ag2_m_01_1.q8.npy": "72f1ff20cc0dda12909c0559fc8604c23daa81ec3fe5a86cf71ab96dde68067c",
+    "corpus/regional-developed-turns/DTA_se1_ag4_f_01_1.q8.npy": "81eaef3f722c398cd115fa1e9c484502d2008d0d299a5d326bfaefc5e66531de",
+    "corpus/regional-developed-turns/DTA_se2_ag1_f_01_1.q8.npy": "e9add680758cf95987693eb91de2f7826685fd16dfc81ba77fba199fe03bf042",
+    "corpus/regional-developed-turns/DTA_se3_ag1_f_01_1.q8.npy": "bbb4a220b4606b5363ab4ea24fe821e5e7cf8b5baa10ba604b26c271152d40d4",
+    "corpus/regional-developed-turns/DTA_se3_ag1_f_03_1.q8.npy": "7a600a69386616f3d60ef86767082bafc34455de912efc51cc23465c19c280ba",
+    "corpus/regional-developed-turns/DTA_se3_ag1_m_02_1.q8.npy": "8d471b390f6eacac4ec46e515f71da1f9325fb1ce5ddecf7a27415038b77e21b",
+    "corpus/regional-developed-turns/LES_se0_ag2_m_01_1.q8.npy": "3f156639915616124a5d5a0700eba73560e7e3504f10f3d9eeb5e49722c9f78c",
+    "corpus/regional-developed-turns/LES_se0_ag3_m_01_1.q8.npy": "66c520803739ece6abcb95442691bbe89428636e6559b877fb71e7ed733defb3",
+    "corpus/regional-developed-turns/LES_se0_ag3_m_02_1.q8.npy": "60e8916dd4c3ae5becb7e642dcbf95b6d66eaf275c6a6f15b0e3895ed9af49ed",
+    "corpus/regional-developed-turns/LES_se0_ag4_m_01_1.q8.npy": "998b5b5aeef42343e021bfcf3ea2d389ae4e6b42438104e9a48d51af34459e74",
+    "corpus/regional-developed-turns/LES_se0_ag4_m_02_1.q8.npy": "ecf56ea63b8b6afb0027c466758a321227cd9616d9fd5c03793a07b7cbf10006",
+    "corpus/regional-developed-turns/PRV_se0_ag1_m_02_1.q8.npy": "5dc5f0b5148b13a5c4450859dd0c938ab149827db9ec157c9d6ffb41298ffd16",
+    "corpus/regional-developed-turns/PRV_se0_ag2_f_01_1.q8.npy": "3a5a1204145b88b7443615790c97851a5077d6f0625b9d438fce72cbb0838f43",
+    "corpus/regional-developed-turns/PRV_se0_ag2_m_01_1.q8.npy": "550483bf25e60e7ab45746c6d248eb21a5afe381350d2da704d604359f877e17",
+    "corpus/regional-developed-turns/PRV_se0_ag3_f_03_1.q8.npy": "4124a0fec3f9a3bdb09ca70f8514e6162a2f7cbf363abc9216b646b3aa69a60f",
+    "corpus/regional-developed-turns/PRV_se0_ag3_m_01_1.q8.npy": "47a71df7ae64333974aa18f4b58b2544ca1692df9b8742125e836296fc3c11ca",
+    "corpus/regional-developed-turns/VLD_se0_ag3_f_01_1.q8.npy": "cdd0a53c3fb2791113d3dc71548eb9ba74fa1c733ad63f214d466323a6df895f",
+    "corpus/regional-developed-turns/VLD_se0_ag3_m_02_1.q8.npy": "619a5ad263b8ff1160cc32561b06d21bb74257b4e821faaf8d8c3c8f4ec8edd6",
+    "corpus/regional-developed-turns/VLD_se0_ag3_m_03_1.q8.npy": "c51391059fab9569dff86295164d8df08369505466b6694d7085d06e0642370d",
+    "corpus/regional-developed-turns/VLD_se0_ag4_f_01_1.q8.npy": "cd25eb073371f0402dd8c2e4671a985b4800b035ec16ac71cc06861a55c6eb71",
+    "corpus/regional-developed-turns/VLD_se0_ag4_f_02_1.q8.npy": "ad5e58a96482372da4271c517f3212f444a3ac3306f5cb6c3d5ee8ed1f320fc3",
+    "corpus/regional-developed-turns/scale.npz": "c80da058d40a9b4efca424ca96d27511cb8bf23e2ee615a6dd1613156791e1c1",
+    "corpus/regional-interviews-extra/ATL_se0_ag1_f_01_1.q8.npy": "59f02e5db730bc4a05748a3dae9bdf72ab1a36686395ab9576555cd54b64d157",
+    "corpus/regional-interviews-extra/ATL_se0_ag1_f_03_1.q8.npy": "d36a939e50918e8b9ba23fef8cacf6dc96a693bfe355e7009667b2b917fe3e0f",
+    "corpus/regional-interviews-extra/ATL_se0_ag1_m_03_1.q8.npy": "9d789a20f7827199ae558f04d62cb174683518ba9b41a29772262aa31fedf7aa",
+    "corpus/regional-interviews-extra/ATL_se0_ag1_m_04_1.q8.npy": "9adaf90cfb9fa9d6a3ce49c705a821bc437479d23512140f3c5ed19accb53cae",
+    "corpus/regional-interviews-extra/ATL_se0_ag2_f_01_1.q8.npy": "b54d6c98950c1b39c8aa83c76b344e860404aa8fd2ce3e58c59e60fb90881fa5",
+    "corpus/regional-interviews-extra/ATL_se0_ag2_f_02_1.q8.npy": "81d81d82ac7cf748308e1275b6bf4b3931882dbe2f8cb1f1a48be50616281084",
+    "corpus/regional-interviews-extra/ATL_se0_ag2_m_03_1.q8.npy": "aceb7108f34782a39a02597bf6187097085503dbf91d351829728e2069e3b734",
+    "corpus/regional-interviews-extra/DTA_se1_ag1_m_01_1.q8.npy": "7d784128aab034cb0b58694ebe441110c56281783701326ad46341d642777edb",
+    "corpus/regional-interviews-extra/DTA_se1_ag3_m_02_1.q8.npy": "5b9dfd00b83fca108bad9f9a631f2c896e2af53adb287936da73b25877d12c81",
+    "corpus/regional-interviews-extra/DTA_se1_ag4_f_02_1.q8.npy": "2b6ff9fc9efc9fb0bef0379c0d5d5bca86abccc34fbd22ef20eeb0901717e7bc",
+    "corpus/regional-interviews-extra/DTA_se2_ag1_m_01_1.q8.npy": "3c6846dd874d23ce1cefa456449568f9cba4d816ff4599955ccf902b8df0447c",
+    "corpus/regional-interviews-extra/DTA_se2_ag3_f_03_1.q8.npy": "998301d6e1b6779b30a8115c825b5e5dfc9b16d7883ba042572a76b59871693d",
+    "corpus/regional-interviews-extra/DTA_se2_ag4_f_01_1.q8.npy": "9d3d64c1a09bceb16adca46f9a3debc14462c204df76e8db0bd88efcdb2d8e68",
+    "corpus/regional-interviews-extra/DTA_se2_ag4_m_02_1.q8.npy": "4341b4773ef4e17c13d0d055ee28a80de24a81806cb60401435ee4edd3fa54a0",
+    "corpus/regional-interviews-extra/DTA_se3_ag1_m_01_1.q8.npy": "78f8da2281e089f71f58604e77833f18fd7e84c9025bca6e262d96649a1fb9e0",
+    "corpus/regional-interviews-extra/DTA_se3_ag1_m_04_1.q8.npy": "a91fc5fc3fdff5ba7675240f06635c814b04f39b1cb949d4b302ea7d68e9a21d",
+    "corpus/regional-interviews-extra/DTA_se3_ag3_f_02_1.q8.npy": "58eaca280ec54d216f6f2eb98cfb354efef1d4c38f9f77eaf95b0aae5bcfbeb2",
+    "corpus/regional-interviews-extra/DTA_se3_ag4_f_03_1.q8.npy": "e3c0b0a4201cd42c8a36cf38bbf2477f5c832ec7221022eb755e810994f26c34",
+    "corpus/regional-interviews-extra/LES_se0_ag2_f_01_1.q8.npy": "13578e6261ffe61ef764a266939e4b82611d4a648f06017ccb39f95001f77b6f",
+    "corpus/regional-interviews-extra/LES_se0_ag2_f_02_1.q8.npy": "6a46b01c03b5c46ec6a58bf82cbc412faa2aee474088530bf63ab30ba51f459e",
+    "corpus/regional-interviews-extra/LES_se0_ag3_f_01_1.q8.npy": "d8839e36aa8240136f2e9d937f0e25a6ab301a02a3d427f4e4d1ec73eac3af6a",
+    "corpus/regional-interviews-extra/LES_se0_ag4_f_02_1.q8.npy": "779b2988105c86590bd3f1c8f47f16618f3fbadf75d94ccf989b41aadca71def",
+    "corpus/regional-interviews-extra/PRV_se0_ag1_f_01_1.q8.npy": "76dbbe131597940d2da479063e18bd8fbcc96abea6c80068e107121e4c5b2eb0",
+    "corpus/regional-interviews-extra/PRV_se0_ag1_f_02_1.q8.npy": "7a98aa6505fc08e5a44a2a6219162a5814f41a2fdbd446843d80ef79f47e9c67",
+    "corpus/regional-interviews-extra/PRV_se0_ag1_m_01_1.q8.npy": "c7d7d72e5ed4bbec7e63c61c39f60b9e5e5cc8dbb42431178fbff20f853a6ed0",
+    "corpus/regional-interviews-extra/PRV_se0_ag2_f_02_1.q8.npy": "c7c426738da512ba1c1cfc9bef286e0ca1111adfd9ac447ddf7485a8587a558b",
+    "corpus/regional-interviews-extra/PRV_se0_ag2_f_03_1.q8.npy": "2990988ec2c01b2619b75cecfb15210af6fad345abccce3a207848b759132803",
+    "corpus/regional-interviews-extra/PRV_se0_ag2_m_02_1.q8.npy": "4bb0d719ba527fee2fbf2f16cf77c7b3ca13186cef97f99cbab32d56b6429e9f",
+    "corpus/regional-interviews-extra/PRV_se0_ag3_f_01_1.q8.npy": "64a22a1c16f6cd36ae0cd25de1de5411b7774fa4993751263a5d610bc52e613b",
+    "corpus/regional-interviews-extra/PRV_se0_ag3_f_02_1.q8.npy": "94d333b7b289b7c035db3598f5a118128a3b1d9c23ccc148bfac217aca5b3d51",
+    "corpus/regional-interviews-extra/PRV_se0_ag3_f_04_1.q8.npy": "d55a00975a5257c981204a06e440d0ee5fa5f50387528fe802a88ef06d8895be",
+    "corpus/regional-interviews-extra/PRV_se0_ag3_m_02_1.q8.npy": "0055e4efbbbceba582f1962c5a5cd090a059a93c53e14133d4076496504b2ad3",
+    "corpus/regional-interviews-extra/VLD_se0_ag2_f_01_1.q8.npy": "98ef8b3eae9bb26a54bd800773cebf60fbb4777a2a51a7187a746ae67f86330f",
+    "corpus/regional-interviews-extra/VLD_se0_ag2_m_01_1.q8.npy": "2cb869daea3bfc1a2fb8fba17cb3bbcadbbaa5e3fe07c8056109f9ca88c177fc",
+    "corpus/regional-interviews-extra/VLD_se0_ag3_f_02_1.q8.npy": "dbc55cb7183e0897f699da1ccd438156794e8be23738c610c68fb99b4a21a91a",
+    "corpus/regional-interviews-extra/VLD_se0_ag3_m_01_1.q8.npy": "42ba064fe9a26bd9475655042d4c8ade412962632763765b0e8c64dff0122ec6",
+    "corpus/regional-interviews-extra/VLD_se0_ag4_m_01_1.q8.npy": "a78520f7d06baee00eb9f04cc0d4761aa6df0a19cbb8153947ce7ac4a486af1c",
+    "corpus/regional-interviews-extra/VLD_se0_ag4_m_02_1.q8.npy": "80a5bc0b936ab63caf28b3cbc56d46542a49feba1b8a182fc8fed0886989f4aa",
+    "corpus/regional-interviews-extra/scale.npz": "c80da058d40a9b4efca424ca96d27511cb8bf23e2ee615a6dd1613156791e1c1",
+    "corpus/voxpopuli-en/en-00-0.npy": "3bb2c972210d6294211e287fda08048d4dae4d979e8eb54e37ea77fd74b63ae5",
+    "corpus/voxpopuli-en/en-00-1.npy": "4d3b5c73f67a747ed008eb24bd067153eb477a400e3a7e19b9323cd63ef5cc81",
+    "corpus/voxpopuli-en/en-00-2.npy": "77cb1673e8ebe3e287a3cb7916370ad251e87854ee11c0ea32332c269d3a8d33",
+    "corpus/voxpopuli-en/en-00-3.npy": "02b37b1bd7aa0ca33ff1deab6b5c089c8946f968961a2d02318ff0ff9f3062c7",
+    "corpus/voxpopuli-en/en-00-4.npy": "f5e71f3747c32aeac71450eab36d768ee7fce66d0363b4dd04a77ce6d45c218d",
+    "corpus/voxpopuli-en/en-01-0.npy": "65ac2eda7e7f6861a87c08b20b3d03d48cfd20c00b6f98056696b0773b510e31",
+    "corpus/voxpopuli-en/en-01-1.npy": "67b7fe03b451731945bda8e65a2a5c62c2a59bcb12b4ba2cd84727b58257830d",
+    "corpus/voxpopuli-en/en-01-2.npy": "7168eadaabca3908ca7d9b27e4d671799962282d0ba3b67e0bb0e46392ec609b",
+    "corpus/voxpopuli-en/en-01-3.npy": "1bd54dc9f64feb3e6d0e4763fd583408f5694b68a1abea0a3225465e28ded6c1",
+    "corpus/voxpopuli-en/en-01-4.npy": "e36721f63eaf3592f124794810a90c39dda069548414a1c704d55af6ad7b79ac",
+    "corpus/voxpopuli-en/en-01-5.npy": "62cae90edd25d9575d67e88140b0b5c34493ff2447b6e8ac316699175ec4eb5d",
+    "corpus/voxpopuli-en/en-01-6.npy": "83aa36b4d656a36c012c4d45d4ce1b06b422cd59ff061bf6041180160225d6dd",
+    "corpus/voxpopuli-en/en-02-0.npy": "ea6e683832749f8c9f58b9df88458104f3d9c7695b215b6acd71141c762c141f",
+    "corpus/voxpopuli-en/en-02-1.npy": "0dd18109a38ed5f3a12d61f89ccca8390e5609eb26f0ca4882f04a5d45bb8a50",
+    "corpus/voxpopuli-en/en-02-2.npy": "fb830bb61b61ad7ced633f8da597c93a6ef29c6d57fb46d7f455d9ffe591464b",
+    "corpus/voxpopuli-en/en-02-3.npy": "711babeeef929e757e19da8787f1c12b5df85609127822a888b1b6998a69b4e2",
+    "corpus/voxpopuli-en/en-02-4.npy": "e161b02c6351d5bfbf98bdb744831515e78a9da66f3de33690134fc9e3a9ee30",
+    "corpus/voxpopuli-en/en-02-5.npy": "4aa5abf18ac556f0f9af6dffdddf4a4c646a1b5e579aa762fb966c18a5cc1269",
+    "corpus/voxpopuli-en/en-02-6.npy": "339230f3997b14db77e5a0b80d413d6205e7e6a51e6209ddc21e08695e00c052",
+    "corpus/voxpopuli-en/scale.npz": "c80da058d40a9b4efca424ca96d27511cb8bf23e2ee615a6dd1613156791e1c1"
+  }
+}

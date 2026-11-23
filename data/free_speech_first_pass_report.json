@@ -1,0 +1,5991 @@
+{
+  "date": "2026-11-22",
+  "manifest": "free_speech_holdout.json",
+  "manifest_sha256": "d06c6f703d2569a206ab767b01ad25d3e29360c98f8fa3062223dbbe9ee8affc",
+  "setup": {
+    "audio": "Each Tatoeba MP3 is credited in the manifest and pinned by SHA256. Files were decoded to 16 kHz mono PCM with mpg123 --no-gapless. Original official SpeechOcean test WAVs were verified by SHA256. The recordings are read speech, not spontaneous conversation or a physical-device microphone test. Each recording is different. The 44 SpeechOcean speakers are disjoint from the official acoustic train split. The 96 Tatoeba recordings were kept out of training and development decoding. One Tatoeba reader, CK, also appears with different recordings in the earlier development set.",
+    "selection": "The first 40 volunteer and 20 learner questions and first 10 control statements were selected before evaluating intermediate A. Developers received only aggregated results, which led to candidate B. This first series is therefore secondary for B. The reserve 20 volunteer, 24 learner, 16 short personal questions and 10 statements were selected before B was evaluated. Frozen selection hashes and attribution are recorded in the manifest; audio was not packaged or redistributed.",
+    "scoring": "Each reading starts a new conversation with no learned personal answers. We pass the PCM to each original recognizer, then use its own voice-turn.js talkAction with a completed natural pause. Exact match ignores punctuation and letter case, normalizes curly apostrophes and OK/okay, and keeps other word or contraction differences. WER sums Levenshtein word substitutions, insertions and deletions across references. A correct first-pass automatic send requires immediate submission of the exact words. No follow-up yes/no can improve these counts. Statement controls check false sends on nonquestions. Uncertain transcripts and semantic word substitutions are not counted as correct.",
+    "coverage": "A runtime catalog match and exact membership in the proposed question index are tested independently of recognition. Outside-catalog-and-index uses the final text index on both sides. A phrase absent from that index may still share words or phrases with the language-model training texts. Outside-baseline-text-sources uses earlier tutor and Tatoeba source texts where known. For SpeechOcean and control statements the flag is unassessed, so the corresponding subset has zero measured records.",
+    "browser": "The first two primary recordings from each of five contributors were also presented through a virtual MediaStream in Chrome with the actual microphone, pause detection, WAV packing, ASR HTTP route and hands-free send/confirmation decisions. A separate spoken response accepts or rejects the proposed words. The browser subset overlaps the initial 40 and is not an additional 10 questions."
+  },
+  "before_files_sha256": {
+    "talk_recognition.py": "d84b42abe53ecad2c8a9c512c678a4d27f6f23e8deefbd775628a72da1cbcccd",
+    "starter.py": "7e4e87913b4944fdf81b83ee153486f9706b2f2621eb98c62a20f305d9406075",
+    "word_dictation.py": "fcc74fafa6be0716d67da50a2bad482f88a29f9022b40c4ae8f78466ada2094d",
+    "conversation.py": "ac7dd4c77ed33d102eb5fb28f3ebd753dfbafc47d2158e5d6641d782bab5244a",
+    "pronunciation.py": "29a1ec81fd2bbefa45d47387814d455c882f3abe6025ae81aba72f90043f1752",
+    "question_language.py": "c311260417842fbb6661a8b222767fb6b61feb55eb2322b43fd6ad41c68c554e",
+    "learned_dialogue.py": "44ea4c56fb06888a5364d21ec316bf96bccfa78cfdba90be9871934fd1f1ea58",
+    "server.py": "9d24004f22af5ad58df9f8e098d9bc77f9379f5cb6ba299b5c53cf77da1ae22d",
+    "static/app.js": "5eb43d921844c27132b88f5b61fe7aea5edb972572f08b261780b1feb79493e3",
+    "static/talk.js": "4a2f31b184fa39a9b7e74bb3e7702d8253a1e807cca9a1aec0a3ffd513a9450a",
+    "static/voice-turn.js": "7b2a3975230cf05b6ee2e67cd7add9b304cbaa223ba73b213de39f5c166a7fc3",
+    "models/talk_acoustic.npz": "f83d97820802a7b40a1f6552c89b2ca2779eb34919e248b0f19d9af1b3504162",
+    "models/starter_asr.npz": "627a3ecf432d453dd131fdc3350605c1bd32a68ce2731d5131ea38696f46970b",
+    "models/talk_confirmation.npz": "88c1f9774222d0d6d2cf13acfd0c5b41d359dccf03a2a728e394b16b68cf17ae",
+    "models/talk_words.json.gz": "1eb27071f4504b340b450bbd14ccc0552662e4f5c4a50d5f45d90bfe5333e0a1"
+  },
+  "intermediate_files_sha256": {
+    "talk_recognition.py": "5ec7d528a7a0574672e51098a008b00b429e805f5902aaf01a502b0967f9f10f",
+    "starter.py": "7e4e87913b4944fdf81b83ee153486f9706b2f2621eb98c62a20f305d9406075",
+    "word_dictation.py": "3f0e966fcbba363a71cf66241dd68060b9f3d8e7402723da4903e27e010c9fa9",
+    "question_verifier.py": "9b93ec37e2fdfdc063a70e16a7f2977067aa1ff842ffde326dfc90c9894ca634",
+    "multispeaker_acoustic.py": "ef1e7d25b2e7f544a869c911e0f84b2e04eedd1bf158a0be03d012d8bfd7fb42",
+    "conversation.py": "ac7dd4c77ed33d102eb5fb28f3ebd753dfbafc47d2158e5d6641d782bab5244a",
+    "pronunciation.py": "29a1ec81fd2bbefa45d47387814d455c882f3abe6025ae81aba72f90043f1752",
+    "question_language.py": "c311260417842fbb6661a8b222767fb6b61feb55eb2322b43fd6ad41c68c554e",
+    "learned_dialogue.py": "44ea4c56fb06888a5364d21ec316bf96bccfa78cfdba90be9871934fd1f1ea58",
+    "server.py": "9d24004f22af5ad58df9f8e098d9bc77f9379f5cb6ba299b5c53cf77da1ae22d",
+    "static/app.js": "c8ba68a1ad4d024d07014bcf081652912badbbc5c8e5489e83ff358ed843d332",
+    "static/talk.js": "4a2f31b184fa39a9b7e74bb3e7702d8253a1e807cca9a1aec0a3ffd513a9450a",
+    "static/voice-turn.js": "3671fe8bf2ef97e3980aa7a7f6f24fd8930e08f9bdcccb1c8439809a049f4405",
+    "models/talk_acoustic.npz": "f83d97820802a7b40a1f6552c89b2ca2779eb34919e248b0f19d9af1b3504162",
+    "models/starter_asr.npz": "627a3ecf432d453dd131fdc3350605c1bd32a68ce2731d5131ea38696f46970b",
+    "models/talk_confirmation.npz": "88c1f9774222d0d6d2cf13acfd0c5b41d359dccf03a2a728e394b16b68cf17ae",
+    "models/talk_multispeaker.npz": "8df487496e41079ee437dabeb7082dc3911873fb6b56d52444e57ecbd38528e2",
+    "models/talk_words.json.gz": "1eb27071f4504b340b450bbd14ccc0552662e4f5c4a50d5f45d90bfe5333e0a1",
+    "models/question_index.npz": "27934ae66702cf7600a6d4cee800293538c7ba386fd724dc1e364f5e1ba91b89"
+  },
+  "after_files_sha256": {
+    "talk_recognition.py": "4e4fd46f63d058812f3f2c844b4fe8a45635cae01b55cdfc74a9ab65791a7fba",
+    "starter.py": "7e4e87913b4944fdf81b83ee153486f9706b2f2621eb98c62a20f305d9406075",
+    "word_dictation.py": "9826cd4a2ab4693a2595e36b134e9cccae3e49dfd023e6c57dcc53b8c2ae539d",
+    "question_verifier.py": "3a83c5dc3729ea9caa0a8bce5ae6aa3c3232ae2ee7366cae99b07703543f9fba",
+    "multispeaker_acoustic.py": "ef1e7d25b2e7f544a869c911e0f84b2e04eedd1bf158a0be03d012d8bfd7fb42",
+    "conversation.py": "ac7dd4c77ed33d102eb5fb28f3ebd753dfbafc47d2158e5d6641d782bab5244a",
+    "pronunciation.py": "29a1ec81fd2bbefa45d47387814d455c882f3abe6025ae81aba72f90043f1752",
+    "question_language.py": "c311260417842fbb6661a8b222767fb6b61feb55eb2322b43fd6ad41c68c554e",
+    "learned_dialogue.py": "44ea4c56fb06888a5364d21ec316bf96bccfa78cfdba90be9871934fd1f1ea58",
+    "server.py": "9d24004f22af5ad58df9f8e098d9bc77f9379f5cb6ba299b5c53cf77da1ae22d",
+    "static/app.js": "c8ba68a1ad4d024d07014bcf081652912badbbc5c8e5489e83ff358ed843d332",
+    "static/talk.js": "4a2f31b184fa39a9b7e74bb3e7702d8253a1e807cca9a1aec0a3ffd513a9450a",
+    "static/voice-turn.js": "3671fe8bf2ef97e3980aa7a7f6f24fd8930e08f9bdcccb1c8439809a049f4405",
+    "models/talk_acoustic.npz": "f83d97820802a7b40a1f6552c89b2ca2779eb34919e248b0f19d9af1b3504162",
+    "models/starter_asr.npz": "627a3ecf432d453dd131fdc3350605c1bd32a68ce2731d5131ea38696f46970b",
+    "models/talk_confirmation.npz": "88c1f9774222d0d6d2cf13acfd0c5b41d359dccf03a2a728e394b16b68cf17ae",
+    "models/talk_multispeaker.npz": "8df487496e41079ee437dabeb7082dc3911873fb6b56d52444e57ecbd38528e2",
+    "models/talk_words.json.gz": "1eb27071f4504b340b450bbd14ccc0552662e4f5c4a50d5f45d90bfe5333e0a1",
+    "models/question_index.npz": "27934ae66702cf7600a6d4cee800293538c7ba386fd724dc1e364f5e1ba91b89"
+  },
+  "unique_audio": {
+    "tatoeba_volunteer_readers": 5,
+    "tatoeba_questions": 76,
+    "tatoeba_statement_controls": 20,
+    "official_speechocean_test_speakers_and_questions": 44,
+    "total_recordings": 140,
+    "old_development_questions_excluded": 12
+  },
+  "all_120_questions": {
+    "before": {
+      "all": {
+        "recordings": 120,
+        "exact": 5,
+        "correct_without_confirmation": 1,
+        "wrong_without_confirmation": 0,
+        "read_back": 109,
+        "repeat": 10,
+        "word_errors": 577,
+        "reference_words": 716,
+        "wer": 0.8059
+      },
+      "outside_catalog_and_index": {
+        "recordings": 94,
+        "exact": 3,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 88,
+        "repeat": 6,
+        "word_errors": 488,
+        "reference_words": 570,
+        "wer": 0.8561
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 120,
+        "exact": 6,
+        "correct_without_confirmation": 1,
+        "wrong_without_confirmation": 0,
+        "read_back": 112,
+        "repeat": 7,
+        "word_errors": 558,
+        "reference_words": 716,
+        "wer": 0.7793
+      },
+      "outside_catalog_and_index": {
+        "recordings": 94,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 90,
+        "repeat": 4,
+        "word_errors": 474,
+        "reference_words": 570,
+        "wer": 0.8316
+      }
+    }
+  },
+  "first_60_questions_secondary_for_final": {
+    "before": {
+      "all": {
+        "recordings": 60,
+        "exact": 3,
+        "correct_without_confirmation": 1,
+        "wrong_without_confirmation": 0,
+        "read_back": 56,
+        "repeat": 3,
+        "word_errors": 268,
+        "reference_words": 358,
+        "wer": 0.7486
+      },
+      "outside_catalog_and_index": {
+        "recordings": 48,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 46,
+        "repeat": 2,
+        "word_errors": 230,
+        "reference_words": 292,
+        "wer": 0.7877
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 60,
+        "exact": 2,
+        "correct_without_confirmation": 1,
+        "wrong_without_confirmation": 0,
+        "read_back": 56,
+        "repeat": 3,
+        "word_errors": 264,
+        "reference_words": 358,
+        "wer": 0.7374
+      },
+      "outside_catalog_and_index": {
+        "recordings": 48,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 46,
+        "repeat": 2,
+        "word_errors": 226,
+        "reference_words": 292,
+        "wer": 0.774
+      }
+    }
+  },
+  "new_60_questions_held_out_for_final": {
+    "before": {
+      "all": {
+        "recordings": 60,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 53,
+        "repeat": 7,
+        "word_errors": 309,
+        "reference_words": 358,
+        "wer": 0.8631
+      },
+      "outside_catalog_and_index": {
+        "recordings": 46,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 42,
+        "repeat": 4,
+        "word_errors": 258,
+        "reference_words": 278,
+        "wer": 0.9281
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 60,
+        "exact": 4,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 56,
+        "repeat": 4,
+        "word_errors": 294,
+        "reference_words": 358,
+        "wer": 0.8212
+      },
+      "outside_catalog_and_index": {
+        "recordings": 46,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 44,
+        "repeat": 2,
+        "word_errors": 248,
+        "reference_words": 278,
+        "wer": 0.8921
+      }
+    }
+  },
+  "all_20_statement_controls": {
+    "before": {
+      "all": {
+        "recordings": 20,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 91,
+        "reference_words": 115,
+        "wer": 0.7913
+      },
+      "outside_catalog_and_index": {
+        "recordings": 20,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 91,
+        "reference_words": 115,
+        "wer": 0.7913
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 20,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 85,
+        "reference_words": 115,
+        "wer": 0.7391
+      },
+      "outside_catalog_and_index": {
+        "recordings": 20,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 85,
+        "reference_words": 115,
+        "wer": 0.7391
+      }
+    }
+  },
+  "initial_40_tatoeba": {
+    "before": {
+      "all": {
+        "recordings": 40,
+        "exact": 3,
+        "correct_without_confirmation": 1,
+        "wrong_without_confirmation": 0,
+        "read_back": 36,
+        "repeat": 3,
+        "word_errors": 155,
+        "reference_words": 228,
+        "wer": 0.6798
+      },
+      "outside_baseline_catalog": {
+        "recordings": 39,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 36,
+        "repeat": 3,
+        "word_errors": 155,
+        "reference_words": 222,
+        "wer": 0.6982
+      },
+      "outside_current_catalog": {
+        "recordings": 39,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 36,
+        "repeat": 3,
+        "word_errors": 155,
+        "reference_words": 222,
+        "wer": 0.6982
+      },
+      "outside_catalog_and_index": {
+        "recordings": 28,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 26,
+        "repeat": 2,
+        "word_errors": 117,
+        "reference_words": 162,
+        "wer": 0.7222
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 26,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 24,
+        "repeat": 2,
+        "word_errors": 105,
+        "reference_words": 150,
+        "wer": 0.7
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 8,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 7,
+          "repeat": 1,
+          "word_errors": 36,
+          "reference_words": 50,
+          "wer": 0.72
+        },
+        "CK": {
+          "recordings": 8,
+          "exact": 3,
+          "correct_without_confirmation": 1,
+          "wrong_without_confirmation": 0,
+          "read_back": 7,
+          "repeat": 0,
+          "word_errors": 11,
+          "reference_words": 47,
+          "wer": 0.234
+        },
+        "Them": {
+          "recordings": 8,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 7,
+          "repeat": 1,
+          "word_errors": 36,
+          "reference_words": 42,
+          "wer": 0.8571
+        },
+        "cblanken": {
+          "recordings": 8,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 8,
+          "repeat": 0,
+          "word_errors": 31,
+          "reference_words": 48,
+          "wer": 0.6458
+        },
+        "rul": {
+          "recordings": 8,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 7,
+          "repeat": 1,
+          "word_errors": 41,
+          "reference_words": 41,
+          "wer": 1.0
+        }
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 40,
+        "exact": 2,
+        "correct_without_confirmation": 1,
+        "wrong_without_confirmation": 0,
+        "read_back": 36,
+        "repeat": 3,
+        "word_errors": 150,
+        "reference_words": 228,
+        "wer": 0.6579
+      },
+      "outside_baseline_catalog": {
+        "recordings": 39,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 36,
+        "repeat": 3,
+        "word_errors": 150,
+        "reference_words": 222,
+        "wer": 0.6757
+      },
+      "outside_current_catalog": {
+        "recordings": 39,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 36,
+        "repeat": 3,
+        "word_errors": 150,
+        "reference_words": 222,
+        "wer": 0.6757
+      },
+      "outside_catalog_and_index": {
+        "recordings": 28,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 26,
+        "repeat": 2,
+        "word_errors": 112,
+        "reference_words": 162,
+        "wer": 0.6914
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 26,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 24,
+        "repeat": 2,
+        "word_errors": 105,
+        "reference_words": 150,
+        "wer": 0.7
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 8,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 7,
+          "repeat": 1,
+          "word_errors": 31,
+          "reference_words": 50,
+          "wer": 0.62
+        },
+        "CK": {
+          "recordings": 8,
+          "exact": 2,
+          "correct_without_confirmation": 1,
+          "wrong_without_confirmation": 0,
+          "read_back": 7,
+          "repeat": 0,
+          "word_errors": 14,
+          "reference_words": 47,
+          "wer": 0.2979
+        },
+        "Them": {
+          "recordings": 8,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 7,
+          "repeat": 1,
+          "word_errors": 36,
+          "reference_words": 42,
+          "wer": 0.8571
+        },
+        "cblanken": {
+          "recordings": 8,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 8,
+          "repeat": 0,
+          "word_errors": 31,
+          "reference_words": 48,
+          "wer": 0.6458
+        },
+        "rul": {
+          "recordings": 8,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 7,
+          "repeat": 1,
+          "word_errors": 38,
+          "reference_words": 41,
+          "wer": 0.9268
+        }
+      }
+    },
+    "pairs": [
+      {
+        "audio_id": 990583,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are there any grocery stores risk for dinner?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.537,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are there any grocery stores risk for dinner?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.537,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 942458,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What time will you aren't going to do?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.532,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What time will you aren't going to do?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.532,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 946542,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "The water.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.768,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "The water.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.768,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 946522,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What's your favorite character?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.44,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What's your favorite character?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.44,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 942500,
+        "speaker": "Auride",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Will you go to a close to rock?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.609,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Will you go to a close to rock?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.609,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 946419,
+        "speaker": "Auride",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.0,
+          "recognition_source": null
+        }
+      },
+      {
+        "audio_id": 946402,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "We're still like better safe to eat your temper.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.7,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What do you like better spring or summer?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.553,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 942484,
+        "speaker": "Auride",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "When did your sister early start your London?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.687,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "When did your sister early start your London?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.687,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1285369,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        }
+      },
+      {
+        "audio_id": 1247699,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Production for.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.454,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I tried to help.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.527,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1285427,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Tom is now retired.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.367,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "The whole article.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.638,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1285337,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "We're about to happen.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.339,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Where's the nearest station?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.505,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1249392,
+        "speaker": "rul",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Is that tom's car?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.423,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Is that tom's car?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.423,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1247100,
+        "speaker": "rul",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "The man I am.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.566,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Isn't that tom's?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.553,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1285383,
+        "speaker": "rul",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What are our teacher?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.527,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What are our teacher?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.527,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1249258,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I need to do that right now.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.557,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I like to do that now.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.626,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1152935,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Where's the party?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.403,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Where's the party?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.403,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1115383,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.0,
+          "recognition_source": null
+        }
+      },
+      {
+        "audio_id": 1134405,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Is she your Chinese around today?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.625,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Is she your Chinese around today?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.625,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1140602,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Which city is your cousin the first floor?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.41,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Which city is your cousin the first floor?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.41,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1099771,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Was that restaurant around here.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.45,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Was that restaurant around here.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.45,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1112827,
+        "speaker": "Them",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are your feet?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.639,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are your feet?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.639,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1129395,
+        "speaker": "Them",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Why is that the man at the market?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.446,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Why is that the man at the market?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.446,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1111800,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "The grand direction.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.518,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "We create our own destiny.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.518,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1207334,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Which hotel the shirts?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.776,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Which hotel the shirts?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.776,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1206599,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Is there more to present is your work?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.519,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Is there more to present is your work?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.519,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1206761,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "The details.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.447,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What's the details?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.767,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1206777,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What's your story true?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.54,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What's your story true?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.54,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1206746,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Will she turned down my car?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.612,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Will she turned down my car?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.612,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1219062,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Where did you learn to cook so well?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.517,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Where did you learn to cook so well?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.517,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1206740,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Is he a dollar?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.833,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Is he a dollar?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.833,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1206714,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What should've asked for help?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.428,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What should've asked for help?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.428,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 6863,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "How did you find my house?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.682,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "How did you find my house?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.682,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 840330,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Would you like some dessert?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.808,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Would you like some of the desert?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.787,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 163230,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Will you have a tv at school?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.671,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Will you have a tv at school?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.671,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 477008,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Do you know how to dance?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.585,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Do you know how to dance?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.585,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 170277,
+        "speaker": "CK",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Is there water?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.728,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Is there water?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.728,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1148769,
+        "speaker": "CK",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Did you meet your appointment?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.452,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Did you meet your appointment?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.452,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1007186,
+        "speaker": "CK",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Which one of you was from boston?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.755,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Which one of you was from boston?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.755,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 4346,
+        "speaker": "CK",
+        "indexed_question": true,
+        "in_runtime_catalog": true,
+        "before": {
+          "transcript": "What would you like to drink?",
+          "action": "send",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.98,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "What would you like to drink?",
+          "action": "send",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.98,
+          "recognition_source": null
+        }
+      }
+    ]
+  },
+  "initial_20_learners": {
+    "before": {
+      "all": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 113,
+        "reference_words": 130,
+        "wer": 0.8692
+      },
+      "outside_baseline_catalog": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 113,
+        "reference_words": 130,
+        "wer": 0.8692
+      },
+      "outside_current_catalog": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 113,
+        "reference_words": 130,
+        "wer": 0.8692
+      },
+      "outside_catalog_and_index": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 113,
+        "reference_words": 130,
+        "wer": 0.8692
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 0,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 0,
+        "repeat": 0,
+        "word_errors": 0,
+        "reference_words": 0,
+        "wer": null
+      },
+      "speakers": {
+        "0736": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 9,
+          "wer": 0.8889
+        },
+        "1039": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "1050": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 6,
+          "wer": 0.6667
+        },
+        "1186": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 8,
+          "wer": 1.0
+        },
+        "1228": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 7,
+          "wer": 1.0
+        },
+        "2016": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 3,
+          "reference_words": 8,
+          "wer": 0.375
+        },
+        "2027": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 8,
+          "wer": 1.0
+        },
+        "2441": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 7,
+          "wer": 0.8571
+        },
+        "2448": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 3,
+          "reference_words": 5,
+          "wer": 0.6
+        },
+        "2740": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "3012": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 5,
+          "wer": 0.8
+        },
+        "3075": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "5029": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 8,
+          "wer": 1.125
+        },
+        "5547": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 4,
+          "wer": 1.0
+        },
+        "6067": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 4,
+          "wer": 1.0
+        },
+        "8063": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 3,
+          "reference_words": 6,
+          "wer": 0.5
+        },
+        "8153": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 8,
+          "wer": 0.875
+        },
+        "9088": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 7,
+          "wer": 0.7143
+        },
+        "9555": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 6,
+          "wer": 1.0
+        },
+        "9610": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 9,
+          "wer": 1.0
+        }
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 114,
+        "reference_words": 130,
+        "wer": 0.8769
+      },
+      "outside_baseline_catalog": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 114,
+        "reference_words": 130,
+        "wer": 0.8769
+      },
+      "outside_current_catalog": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 114,
+        "reference_words": 130,
+        "wer": 0.8769
+      },
+      "outside_catalog_and_index": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 20,
+        "repeat": 0,
+        "word_errors": 114,
+        "reference_words": 130,
+        "wer": 0.8769
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 0,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 0,
+        "repeat": 0,
+        "word_errors": 0,
+        "reference_words": 0,
+        "wer": null
+      },
+      "speakers": {
+        "0736": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 9,
+          "wer": 1.0
+        },
+        "1039": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "1050": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 6,
+          "wer": 0.6667
+        },
+        "1186": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 8,
+          "wer": 1.0
+        },
+        "1228": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 7,
+          "wer": 1.1429
+        },
+        "2016": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 3,
+          "reference_words": 8,
+          "wer": 0.375
+        },
+        "2027": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 8,
+          "wer": 0.875
+        },
+        "2441": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 7,
+          "wer": 1.0
+        },
+        "2448": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 3,
+          "reference_words": 5,
+          "wer": 0.6
+        },
+        "2740": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "3012": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "3075": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "5029": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 8,
+          "wer": 1.125
+        },
+        "5547": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 4,
+          "wer": 1.0
+        },
+        "6067": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 4,
+          "wer": 0.5
+        },
+        "8063": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 3,
+          "reference_words": 6,
+          "wer": 0.5
+        },
+        "8153": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 8,
+          "wer": 0.875
+        },
+        "9088": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 7,
+          "wer": 0.5714
+        },
+        "9555": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 6,
+          "wer": 1.0
+        },
+        "9610": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 10,
+          "reference_words": 9,
+          "wer": 1.1111
+        }
+      }
+    },
+    "pairs": [
+      {
+        "audio_id": "030750146",
+        "speaker": "3075",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "It'll cost here.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.443,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "It'll cost here.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.443,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "095550126",
+        "speaker": "9555",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Fish is essential for myself.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.604,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Few opportunities like rice.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.672,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "096100005",
+        "speaker": "9610",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Call for more than a few more hours for.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.727,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "For the right to vote for the human rights for.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 10,
+          "confidence": 0.823,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "020270142",
+        "speaker": "2027",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Hello hello hello is lost so far.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.546,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Abortion laws have a little nervous system.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.715,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "024410149",
+        "speaker": "2441",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are you also more successful?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.563,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "We're doing the right direction.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.678,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "010390041",
+        "speaker": "1039",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "The train.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.539,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "The train.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.539,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "011860335",
+        "speaker": "1186",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are you saying that you need to know this?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.631,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are you saying that you need to know this?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.631,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "090880130",
+        "speaker": "9088",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Do you really think I should lose hope?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.555,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Do you really think that it'll snow?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.683,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "010500152",
+        "speaker": "1050",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "How often do you go to school?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.37,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "How often do you go to school?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.37,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "050290132",
+        "speaker": "5029",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What will this be the last one to get here?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.491,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What will this be the last one to get here?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.491,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "007360205",
+        "speaker": "0736",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Tom and I aren't in manner and tom.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.593,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Tom isn't likely to happen tomorrow.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.61,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "020160245",
+        "speaker": "2016",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What do you want to grab a drink?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.453,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What do you want to grab a drink?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.453,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "060670149",
+        "speaker": "6067",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I feel your heart.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.53,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "He saw her.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.743,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "081530146",
+        "speaker": "8153",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Who wants to see the results?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.569,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Who wants to see the results?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.569,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "024480335",
+        "speaker": "2448",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are you cross the border?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.607,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are you cross the border?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.607,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "027400283",
+        "speaker": "2740",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "An army are.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.42,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Tell me tom was here?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.722,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "080630152",
+        "speaker": "8063",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Do you offer a nice to do this?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.77,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Do you offer a nice to do this?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.77,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "055470175",
+        "speaker": "5547",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What are the other half sister?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.635,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What are the other half sister?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.635,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "012280261",
+        "speaker": "1228",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Uranus is tom at home when I started.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.459,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "The restaurant that you ate at last night.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.657,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "030120155",
+        "speaker": "3012",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "War is a divorce.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.724,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "All this cost.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.764,
+          "recognition_source": "dictation"
+        }
+      }
+    ]
+  },
+  "initial_10_statements": {
+    "before": {
+      "all": {
+        "recordings": 10,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 44,
+        "reference_words": 57,
+        "wer": 0.7719
+      },
+      "outside_baseline_catalog": {
+        "recordings": 10,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 44,
+        "reference_words": 57,
+        "wer": 0.7719
+      },
+      "outside_current_catalog": {
+        "recordings": 10,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 44,
+        "reference_words": 57,
+        "wer": 0.7719
+      },
+      "outside_catalog_and_index": {
+        "recordings": 10,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 44,
+        "reference_words": 57,
+        "wer": 0.7719
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 0,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 0,
+        "repeat": 0,
+        "word_errors": 0,
+        "reference_words": 0,
+        "wer": null
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 10,
+          "reference_words": 11,
+          "wer": 0.9091
+        },
+        "CK": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 14,
+          "wer": 0.3571
+        },
+        "Them": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 11,
+          "wer": 0.7273
+        },
+        "cblanken": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 13,
+          "reference_words": 12,
+          "wer": 1.0833
+        },
+        "rul": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 9,
+          "wer": 0.8889
+        }
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 10,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 43,
+        "reference_words": 57,
+        "wer": 0.7544
+      },
+      "outside_baseline_catalog": {
+        "recordings": 10,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 43,
+        "reference_words": 57,
+        "wer": 0.7544
+      },
+      "outside_current_catalog": {
+        "recordings": 10,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 43,
+        "reference_words": 57,
+        "wer": 0.7544
+      },
+      "outside_catalog_and_index": {
+        "recordings": 10,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 43,
+        "reference_words": 57,
+        "wer": 0.7544
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 0,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 0,
+        "repeat": 0,
+        "word_errors": 0,
+        "reference_words": 0,
+        "wer": null
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 11,
+          "wer": 0.8182
+        },
+        "CK": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 14,
+          "wer": 0.5714
+        },
+        "Them": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 11,
+          "wer": 0.5455
+        },
+        "cblanken": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 11,
+          "reference_words": 12,
+          "wer": 0.9167
+        },
+        "rul": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 9,
+          "wer": 1.0
+        }
+      }
+    },
+    "pairs": [
+      {
+        "audio_id": 962199,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "His father a doctor.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.69,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "His father a doctor.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.69,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1063467,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "My aunt in three o'clock.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.544,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "My son is three o'clock.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.748,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1249482,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "She's not a thief.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.316,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "This is an artist.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.783,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1247174,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Tom didn't answer.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.317,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Tom didn't answer.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.317,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1111781,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I'm an accident on his coat.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.44,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I can't accept this cold.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.59,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1158039,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I'm going to stay here tomorrow.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.552,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I'm going to stay here tomorrow.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.552,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1206620,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I want to see it again.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.446,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I can see tom.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.662,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1219126,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "We're out of order.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.313,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "You're older sister.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.519,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 741355,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I can't even walk my old daughter anymore.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.756,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I can't even walk my old daughter anymore.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.756,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 769059,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I know that tom is counting.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.487,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I know that tom knows how to do that.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.7,
+          "recognition_source": "dictation"
+        }
+      }
+    ]
+  },
+  "reserve_20_tatoeba": {
+    "before": {
+      "all": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 15,
+        "repeat": 5,
+        "word_errors": 107,
+        "reference_words": 134,
+        "wer": 0.7985
+      },
+      "outside_baseline_catalog": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 15,
+        "repeat": 5,
+        "word_errors": 107,
+        "reference_words": 134,
+        "wer": 0.7985
+      },
+      "outside_current_catalog": {
+        "recordings": 20,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 15,
+        "repeat": 5,
+        "word_errors": 107,
+        "reference_words": 134,
+        "wer": 0.7985
+      },
+      "outside_catalog_and_index": {
+        "recordings": 12,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 9,
+        "repeat": 3,
+        "word_errors": 71,
+        "reference_words": 83,
+        "wer": 0.8554
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 12,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 9,
+        "repeat": 3,
+        "word_errors": 71,
+        "reference_words": 83,
+        "wer": 0.8554
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 26,
+          "reference_words": 34,
+          "wer": 0.7647
+        },
+        "CK": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 12,
+          "reference_words": 27,
+          "wer": 0.4444
+        },
+        "Them": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 2,
+          "word_errors": 14,
+          "reference_words": 17,
+          "wer": 0.8235
+        },
+        "cblanken": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 2,
+          "word_errors": 36,
+          "reference_words": 36,
+          "wer": 1.0
+        },
+        "rul": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 3,
+          "repeat": 1,
+          "word_errors": 19,
+          "reference_words": 20,
+          "wer": 0.95
+        }
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 20,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 17,
+        "repeat": 3,
+        "word_errors": 101,
+        "reference_words": 134,
+        "wer": 0.7537
+      },
+      "outside_baseline_catalog": {
+        "recordings": 20,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 17,
+        "repeat": 3,
+        "word_errors": 101,
+        "reference_words": 134,
+        "wer": 0.7537
+      },
+      "outside_current_catalog": {
+        "recordings": 20,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 17,
+        "repeat": 3,
+        "word_errors": 101,
+        "reference_words": 134,
+        "wer": 0.7537
+      },
+      "outside_catalog_and_index": {
+        "recordings": 12,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 11,
+        "repeat": 1,
+        "word_errors": 68,
+        "reference_words": 83,
+        "wer": 0.8193
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 12,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 11,
+        "repeat": 1,
+        "word_errors": 68,
+        "reference_words": 83,
+        "wer": 0.8193
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 26,
+          "reference_words": 34,
+          "wer": 0.7647
+        },
+        "CK": {
+          "recordings": 4,
+          "exact": 1,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 27,
+          "wer": 0.3333
+        },
+        "Them": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 2,
+          "word_errors": 14,
+          "reference_words": 17,
+          "wer": 0.8235
+        },
+        "cblanken": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 33,
+          "reference_words": 36,
+          "wer": 0.9167
+        },
+        "rul": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 3,
+          "repeat": 1,
+          "word_errors": 19,
+          "reference_words": 20,
+          "wer": 0.95
+        }
+      }
+    },
+    "pairs": [
+      {
+        "audio_id": 951149,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Tom certainly didn't want her to the park.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.487,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Tom certainly is a fantastic.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 10,
+          "confidence": 0.55,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 946500,
+        "speaker": "Auride",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "The reporters you think that tom is cold.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.39,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What color shoes do you think tom is cold?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.615,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 942622,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "We crossed the river in a way to get to the hotel station.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.578,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What's tom's favorite way to Tokyo station?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.733,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 942525,
+        "speaker": "Auride",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Did you visit your car?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.309,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Did you visit your car?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.309,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1247856,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        }
+      },
+      {
+        "audio_id": 1247582,
+        "speaker": "rul",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Our cat.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.738,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I am.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.656,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1285584,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "How old am I?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.577,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "How old am I?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.577,
+          "recognition_source": null
+        }
+      },
+      {
+        "audio_id": 1249079,
+        "speaker": "rul",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "It's not like that.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.357,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Did tom try to do that?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.577,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1152965,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "The northern.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.489,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "The internet.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.554,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1112875,
+        "speaker": "Them",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.0,
+          "recognition_source": null
+        }
+      },
+      {
+        "audio_id": 1111712,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Is that from france?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.758,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Is that from france?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.758,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1110132,
+        "speaker": "Them",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        }
+      },
+      {
+        "audio_id": 1197627,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 10,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "At home of exercise.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 10,
+          "confidence": 0.691,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1219046,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "How do you handle stress?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.499,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1219051,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Tom needs to see the pictures he took our solar system.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 11,
+          "confidence": 0.435,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I need to see the pictures he took the solar system.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 11,
+          "confidence": 0.607,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1204339,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Why isn't there a chance to go there?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.475,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Why isn't there a chance to go there?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.475,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1040269,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Where is the first thing we should hire?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.608,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Where is the first thing we should hire?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.608,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 579618,
+        "speaker": "CK",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Does this bus go to the hotel?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.305,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Does this bus go to the hotel?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.305,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1047395,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Do you get to know?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.486,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Do you get to know?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.486,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 185983,
+        "speaker": "CK",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Can you give us an old friend of the week?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.599,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Can you give us until the end of the week?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.599,
+          "recognition_source": "dictation"
+        }
+      }
+    ]
+  },
+  "reserve_24_learners": {
+    "before": {
+      "all": {
+        "recordings": 24,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 24,
+        "repeat": 0,
+        "word_errors": 146,
+        "reference_words": 149,
+        "wer": 0.9799
+      },
+      "outside_baseline_catalog": {
+        "recordings": 24,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 24,
+        "repeat": 0,
+        "word_errors": 146,
+        "reference_words": 149,
+        "wer": 0.9799
+      },
+      "outside_current_catalog": {
+        "recordings": 24,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 24,
+        "repeat": 0,
+        "word_errors": 146,
+        "reference_words": 149,
+        "wer": 0.9799
+      },
+      "outside_catalog_and_index": {
+        "recordings": 22,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 22,
+        "repeat": 0,
+        "word_errors": 139,
+        "reference_words": 139,
+        "wer": 1.0
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 0,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 0,
+        "repeat": 0,
+        "word_errors": 0,
+        "reference_words": 0,
+        "wer": null
+      },
+      "speakers": {
+        "0096": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 3,
+          "wer": 1.6667
+        },
+        "0122": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 4,
+          "wer": 1.0
+        },
+        "0457": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 8,
+          "wer": 0.875
+        },
+        "0765": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 7,
+          "wer": 0.2857
+        },
+        "1030": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 7,
+          "wer": 0.8571
+        },
+        "1292": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 5,
+          "wer": 1.2
+        },
+        "1334": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 7,
+          "wer": 0.8571
+        },
+        "1420": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 10,
+          "wer": 0.6
+        },
+        "2007": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 6,
+          "wer": 1.0
+        },
+        "2112": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 7,
+          "wer": 1.0
+        },
+        "2252": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 5,
+          "wer": 0.4
+        },
+        "2892": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "2897": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 6,
+          "wer": 0.8333
+        },
+        "2937": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 6,
+          "wer": 1.1667
+        },
+        "3007": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 7,
+          "wer": 1.0
+        },
+        "3027": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 4,
+          "wer": 1.75
+        },
+        "3060": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 6,
+          "wer": 1.0
+        },
+        "5072": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 4,
+          "wer": 0.5
+        },
+        "6902": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 7,
+          "wer": 0.7143
+        },
+        "9118": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 7,
+          "wer": 0.8571
+        },
+        "9608": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 14,
+          "reference_words": 10,
+          "wer": 1.4
+        },
+        "9622": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 6,
+          "wer": 1.5
+        },
+        "9623": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 6,
+          "wer": 1.5
+        },
+        "9647": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 6,
+          "wer": 1.1667
+        }
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 24,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 24,
+        "repeat": 0,
+        "word_errors": 139,
+        "reference_words": 149,
+        "wer": 0.9329
+      },
+      "outside_baseline_catalog": {
+        "recordings": 24,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 24,
+        "repeat": 0,
+        "word_errors": 139,
+        "reference_words": 149,
+        "wer": 0.9329
+      },
+      "outside_current_catalog": {
+        "recordings": 24,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 24,
+        "repeat": 0,
+        "word_errors": 139,
+        "reference_words": 149,
+        "wer": 0.9329
+      },
+      "outside_catalog_and_index": {
+        "recordings": 22,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 22,
+        "repeat": 0,
+        "word_errors": 132,
+        "reference_words": 139,
+        "wer": 0.9496
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 0,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 0,
+        "repeat": 0,
+        "word_errors": 0,
+        "reference_words": 0,
+        "wer": null
+      },
+      "speakers": {
+        "0096": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 3,
+          "wer": 1.6667
+        },
+        "0122": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 4,
+          "reference_words": 4,
+          "wer": 1.0
+        },
+        "0457": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 8,
+          "wer": 0.875
+        },
+        "0765": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 7,
+          "wer": 0.2857
+        },
+        "1030": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 7,
+          "wer": 0.8571
+        },
+        "1292": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 5,
+          "wer": 1.2
+        },
+        "1334": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 7,
+          "wer": 0.8571
+        },
+        "1420": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 10,
+          "wer": 0.6
+        },
+        "2007": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 6,
+          "wer": 1.0
+        },
+        "2112": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 7,
+          "wer": 0.2857
+        },
+        "2252": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 5,
+          "wer": 0.4
+        },
+        "2892": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 5,
+          "wer": 1.0
+        },
+        "2897": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 6,
+          "wer": 0.8333
+        },
+        "2937": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 6,
+          "wer": 1.1667
+        },
+        "3007": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 7,
+          "wer": 0.8571
+        },
+        "3027": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 4,
+          "wer": 1.75
+        },
+        "3060": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 6,
+          "wer": 0.8333
+        },
+        "5072": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 4,
+          "wer": 0.5
+        },
+        "6902": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 7,
+          "wer": 0.7143
+        },
+        "9118": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 7,
+          "wer": 1.0
+        },
+        "9608": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 14,
+          "reference_words": 10,
+          "wer": 1.4
+        },
+        "9622": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 6,
+          "wer": 1.5
+        },
+        "9623": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 6,
+          "wer": 1.5
+        },
+        "9647": {
+          "recordings": 1,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 1,
+          "repeat": 0,
+          "word_errors": 6,
+          "reference_words": 6,
+          "wer": 1.0
+        }
+      }
+    },
+    "pairs": [
+      {
+        "audio_id": "030600041",
+        "speaker": "3060",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "You aren't really going to kill tom.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.384,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "You're not really going to happen.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.644,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "030270147",
+        "speaker": "3027",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are those who are some things are?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.729,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are those who are some things are?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.729,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "029370126",
+        "speaker": "2937",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Who's the boss is going to win?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.492,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Who's the boss is going to win?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.492,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "001220159",
+        "speaker": "0122",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Her hair is half.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.657,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Tom has only half.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.793,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "020070146",
+        "speaker": "2007",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "How many rooms are you?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.414,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "How many rooms are you?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.414,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "030070015",
+        "speaker": "3007",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "He says there is a famous for.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.532,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "The exact place at the wheel.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.677,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "069020024",
+        "speaker": "6902",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What did tom know that you can recommend?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.628,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What did tom know that you can recommend?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.628,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "013340147",
+        "speaker": "1334",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Can you do for you today?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.582,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Can you do for you today?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.582,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "004570256",
+        "speaker": "0457",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Why is it always smells malaria?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.557,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Why is it always smells malaria?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.557,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "091180091",
+        "speaker": "9118",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Was there something in his place.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.369,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Wasn't tom supposed to pay his face.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.651,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "000960168",
+        "speaker": "0096",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Could we do this later?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.349,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Could we do this later?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.349,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "096080021",
+        "speaker": "9608",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Why are you all still have that he's glad that he hadn't had not to do that?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 14,
+          "confidence": 0.626,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Why are you all still have that he's glad that he hadn't had not to do that?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 14,
+          "confidence": 0.626,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "050720025",
+        "speaker": "5072",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "How likely to be?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.684,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "How likely to be?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.684,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "096220020",
+        "speaker": "9622",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Who forced to work for you all so far?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.693,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Who forced to work for you all so far?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.693,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "028920321",
+        "speaker": "2892",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What'll tom say he did.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.425,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Will that make you happy?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.725,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "012920368",
+        "speaker": "1292",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Who wants to talk to the station?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.468,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Who wants to talk to the station?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.468,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "010300194",
+        "speaker": "1030",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Who did you really have to stay in boston?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.403,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Who did you really have to stay in boston?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.403,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "007650197",
+        "speaker": "0765",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "When are you going to do next?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.53,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "When are you going to do next?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.53,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "021120233",
+        "speaker": "2112",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Cross this river.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.502,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What do you want to start?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.742,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "028970279",
+        "speaker": "2897",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What are they doing now?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.568,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What are they doing now?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.568,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "022520225",
+        "speaker": "2252",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "What is the largest long?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.655,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "What is the largest long?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.655,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "096470016",
+        "speaker": "9647",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Close all will soon will do well.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.682,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "While most influential.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.601,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "096230007",
+        "speaker": "9623",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are you ok with you notice who those men?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.661,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are you ok with you notice who those men?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "confidence": 0.661,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": "014200229",
+        "speaker": "1420",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Who wants to do that and ride around the house?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.649,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Who wants to do that and ride around the house?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.649,
+          "recognition_source": "dictation"
+        }
+      }
+    ]
+  },
+  "short_16_personal_questions": {
+    "before": {
+      "all": {
+        "recordings": 16,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 14,
+        "repeat": 2,
+        "word_errors": 56,
+        "reference_words": 75,
+        "wer": 0.7467
+      },
+      "outside_baseline_catalog": {
+        "recordings": 16,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 14,
+        "repeat": 2,
+        "word_errors": 56,
+        "reference_words": 75,
+        "wer": 0.7467
+      },
+      "outside_current_catalog": {
+        "recordings": 16,
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 14,
+        "repeat": 2,
+        "word_errors": 56,
+        "reference_words": 75,
+        "wer": 0.7467
+      },
+      "outside_catalog_and_index": {
+        "recordings": 12,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 11,
+        "repeat": 1,
+        "word_errors": 48,
+        "reference_words": 56,
+        "wer": 0.8571
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 9,
+        "repeat": 1,
+        "word_errors": 38,
+        "reference_words": 47,
+        "wer": 0.8085
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 19,
+          "reference_words": 20,
+          "wer": 0.95
+        },
+        "CK": {
+          "recordings": 4,
+          "exact": 1,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 19,
+          "wer": 0.3684
+        },
+        "Them": {
+          "recordings": 4,
+          "exact": 1,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 2,
+          "word_errors": 12,
+          "reference_words": 16,
+          "wer": 0.75
+        },
+        "rul": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 18,
+          "reference_words": 20,
+          "wer": 0.9
+        }
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 16,
+        "exact": 3,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 15,
+        "repeat": 1,
+        "word_errors": 54,
+        "reference_words": 75,
+        "wer": 0.72
+      },
+      "outside_baseline_catalog": {
+        "recordings": 16,
+        "exact": 3,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 15,
+        "repeat": 1,
+        "word_errors": 54,
+        "reference_words": 75,
+        "wer": 0.72
+      },
+      "outside_current_catalog": {
+        "recordings": 16,
+        "exact": 3,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 15,
+        "repeat": 1,
+        "word_errors": 54,
+        "reference_words": 75,
+        "wer": 0.72
+      },
+      "outside_catalog_and_index": {
+        "recordings": 12,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 11,
+        "repeat": 1,
+        "word_errors": 48,
+        "reference_words": 56,
+        "wer": 0.8571
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 9,
+        "repeat": 1,
+        "word_errors": 39,
+        "reference_words": 47,
+        "wer": 0.8298
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 19,
+          "reference_words": 20,
+          "wer": 0.95
+        },
+        "CK": {
+          "recordings": 4,
+          "exact": 2,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 5,
+          "reference_words": 19,
+          "wer": 0.2632
+        },
+        "Them": {
+          "recordings": 4,
+          "exact": 1,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 3,
+          "repeat": 1,
+          "word_errors": 11,
+          "reference_words": 16,
+          "wer": 0.6875
+        },
+        "rul": {
+          "recordings": 4,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 4,
+          "repeat": 0,
+          "word_errors": 19,
+          "reference_words": 20,
+          "wer": 0.95
+        }
+      }
+    },
+    "pairs": [
+      {
+        "audio_id": 946485,
+        "speaker": "Auride",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Where did you learn to read?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.533,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Where did you learn to read?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.533,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 946585,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Where can I get your money?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.527,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Where can I get your money?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.527,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 946541,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "We're not like I'm not here.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.535,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "You know I'm not at all.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.685,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 946422,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Here tomorrow.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.493,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Here tomorrow.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.493,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1285316,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "And that restaurant.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.521,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "It was.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.637,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1247028,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I started working.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.396,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I started reading.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.546,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1249246,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Is tom in?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.459,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Is tom in?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.459,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1285224,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Am I allowed to enter.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.554,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I met tom in.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "confidence": 0.552,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1112828,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        }
+      },
+      {
+        "audio_id": 1099952,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Our plans.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.509,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are you an artist?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.638,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1112802,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are you a muslim?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.72,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are you a muslim?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.72,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1158666,
+        "speaker": "Them",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.0,
+          "recognition_source": null
+        },
+        "after": {
+          "transcript": "The grand hall.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.6,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 182387,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Won't you go to?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.487,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Won't you gone to?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.487,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 262068,
+        "speaker": "CK",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Was it necessary don't you.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.607,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Was it acceptable to you.",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.914,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1095295,
+        "speaker": "CK",
+        "indexed_question": true,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are all of you ready?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.924,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are all of you ready?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.924,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 871483,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Where can I hide?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.512,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Where can I hide?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.512,
+          "recognition_source": "dictation"
+        }
+      }
+    ]
+  },
+  "reserve_10_statements": {
+    "before": {
+      "all": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 47,
+        "reference_words": 58,
+        "wer": 0.8103
+      },
+      "outside_baseline_catalog": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 47,
+        "reference_words": 58,
+        "wer": 0.8103
+      },
+      "outside_current_catalog": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 47,
+        "reference_words": 58,
+        "wer": 0.8103
+      },
+      "outside_catalog_and_index": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 47,
+        "reference_words": 58,
+        "wer": 0.8103
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 0,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 0,
+        "repeat": 0,
+        "word_errors": 0,
+        "reference_words": 0,
+        "wer": null
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 16,
+          "reference_words": 14,
+          "wer": 1.1429
+        },
+        "CK": {
+          "recordings": 2,
+          "exact": 1,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 3,
+          "reference_words": 8,
+          "wer": 0.375
+        },
+        "Them": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 8,
+          "reference_words": 11,
+          "wer": 0.7273
+        },
+        "cblanken": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 9,
+          "reference_words": 13,
+          "wer": 0.6923
+        },
+        "rul": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 11,
+          "reference_words": 12,
+          "wer": 0.9167
+        }
+      }
+    },
+    "after": {
+      "all": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 42,
+        "reference_words": 58,
+        "wer": 0.7241
+      },
+      "outside_baseline_catalog": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 42,
+        "reference_words": 58,
+        "wer": 0.7241
+      },
+      "outside_current_catalog": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 42,
+        "reference_words": 58,
+        "wer": 0.7241
+      },
+      "outside_catalog_and_index": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 10,
+        "repeat": 0,
+        "word_errors": 42,
+        "reference_words": 58,
+        "wer": 0.7241
+      },
+      "outside_baseline_text_sources": {
+        "recordings": 0,
+        "exact": 0,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 0,
+        "repeat": 0,
+        "word_errors": 0,
+        "reference_words": 0,
+        "wer": null
+      },
+      "speakers": {
+        "Auride": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 12,
+          "reference_words": 14,
+          "wer": 0.8571
+        },
+        "CK": {
+          "recordings": 2,
+          "exact": 1,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 2,
+          "reference_words": 8,
+          "wer": 0.25
+        },
+        "Them": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 10,
+          "reference_words": 11,
+          "wer": 0.9091
+        },
+        "cblanken": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 7,
+          "reference_words": 13,
+          "wer": 0.5385
+        },
+        "rul": {
+          "recordings": 2,
+          "exact": 0,
+          "correct_without_confirmation": 0,
+          "wrong_without_confirmation": 0,
+          "read_back": 2,
+          "repeat": 0,
+          "word_errors": 11,
+          "reference_words": 12,
+          "wer": 0.9167
+        }
+      }
+    },
+    "pairs": [
+      {
+        "audio_id": 956258,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I'm a power in like school.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.635,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I'm a power to the school.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.684,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 942551,
+        "speaker": "Auride",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I'm going to go to a movie together.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.416,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I didn't go to boston.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.704,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1247284,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "My father is in santa.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.577,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I felt the same.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.604,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1285280,
+        "speaker": "rul",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Am I right after dinner.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "confidence": 0.523,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "She invited to dinner.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 7,
+          "confidence": 0.537,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1158719,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "Are tom's daughter?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.535,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "Are tom's daughter?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.535,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1099004,
+        "speaker": "Them",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "My partner is that matters.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "confidence": 0.505,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I borrowed the best of my friends.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.659,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1218887,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "She invited to your friends have dinner.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.685,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "She tied her friends to dinner.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 1,
+          "confidence": 0.865,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1219026,
+        "speaker": "cblanken",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I don't accept or later.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.47,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I almost never late.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "confidence": 0.566,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1126758,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I started getting annoyed.",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.687,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I started getting annoyed.",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "confidence": 0.687,
+          "recognition_source": "dictation"
+        }
+      },
+      {
+        "audio_id": 1123271,
+        "speaker": "CK",
+        "indexed_question": false,
+        "in_runtime_catalog": false,
+        "before": {
+          "transcript": "I tried the shirt pocket.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "confidence": 0.687,
+          "recognition_source": "dictation"
+        },
+        "after": {
+          "transcript": "I tried a short walk.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "confidence": 0.835,
+          "recognition_source": "dictation"
+        }
+      }
+    ]
+  },
+  "intermediate_A_initial_series": {
+    "tatoeba": {
+      "recordings": 40,
+      "exact": 2,
+      "correct_without_confirmation": 1,
+      "wrong_without_confirmation": 0,
+      "read_back": 36,
+      "repeat": 3,
+      "word_errors": 158,
+      "reference_words": 228,
+      "wer": 0.693
+    },
+    "learners": {
+      "recordings": 20,
+      "exact": 0,
+      "correct_without_confirmation": 0,
+      "wrong_without_confirmation": 0,
+      "read_back": 20,
+      "repeat": 0,
+      "word_errors": 113,
+      "reference_words": 130,
+      "wer": 0.8692
+    },
+    "statements": {
+      "recordings": 10,
+      "exact": 0,
+      "correct_without_confirmation": 0,
+      "wrong_without_confirmation": 0,
+      "read_back": 10,
+      "repeat": 0,
+      "word_errors": 44,
+      "reference_words": 57,
+      "wer": 0.7719
+    },
+    "browser": {
+      "summary": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 1,
+        "wrong_without_confirmation": 0,
+        "read_back": 8,
+        "repeat": 1,
+        "word_errors": 46,
+        "reference_words": 54,
+        "wer": 0.8519
+      },
+      "captures": 20,
+      "released_tracks": 20,
+      "capture_playback_overlap": 0
+    }
+  },
+  "previous_development_questions": {
+    "note": "Eight Tatoeba and four Oxford Online English questions seen earlier during development. These twelve are excluded from all the independent counts above.",
+    "before": {
+      "recordings": 12,
+      "exact": 5,
+      "correct_without_confirmation": 0,
+      "wrong_without_confirmation": 0,
+      "read_back": 12,
+      "repeat": 0,
+      "word_errors": 20,
+      "reference_words": 55,
+      "wer": 0.3636
+    },
+    "after": {
+      "recordings": 12,
+      "exact": 7,
+      "correct_without_confirmation": 5,
+      "wrong_without_confirmation": 0,
+      "read_back": 7,
+      "repeat": 0,
+      "word_errors": 16,
+      "reference_words": 55,
+      "wer": 0.2909
+    }
+  },
+  "browser": {
+    "before": {
+      "summary": {
+        "exact": 2,
+        "correct_without_confirmation": 0,
+        "wrong_without_confirmation": 0,
+        "read_back": 8,
+        "repeat": 2,
+        "word_errors": 39,
+        "reference_words": 54,
+        "wer": 0.7222,
+        "recordings": 10
+      },
+      "captures": 22,
+      "released_tracks": 22,
+      "capture_playback_overlap": 0
+    },
+    "after": {
+      "summary": {
+        "recordings": 10,
+        "exact": 1,
+        "correct_without_confirmation": 1,
+        "wrong_without_confirmation": 0,
+        "read_back": 8,
+        "repeat": 1,
+        "word_errors": 44,
+        "reference_words": 54,
+        "wer": 0.8148
+      },
+      "captures": 20,
+      "released_tracks": 20,
+      "capture_playback_overlap": 0
+    },
+    "pairs": [
+      {
+        "audio_id": 990583,
+        "before": {
+          "transcript": "Are there any grocery stores are his career?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "reached_dialogue": false
+        },
+        "after": {
+          "transcript": "Are there any grocery stores are his career?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 8,
+          "reached_dialogue": false
+        }
+      },
+      {
+        "audio_id": 942458,
+        "before": {
+          "transcript": "What are my children don't you?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "reached_dialogue": false
+        },
+        "after": {
+          "transcript": "Where are tom and mary aren't going to do?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 9,
+          "reached_dialogue": false
+        }
+      },
+      {
+        "audio_id": 1285369,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 4,
+          "reached_dialogue": false
+        },
+        "after": {
+          "transcript": "Are you an adult?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 2,
+          "reached_dialogue": false
+        }
+      },
+      {
+        "audio_id": 1247699,
+        "before": {
+          "transcript": "Production for.",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "reached_dialogue": false
+        },
+        "after": {
+          "transcript": "Aren't you a lift?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "reached_dialogue": false
+        }
+      },
+      {
+        "audio_id": 1152935,
+        "before": {
+          "transcript": "Where's the party?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "reached_dialogue": false
+        },
+        "after": {
+          "transcript": "Where's the party?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "reached_dialogue": false
+        }
+      },
+      {
+        "audio_id": 1115383,
+        "before": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 3,
+          "reached_dialogue": false
+        },
+        "after": {
+          "transcript": "",
+          "action": "repeat",
+          "exact": false,
+          "word_errors": 3,
+          "reached_dialogue": false
+        }
+      },
+      {
+        "audio_id": 1207334,
+        "before": {
+          "transcript": "Which color shoes?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 4,
+          "reached_dialogue": false
+        },
+        "after": {
+          "transcript": "What color shoes?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 5,
+          "reached_dialogue": false
+        }
+      },
+      {
+        "audio_id": 1206599,
+        "before": {
+          "transcript": "Is there more to present is your work?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "reached_dialogue": false
+        },
+        "after": {
+          "transcript": "Is there more to present is your work?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 6,
+          "reached_dialogue": false
+        }
+      },
+      {
+        "audio_id": 6863,
+        "before": {
+          "transcript": "How did you find my house?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "reached_dialogue": true
+        },
+        "after": {
+          "transcript": "How did you find my house?",
+          "action": "send",
+          "exact": true,
+          "word_errors": 0,
+          "reached_dialogue": true
+        }
+      },
+      {
+        "audio_id": 840330,
+        "before": {
+          "transcript": "Would you like some dessert?",
+          "action": "confirm",
+          "exact": true,
+          "word_errors": 0,
+          "reached_dialogue": true
+        },
+        "after": {
+          "transcript": "Would you like some of the desert?",
+          "action": "confirm",
+          "exact": false,
+          "word_errors": 3,
+          "reached_dialogue": false
+        }
+      }
+    ]
+  }
+}

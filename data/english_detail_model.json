@@ -1,0 +1,308 @@
+{
+  "description": "Independent acoustic word and detail recognition for extended English replies. This head refines the editable transcript. It never promotes a partial reading to a complete answer.",
+  "model_files": {
+    "english_detail_context.npz": "a279e4f36db8f41416ef0262d49dea13312f3044c12e37a5d97690e67e89ca0f",
+    "english_detail_encoder.npz": "9b6e6c95c351ebb7c70ca3697fb302ed475d25ef1ba8bcafcd6d224ec27178f6",
+    "english_detail_pairs.npz": "f73e299ca3985c99f966fb29c0a2b04cebab6ed17f470113ac5c63009f52ad79",
+    "english_detail_selection.npz": "7ed9b57b14e227757053d3e496c989f2b7a552efdf765938e65f854f21509bae",
+    "english_detail_words.npz": "a11a4218ed046c94d59575833e76d15fc9d43057096fc7b4a4999333ebe35478"
+  },
+  "architecture": {
+    "encoder": "Fixed four-block Sam acoustic encoder from local English v6 training",
+    "head": "Three pooled portions of a candidate word plus duration (433 values), 384 hidden units, 5313 output words. Open vocabulary is retained by the parallel character and subword teacher.",
+    "free_decoding": "Multiple independent segmental word paths scored by acoustic word probabilities, CTC likelihood and local training n-grams. A regularized linear selector compares these paths with the original acoustic readers."
+  },
+  "training": {
+    "utterances": 34670,
+    "aligned_word_examples": 393041,
+    "vocabulary": 5313,
+    "epochs": 12,
+    "seed": 7737,
+    "groups": {
+      "ami": 20851,
+      "edacc": 4790,
+      "regional": 3237,
+      "ocean": 1857,
+      "libri": 1575,
+      "arctic-slt": 909,
+      "arctic-bdl": 909,
+      "fleurs": 357,
+      "ascend": 185
+    },
+    "identity_check": "All training utterance keys and transcript hashes must match data/english_extended_training.tsv.gz. No synthetic joined utterances, blind files, external models or submitted prompts were used."
+  },
+  "calibration": {
+    "utterances": 93,
+    "speakers": [
+      "ATL_se0_ag2_m_02",
+      "DTA_se2_ag3_m_02",
+      "EDACC-C11-A",
+      "EDACC-C11-B",
+      "MIO076",
+      "asc-15"
+    ],
+    "selection": "Within-speaker-held calibration, compare ridge penalties 1/4/16 and minimum rank improvements. Final ridge penalty 16 and acoustic substitution probability .93."
+  },
+  "speaker_disjoint_validation": {
+    "utterances": 105,
+    "speakers": [
+      "EDACC-C13-A",
+      "EDACC-C13-B",
+      "LES_se0_ag4_f_01",
+      "MIE002",
+      "MTD037PM",
+      "MTD039UID",
+      "PRV_se0_ag3_m_03",
+      "VLD_se0_ag2_f_02",
+      "asc-4"
+    ],
+    "corpora": {
+      "edacc": 36,
+      "regional": 54,
+      "ascend": 4,
+      "ami": 11
+    },
+    "reference_words": 2042,
+    "previous_word_errors": 1610,
+    "updated_word_errors": 1521,
+    "material_reference_words": 747,
+    "previous_ordered_material_matches": 76,
+    "updated_ordered_material_matches": 93,
+    "complete_ordered_material_sequences_before": 0,
+    "complete_ordered_material_sequences_after": 0,
+    "word_error_improved": 47,
+    "word_error_worse": 17,
+    "unchanged_word_error": 41,
+    "detail_metric": "Longest common subsequence of canonicalized substantive words, retaining order, numbers, time and negation. This is a lexical measurement, not full understanding."
+  },
+  "parallel_acoustic_validation": {
+    "utterances": 108,
+    "reference_words": 1957,
+    "previous_word_errors": 1444,
+    "updated_word_errors": 1344,
+    "shared_development_speakers": true
+  },
+  "contrastive_validation": {
+    "utterances": 162,
+    "speakers": [
+      "EDACC-C13-A",
+      "EDACC-C13-B",
+      "LES_se0_ag4_f_01",
+      "PRV_se0_ag3_m_03",
+      "VLD_se0_ag2_f_02"
+    ],
+    "correct_of_two": 145,
+    "correct_of_whole_vocabulary": 73,
+    "protocol": "One real utterance per test. Each contrast has equal examples in both directions. Align both counterfactual texts and score the same two acoustic intervals symmetrically with the classifier. The word location is supplied. This is not open full-answer recognition.",
+    "categories": {
+      "activity": {
+        "correct": 12,
+        "total": 12
+      },
+      "attribute": {
+        "correct": 10,
+        "total": 10
+      },
+      "event": {
+        "correct": 17,
+        "total": 20
+      },
+      "person": {
+        "correct": 2,
+        "total": 2
+      },
+      "polarity": {
+        "correct": 46,
+        "total": 58
+      },
+      "possessor": {
+        "correct": 6,
+        "total": 6
+      },
+      "quantity": {
+        "correct": 35,
+        "total": 36
+      },
+      "time": {
+        "correct": 17,
+        "total": 18
+      }
+    }
+  },
+  "partial_quote_trial": {
+    "held_correct": 3,
+    "held_emitted": 4,
+    "held_total": 105,
+    "auto_quote_enabled": false
+  },
+  "whole_answer_policy": "No new full-answer gate. None of the 105 held replies retained the whole ordered substantive sequence. A word or a correct binary fact contrast cannot authorize IELTS feedback about the whole reply.",
+  "worker_audio_benchmark": {
+    "python": "3.14.3",
+    "torch_worker_threads": 1,
+    "active_acoustic_sha256": "9b6e6c95c351ebb7c70ca3697fb302ed475d25ef1ba8bcafcd6d224ec27178f6",
+    "samples": [
+      {
+        "key": "regional-PRV_se0_ag3_m_03_1-596954",
+        "speaker": "PRV_se0_ag3_m_03",
+        "seconds": 4.0,
+        "frames": 200,
+        "cold": {
+          "seconds": 16.286,
+          "reply_bytes": 12740,
+          "detail_refine_seconds": 0.029,
+          "private_evidence": true,
+          "draft_sha256": "728537e78a9a5b131df277d0446431d9b1464c73ab2c493cb0f958a7f5c7a393"
+        },
+        "warm1": {
+          "seconds": 1.902,
+          "reply_bytes": 12740,
+          "detail_refine_seconds": 0.008,
+          "private_evidence": true,
+          "draft_sha256": "728537e78a9a5b131df277d0446431d9b1464c73ab2c493cb0f958a7f5c7a393"
+        },
+        "warm2": {
+          "seconds": 2.182,
+          "reply_bytes": 12740,
+          "detail_refine_seconds": 0.01,
+          "private_evidence": true,
+          "draft_sha256": "728537e78a9a5b131df277d0446431d9b1464c73ab2c493cb0f958a7f5c7a393"
+        }
+      },
+      {
+        "key": "edacc-dev-EDACC-C13-34",
+        "speaker": "EDACC-C13-B",
+        "seconds": 10.1,
+        "frames": 505,
+        "cold": {
+          "seconds": 25.528,
+          "reply_bytes": 30178,
+          "detail_refine_seconds": 0.022,
+          "private_evidence": true,
+          "draft_sha256": "f6051b2ca7bd3412a8f1e299a8ddbbc4bb6526d20ea360d7976487ba5b7e4045"
+        },
+        "warm1": {
+          "seconds": 9.071,
+          "reply_bytes": 30178,
+          "detail_refine_seconds": 0.024,
+          "private_evidence": true,
+          "draft_sha256": "f6051b2ca7bd3412a8f1e299a8ddbbc4bb6526d20ea360d7976487ba5b7e4045"
+        },
+        "warm2": {
+          "seconds": 8.791,
+          "reply_bytes": 30178,
+          "detail_refine_seconds": 0.024,
+          "private_evidence": true,
+          "draft_sha256": "f6051b2ca7bd3412a8f1e299a8ddbbc4bb6526d20ea360d7976487ba5b7e4045"
+        }
+      },
+      {
+        "key": "edacc-dev-EDACC-C11-97",
+        "speaker": "EDACC-C11-A",
+        "seconds": 15.0,
+        "frames": 750,
+        "cold": {
+          "seconds": 30.294,
+          "reply_bytes": 44313,
+          "detail_refine_seconds": 0.033,
+          "private_evidence": true,
+          "draft_sha256": "b6572cd1f8ed1c3d41fcc45edc5774a29eac36e7154eaec32c7dd69791260661"
+        },
+        "warm1": {
+          "seconds": 14.909,
+          "reply_bytes": 44313,
+          "detail_refine_seconds": 0.034,
+          "private_evidence": true,
+          "draft_sha256": "b6572cd1f8ed1c3d41fcc45edc5774a29eac36e7154eaec32c7dd69791260661"
+        },
+        "warm2": {
+          "seconds": 15.506,
+          "reply_bytes": 44313,
+          "detail_refine_seconds": 0.031,
+          "private_evidence": true,
+          "draft_sha256": "b6572cd1f8ed1c3d41fcc45edc5774a29eac36e7154eaec32c7dd69791260661"
+        }
+      }
+    ],
+    "limit_bytes": 1048576,
+    "final_acoustic_sha256": "9b6e6c95c351ebb7c70ca3697fb302ed475d25ef1ba8bcafcd6d224ec27178f6"
+  },
+  "full_answer_confirmation_trial": {
+    "purpose": "Offline experiment on whether a revised draft may skip confirmation while preserving the complete claim, roles, time, quantities and polarity.",
+    "deployed_change": false,
+    "gold_comparison": "Compare the full ordered sequence. Normalize contractions, spelling variants, fillers, immediate stutters and articles. Normalize noun number only after explicit plural quantifiers. This conservative signature does not detect all possible paraphrases.",
+    "controls": "The previously designated 105-recording partition is speaker-disjoint from the 93 calibration utterances. Another 25 different AMI/ASCEND recordings each have at least ten reference words and 225 acoustic frames. All 25 use voices absent from acoustic training. Four speakers (14 clips) had never appeared in the earlier 198-recording development sample. Two clips share a speaker with its calibration partition. No Chrome inputs or outcomes were used.",
+    "calibration_recheck": {
+      "historical_recordings": 158,
+      "sharing_speaker_with_acoustic_training": 158,
+      "changed_drafts": 144,
+      "exact_changed_drafts": 1,
+      "eligible_10_words_and_4_5_seconds": 75,
+      "exact_changed_drafts_in_eligible": 0
+    },
+    "screened_rules": {
+      "cross_family_and_full_word_head": "Full normalized hypothesis agrees with readings from both decoder families and with the per-word head at every position. No strong independently located content is missing.",
+      "different_segmentation_and_full_reader": "An independently segmented word sequence and a complete primary reading both agree with the proposed sentence. No strong independently localized content is missing.",
+      "full_word_head_every_position": "Whole direct word prediction agrees, minimum acoustic posterior 0.60 for all aligned tokens and 0.85 for substantive tokens, no extra strong acoustic content and at most two conflicting role/quantity/negation/time readings.",
+      "all_decoders_critical_and_full_context": "No contradictions in protected roles, relations, negation, time or quantity across eight readings. At least 90% full ordered word agreement with both the open segmentation and a sentence reader, with the same acoustic minima and no extra strong content."
+    },
+    "observed": {
+      "final-tune": {
+        "counts": {
+          "recordings": 93,
+          "changed_for_meaning": 84,
+          "corrected_draft_preserves_words_relations": 0,
+          "any_available_changed_candidate_matches_full_signature": 0
+        },
+        "decisions": {}
+      },
+      "final-report": {
+        "counts": {
+          "recordings": 105,
+          "changed_for_meaning": 97,
+          "corrected_draft_preserves_words_relations": 0,
+          "any_available_changed_candidate_matches_full_signature": 0
+        },
+        "decisions": {}
+      },
+      "deep-None": {
+        "counts": {
+          "recordings": 108,
+          "changed_for_meaning": 98,
+          "corrected_draft_preserves_words_relations": 1,
+          "any_available_changed_candidate_matches_full_signature": 1
+        },
+        "decisions": {
+          "different_segmentation_and_full_reader": {
+            "accepted": 1,
+            "correct": 0
+          }
+        }
+      },
+      "extra-None": {
+        "counts": {
+          "recordings": 25,
+          "changed_for_meaning": 24,
+          "corrected_draft_preserves_words_relations": 1,
+          "any_available_changed_candidate_matches_full_signature": 1
+        },
+        "decisions": {}
+      }
+    },
+    "additional_held_case": {
+      "key": "IS1005b.B-199130",
+      "speaker": "MIO077",
+      "frames": 251,
+      "reference": "yeah but since we want to control all the televisions",
+      "previous": "yeah but since we want to control the the television",
+      "revised": "yeah but since we want to control all the television",
+      "accepted_by_any_tested_rule": false
+    },
+    "negative_control": {
+      "key": "TS3010b.A-188581",
+      "reference": "i think that's enough for the next phase",
+      "two_readers_agreed_on": "i think that's it's not for the next",
+      "error": "The proposed words reverse polarity and drop the phase."
+    },
+    "conclusion": "No screened rule added a verified full free-speech answer while yielding zero wrong confirmations. Production confirmation is unchanged."
+  }
+}

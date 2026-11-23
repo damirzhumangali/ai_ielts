@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-22",
+  "model_sha256": "c798df8258a0daa2ee468d66ce37d76fc8a628d71f78c3615fa2a5c66a7d7b31",
+  "vocabulary_phrases": 60,
+  "training": {
+    "voice": "Milena (Russian), installed macOS synthesizer",
+    "rates_wpm": [150, 202],
+    "template_count": 240,
+    "augmentation": "One clean and one seeded noise-augmented template per phrase and rate.",
+    "human_training_clips": 0
+  },
+  "development_replays": [
+    {
+      "command": "python3 scripts/train_russian_voice.py --evaluate",
+      "rate_wpm": 178,
+      "correct_direct": 60,
+      "correct_requested_confirmation": 0,
+      "known_rejected": 0,
+      "unknown_rejected": 24,
+      "false_matches": 0
+    },
+    {
+      "command": "python3 scripts/train_russian_voice.py --evaluate --reserve",
+      "rate_wpm": 223,
+      "conditions": "Reduced gain plus seeded background noise.",
+      "correct_direct": 11,
+      "correct_requested_confirmation": 8,
+      "known_rejected": 1,
+      "unknown_rejected": 12,
+      "false_matches": 0
+    }
+  ],
+  "post_freeze_synthetic_audit": {
+    "command": "python3 scripts/train_russian_voice.py --evaluate --audit",
+    "conditions": "Same synthetic speaker, new 190 wpm recordings, 11 ms echo, reduced gain, seeded noise. Unknown phrases were chosen after freezing the final model and thresholds.",
+    "correct_direct": 8,
+    "correct_requested_confirmation": 4,
+    "known_rejected": 0,
+    "unknown_rejected": 12,
+    "false_matches": 0
+  },
+  "user_video": {
+    "distinct_known_utterances": 1,
+    "expected_text": "Слушай, а как стать богатым?",
+    "interval_seconds": [0, 2.6],
+    "correct_direct_before_enrollment": 0,
+    "known_rejected_before_enrollment": 1,
+    "boundary_check": "Four additional trims of the same utterance also returned unknown. Four unrelated audio segments were rejected.",
+    "personal_enrollment_check": "In a temporary profile, enrolling the known utterance made the same recording and two digitally time-scaled noisy versions recognizable with required confirmation. No independently repeated utterance from that speaker was available.",
+    "redistributed_audio": false
+  }
+}

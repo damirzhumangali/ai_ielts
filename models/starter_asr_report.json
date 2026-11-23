@@ -1,0 +1,17 @@
+{
+  "speakers": [
+    "slt",
+    "bdl"
+  ],
+  "utterances": {
+    "train": 1838,
+    "validation": 144,
+    "test": 282
+  },
+  "train_frames": 261692,
+  "validation_frame_accuracy": 0.6703910827636719,
+  "test_frame_accuracy": 0.6652283668518066,
+  "test_speech_frame_accuracy": 0.6429303288459778,
+  "epochs": 12,
+  "device": "cpu"
+}

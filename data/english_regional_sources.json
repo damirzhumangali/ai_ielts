@@ -1,0 +1,324 @@
+{
+  "source": "https://oraal.github.io/coraal-components",
+  "license": "CC BY-NC-SA 4.0",
+  "notice": "notices/english-regional-interviews.txt",
+  "selection": "First six distinct primary interviewees per component by SHA256 of sam-interview-v6-split/ + source id, first recording per person, first person in each city held for development. Extract up to 880 seconds per source. Chrome DCA and ROC excluded in their entirety.",
+  "exclusion_check": "No normalized text, speaker or source ID shared with the 30 sealed Chrome examples. Removed development transcripts from training before release.",
+  "features": "corpus/regional-interviews/*.q8.npy, 20 ms per frame; use sibling scale.npz",
+  "stats": {
+    "train": {
+      "recordings": 3238,
+      "people": 25,
+      "hours": 2.398,
+      "at_least_12_words": 982
+    },
+    "dev": {
+      "recordings": 679,
+      "people": 5,
+      "hours": 0.493,
+      "at_least_12_words": 200
+    }
+  },
+  "sources": [
+    {
+      "record": "ATL_se0_ag1_m_02_1",
+      "speaker": "ATL_se0_ag1_m_02",
+      "split": "train",
+      "count": 169,
+      "transcript_sha256": "34220434fef9902893d16f5aab5068c820313122cb302ec5d520b2d2f0ee7ab4",
+      "prefix_mp3_sha256": "5eed1cde598c168cdb44419119fb675d4d8ab8b62dc7014e3d9edb62ff79f2f9",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "da669b716fe8adc28a971bab2fb18670bab7d65ff15be9f07acca577e9bc2aa3"
+    },
+    {
+      "record": "LES_se0_ag4_m_02_1",
+      "speaker": "LES_se0_ag4_m_02",
+      "split": "train",
+      "count": 182,
+      "transcript_sha256": "f761c3642927cf955eb3bcf52992fc4a5a737a9b009ec65c38b31ef19926b91c",
+      "prefix_mp3_sha256": "aad7ae27a4d659a73fb46abf0255bdea19694da7f59e4a628f3f6badf0abafe5",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "89fea6edcfe85542930f02a4f45fffa67fedbebf6246398d881e3de8fe712967"
+    },
+    {
+      "record": "VLD_se0_ag2_f_02_1",
+      "speaker": "VLD_se0_ag2_f_02",
+      "split": "dev",
+      "count": 123,
+      "transcript_sha256": "90746ab8d30e7825bd5c9a7358094707e4970ef29419de1d402bacdb5ac10885",
+      "prefix_mp3_sha256": "5c9e7a0b7b2df23565c75c1a8d001740401421f9d6621032d11f96770218dca9",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "1febe351ab61021c6103f67ebe0dc809871170cb82a21184a9bb129b009a9155"
+    },
+    {
+      "record": "DTA_se2_ag3_m_02_1",
+      "speaker": "DTA_se2_ag3_m_02",
+      "split": "dev",
+      "count": 186,
+      "transcript_sha256": "1bf5ff36da35baad69d979ffa69ab495316be9c1827bad5d31ce82d57af870ca",
+      "prefix_mp3_sha256": "2d926bc669cca451a359ca3f89bdce3fcd19f35d13ab1a2123274634efdf50e8",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "8115624738ca80ed2418bf5eff0566fbf89510793920a703377f758fa87ee390"
+    },
+    {
+      "record": "PRV_se0_ag2_m_01_1",
+      "speaker": "PRV_se0_ag2_m_01",
+      "split": "train",
+      "count": 86,
+      "transcript_sha256": "ef0c731a6f8518e62bebccb9c7c3114748cfe8c012c2d72854eb77b1cd8bf487",
+      "prefix_mp3_sha256": "a2509bd28a8e008abdbf4e7ec7e85fdf305a0d4add54f531fff036cffa4ab7de",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "0fd405272175d515ef92065a460d7be2ee611c9af9e4d02a25c5324c42c01738"
+    },
+    {
+      "record": "PRV_se0_ag3_f_03_1",
+      "speaker": "PRV_se0_ag3_f_03",
+      "split": "train",
+      "count": 63,
+      "transcript_sha256": "066f9d3a2b6b2b99670da243ec3e8b70e1410519e8bd0fdcfaf9efafe4654779",
+      "prefix_mp3_sha256": "559b7b3d8e71f0fb94d35672165ab99d20ad24796085542dad109550803be0fb",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "fc2329e5c210bd1641bd5c9a5e252add579368a48ca829cf85d6a3cb54f6005e"
+    },
+    {
+      "record": "VLD_se0_ag3_m_03_1",
+      "speaker": "VLD_se0_ag3_m_03",
+      "split": "train",
+      "count": 175,
+      "transcript_sha256": "34488c1f823f0f14c4882361a3aa7fa87f01f17c227226c598f7649ba045bc01",
+      "prefix_mp3_sha256": "018ea9c5ad81b86006bed785f2f7b818aa86a0ef3e4f217cc1890986ce085370",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "c282fe0e153af79fc86ea9f353c3d21ee4669c9e7738c0f702ad4895c79b3e8b"
+    },
+    {
+      "record": "ATL_se0_ag2_m_02_1",
+      "speaker": "ATL_se0_ag2_m_02",
+      "split": "dev",
+      "count": 119,
+      "transcript_sha256": "7175ddacc5c0f18315ca0d821bf140980074e3cde345c6c54fc86a8fe9fca6e3",
+      "prefix_mp3_sha256": "43a9f00816b6141d2d72dd068b017663aabe22ee6baf105dd7c0a23a81321afa",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "e6c0a22c8bad9e0c97a6fdd9cf7a2063c0aa38c5453dbcbe27df1bb8391a3a94"
+    },
+    {
+      "record": "PRV_se0_ag2_f_01_1",
+      "speaker": "PRV_se0_ag2_f_01",
+      "split": "train",
+      "count": 61,
+      "transcript_sha256": "db533bf3aceff9b55d10f0466bb2e16227d32e68b6cc42e5b0ff9e62cdfb96c6",
+      "prefix_mp3_sha256": "88b7f19a81201df13434755a88427c1ae2598ba99c7b300cb879d16e1498f332",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "98c6b56efaa174c13e53b7ee04857060551e1d0109145053d0ffac9b806c1e97"
+    },
+    {
+      "record": "LES_se0_ag4_f_01_1",
+      "speaker": "LES_se0_ag4_f_01",
+      "split": "dev",
+      "count": 176,
+      "transcript_sha256": "50550bba181a0d3a5c398b7dc05138085bf65888faa67e548c8a99b5903dd628",
+      "prefix_mp3_sha256": "6e0e21449dd2bb1f57a3715550ba8348900d6ca306724360ffe07c8ecb7b1d42",
+      "prefix_bytes": 6418640,
+      "feature_sha256": "9af66c716e9015a4277cbbba2fee48db3af1a414e793471b537dbb27b4cdf012"
+    },
+    {
+      "record": "DTA_se1_ag4_f_01_1",
+      "speaker": "DTA_se1_ag4_f_01",
+      "split": "train",
+      "count": 73,
+      "transcript_sha256": "93eec4fbff93fde36997fa8a607dd0024b3f6da51ac58f7f683ced92b2d09a2b",
+      "prefix_mp3_sha256": "bb2389f191d4a4a8d7eaa547ce40fa2feddf05738219ac40e23fba7986d9a946",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "9367030e465bd53babbea816f9155eef9557cd6aa564d2c7e54eefb694a2186f"
+    },
+    {
+      "record": "PRV_se0_ag1_m_02_1",
+      "speaker": "PRV_se0_ag1_m_02",
+      "split": "train",
+      "count": 83,
+      "transcript_sha256": "2e123cac7cb4b12a50f992db3d7205316c90ddf422b9960865e9b7adda8040ae",
+      "prefix_mp3_sha256": "2bde05abd6749433e49c048f24238355442e2d6a9e00710dee76bd1e25fcb36e",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "13a4b4ffa3de61d0b223eb5fc4921e69fd1ddb34520db6890d8553cf7ab416fc"
+    },
+    {
+      "record": "LES_se0_ag2_m_01_1",
+      "speaker": "LES_se0_ag2_m_01",
+      "split": "train",
+      "count": 104,
+      "transcript_sha256": "b4a70864411a2ff6fcb96e8cd74a5e881fb9a0579953e8bc5d667a22e3192b3f",
+      "prefix_mp3_sha256": "00e15e5c3e9079338df77772cb2c81aff5be2547cefe5bc33ca458f9e19a201b",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "010731b0a13f3a97536ac56c3c60f38dd426ed9c38071bf9e68220fbc98c8d0d"
+    },
+    {
+      "record": "LES_se0_ag3_m_02_1",
+      "speaker": "LES_se0_ag3_m_02",
+      "split": "train",
+      "count": 104,
+      "transcript_sha256": "fa8dd48c0f96b72bde6e9d8b889fb3b613dbfac997301776389edb81279f964b",
+      "prefix_mp3_sha256": "280ee57254f1e73f3d9eb90fb82dd32e308e95e5908341a89af9fbca60fd1a55",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "fe66cf8814f73f25c06b86553ce59412b7a138d59e8a515dceb7328fdeb082c9"
+    },
+    {
+      "record": "ATL_se0_ag1_f_02_1",
+      "speaker": "ATL_se0_ag1_f_02",
+      "split": "train",
+      "count": 130,
+      "transcript_sha256": "3ef232b70a482311458e693ad6978ef176013b29028c0cf09b78b5f90efb8fc9",
+      "prefix_mp3_sha256": "315503bcb1ded57d7dfc2ebf4696ea4f4bc24bda54a11dce408fd6e84935b529",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "6a85947d2a95d880589236e24077cceb0cfb6de038d76989ce55df85c2f8bebe"
+    },
+    {
+      "record": "ATL_se0_ag1_m_01_1",
+      "speaker": "ATL_se0_ag1_m_01",
+      "split": "train",
+      "count": 129,
+      "transcript_sha256": "9cda6871dce1f9d7e12e53a5bf72372f168863ae7c534952c7d749e3ab180688",
+      "prefix_mp3_sha256": "939af31331b200760e59a3f899d1b374a32e848c4cb9706559e598b8640ddeac",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "0cf341f85cdc45181b2754ebb4ab39506fc79d4a8ece201837dd77f69afca2a8"
+    },
+    {
+      "record": "VLD_se0_ag3_m_02_1",
+      "speaker": "VLD_se0_ag3_m_02",
+      "split": "train",
+      "count": 164,
+      "transcript_sha256": "cba86613e99255dcb273106f8349ecaae1143e6877e6d0ccab5a303fdd19b0b4",
+      "prefix_mp3_sha256": "a0c0c8e62eb50bd4722cd36144b6fc14387db13ff6b1263143cbac68be702c1b",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "57951164a8e04497dd29ab9dbeaf8e686d332a718040e8509b2b6d09a07a0410"
+    },
+    {
+      "record": "DTA_se3_ag1_f_01_1",
+      "speaker": "DTA_se3_ag1_f_01",
+      "split": "train",
+      "count": 148,
+      "transcript_sha256": "316e392f87bf49237f6aa3447be00e3f1f30f1cc20df97671ebbd5d443b11dc4",
+      "prefix_mp3_sha256": "8026b4d842170b0d8d6072a940d5baef14a5e772ffc347b5d4e9b4d9eaf5e4f5",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "20b1e6f4f9a9d9868feed6107ebabb951aec2eddd6a94b6a5d1a136d6b5a5866"
+    },
+    {
+      "record": "PRV_se0_ag3_m_03_1",
+      "speaker": "PRV_se0_ag3_m_03",
+      "split": "dev",
+      "count": 75,
+      "transcript_sha256": "1b3497434b71e2b63149ad901d8e4d010404f2ae1c6e520eece1484763acd5c9",
+      "prefix_mp3_sha256": "fd13d5d7f818bca180cef4fd959f24aacdf011b926f752a96688211d30dac7e5",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "92b8e8a93602bc84e6c13a6e7e1bcea3b3cf6576bc33c8c7b8fba9e33b20756d"
+    },
+    {
+      "record": "VLD_se0_ag3_f_01_1",
+      "speaker": "VLD_se0_ag3_f_01",
+      "split": "train",
+      "count": 117,
+      "transcript_sha256": "5ee9a804e8c4fad2e68e296bc1e1ab67b775a01eb817aef37364c6731d2556af",
+      "prefix_mp3_sha256": "e3965a47f4a4856768ac74329dd45162501d0b4e19198e6d4b840be45d53ebed",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "3d2d2e844613f69cab60b0de710bd7e688636b38f2098ccc847fb1ad90742ae6"
+    },
+    {
+      "record": "VLD_se0_ag4_f_02_1",
+      "speaker": "VLD_se0_ag4_f_02",
+      "split": "train",
+      "count": 157,
+      "transcript_sha256": "f9238fd074709463150c8288cf3cc1e98cd902e03f5f9f30fcd4c3160101ed01",
+      "prefix_mp3_sha256": "ea55690afdf356d2ad329c4344811bb27f303778fb4147b10d3d13672555833b",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "14cf334ff1a01e528e134d2f80efc3485401718d9f4639c3fbef333a517a7586"
+    },
+    {
+      "record": "ATL_se0_ag1_m_05_1",
+      "speaker": "ATL_se0_ag1_m_05",
+      "split": "train",
+      "count": 105,
+      "transcript_sha256": "7a4bc17b4b53f999f75a842bb821e4eb8cc02964498a1d657e664d65541b2a0f",
+      "prefix_mp3_sha256": "7146258a24460d5a9d8ac6ca8d501e644b47bf0ed458b21189199e83f7d5c802",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "b8363165fa348edcbf009ea05c038d3aa994d71c882926289bf1bf67fe936ddf"
+    },
+    {
+      "record": "DTA_se3_ag1_f_03_1",
+      "speaker": "DTA_se3_ag1_f_03",
+      "split": "train",
+      "count": 124,
+      "transcript_sha256": "13980c0740caba5abad391b57b1b735481a1b345dc7651e538066eca886da931",
+      "prefix_mp3_sha256": "4a018d232a6ae4f7e1203c6cae2e0512da65ad072f93c6e31586e4469cba9c35",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "035e223774e69b5f5862d2fea6a22b46d04ef7e29966aa4687be167d3ff54fb0"
+    },
+    {
+      "record": "ATL_se0_ag2_m_01_1",
+      "speaker": "ATL_se0_ag2_m_01",
+      "split": "train",
+      "count": 150,
+      "transcript_sha256": "a191520140e6cdbb2437cb822b1e4f03d9653a92889fded087697df905d08dec",
+      "prefix_mp3_sha256": "f8222690e44e1df419d47e54069102a3708fb590378a9f37552db9196bed6445",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "5fde1684ec6b7ff99c45a53431c8065ec85fd927cffff1e23cab88153b52036e"
+    },
+    {
+      "record": "VLD_se0_ag4_f_01_1",
+      "speaker": "VLD_se0_ag4_f_01",
+      "split": "train",
+      "count": 151,
+      "transcript_sha256": "503f2344e80bb0c7aea60fbfc10a0758ae5341241a72aaeb7e8753b132a2b7af",
+      "prefix_mp3_sha256": "a8aa75c291caf76e1c753808538b9deb1b03f84c0c82d96cc9e1357b41ebf230",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "4f8c14c6425f8477e5bf491a50f21845d9b34893635dc17133048d69d5993b9a"
+    },
+    {
+      "record": "LES_se0_ag3_m_01_1",
+      "speaker": "LES_se0_ag3_m_01",
+      "split": "train",
+      "count": 139,
+      "transcript_sha256": "30f538e29333655145aac2b99928ee9121f0b41fd8a7fdff2da63f4f8dc201ab",
+      "prefix_mp3_sha256": "be4a7a5f5cc1e07b4eb787a68ce887b0d3379a78b17a4fefd22977b0e6988c6c",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "e7363e95eb9310fb868c95199b595ec87e9876f40ae8a9f51996351c1976fc4e"
+    },
+    {
+      "record": "DTA_se2_ag1_f_01_1",
+      "speaker": "DTA_se2_ag1_f_01",
+      "split": "train",
+      "count": 107,
+      "transcript_sha256": "0c923216e6d5ddd96d5efe652490103f76191fa53ff411c7547c19704021c64f",
+      "prefix_mp3_sha256": "de8bc5e5a019d5a7ffc0c4138e807e62a85cf31b55ca80ac7226ab1858b9d26e",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "2bc8f583ff4c4ac4d19d9a69de9401b06de05b1492c1aad6bfe3403588d48fff"
+    },
+    {
+      "record": "LES_se0_ag4_m_01_1",
+      "speaker": "LES_se0_ag4_m_01",
+      "split": "train",
+      "count": 185,
+      "transcript_sha256": "2921d47b94815828e3449e07e4a3931d0750b4e7d1bd5871dc454d9517515847",
+      "prefix_mp3_sha256": "73e668d1da0ddc8845c6f3288865947319b915f28860f104205151597c1cc013",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "dd32d2878d795dc959441e1811e4dbbe479f643097f2968f880e9809c5654760"
+    },
+    {
+      "record": "DTA_se3_ag1_m_02_1",
+      "speaker": "DTA_se3_ag1_m_02",
+      "split": "train",
+      "count": 175,
+      "transcript_sha256": "7cad609c1db1a896d9d67d8f53dc261330a2b943c484aab8bed969b0f262080b",
+      "prefix_mp3_sha256": "604b3c5ff3f52a3cbfc1066ef01a8382a9afc5fc0f2229a97a107a216e84a2c7",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "4aebdd0a5eb0b8f81325a8cea5e46f2fa6158d2ba8830f99146eabc34b9d3792"
+    },
+    {
+      "record": "PRV_se0_ag3_m_01_1",
+      "speaker": "PRV_se0_ag3_m_01",
+      "split": "train",
+      "count": 159,
+      "transcript_sha256": "0d01272ac65b3958f56c3791f5676d50f19451eceb450be7078437e62887e5af",
+      "prefix_mp3_sha256": "4dc344594854bffcd97f5c8b95b7af64efe5d004ba06269a60dc9c8f81b31d9b",
+      "prefix_bytes": 10485760,
+      "feature_sha256": "33525dcabacc03e2f774f63edf20639ca978d332c0bf53ce49193dee2b668c01"
+    }
+  ]
+}

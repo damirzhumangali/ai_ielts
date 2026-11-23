@@ -1,0 +1,95 @@
+{
+  "purpose": "Regression replay of four previously successful short microphone recordings.",
+  "entry_point": "coach_audio.listen(wav, language, state, checking=False, bilingual=True)",
+  "state": "Start an IELTS session with server.start_coach; replay the historical topic commands. The menu opens in interview phase. Only the fields used by the microphone HTTP endpoint were passed.",
+  "previous_reports": [
+    "data/ielts_english_first_pass_chrome.json",
+    "data/russian_speech_chrome_new_questions.json"
+  ],
+  "input": "Exact SHA-256 of each earlier Chrome microphone WAV. This replay ran locally without Chrome.",
+  "new_blind_benchmark_recordings": 0,
+  "summary": {
+    "english_words_exact_without_confirmation": "2/2",
+    "russian_words_exact_without_confirmation": "2/2",
+    "matching_historical_hypotheses_including_punctuation": "4/4",
+    "note": "The Russian question Так ты не женат? retains the historical transcript’s period."
+  },
+  "recordings": [
+    {
+      "language": "en",
+      "key": "tt-1130949",
+      "reference": "I was born in a small hospital.",
+      "wav_sha256": "5c3746dcc24f6030b4d44f0780d985c20458c232b5e4e399c169af6cb212759c",
+      "state": {
+        "topic": "home",
+        "move": "opening",
+        "phase": "interview"
+      },
+      "result": {
+        "text": "I was born in a small hospital.",
+        "source": "english-word-lattice",
+        "confidence": 0.667,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "en"
+      }
+    },
+    {
+      "language": "en",
+      "key": "tt-204012",
+      "reference": "I have a husband.",
+      "wav_sha256": "b7d983f00cb073dc7e677119f24b74e75b103fedf7ccf02df4c3b72c45cca456",
+      "state": {
+        "topic": "people",
+        "move": "opening",
+        "phase": "interview"
+      },
+      "result": {
+        "text": "I have a husband.",
+        "source": "english-statement",
+        "confidence": 0.846,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "en"
+      }
+    },
+    {
+      "language": "ru",
+      "key": "5404187",
+      "reference": "Кто разбил тарелку?",
+      "wav_sha256": "949e54767ea28d293366553667267c71c84bc54b85c312450c4c966d951e7e9e",
+      "state": {
+        "topic": "home",
+        "move": "opening",
+        "phase": "interview"
+      },
+      "result": {
+        "text": "Кто разбил тарелку?",
+        "source": "ru-dialogue-acoustic",
+        "confidence": 0.96,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "ru"
+      }
+    },
+    {
+      "language": "ru",
+      "key": "13332466",
+      "reference": "Так ты не женат?",
+      "wav_sha256": "ca5d2ba4a8bdcb221fac845701ba55277524fe67485421b3b24c062a973e62c3",
+      "state": {
+        "topic": "home",
+        "move": "opening",
+        "phase": "interview"
+      },
+      "result": {
+        "text": "Так ты не женат.",
+        "source": "ru-dialogue-acoustic",
+        "confidence": 0.96,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "ru"
+      }
+    }
+  ]
+}

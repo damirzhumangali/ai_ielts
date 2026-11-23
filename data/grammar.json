@@ -1,0 +1,191 @@
+[
+  {
+    "id": "introduce-name",
+    "title": "Как представиться по-английски",
+    "aliases": ["как представиться", "как сказать меня зовут", "как спросить имя", "как тебя зовут", "my name is", "my name's", "my name Alex", "what's your name", "what is your name", "introduce myself", "say my name"],
+    "rule": "Назови себя с помощью I'm + имя или My name is + имя. В разговоре My name is часто сокращают до My name’s. Чтобы узнать имя собеседника, спроси What’s your name?",
+    "examples": [
+      {"en": "Hi, I’m Aida.", "ru": "Привет, я Аида."},
+      {"en": "My name’s Alex. What’s your name?", "ru": "Меня зовут Алекс. А тебя как зовут?"}
+    ],
+    "contrast": "Во фразе My name is Alex нужен is. Но на вопрос What’s your name? можно коротко ответить Alex."
+  },
+  {
+    "id": "from-live",
+    "title": "Откуда я и где живу",
+    "aliases": ["откуда ты", "откуда я родом", "как сказать я из Казахстана", "как сказать где я живу", "я родом из", "я живу в", "i from", "i am from", "i'm from", "from or live in", "where are you from", "say where I come from"],
+    "rule": "I’m from + место говорит о том, откуда ты родом. I live in + город или страна говорит о том, где ты живёшь сейчас. Эти места могут быть разными.",
+    "examples": [
+      {"en": "I’m from Almaty, but I live in London.", "ru": "Я родом из Алматы, но живу в Лондоне."},
+      {"en": "Where are you from?", "ru": "Откуда ты родом?"}
+    ],
+    "contrast": "Полный ответ — I’m from Almaty. В коротком ответе достаточно From Almaty или просто Almaty."
+  },
+  {
+    "id": "be-present",
+    "title": "Am, is или are",
+    "aliases": ["когда am is are", "формы глагола be", "спряжение to be", "глагол быть", "я студент на английском", "как сказать сколько мне лет", "мне 20 лет", "i am 20", "i have 20 years", "she is they are", "forms of be", "am is are"],
+    "rule": "В настоящем времени с I употребляй am, с he, she, it — is, с you, we, they — are. Эти формы нужны, например, чтобы назвать возраст или описать состояние. В вопросе поставь am, is или are перед подлежащим.",
+    "examples": [
+      {"en": "I’m twenty years old.", "ru": "Мне двадцать лет."},
+      {"en": "She’s tired.", "ru": "Она устала."},
+      {"en": "Are you ready?", "ru": "Ты готов?"}
+    ],
+    "contrast": "Возраст можно назвать короче: I’m twenty. Слово years в таком ответе не требуется."
+  },
+  {
+    "id": "past-go",
+    "title": "Go, went и did … go",
+    "aliases": ["go или went", "почему I went а не I go", "yesterday I go", "прошедшее время go", "past simple", "вчера ходил", "did you went", "did you go", "i didn't go", "past tense of go", "go went yesterday", "went or go"],
+    "rule": "Когда рассказываешь о завершённой поездке или походе в прошлом, в утвердительном предложении go меняется на went. В вопросах с did и отрицаниях с didn’t время уже выражено словом did, поэтому дальше ставь go.",
+    "examples": [
+      {"en": "I went to the market yesterday.", "ru": "Вчера я ходил на рынок."},
+      {"en": "Did you go by bus?", "ru": "Ты ездил на автобусе?"},
+      {"en": "I didn’t go on Monday.", "ru": "В понедельник я туда не ходил."}
+    ],
+    "contrast": "О привычке скажи I go there on Fridays. Об одном визите в прошлую пятницу — I went there last Friday."
+  },
+  {
+    "id": "present-third-person",
+    "title": "Work или works",
+    "aliases": ["почему he works", "окончание s у глагола", "третье лицо единственное число", "he she it окончание", "когда добавлять s к глаголу", "почему добавляем s", "work or works", "he work", "third person singular", "third person s", "she works"],
+    "rule": "Если говоришь о привычке или постоянной работе в утвердительном предложении, с I, you, we, they употребляй work. С he, she, it и с именем одного человека форма — works. У некоторых глаголов написание меняется, например go → goes и study → studies.",
+    "examples": [
+      {"en": "I work in a café.", "ru": "Я работаю в кафе."},
+      {"en": "My sister works there too.", "ru": "Моя сестра тоже там работает."}
+    ],
+    "contrast": "В вопросе Does she work here? после does остаётся work."
+  },
+  {
+    "id": "present-progressive",
+    "title": "Работаю сейчас или обычно",
+    "aliases": ["я сейчас работаю", "как сказать что я сейчас работаю", "я делаю это прямо сейчас", "действие в момент речи", "когда ставить ing", "разница present simple и present continuous", "present continuous", "present progressive", "i am working", "work or am working", "working right now"],
+    "rule": "Чтобы сказать, чем ты занят в момент разговора, соедини am, is или are с формой на -ing. Чтобы рассказать, чем обычно занимаешься, подойдёт Present Simple.",
+    "examples": [
+      {"en": "I’m working right now. Can I call you later?", "ru": "Я сейчас работаю. Можно я перезвоню позже?"},
+      {"en": "I work every Saturday.", "ru": "Я работаю каждую субботу."}
+    ],
+    "contrast": "I work at a school описывает твою работу. I’m working at a school this month может описывать временную работу на этот месяц."
+  },
+  {
+    "id": "do-does",
+    "title": "Как задавать вопросы с do и does",
+    "aliases": ["do или does", "когда do а когда does", "как задать вопрос в present simple", "как спросить где ты живёшь", "где ты живешь", "почему does she live", "does she lives", "do does questions", "where do you live", "where does she live", "do or does"],
+    "rule": "Чтобы спросить о привычке или месте жительства, поставь do перед I, you, we, they или does перед he, she, it. После подлежащего используй начальную форму смыслового глагола, например live. Вопросительное слово Where при необходимости ставь в начале.",
+    "examples": [
+      {"en": "Where do you live?", "ru": "Где ты живёшь?"},
+      {"en": "Does your friend live nearby?", "ru": "Твой друг живёт поблизости?"}
+    ],
+    "contrast": "С глаголом be вопрос строится иначе: Are you at home? Здесь do не нужно."
+  },
+  {
+    "id": "a-an",
+    "title": "Артикли a и an",
+    "aliases": ["когда a а когда an", "неопределенный артикль", "артикль перед гласной", "артикль перед согласной", "артикли a an", "a university", "an hour", "a or an", "an umbrella", "indefinite article"],
+    "rule": "Перед исчисляемым существительным в единственном числе a или an может обозначать один предмет без уточнения, какой именно. Выбирай по первому звуку следующего слова: a перед согласным звуком и an перед гласным.",
+    "examples": [
+      {"en": "I need an umbrella.", "ru": "Мне нужен зонт."},
+      {"en": "There’s a university nearby.", "ru": "Поблизости есть университет."},
+      {"en": "It takes an hour.", "ru": "На это уходит час."}
+    ],
+    "contrast": "University начинается со звука «й», поэтому a university. В hour начальная буква h не произносится, поэтому an hour."
+  },
+  {
+    "id": "time-prepositions",
+    "title": "At, on и in со временем",
+    "aliases": ["предлоги времени", "at on in время", "в понедельник какой предлог", "в семь часов по английски", "предлог перед месяцем", "предлог перед днем недели", "time prepositions", "at seven", "on Monday", "in November", "in on at time"],
+    "rule": "С точным временем обычно ставь at, с днями и датами — on, с месяцами и годами — in. Если перед периодом стоят last, next, this или every, предлог обычно опускается.",
+    "examples": [
+      {"en": "Let’s meet at six on Tuesday.", "ru": "Давай встретимся во вторник в шесть."},
+      {"en": "My course starts in November.", "ru": "Мой курс начинается в ноябре."},
+      {"en": "See you next Monday.", "ru": "Увидимся в следующий понедельник."}
+    ]
+  },
+  {
+    "id": "some-any",
+    "title": "Some или any",
+    "aliases": ["когда some а когда any", "some any разница", "немного воды", "any в вопросах", "some в предложении чая", "some or any", "do you have any", "would you like some", "some water"],
+    "rule": "Когда речь о некотором количестве, в утверждениях часто используют some, а в отрицаниях и нейтральных вопросах — any. В предложении угостить или в просьбе естественно звучит some.",
+    "examples": [
+      {"en": "I have some apples.", "ru": "У меня есть несколько яблок."},
+      {"en": "Do you have any milk?", "ru": "У тебя есть молоко?"},
+      {"en": "Would you like some tea?", "ru": "Хочешь чаю?"}
+    ],
+    "contrast": "В утвердительном предложении any может иметь другой смысл: Pick any seat — выбирай любое место."
+  },
+  {
+    "id": "can-verb",
+    "title": "Глагол после can",
+    "aliases": ["после can нужен to", "можно ли I can to swim", "модальный глагол can", "как сказать я умею", "can и инфинитив", "he can swims", "i can to swim", "can plus verb", "verb after can", "can she swim"],
+    "rule": "Для умения используй can и начальную форму следующего глагола. После can не ставятся to и окончание -s. В вопросе перенеси can перед подлежащим.",
+    "examples": [
+      {"en": "She can swim.", "ru": "Она умеет плавать."},
+      {"en": "Can you swim?", "ru": "Ты умеешь плавать?"},
+      {"en": "I can’t drive yet.", "ru": "Я пока не умею водить."}
+    ]
+  },
+  {
+    "id": "there-is-are",
+    "title": "There is или there are",
+    "aliases": ["there is или there are", "как сказать что где то есть предмет", "в комнате есть", "есть ли рядом кафе", "оборот there is", "множественное число there are", "there is there are", "there's a", "is there a", "are there any"],
+    "rule": "Чтобы сообщить, что что-то есть или находится в каком-то месте, используй there is для одного предмета или неисчисляемого вещества и there are для нескольких предметов. Вопрос начинается с Is there или Are there.",
+    "examples": [
+      {"en": "There’s a café near the station.", "ru": "Возле станции есть кафе."},
+      {"en": "There are two chairs in the kitchen.", "ru": "На кухне два стула."},
+      {"en": "Is there water in the bottle?", "ru": "В бутылке есть вода?"}
+    ],
+    "contrast": "There’s a book on the table вводит книгу в разговор. The book is on the table отвечает на вопрос, где лежит уже известная книга."
+  },
+  {
+    "id": "cafe-would-like",
+    "title": "Как заказать напиток с would like",
+    "aliases": ["Как вежливо заказать напиток с would like?", "как попросить кофе в кафе", "как вежливо заказать чай", "I would coffee", "I'd like a coffee", "как сказать я бы хотел", "почему после would нужно like", "разница между I like и I'd like", "order a drink politely"],
+    "rule": "Когда заказываешь напиток, скажи I would like или сокращённо I’d like, а затем назови напиток. Слово please делает просьбу вежливее. I like coffee описывает твой вкус, а I’d like a coffee выражает заказ.",
+    "examples": [
+      {"en": "I’d like a cup of tea, please.", "ru": "Я бы хотел чашку чая, пожалуйста."},
+      {"en": "I’d like a coffee to go, please.", "ru": "Мне кофе с собой, пожалуйста."}
+    ]
+  },
+  {
+    "id": "shop-price",
+    "title": "Как спросить цену",
+    "aliases": ["Как спросить цену с How much is this?", "сколько это стоит", "сколько стоят эти вещи", "how much is this", "how much are these", "how much this costs", "ask the price of a shirt"],
+    "rule": "Если показываешь на одну вещь, спроси How much is this? Для нескольких вещей используй How much are these? Если называешь одну вещь, поставь её после is.",
+    "examples": [{"en":"How much is this shirt?","ru":"Сколько стоит эта рубашка?"},{"en":"How much are these shoes?","ru":"Сколько стоят эти туфли?"}]
+  },
+  {
+    "id": "will-base",
+    "title": "Решение купить вещь",
+    "aliases": ["Почему после will глагол без s?", "will take или will takes", "I will takes it", "что сказать когда решил купить вещь", "I'll take it", "will plus base form"],
+    "rule": "Чтобы сообщить продавцу, что берёшь вещь, скажи I’ll take it. Здесь I’ll означает I will. После will у take остаётся начальная форма.",
+    "examples": [{"en":"I’ll take it, please.","ru":"Я это возьму."},{"en":"She’ll take the red one.","ru":"Она возьмёт красную."}]
+  },
+  {
+    "id": "directions-where",
+    "title": "Как спросить дорогу",
+    "aliases": ["Как спросить дорогу с Where is?", "как спросить где вокзал", "где находится станция", "where is the station", "where the station is or where is the station", "ask for directions"],
+    "rule": "В прямом вопросе о местонахождении одного места начни с Where is и назови место. Вежливо обратиться к прохожему можно словами Excuse me.",
+    "examples": [{"en":"Excuse me, where is the station?","ru":"Извините, где вокзал?"},{"en":"Where is the hotel?","ru":"Где гостиница?"}]
+  },
+  {
+    "id": "hotel-reservation",
+    "title": "Как сообщить о брони",
+    "aliases": ["Как сказать, что у меня есть бронь?", "у меня забронирован номер", "I have a reservation", "I am have a reservation", "check in at a hotel", "бронь на фамилию"],
+    "rule": "Когда заселяешься, скажи I have a reservation. Глагол have уже выражает «у меня есть». Слово under перед именем указывает, на кого оформили бронь.",
+    "examples": [{"en":"I have a reservation.","ru":"У меня есть бронь."},{"en":"I have a reservation under the name Lee.","ru":"У меня бронь на имя Ли."}]
+  },
+  {
+    "id": "hotel-nights",
+    "title": "Одна ночь или несколько",
+    "aliases": ["Почему two nights, а не two night?", "на сколько ночей", "как сказать на две ночи", "one night two nights", "for three nights", "plural of night"],
+    "rule": "Для одной ночи скажи one night. После two, three и других целых чисел больше единицы используй nights. Слово for вводит длительность пребывания.",
+    "examples": [{"en":"For one night, please.","ru":"На одну ночь, пожалуйста."},{"en":"I’m staying for two nights.","ru":"Я останавливаюсь на две ночи."}]
+  },
+  {
+    "id": "want-infinitive",
+    "title": "Как сказать, что хочешь сделать",
+    "aliases": ["почему после want нужно to", "I want stay here", "I want take it to go", "want to stay", "глагол после want", "want to take it"],
+    "rule": "Если после want идёт действие, поставь перед вторым глаголом to. Если называешь то, что хочешь получить, после want сразу идёт название предмета.",
+    "examples": [{"en":"I want to stay here.","ru":"Я хочу остаться здесь."},{"en":"I want tea.","ru":"Я хочу чай."}]
+  }
+]

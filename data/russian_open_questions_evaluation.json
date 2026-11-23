@@ -1,0 +1,2638 @@
+{
+  "description": "Offline Russian speech evaluation, with an empty personal pronunciation store.",
+  "split": {
+    "external": "16 natural, read Russian questions from three speakers reserved for evaluation in full. Selected from Tatoeba text and license metadata before trying the new model; no test audio was used for tuning or personal enrollment.",
+    "movie": "Same question and the same clip used to assess the previous release. The full sentence was already in the old bundled 60-phrase inventory; this is a check on a real speaker and not evidence of recognizing a novel sentence.",
+    "synthetic": "8 preselected new word combinations outside the former list, recorded by the installed Milena synthesizer, not an independent human voice.",
+    "controls": "Four other speech windows from the movie (unscored transcripts), four nonspeech recordings, and one labeled English recording.",
+    "selection": "Convenience sample; observed rates are not a representative population estimate."
+  },
+  "movie": {
+    "filename": "75e837d2c31440b79d22fcc7d1eebb48.mov",
+    "sha256": "4bf8932462aabcf4284f118b310f9a14194881b0e6f8d57615e292245b48fb9e",
+    "extraction": "ffmpeg, mono signed PCM16 / 16 kHz, 0.000–2.600 s. No denoising and no user audio distributed."
+  },
+  "source_links": [
+    "https://tatoeba.org/en/downloads",
+    "https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences_with_audio.tsv.bz2",
+    "https://creativecommons.org/licenses/by/2.0/fr/",
+    "https://creativecommons.org/licenses/by/4.0/",
+    "https://creativecommons.org/publicdomain/zero/1.0/"
+  ],
+  "metric": "Lowercase words, ё=е, punctuation ignored, no synonyms. WER = word insertions + substitutions + deletions per reference word. Direct exact requires both a normalized transcript match and actual browser VoiceTurn.talkAction(pause, response, false) == send. Direct same question relaxes only leading address words such as слушай, скажи, подскажи, пожалуйста and а. A repeat returns an empty hypothesis. Inspect non-exact direct hypotheses separately.",
+  "hashes": {
+    "frozen_manifest": "1a95f6552166fa19be8dde0d3334ef1d6289be97bf4ce1d06c7a4c4c916d32aa",
+    "baseline_recognizer": "bbdc9c1eb775d2e052d4f057da86f7ea94b9b7121d8a7c12367f5615147c5d91",
+    "baseline_model": "c798df8258a0daa2ee468d66ce37d76fc8a628d71f78c3615fa2a5c66a7d7b31",
+    "baseline_browser_policy": "b015b54b11775a66d7626dcb5d2ae849b056f1a43830a9b75139bf64f7e74aa6",
+    "russian_voice.py": "6c9dc6863a93393a7f20e08ac484c4e94c4575480d0d41d882bac9489789f599",
+    "ru_word_acoustic.py": "47278fdeebce5ed01d124f37550426629ed2c999cc6ecc24f89cdf909beb8163",
+    "ru_question_language.py": "ac0239e3943373e6567c5a135dd3fbab322c7dee19fbacf6eb12b949d56fb436",
+    "ru_word_lm.py": "99fd00aa450928e5ff8b1cf0c3ce06262366219d5a5e1cb8e767d1696d440965",
+    "ru_ctc.py": "fdf4407b7eabe1a4d4227404cb07ae0024586e97266622c90088ef313a18a86e",
+    "models/ru_word_acoustic.npz": "e1be196281ea52b0565b111c21f814b7a4fc2355f04b72b108114153a6f54181",
+    "models/ru_ctc.npz": "b4d19ef3d2195660075aa269dc1cb67c5e454d22837dd239490a9ea1cadaf840",
+    "models/ru_word_lm.npz": "fa7cb082dafc2ea8a9f94fc4119e7f20845a57bcebbdf92807ac5257a477fd94",
+    "models/russian_voice.npz": "c798df8258a0daa2ee468d66ce37d76fc8a628d71f78c3615fa2a5c66a7d7b31",
+    "server.py": "8f5b90ae505185935551220215b08d6079c60ef621b2f553cc13065de3309060",
+    "static/voice-turn.js": "b015b54b11775a66d7626dcb5d2ae849b056f1a43830a9b75139bf64f7e74aa6",
+    "static/talk.js": "25d7105f54dbf091b98107fd8b0f712e09231b8ac36a4ea3bd47d4428e41f2da",
+    "static/app.js": "be96744dc78fcb8621fa79442302e16e667beb1f9318d229a638fe87ded99b67"
+  },
+  "before": {
+    "external_human_questions": {
+      "segments": 16,
+      "repeat": 16,
+      "words": 68,
+      "word_errors": 68,
+      "direct_exact": 0,
+      "direct_inexact": 0,
+      "direct_same_question": 0,
+      "wer": 1.0
+    },
+    "movie_question": {
+      "segments": 1,
+      "repeat": 1,
+      "words": 5,
+      "word_errors": 5,
+      "direct_exact": 0,
+      "direct_inexact": 0,
+      "direct_same_question": 0,
+      "wer": 1.0
+    },
+    "movie_other_speech": {
+      "segments": 4,
+      "repeat": 4
+    },
+    "non_speech": {
+      "segments": 4,
+      "repeat": 4
+    },
+    "other_language": {
+      "segments": 1,
+      "repeat": 1
+    },
+    "new_synthetic_questions": {
+      "segments": 8,
+      "repeat": 8,
+      "words": 39,
+      "word_errors": 39,
+      "direct_exact": 0,
+      "direct_inexact": 0,
+      "direct_same_question": 0,
+      "wer": 1.0
+    }
+  },
+  "after": {
+    "external_human_questions": {
+      "segments": 16,
+      "repeat": 16,
+      "words": 68,
+      "word_errors": 68,
+      "direct_exact": 0,
+      "direct_inexact": 0,
+      "direct_same_question": 0,
+      "wer": 1.0
+    },
+    "movie_question": {
+      "segments": 1,
+      "repeat": 1,
+      "words": 5,
+      "word_errors": 5,
+      "direct_exact": 0,
+      "direct_inexact": 0,
+      "direct_same_question": 0,
+      "wer": 1.0
+    },
+    "movie_other_speech": {
+      "segments": 4,
+      "repeat": 4
+    },
+    "non_speech": {
+      "segments": 4,
+      "repeat": 4
+    },
+    "other_language": {
+      "segments": 1,
+      "repeat": 1
+    },
+    "new_synthetic_questions": {
+      "segments": 8,
+      "send": 2,
+      "words": 39,
+      "word_errors": 27,
+      "direct_exact": 2,
+      "direct_inexact": 0,
+      "direct_same_question": 2,
+      "repeat": 5,
+      "confirm": 1,
+      "wer": 0.6923
+    }
+  },
+  "cases": [
+    {
+      "id": "10579676",
+      "group": "external_human_questions",
+      "reference": "Как стать феей?",
+      "speaker": "EugeneGS",
+      "sentenceId": 10579676,
+      "audioId": 1265890,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/10579676.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/10579676",
+      "sha256_pcm_file": "71cdc3fc8d69f59283bd406aa11dd759eee0e5b35c63727ba55301690d7eca18",
+      "duration_s": 1.2277,
+      "text_author": "ZegPhig",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 10.6,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 121.8,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "3097220",
+      "group": "external_human_questions",
+      "reference": "Ты говоришь по-английски?",
+      "speaker": "Alex_M",
+      "sentenceId": 3097220,
+      "audioId": 477127,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/3097220.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/3097220",
+      "sha256_pcm_file": "312e2f64c7b5a7caa63fd9e8faf8054ebbab6e5b8f0addd016e713a198fe0e74",
+      "duration_s": 1.7504,
+      "text_author": "Selena777",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.2,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 111.4,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "13333537",
+      "group": "external_human_questions",
+      "reference": "Французский легко учить?",
+      "speaker": "retr0ra1n",
+      "sentenceId": 13333537,
+      "audioId": 1278753,
+      "license": "CC0 1.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/13333537.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/13333537",
+      "sha256_pcm_file": "22bcb9a8d62d86c121c431e28468e866d0f3124e5265f3e852afb08a0bc55dcd",
+      "duration_s": 1.698,
+      "text_author": "marafon",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.1,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 108.3,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "13236991",
+      "group": "external_human_questions",
+      "reference": "Где говорят на английском?",
+      "speaker": "EugeneGS",
+      "sentenceId": 13236991,
+      "audioId": 1265111,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/13236991.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/13236991",
+      "sha256_pcm_file": "2f2c0079a8ce417d0341e510c548dc614a507bf3c02abe41eaf3def0ea7e1f1b",
+      "duration_s": 1.5151,
+      "text_author": "EugeneGS",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.9,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 88.2,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "4864558",
+      "group": "external_human_questions",
+      "reference": "Тебе нравится это делать?",
+      "speaker": "EugeneGS",
+      "sentenceId": 4864558,
+      "audioId": 1283273,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/4864558.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/4864558",
+      "sha256_pcm_file": "f10f1b05a61a2b5b3c16a9f6e42903c9238a93d0d84c951ddb9eb9b8122619c5",
+      "duration_s": 1.3061,
+      "text_author": "venticello",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.9,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 76.7,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "9541437",
+      "group": "external_human_questions",
+      "reference": "Как мне это делать?",
+      "speaker": "EugeneGS",
+      "sentenceId": 9541437,
+      "audioId": 1270171,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/9541437.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/9541437",
+      "sha256_pcm_file": "1d56d98c1dbdc85610cdbc6c32041c6f5a40f13dccfaa62eab1555b262201026",
+      "duration_s": 1.2539,
+      "text_author": "marafon",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.1,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 174.1,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "4774987",
+      "group": "external_human_questions",
+      "reference": "Теперь вы меня понимаете?",
+      "speaker": "EugeneGS",
+      "sentenceId": 4774987,
+      "audioId": 1283169,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/4774987.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/4774987",
+      "sha256_pcm_file": "62743bbc9ccc812554673dc4e62e80c47baa5ce9720250472dae83beaf201be5",
+      "duration_s": 1.5674,
+      "text_author": "marafon",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.8,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 89.0,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "2493967",
+      "group": "external_human_questions",
+      "reference": "Ты знаешь французский?",
+      "speaker": "Alex_M",
+      "sentenceId": 2493967,
+      "audioId": 479817,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/2493967.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/2493967",
+      "sha256_pcm_file": "286704704a48cf55c82cf1f98df29971f596cd4c28280387febacfba7720d88b",
+      "duration_s": 1.8799,
+      "text_author": "paul_lingvo",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.8,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 107.1,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "13273999",
+      "group": "external_human_questions",
+      "reference": "Мне сейчас что делать?",
+      "speaker": "EugeneGS",
+      "sentenceId": 13273999,
+      "audioId": 1274904,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/13273999.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/13273999",
+      "sha256_pcm_file": "898b74cb92328f088023884d2e7b146542af56acc784457b6c71cb516f417cd6",
+      "duration_s": 1.3584,
+      "text_author": "EugeneGS",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.9,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 79.0,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "381030",
+      "group": "external_human_questions",
+      "reference": "Не могли бы Вы уделить мне ещё несколько минут?",
+      "speaker": "retr0ra1n",
+      "sentenceId": 381030,
+      "audioId": 1278625,
+      "license": "CC0 1.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/381030.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/381030",
+      "sha256_pcm_file": "3e9741d7120e652d701b0ad61e94b7e484e39258780bec79192fe5e0271eb6de",
+      "duration_s": 2.769,
+      "text_author": "al_ex_an_der",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.0,
+        "errors": 9,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 161.6,
+        "errors": 9,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "2335369",
+      "group": "external_human_questions",
+      "reference": "Ты говоришь по-французски?",
+      "speaker": "Alex_M",
+      "sentenceId": 2335369,
+      "audioId": 479797,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/2335369.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/2335369",
+      "sha256_pcm_file": "982c574bfcee352fb63beb0331db067fb4a00d6bb1b9ab4709671d1d722ec474",
+      "duration_s": 1.9701,
+      "text_author": "DiePain",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.7,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 113.4,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "6624066",
+      "group": "external_human_questions",
+      "reference": "Где вы научились готовить пиццу?",
+      "speaker": "EugeneGS",
+      "sentenceId": 6624066,
+      "audioId": 1267638,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/6624066.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/6624066",
+      "sha256_pcm_file": "10409a0b5fbe6b3c6316c4c0fd939e2e04763f889ea0fa860daf11356a3b47eb",
+      "duration_s": 1.6719,
+      "text_author": "marafon",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.9,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 157.1,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "6395811",
+      "group": "external_human_questions",
+      "reference": "Французский язык лёгкий?",
+      "speaker": "Alex_M",
+      "sentenceId": 6395811,
+      "audioId": 479883,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/6395811.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/6395811",
+      "sha256_pcm_file": "bb33ff8fae1ff14da3207e8ec31b2e675ddcff418f1961d85da56f4170454c60",
+      "duration_s": 2.3701,
+      "text_author": "marafon",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.0,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 432.6,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "13337487",
+      "group": "external_human_questions",
+      "reference": "Ты не хочешь здесь работать?",
+      "speaker": "retr0ra1n",
+      "sentenceId": 13337487,
+      "audioId": 1278806,
+      "license": "CC0 1.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/13337487.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/13337487",
+      "sha256_pcm_file": "8188e17c4109b991d2c0a015163e240702c945bcadcbe612d84726ab975a2b20",
+      "duration_s": 1.8286,
+      "text_author": "marafon",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.3,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 99.1,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "13336123",
+      "group": "external_human_questions",
+      "reference": "Сколько денег Тому нужно занять?",
+      "speaker": "retr0ra1n",
+      "sentenceId": 13336123,
+      "audioId": 1278767,
+      "license": "CC0 1.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/13336123.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/13336123",
+      "sha256_pcm_file": "7557ca9759fc4cce0f5a77ca06cd6ba01108544c2ec65211f7ddf2374c9da5d2",
+      "duration_s": 2.1421,
+      "text_author": "marafon",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.0,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 221.5,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "13301136",
+      "group": "external_human_questions",
+      "reference": "А что делать теперь?",
+      "speaker": "EugeneGS",
+      "sentenceId": 13301136,
+      "audioId": 1274966,
+      "license": "CC BY 4.0",
+      "url": "https://audio.tatoeba.org/sentences/rus/13301136.mp3",
+      "page": "https://tatoeba.org/en/sentences/show/13301136",
+      "sha256_pcm_file": "695e70c07866923c63e4659c71674654f84a6750fee7a6b631a4d8ddd0640b16",
+      "duration_s": 1.2539,
+      "text_author": "EugeneGS",
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.1,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 280.4,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false,
+      "corpus": "Tatoeba",
+      "text_license": "CC BY 2.0 FR, see sentence page"
+    },
+    {
+      "id": "movie",
+      "group": "movie_question",
+      "reference": "Слушай, а как стать богатым?",
+      "start": 0,
+      "end": 2.6,
+      "source": "user-video",
+      "sha256_pcm_file": "17e4b999ca9d4059be07c86e99edaed63656bedd3a4aa8eeac8f87c96f2c30e6",
+      "duration_s": 2.6,
+      "present_in_previous_60_phrase_list": true,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.7,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 158.5,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false
+    },
+    {
+      "id": "movie-other-0",
+      "group": "movie_other_speech",
+      "reference": "",
+      "start": 5.5,
+      "end": 8.1,
+      "source": "user-video",
+      "sha256_pcm_file": "6a9f9ca3eb5772ffaf8d5718a9b7242350e524375574394464cf192b3b0e2726",
+      "duration_s": 2.6,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.3
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 158.4
+      }
+    },
+    {
+      "id": "movie-other-1",
+      "group": "movie_other_speech",
+      "reference": "",
+      "start": 12.0,
+      "end": 14.6,
+      "source": "user-video",
+      "sha256_pcm_file": "6ee688070b00f157f81a522696981679bd7d8e8d30226bb368627e4d5380c290",
+      "duration_s": 2.6,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.1
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 166.4
+      }
+    },
+    {
+      "id": "movie-other-2",
+      "group": "movie_other_speech",
+      "reference": "",
+      "start": 19.1,
+      "end": 21.7,
+      "source": "user-video",
+      "sha256_pcm_file": "60f3ca0f725e37e881dbdbb3eee37a213c37f051cc90519fda7604afcadcd22a",
+      "duration_s": 2.6,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.0
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 158.8
+      }
+    },
+    {
+      "id": "movie-other-3",
+      "group": "movie_other_speech",
+      "reference": "",
+      "start": 25.0,
+      "end": 27.6,
+      "source": "user-video",
+      "sha256_pcm_file": "fce220c94b3beb6328f286162c686839eb17b1b1c0b53a486e47c5bc0390a6b1",
+      "duration_s": 2.6,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.1
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 231.1
+      }
+    },
+    {
+      "id": "room-hum",
+      "group": "non_speech",
+      "reference": "",
+      "duration_s": 2.0,
+      "sha256_pcm_file": "c973837dbce789067be26f7c81749894d935f71454570f963470925cd1a5bf25",
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.2
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.3
+      }
+    },
+    {
+      "id": "silence",
+      "group": "non_speech",
+      "reference": "",
+      "duration_s": 2.0,
+      "sha256_pcm_file": "20eaebffe1816e0ffa6f7f854f5ef4ea80d5349faaf0ce1fec1b713e7fde58fa",
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.1
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.1
+      }
+    },
+    {
+      "id": "noise",
+      "group": "non_speech",
+      "reference": "",
+      "duration_s": 2.0,
+      "sha256_pcm_file": "9c802cf260b0e3507b3a02ae51c82456f2897281225d098762e781eaab143ba1",
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.3
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.4
+      }
+    },
+    {
+      "id": "clicks",
+      "group": "non_speech",
+      "reference": "",
+      "duration_s": 2.0,
+      "sha256_pcm_file": "258613025baf3898cefa8829a7f029b635a37a5ccdf203f5eece5e1d70e90b69",
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.2
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.2
+      }
+    },
+    {
+      "id": "foreign",
+      "group": "other_language",
+      "reference": "",
+      "duration_s": 1.7121,
+      "sha256_pcm_file": "bf6e47feb9add11fcde460556acce931735fbc3e40d3798f7d6d9e8a9af6ce87",
+      "source": "Tatoeba, existing Charles Kelly test recording",
+      "knownEnglish": "Do you speak English?",
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.9
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 92.1
+      }
+    },
+    {
+      "id": "composed-0",
+      "group": "new_synthetic_questions",
+      "reference": "Подскажи, как можно стать богатым?",
+      "duration_s": 2.5206,
+      "sha256_pcm_file": "3bda31352ac668a86c5c465bf20f628ea5d46a2125bb18068e9d336e8c5e2b85",
+      "speaker": "Milena (macOS)",
+      "rate": 179,
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.5,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "send",
+        "hypothesis": "Подскажи, как можно стать богатым?",
+        "confidence": 0.96,
+        "reason": null,
+        "decode_ms": 32.9,
+        "errors": 0,
+        "exact": true,
+        "same_question_after_removing_openers": true
+      },
+      "text_present_in_5192_recording_train_pool": false
+    },
+    {
+      "id": "composed-1",
+      "group": "new_synthetic_questions",
+      "reference": "Как научиться говорить на английском языке?",
+      "duration_s": 2.5157,
+      "sha256_pcm_file": "1e253cb594e1c948da5cddfc4e1493c3a9f23cfe848f081e7b5efa91df8c51dd",
+      "speaker": "Milena (macOS)",
+      "rate": 182,
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.3,
+        "errors": 6,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 539.7,
+        "errors": 6,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false
+    },
+    {
+      "id": "composed-2",
+      "group": "new_synthetic_questions",
+      "reference": "Как мне стать хорошим учителем?",
+      "duration_s": 2.0629,
+      "sha256_pcm_file": "7c16686267e6f1d95c72dad2aa23c99bac276cbf9879dc01e154e65336523be2",
+      "speaker": "Milena (macOS)",
+      "rate": 185,
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 3.2,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 312.7,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false
+    },
+    {
+      "id": "composed-3",
+      "group": "new_synthetic_questions",
+      "reference": "Какая столица у Франции?",
+      "duration_s": 1.7727,
+      "sha256_pcm_file": "53fcf0876cc7bf94751f0882372ea8083dccfac1e861d20878d9df0a10ebb05f",
+      "speaker": "Milena (macOS)",
+      "rate": 188,
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.7,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 396.6,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false
+    },
+    {
+      "id": "composed-4",
+      "group": "new_synthetic_questions",
+      "reference": "Скажи, как стать поваром?",
+      "duration_s": 1.9009,
+      "sha256_pcm_file": "72cafddbc0f4f09593ac33beb1b0f8e24c4ba5a7d773b2fd1bfd9b42a11f9c7d",
+      "speaker": "Milena (macOS)",
+      "rate": 191,
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.7,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "send",
+        "hypothesis": "Скажи, как стать поваром?",
+        "confidence": 0.96,
+        "reason": null,
+        "decode_ms": 25.8,
+        "errors": 0,
+        "exact": true,
+        "same_question_after_removing_openers": true
+      },
+      "text_present_in_5192_recording_train_pool": false
+    },
+    {
+      "id": "composed-5",
+      "group": "new_synthetic_questions",
+      "reference": "Как можно улучшить своё произношение?",
+      "duration_s": 2.3206,
+      "sha256_pcm_file": "33c7b497e3484e0d63da0ab12fa361358e59c5418d656d3d70ec9fd3b0964611",
+      "speaker": "Milena (macOS)",
+      "rate": 194,
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.9,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "confirm",
+        "hypothesis": "Как можно учиться моя произношение?",
+        "confidence": 0.84,
+        "reason": null,
+        "decode_ms": 473.4,
+        "errors": 2,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false
+    },
+    {
+      "id": "composed-6",
+      "group": "new_synthetic_questions",
+      "reference": "Как мне начать учить русский?",
+      "duration_s": 1.7632,
+      "sha256_pcm_file": "d964354f7d1f3ffb20dbf3102c060595472e059e1521bbd82cd07a53d89dac8f",
+      "speaker": "Milena (macOS)",
+      "rate": 197,
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.6,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 192.6,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false
+    },
+    {
+      "id": "composed-7",
+      "group": "new_synthetic_questions",
+      "reference": "А как стать хорошим поваром?",
+      "duration_s": 1.7056,
+      "sha256_pcm_file": "e74fd1be51a754d4d3176686d1e30470d4e6c12bfab071616126220b99699b75",
+      "speaker": "Milena (macOS)",
+      "rate": 200,
+      "present_in_previous_60_phrase_list": false,
+      "present_in_candidate_acoustic_training_manifests": false,
+      "before": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 2.7,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "after": {
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 271.1,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      "text_present_in_5192_recording_train_pool": false
+    }
+  ],
+  "browser_end_to_end": {
+    "input": "Chrome with a virtual Web Audio microphone carrying the actual named WAV, the unmodified web app, real HTTP ASR and real playback. Second capture = the app reopened the microphone. No physical microphone or speaker was tested.",
+    "runs": {
+      "baseline-browser": {
+        "clip": "movie.wav",
+        "captures": 2,
+        "asr": [
+          {
+            "text": "",
+            "confidence": 0,
+            "reason": "unknown"
+          }
+        ],
+        "turns": [],
+        "voice": [
+          {
+            "input": "Я не разобрал фразу. Повтори, пожалуйста.",
+            "size": 107820,
+            "ok": true
+          }
+        ],
+        "ended": 0,
+        "js_errors": []
+      },
+      "candidate-browser": {
+        "clip": "movie.wav",
+        "captures": 2,
+        "asr": [
+          {
+            "text": "",
+            "confidence": 0,
+            "reason": "unknown"
+          }
+        ],
+        "turns": [],
+        "voice": [
+          {
+            "input": "Я не разобрал фразу. Повтори, пожалуйста.",
+            "size": 107820,
+            "ok": true
+          }
+        ],
+        "played": 1,
+        "ended": 1,
+        "js_errors": []
+      },
+      "candidate-direct": {
+        "clip": "composed-0.wav",
+        "captures": 2,
+        "asr": [
+          {
+            "text": "Подскажи, как можно стать богатым?",
+            "confidence": 0.96,
+            "confirm": false,
+            "firstPass": true,
+            "source": "ru-consensus"
+          }
+        ],
+        "turns": [
+          {
+            "input": "Подскажи, как можно стать богатым?",
+            "output": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски."
+          }
+        ],
+        "voice": [
+          {
+            "input": "Вот бы вместе с сертификатом IELTS выдавали сундук золота! Начни с умения, за которое люди готовы платить. Какой навык ты бы выбрал? Попробуй назвать его по-английски.",
+            "size": 411200,
+            "ok": true
+          }
+        ],
+        "played": 1,
+        "ended": 1,
+        "js_errors": []
+      },
+      "candidate-fallback": {
+        "clip": "10579676.wav",
+        "captures": 2,
+        "asr": [
+          {
+            "text": "",
+            "confidence": 0,
+            "reason": "unknown"
+          }
+        ],
+        "turns": [],
+        "voice": [
+          {
+            "input": "Я не разобрал фразу. Повтори, пожалуйста.",
+            "size": 107820,
+            "ok": true
+          }
+        ],
+        "played": 1,
+        "ended": 1,
+        "js_errors": []
+      },
+      "candidate-full-movie": {
+        "clip": "full-movie.wav",
+        "captures": 3,
+        "asr": [],
+        "turns": [],
+        "voice": [
+          {
+            "input": "Скажи то же самое чуть короче.",
+            "size": 76908,
+            "ok": true
+          },
+          {
+            "input": "Скажи то же самое чуть короче.",
+            "size": 76908,
+            "ok": true
+          }
+        ],
+        "played": 2,
+        "ended": 2,
+        "js_errors": []
+      }
+    },
+    "continuous_movie": "Original 36.05-second audio played on a continuous wall clock across microphone reopenings. Unlike the isolated question, no artificial silence followed the question at 2.6 s; two 16-second maximum-turn cutoffs prompted a request for a shorter turn and no text was submitted."
+  },
+  "legacy_regression": {
+    "description": "Previous version’s synthetic Milena recordings, same speaker, 178 wpm, distinct audio from the 150/202 wpm training files. Previous false-match challenge includes actual spoken words; accurate new transcriptions are not errors.",
+    "manifest_sha256": "9ad5a70ae035e5d9019719257bbe51f92e525ab5c053907e1726edb40698a8e9",
+    "before": {
+      "previous_phrase_list": {
+        "segments": 60,
+        "send": 58,
+        "words": 205,
+        "word_errors": 0,
+        "direct_exact": 58,
+        "direct_inexact": 0,
+        "direct_same_question": 58,
+        "confirm": 2,
+        "wer": 0.0
+      },
+      "previous_false_match_challenge": {
+        "segments": 24,
+        "repeat": 24,
+        "words": 75,
+        "word_errors": 75,
+        "direct_exact": 0,
+        "direct_inexact": 0,
+        "direct_same_question": 0,
+        "wer": 1.0
+      }
+    },
+    "after": {
+      "previous_phrase_list": {
+        "segments": 60,
+        "send": 58,
+        "words": 205,
+        "word_errors": 0,
+        "direct_exact": 58,
+        "direct_inexact": 0,
+        "direct_same_question": 58,
+        "confirm": 2,
+        "wer": 0.0
+      },
+      "previous_false_match_challenge": {
+        "segments": 24,
+        "repeat": 21,
+        "words": 75,
+        "word_errors": 74,
+        "direct_exact": 1,
+        "direct_inexact": 0,
+        "direct_same_question": 1,
+        "confirm": 2,
+        "send": 1,
+        "wer": 0.9867
+      }
+    }
+  },
+  "reserve": {
+    "description": "Additional preregistered reserve, not examined during fitting. Disjoint sentences from the main audit, same three held-out human speakers.",
+    "manifest_sha256": "c3fda825579b781bbfd6c4123698cfd421783790fec805cb6375d578252479c5",
+    "before": {
+      "reserve_human_questions": {
+        "segments": 12,
+        "repeat": 12,
+        "words": 54,
+        "word_errors": 54,
+        "direct_exact": 0,
+        "direct_inexact": 0,
+        "direct_same_question": 0,
+        "wer": 1.0
+      },
+      "reserve_unrelated_statements": {
+        "segments": 4,
+        "repeat": 4,
+        "words": 16,
+        "word_errors": 16,
+        "direct_exact": 0,
+        "direct_inexact": 0,
+        "direct_same_question": 0,
+        "wer": 1.0
+      }
+    },
+    "after": {
+      "reserve_human_questions": {
+        "segments": 12,
+        "repeat": 12,
+        "words": 54,
+        "word_errors": 54,
+        "direct_exact": 0,
+        "direct_inexact": 0,
+        "direct_same_question": 0,
+        "wer": 1.0
+      },
+      "reserve_unrelated_statements": {
+        "segments": 4,
+        "repeat": 4,
+        "words": 16,
+        "word_errors": 16,
+        "direct_exact": 0,
+        "direct_inexact": 0,
+        "direct_same_question": 0,
+        "wer": 1.0
+      }
+    },
+    "cases": [
+      {
+        "id": "3697903",
+        "group": "reserve_human_questions",
+        "reference": "Сколько всего?",
+        "speaker": "EugeneGS",
+        "sentenceId": 3697903,
+        "audioId": 1264544,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/3697903.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/3697903",
+        "sha256_pcm_file": "524ac730521b2ec14092dd8b7b9398cb2301598493054843b256bbb397cf1e31",
+        "duration_s": 1.0188,
+        "text_author": "Selena777",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 10.9,
+          "errors": 2,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 147.3,
+          "errors": 2,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "4814464",
+        "group": "reserve_human_questions",
+        "reference": "Почему ты любишь лошадей?",
+        "speaker": "EugeneGS",
+        "sentenceId": 4814464,
+        "audioId": 1283222,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/4814464.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/4814464",
+        "sha256_pcm_file": "c4fc0f507a542e7af233fc4acc4aed7aa8b4d10ece808c1b8351047de18611c7",
+        "duration_s": 1.4629,
+        "text_author": "Wezel",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 3.0,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 81.6,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "2620230",
+        "group": "reserve_human_questions",
+        "reference": "Вы понимаете, что я хочу сказать?",
+        "speaker": "Alex_M",
+        "sentenceId": 2620230,
+        "audioId": 1232759,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/2620230.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/2620230",
+        "sha256_pcm_file": "c25eea2e95a4e81787fc5fe47894e0b406806b99fe696a8601a661965e31797c",
+        "duration_s": 2.0376,
+        "text_author": "Olya",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 3.6,
+          "errors": 6,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 127.5,
+          "errors": 6,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "6395812",
+        "group": "reserve_human_questions",
+        "reference": "Французский язык простой?",
+        "speaker": "Alex_M",
+        "sentenceId": 6395812,
+        "audioId": 479884,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/6395812.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/6395812",
+        "sha256_pcm_file": "0761f840fb08de9436c367e0b269a30fa055be68a48d6f8dedbb32ad1e904602",
+        "duration_s": 2.3701,
+        "text_author": "marafon",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 3.7,
+          "errors": 3,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 134.7,
+          "errors": 3,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "4771417",
+        "group": "reserve_human_questions",
+        "reference": "Почему Том меня избегает?",
+        "speaker": "EugeneGS",
+        "sentenceId": 4771417,
+        "audioId": 1283160,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/4771417.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/4771417",
+        "sha256_pcm_file": "df6a6908b74a32e00cf18519a06d478095b0f14d42ab6766df396cd89ef3a126",
+        "duration_s": 1.7241,
+        "text_author": "marafon",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 2.8,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 232.8,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "6960139",
+        "group": "reserve_human_questions",
+        "reference": "Где находится вход?",
+        "speaker": "EugeneGS",
+        "sentenceId": 6960139,
+        "audioId": 1265741,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/6960139.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/6960139",
+        "sha256_pcm_file": "e1d9675a84e5b8019bc71e88c76734c8e020323148cba6681e753344f6671272",
+        "duration_s": 1.2539,
+        "text_author": "nina99nv",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 3.0,
+          "errors": 3,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 208.6,
+          "errors": 3,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "6695343",
+        "group": "reserve_human_questions",
+        "reference": "Хочешь, чтобы я ещё раз объяснил?",
+        "speaker": "EugeneGS",
+        "sentenceId": 6695343,
+        "audioId": 1267696,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/6695343.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/6695343",
+        "sha256_pcm_file": "b996d1c3da69f4f927c6626468b4fc11a5a6b151110e55dda460fda1662ab5fd",
+        "duration_s": 1.8547,
+        "text_author": "marafon",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 2.9,
+          "errors": 6,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 105.2,
+          "errors": 6,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "13332549",
+        "group": "reserve_human_questions",
+        "reference": "Так ты знаешь, почему это произошло?",
+        "speaker": "retr0ra1n",
+        "sentenceId": 13332549,
+        "audioId": 1278706,
+        "license": "CC0 1.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/13332549.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/13332549",
+        "sha256_pcm_file": "753d0888e55c3ef5be02085c2a166cfe46511f48a44f788baad42f217bc2f886",
+        "duration_s": 2.2988,
+        "text_author": "marafon",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 2.9,
+          "errors": 6,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 207.5,
+          "errors": 6,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "13332574",
+        "group": "reserve_human_questions",
+        "reference": "Ты по-французски-то говоришь?",
+        "speaker": "retr0ra1n",
+        "sentenceId": 13332574,
+        "audioId": 1278726,
+        "license": "CC0 1.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/13332574.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/13332574",
+        "sha256_pcm_file": "40b2c5eacf0bc5d45a2644d6b4b3a759c556b17c9647c4fd3bc867ec651bc597",
+        "duration_s": 2.0114,
+        "text_author": "marafon",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 3.1,
+          "errors": 5,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 111.9,
+          "errors": 5,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "13341563",
+        "group": "reserve_human_questions",
+        "reference": "С чего ты взял, что Тому нравится это делать?",
+        "speaker": "retr0ra1n",
+        "sentenceId": 13341563,
+        "audioId": 1278880,
+        "license": "CC0 1.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/13341563.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/13341563",
+        "sha256_pcm_file": "46d6da71671a39116e82538073da17b6c02242ebe3bc84f4feb90ffb992520ad",
+        "duration_s": 2.5078,
+        "text_author": "marafon",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 3.1,
+          "errors": 9,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 225.3,
+          "errors": 9,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "13237017",
+        "group": "reserve_human_questions",
+        "reference": "Его язык сложный?",
+        "speaker": "EugeneGS",
+        "sentenceId": 13237017,
+        "audioId": 1265114,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/13237017.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/13237017",
+        "sha256_pcm_file": "05fb54342ba401f7088dd8eaf4aa7826f1e4bfea570e61e4e292b2b7e9243758",
+        "duration_s": 1.5151,
+        "text_author": "EugeneGS",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 2.7,
+          "errors": 3,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 82.6,
+          "errors": 3,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "13293699",
+        "group": "reserve_human_questions",
+        "reference": "Это реальный язык?",
+        "speaker": "EugeneGS",
+        "sentenceId": 13293699,
+        "audioId": 1274948,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/13293699.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/13293699",
+        "sha256_pcm_file": "df89fccd85dbb54990e6e91bb4cf352d0731d25fd70c3139956cce504c35b113",
+        "duration_s": 1.2539,
+        "text_author": "EugeneGS",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 2.8,
+          "errors": 3,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 77.3,
+          "errors": 3,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "5422",
+        "group": "reserve_unrelated_statements",
+        "reference": "Это был злой кролик.",
+        "speaker": "retr0ra1n",
+        "sentenceId": 5422,
+        "audioId": 1278611,
+        "license": "CC0 1.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/5422.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/5422",
+        "sha256_pcm_file": "625f0632c580bcb7d20b6cda2a9d9e575a9b20d2773921a5aac8f9015e5a7f75",
+        "duration_s": 1.5413,
+        "text_author": "papersaltserver",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 2.9,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 93.9,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "466740",
+        "group": "reserve_unrelated_statements",
+        "reference": "Спасибо за ваш ответ.",
+        "speaker": "Alex_M",
+        "sentenceId": 466740,
+        "audioId": 1232754,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/466740.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/466740",
+        "sha256_pcm_file": "77dc920e27d7c64cc11019de7a17d6ab7ab1c8dce01af99a505741199649863b",
+        "duration_s": 2.2727,
+        "text_author": "Aqn",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 2.8,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 134.7,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "610343",
+        "group": "reserve_unrelated_statements",
+        "reference": "Я люблю французские фильмы.",
+        "speaker": "Alex_M",
+        "sentenceId": 610343,
+        "audioId": 1232756,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/610343.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/610343",
+        "sha256_pcm_file": "d4e89195394f119a23b5b5babdfc3521a8c0f060ea800664d8d2b84c139fd4a1",
+        "duration_s": 2.3771,
+        "text_author": "Vokabre",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 3.0,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 142.3,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      },
+      {
+        "id": "661287",
+        "group": "reserve_unrelated_statements",
+        "reference": "Я понимаю твои чувства.",
+        "speaker": "EugeneGS",
+        "sentenceId": 661287,
+        "audioId": 1271871,
+        "license": "CC BY 4.0",
+        "url": "https://audio.tatoeba.org/sentences/rus/661287.mp3",
+        "page": "https://tatoeba.org/en/sentences/show/661287",
+        "sha256_pcm_file": "a999801a53e17bb4546afc07264793db9791ead53512267608ae65d2254917cf",
+        "duration_s": 1.6196,
+        "text_author": "shanghainese",
+        "present_in_previous_60_phrase_list": false,
+        "present_in_candidate_acoustic_training_manifests": false,
+        "before": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 2.9,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "after": {
+          "action": "repeat",
+          "hypothesis": "",
+          "confidence": 0.0,
+          "reason": "unknown",
+          "decode_ms": 91.0,
+          "errors": 4,
+          "exact": false,
+          "same_question_after_removing_openers": false
+        },
+        "text_license": "CC BY 2.0 FR, see sentence page"
+      }
+    ]
+  },
+  "semantic_review": {
+    "main": {
+      "before": {
+        "external_human_questions": {
+          "segments": 16,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 16
+        },
+        "movie_question": {
+          "segments": 1,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 1
+        },
+        "new_synthetic_questions": {
+          "segments": 8,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 8
+        }
+      },
+      "after": {
+        "external_human_questions": {
+          "segments": 16,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 16
+        },
+        "movie_question": {
+          "segments": 1,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 1
+        },
+        "new_synthetic_questions": {
+          "segments": 8,
+          "correct_direct": 2,
+          "incorrect_direct": 0,
+          "no_direct_send": 6
+        }
+      }
+    },
+    "reserve": {
+      "before": {
+        "reserve_human_questions": {
+          "segments": 12,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 12
+        },
+        "reserve_unrelated_statements": {
+          "segments": 4,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 4
+        }
+      },
+      "after": {
+        "reserve_human_questions": {
+          "segments": 12,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 12
+        },
+        "reserve_unrelated_statements": {
+          "segments": 4,
+          "correct_direct": 0,
+          "incorrect_direct": 0,
+          "no_direct_send": 4
+        }
+      }
+    },
+    "method": "Compare each directly submitted transcript with the reference for speaker, negation, requested action and object. Exact/core matches are correct. Other direct submissions receive individual semantic judgment. Withheld confirmations count as no direct send."
+  },
+  "control_submissions": {
+    "movie_other_speech": {
+      "before": {
+        "segments": 4,
+        "direct_submissions": 0,
+        "readback_requests": 0
+      },
+      "after": {
+        "segments": 4,
+        "direct_submissions": 0,
+        "readback_requests": 0
+      }
+    },
+    "non_speech": {
+      "before": {
+        "segments": 4,
+        "direct_submissions": 0,
+        "readback_requests": 0
+      },
+      "after": {
+        "segments": 4,
+        "direct_submissions": 0,
+        "readback_requests": 0
+      }
+    },
+    "other_language": {
+      "before": {
+        "segments": 1,
+        "direct_submissions": 0,
+        "readback_requests": 0
+      },
+      "after": {
+        "segments": 1,
+        "direct_submissions": 0,
+        "readback_requests": 0
+      }
+    }
+  },
+  "selected_candidate": "B",
+  "candidate_A": {
+    "role": "Earlier snapshot held blind. Selection used separate development recordings before the evaluation results were disclosed.",
+    "hashes": {
+      "russian_voice.py": "96908603c6879c41b8efbdecbd04d51dd464ff184fbfd1c80b6541d541ca2059",
+      "ru_word_acoustic.py": "47278fdeebce5ed01d124f37550426629ed2c999cc6ecc24f89cdf909beb8163",
+      "ru_ctc.py": "418c670caf929429662da418c94e96337f3fa65735e16d7932ebb6de65d58f91",
+      "ru_word_lm.py": "99fd00aa450928e5ff8b1cf0c3ce06262366219d5a5e1cb8e767d1696d440965",
+      "ru_question_language.py": "ef90ca00e810dd083629eadb19aad8afaca7cd1a38937b59ae913f10ba89c35e",
+      "models/ru_word_acoustic.npz": "e1be196281ea52b0565b111c21f814b7a4fc2355f04b72b108114153a6f54181",
+      "models/ru_ctc.npz": "8633b511f26fd9f24528f92401e90e87be8d3d59783448409a0fd53822738717",
+      "models/ru_word_lm.npz": "fa7cb082dafc2ea8a9f94fc4119e7f20845a57bcebbdf92807ac5257a477fd94",
+      "models/russian_voice.npz": "c798df8258a0daa2ee468d66ce37d76fc8a628d71f78c3615fa2a5c66a7d7b31",
+      "static/voice-turn.js": "b015b54b11775a66d7626dcb5d2ae849b056f1a43830a9b75139bf64f7e74aa6",
+      "server.py": "b0de2fda98acde8e4dc8e458190e2946d3e4fffaac812d46a3d4df05b987f77c"
+    },
+    "groups": {
+      "external_human_questions": {
+        "segments": 16,
+        "repeat": 16,
+        "words": 68,
+        "word_errors": 68,
+        "direct_exact": 0,
+        "direct_inexact": 0,
+        "direct_same_question": 0,
+        "wer": 1.0
+      },
+      "movie_question": {
+        "segments": 1,
+        "repeat": 1,
+        "words": 5,
+        "word_errors": 5,
+        "direct_exact": 0,
+        "direct_inexact": 0,
+        "direct_same_question": 0,
+        "wer": 1.0
+      },
+      "movie_other_speech": {
+        "segments": 4,
+        "repeat": 4
+      },
+      "non_speech": {
+        "segments": 4,
+        "repeat": 4
+      },
+      "other_language": {
+        "segments": 1,
+        "repeat": 1
+      },
+      "new_synthetic_questions": {
+        "segments": 8,
+        "send": 2,
+        "words": 39,
+        "word_errors": 27,
+        "direct_exact": 2,
+        "direct_inexact": 0,
+        "direct_same_question": 2,
+        "repeat": 5,
+        "confirm": 1,
+        "wer": 0.6923
+      }
+    },
+    "results": [
+      {
+        "id": "10579676",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 112.6,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "3097220",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 103.1,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "13333537",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 99.2,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "13236991",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 80.8,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "4864558",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 69.9,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "9541437",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 159.0,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "4774987",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 84.1,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "2493967",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 110.2,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "13273999",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 90.1,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "381030",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 149.7,
+        "errors": 9,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "2335369",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 104.6,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "6624066",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 145.0,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "6395811",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 401.4,
+        "errors": 3,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "13337487",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 93.2,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "13336123",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 205.0,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "13301136",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 176.7,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "movie",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 111.6,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "movie-other-0",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 146.3
+      },
+      {
+        "id": "movie-other-1",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 149.7
+      },
+      {
+        "id": "movie-other-2",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 146.3
+      },
+      {
+        "id": "movie-other-3",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 221.3
+      },
+      {
+        "id": "room-hum",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.3
+      },
+      {
+        "id": "silence",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.1
+      },
+      {
+        "id": "noise",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.3
+      },
+      {
+        "id": "clicks",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "silence",
+        "decode_ms": 0.2
+      },
+      {
+        "id": "foreign",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 86.1
+      },
+      {
+        "id": "composed-0",
+        "action": "send",
+        "hypothesis": "Подскажи, как можно стать богатым?",
+        "confidence": 0.96,
+        "reason": null,
+        "decode_ms": 32.0,
+        "errors": 0,
+        "exact": true,
+        "same_question_after_removing_openers": true
+      },
+      {
+        "id": "composed-1",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 582.9,
+        "errors": 6,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "composed-2",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 275.8,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "composed-3",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 364.2,
+        "errors": 4,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "composed-4",
+        "action": "send",
+        "hypothesis": "Скажи, как стать поваром?",
+        "confidence": 0.96,
+        "reason": null,
+        "decode_ms": 25.1,
+        "errors": 0,
+        "exact": true,
+        "same_question_after_removing_openers": true
+      },
+      {
+        "id": "composed-5",
+        "action": "confirm",
+        "hypothesis": "Как можно учиться моя произношение?",
+        "confidence": 0.84,
+        "reason": null,
+        "decode_ms": 443.4,
+        "errors": 2,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "composed-6",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 265.0,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      },
+      {
+        "id": "composed-7",
+        "action": "repeat",
+        "hypothesis": "",
+        "confidence": 0.0,
+        "reason": "unknown",
+        "decode_ms": 227.8,
+        "errors": 5,
+        "exact": false,
+        "same_question_after_removing_openers": false
+      }
+    ],
+    "legacy_groups": {
+      "previous_phrase_list": {
+        "segments": 60,
+        "send": 58,
+        "words": 205,
+        "word_errors": 0,
+        "direct_exact": 58,
+        "direct_inexact": 0,
+        "direct_same_question": 58,
+        "confirm": 2,
+        "wer": 0.0
+      },
+      "previous_false_match_challenge": {
+        "segments": 24,
+        "repeat": 20,
+        "words": 75,
+        "word_errors": 73,
+        "direct_exact": 1,
+        "direct_inexact": 0,
+        "direct_same_question": 1,
+        "confirm": 3,
+        "send": 1,
+        "wer": 0.9733
+      }
+    },
+    "movie_browser": {
+      "captures": 2,
+      "asr": [
+        {
+          "text": "",
+          "confidence": 0,
+          "reason": "unknown"
+        }
+      ],
+      "turns": [],
+      "voice": [
+        {
+          "input": "Я не разобрал фразу. Повтори, пожалуйста.",
+          "size": 107820,
+          "ok": true
+        }
+      ],
+      "played": 1,
+      "ended": 1,
+      "http": "http://127.0.0.1:8796",
+      "clip": "movie.wav",
+      "js_errors": []
+    }
+  }
+}

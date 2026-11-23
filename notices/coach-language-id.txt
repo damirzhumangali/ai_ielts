@@ -1,0 +1,44 @@
+Bilingual microphone language identification
+
+The local logistic classifier in models/coach_language_id.npz was trained from scratch on acoustic features produced by the tutor's own English phone network and Russian grapheme/phone network. It selects the first recognizer for an English or Russian microphone turn. Probabilities between .05 and .95 defer to the two existing recognizers. Short spoken yes/no confirmations use the command recognizers. Language identification does not transcribe words.
+
+Training audio: FLEURS, by Conneau et al. and contributors, CC BY 4.0, https://huggingface.co/datasets/google/fleurs and https://creativecommons.org/licenses/by/4.0/. Audio was converted to mono PCM16 and excerpted. Original attribution and dataset description: https://github.com/google-research/xtreme/blob/master/fleurs/README.md. Pin 70bb2e84b976b7e960aa89f1c648e09c59f894dd. Use the first 67108864 bytes from each training gzip archive at https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/LANGUAGE/audio/train.tar.gz (en_us and ru_ru). Archive prefix hashes, respectively:
+029325eae305d2dc6abd72c168474da407d50ba168b47defcbf7aff8a2ad7c8a
+622b0493f00fed081031524d5440a604fbafde0b3182bce96513222135c446c2
+
+Rebuild: python3 scripts/train_coach_language_id.py en-fleurs.tgz ru-fleurs.tgz models/coach_language_id.npz
+
+Audio files were partitioned before excerpting. Training used 102 English and 103 Russian recordings. The held-out 22 English recordings yielded 88 excerpts and 19 Russian recordings yielded 75 excerpts. The classifier made 100 confident decisions on those 163 excerpts with 98 correct. This audit measures language selection on read speech, independently of word recognition. Speaker identity is not available for this split.
+
+Long IELTS answers
+
+The local residual classifier in models/coach_developed_language_id.npz adjusts
+the Russian/English log odds on turns with at least 180 frames (about 3.6 s).
+Both languages use the same per-channel quantization before fitting acoustic
+summary statistics. The base detector supplies the prior. Separate switch
+margins are estimated on reserved recordings within the training sources.
+
+The local noncommercial version uses The Corpus of Regional African American
+Language (CORAAL), Tyler Kendall and Charlie Farrington, version 2023.06,
+Online Resources for African American Language, University of Oregon, and the
+participating communities. CORAAL is licensed under CC BY-NC-SA 4.0. Source
+speech was segmented and used to fit acoustic routing parameters. Retain the
+attribution and applicable license with adaptations of that material.
+Project and citation: https://oraal.github.io/coraal
+Corpus DOI: https://doi.org/10.7264/1ad5-6t35
+License: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Other training sources are the AMI Meeting Corpus (AMI Consortium, CC BY 4.0),
+the Edinburgh International Accents of English Corpus (Sanabria et al.,
+CC BY-SA 4.0), Mozilla Common Voice 21 Russian (Mozilla and contributors,
+CC0 1.0), and Tatoeba recordings by Inego and fjay69 (CC BY 4.0).
+Their original licenses continue to apply to their respective source material.
+The EdAcc source and modifications are documented in english-edacc.txt.
+Details and source credits for Russian recordings appear in ru-acoustic.txt.
+AMI: https://groups.inf.ed.ac.uk/ami/corpus/
+EdAcc: https://groups.inf.ed.ac.uk/edacc/
+
+The independent routing measurements and a comparison excluding CORAAL from
+training are in data/ielts_developed_language_id.json. The threshold is .5.
+Train using scripts/train_developed_language_id.py and the recorded training
+manifests. Select --include-regional for this local noncommercial version.

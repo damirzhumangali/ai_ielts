@@ -1,0 +1,33 @@
+Offline geographic and currency facts
+
+data/world_facts.json is an adapted extract of GeoNames countryInfo and Unicode CLDR. It contains individual names, relations and measurements. Currency circulation intervals were evaluated for 2026-11-22. Population estimates were excluded. No web service is contacted when the tutor answers a question.
+
+GeoNames countryInfo is distributed under Creative Commons Attribution 4.0 International. Credit: GeoNames and its contributors.
+https://www.geonames.org/
+https://download.geonames.org/export/dump/countryInfo.txt
+https://download.geonames.org/export/dump/readme.txt
+https://creativecommons.org/licenses/by/4.0/
+
+Unicode CLDR 49 currency names and circulation intervals, copyright Unicode, Inc. The Unicode License V3 is included in notices/Unicode-CLDR-LICENSE.txt.
+data/ru_country_names.json contains Russian display names for the region codes in world_facts.json. These Unicode ICU locale labels were exported from macOS using uloc_getDisplayCountry with the Russian display locale. The same Unicode license notice applies.
+
+data/coach_language_names.json contains English and Russian language labels exported from macOS Unicode ICU using uloc_getISOLanguages and uloc_getDisplayLanguage. The same Unicode license notice applies.
+https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/currencyData.json
+https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-numbers-full/main/en/currencies.json
+
+Changes include removing dissolved records and obsolete currencies, renaming Astana, using Washington, D.C. for the US capital, and distinguishing countries spanning multiple continents. A simple single-capital lookup is withheld for a small group of countries with multiple seats, unusual status or territorial disputes. The tutor uses total area from this extract only to compare places by size. Positive land-border checks use corroborating data from both rows. No current population or exchange rate is inferred.
+
+https://www.gov.kz/article/19305?lang=en
+https://www.gov.za/about-sa/south-africa-glance-1
+
+To rebuild, place countryInfo.txt, currencyData.json and currencies.json in one directory and run:
+python3 scripts/build_world_facts.py /path/to/inputs --date 2026-11-22
+
+The JSON header records input SHA-256 digests so a changed upstream snapshot can be identified. The source names and prompts are interpreted locally, and the numeric conversions use the fixed SI and international unit definitions.
+
+The free-phrasing interpreter also uses data/world_cities.json.gz, 7,274 Unicode/ASCII city name entries extracted from populated places with at least 100,000 residents in the GeoNames cities15000 snapshot. Names with multiple possible countries retain all such candidates. Exact population figures are not shipped; the threshold limits the local vocabulary. The data uses the GeoNames credit and CC BY 4.0 license above.
+https://download.geonames.org/export/dump/cities15000.zip
+Original ZIP SHA-256: a15729cf99546631212e7c9bbb9ef0965d7a4bf213c39a891b279004c73f4da1
+Rebuild: python3 scripts/build_world_cities.py /path/to/cities15000.zip
+
+models/world_intents.npz is a multinomial classifier fit from zero parameters on the project's English geographic intent annotations. Training replaces places with an anonymous argument and supervises only the requested operation. The examples have no answer strings and contain no actual place names. Runtime combines the operation with typed arguments from the two gazetteers, resolves a destination separately from a point of departure, and can decline ambiguous names. Rebuild with python3 scripts/train_world_intents.py. The unit/quantity evaluator uses dimensional arithmetic and distinguishes unit price from total price.

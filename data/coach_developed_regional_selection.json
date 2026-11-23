@@ -1,0 +1,25 @@
+{
+  "train": {
+    "speakers": [
+      "ATL_se0_ag1_m_02",
+      "LES_se0_ag2_m_01",
+      "LES_se0_ag4_m_02",
+      "PRV_se0_ag2_f_01",
+      "PRV_se0_ag2_m_01",
+      "PRV_se0_ag3_f_03",
+      "VLD_se0_ag3_m_03"
+    ],
+    "rows": 840,
+    "identities_sha256": "bbbc91a29dd0236aee4f16c6fb8713a232845daeccf49d678e43ab9573b4e857"
+  },
+  "dev": {
+    "speakers": [
+      "ATL_se0_ag2_m_02",
+      "DTA_se2_ag3_m_02",
+      "LES_se0_ag4_f_01",
+      "VLD_se0_ag2_f_02"
+    ],
+    "rows": 604,
+    "identities_sha256": "12dff215726a3854b910fe7ef1a4a1b64c25092172f98407a487da36ca91ad77"
+  }
+}

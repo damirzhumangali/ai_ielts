@@ -1,0 +1,143 @@
+{
+  "experiment": "Independent English spontaneous speech model trial following the 40-recording Chrome benchmark",
+  "date": "2026-11-22",
+  "browser_report": "ielts_spontaneous_chrome.json",
+  "browser_report_sha256": "5d6efe27ac7c736abc6e5851e65486d553ed6dca8c3f4a5ab546602ae3f0143b",
+  "training": {
+    "utterance_pool": 28247,
+    "parameter_count": 1604726,
+    "additional_AMI_utterances": 14881,
+    "additional_AMI_speakers": 58,
+    "additional_AMI_hours": 15.19,
+    "local_training_data": "../corpus/ami-conversations/training.jsonl.gz",
+    "source_and_overlap_audit": "../corpus/ami-conversations/audit.json",
+    "holdout_reference_and_speaker_exclusions": "The 40 public Chrome items and the reserved future browser items did not enter training or tuning."
+  },
+  "evaluation": "One final comparison on identical locally extracted 70-dimensional acoustic observations, with references excluded from decoding. These 236 items are distinct from the 40-recording Chrome test. All 80 fresh AMI items came from two new speakers and disjoint meetings.",
+  "independent_results": {
+    "acoustic_checkpoint_sha256": "b0e27f5323844ff6feb80b0fdcd92129e8654f620ae73b8eaba1fe780ffc3e61",
+    "checkpoint_step": 4600,
+    "checkpoint_tuning_loss": 3.419797118504842,
+    "threshold": 0.65,
+    "training_utterance_pool": 28247,
+    "cohort": {
+      "existing speaker-held control": {
+        "n": 156,
+        "reference_words": 1176,
+        "baseline_errors": 992,
+        "candidate_errors": 722,
+        "baseline_wer": 0.8435374149659864,
+        "candidate_wer": 0.6139455782312925,
+        "old_actual_records": 80,
+        "old_actual_confirmed": 80,
+        "old_feature_route_accepted_full": 0,
+        "old_feature_route_exact": 0,
+        "candidate_novel_auto": 0,
+        "candidate_novel_exact": 0,
+        "candidate_novel_equivalent_canonical": 0,
+        "new_canonical_with_known_old_confirm": 0,
+        "novel_needing_semantic_grade": 0,
+        "proposed_exact_transcripts": 3
+      },
+      "new speaker and meeting independent control": {
+        "n": 80,
+        "reference_words": 807,
+        "baseline_errors": 585,
+        "candidate_errors": 464,
+        "baseline_wer": 0.724907063197026,
+        "candidate_wer": 0.5749690210656754,
+        "old_actual_records": 0,
+        "old_actual_confirmed": 0,
+        "old_feature_route_accepted_full": 0,
+        "old_feature_route_exact": 0,
+        "candidate_novel_auto": 2,
+        "candidate_novel_exact": 2,
+        "candidate_novel_equivalent_canonical": 2,
+        "new_canonical_with_known_old_confirm": 0,
+        "novel_needing_semantic_grade": 0,
+        "proposed_exact_transcripts": 4
+      }
+    },
+    "by_source": {
+      "ami": {
+        "n": 160,
+        "reference_words": 1491,
+        "baseline_errors": 1163,
+        "candidate_errors": 820,
+        "baseline_wer": 0.7800134138162307,
+        "candidate_wer": 0.5499664654594232,
+        "old_actual_records": 80,
+        "old_actual_confirmed": 80,
+        "old_feature_route_accepted_full": 0,
+        "old_feature_route_exact": 0,
+        "candidate_novel_auto": 2,
+        "candidate_novel_exact": 2,
+        "candidate_novel_equivalent_canonical": 2,
+        "new_canonical_with_known_old_confirm": 0,
+        "novel_needing_semantic_grade": 0,
+        "proposed_exact_transcripts": 7
+      },
+      "ascend": {
+        "n": 76,
+        "reference_words": 492,
+        "baseline_errors": 414,
+        "candidate_errors": 366,
+        "baseline_wer": 0.8414634146341463,
+        "candidate_wer": 0.7439024390243902,
+        "old_actual_records": 0,
+        "old_actual_confirmed": 0,
+        "old_feature_route_accepted_full": 0,
+        "old_feature_route_exact": 0,
+        "candidate_novel_auto": 0,
+        "candidate_novel_exact": 0,
+        "candidate_novel_equivalent_canonical": 0,
+        "new_canonical_with_known_old_confirm": 0,
+        "novel_needing_semantic_grade": 0,
+        "proposed_exact_transcripts": 0
+      }
+    },
+    "overall": {
+      "n": 236,
+      "reference_words": 1983,
+      "baseline_errors": 1577,
+      "candidate_errors": 1186,
+      "baseline_wer": 0.7952597075138679,
+      "candidate_wer": 0.5980837115481593,
+      "old_actual_records": 80,
+      "old_actual_confirmed": 80,
+      "old_feature_route_accepted_full": 0,
+      "old_feature_route_exact": 0,
+      "candidate_novel_auto": 2,
+      "candidate_novel_exact": 2,
+      "candidate_novel_equivalent_canonical": 2,
+      "new_canonical_with_known_old_confirm": 0,
+      "novel_needing_semantic_grade": 0,
+      "proposed_exact_transcripts": 7
+    },
+    "baseline_limit": "Recorded older confirmation decisions exist for 80 AMI clips. The v4 local acoustic fallback was reconstructed on the same 70d matrix for every case. Full earlier client decisions are unverified on 156; those cannot establish an additional success.",
+    "wer_definition": "Levenshtein word edits of the complete displayed v4 fallback or tentative v5 hypothesis divided by all human reference words, including hesitations. Rejections retain tentative hypotheses for this measure.",
+    "canonical_browser_gate_passed": false,
+    "browser_gate": "fail (fewer than two eligible additional auto-accepted answers with a documented old confirmation, even before semantic review)",
+    "accepted_reply_texts": [
+      "I think no",
+      "And then yes"
+    ],
+    "qualitative_notes": "Both exact automatic outputs are short polar acknowledgements. Neither supplies an object or explanation. No additional substantive multiword answers were demonstrated against a documented previous confirmation.",
+    "new_documented_substantive_correct": 0,
+    "novel_wrong_auto": 0,
+    "portable_archive_sha256": "a1bf3831c307fb950774980ed57549960e1ea0de07b8a73643035f738845c220"
+  },
+  "substantive_result": {
+    "candidate_auto": 2,
+    "exact_auto": 2,
+    "auto_not_matching_the_reference": 0,
+    "transcripts": [
+      "I think no",
+      "and then yes"
+    ],
+    "extra_substantive_IELTS_answers_on_previously_documented_confirmations": 0,
+    "new_24_browser_benchmark": "reserved, not run",
+    "decision": "Retain the auditable experimental checkpoint. The live application uses the release evaluated on the 40 actual Chrome recordings."
+  },
+  "candidate_archive": "../experiments/english-spontaneous/README.md"
+}

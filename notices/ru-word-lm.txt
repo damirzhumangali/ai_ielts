@@ -1,0 +1,48 @@
+Russian text for the local acoustic word decoder
+
+models/ru_word_lm.npz stores aggregate frequencies of individual words and sequences of two and three words. The source is the Russian sentence-text export of the Tatoeba Project. Text credited to marafon, odexed, nina99nv, Wezel and sharptoothed is used under Creative Commons Attribution 2.0 France or the more permissive terms of the original contribution.
+https://tatoeba.org/en/terms_of_use
+https://creativecommons.org/licenses/by/2.0/fr/
+https://tatoeba.org/en/user/profile/marafon
+https://tatoeba.org/en/user/profile/odexed
+https://tatoeba.org/en/user/profile/nina99nv
+https://tatoeba.org/en/user/profile/Wezel
+https://tatoeba.org/en/user/profile/sharptoothed
+
+The November 2026 source snapshot and its hashes:
+https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences_detailed.tsv.bz2
+SHA-256 338d00cb7badb9f9e6ee64a523db956fdac1cab8da4cacd62cba381ac06e3662
+https://downloads.tatoeba.org/exports/per_language/rus/rus_sentences_with_audio.tsv.bz2
+SHA-256 4df6b7adf2ab4706185cd235ee8c61c6c42ec6a20773c50ea1c9dbd29fd99379
+
+The text model uses 156,965 distinct questions. The trainer excludes every normalized transcript referenced by the audio index and text duplicates of those transcripts, then lowercases the remaining text, removes punctuation, selects frequent words, and estimates transition counts. The audio index is used only for this exclusion. No sentence recordings are included in the language model.
+
+To rebuild from the matching source snapshots:
+python3 scripts/train_ru_word_lm.py rus_sentences_detailed.tsv.bz2 rus_sentences_with_audio.tsv.bz2
+
+The character recognizer also uses models/ru_letter_lexicon.npz. Its 8,045 word forms and word-pair counts come from the same two source snapshots and the same five credited authors. The trainer uses both statements and questions, folds ё to е, and excludes all recorded texts and their normalized duplicates before learning frequencies. The counts cover 923,275 distinct texts, with 10,474 distinct recorded texts excluded. The decoder can combine words that never occurred together in training. It stores no complete training sentences.
+
+python3 scripts/train_ru_letter_lexicon.py rus_sentences_detailed.tsv.bz2 rus_sentences_with_audio.tsv.bz2 models/ru_letter_lexicon.npz
+
+models/ru_context_lm.npz extends the open decoder to 32,448 word forms. Its 373,024 word-pair counts and 268,439 three-word counts come from 923,274 distinct texts in the same five-author snapshot. The trainer removes all 10,474 normalized recorded texts and their duplicates before counting. Complete training sentences and audio recordings are not stored. The two counts of distinct texts differ by one because the trainers filter input separately.
+
+python3 scripts/train_ru_context_lm.py rus_sentences_detailed.tsv.bz2 rus_sentences_with_audio.tsv.bz2 --output models/ru_context_lm.npz
+
+Bidirectional word context model
+
+models/ru_neural_lm.npz is a locally fitted word-level neural language model. It learns from the same pinned Tatoeba export, five credited authors and recording-index exclusions listed above. Of 923,274 eligible texts, 916,534 supplied context/target examples for gradient updates; every 137th text was reserved for monitoring predictive loss. The training file stores learned arrays, word forms and class IDs. It does not store a list of training or evaluation sentences. Full normalized text overlap with the 60 recordings reserved for the independent Chrome evaluation was checked separately and was zero.
+
+The model learns to predict a word from the previous five words in either reading direction. Common neighbors and endings induce 311 classes for the factored softmax. Online inference uses NumPy. The backwards acoustic search reads one recording from the end to generate additional candidates, then scores candidate Russian word sequences in their original order against both audio and word context.
+
+To reproduce from the two Tatoeba snapshots listed above, run in the project directory:
+python3 scripts/train_ru_neural_lm.py rus_sentences_detailed.tsv.bz2 rus_sentences_with_audio.tsv.bz2 /tmp/sam-word-context
+.venv/bin/python scripts/fit_ru_neural_lm.py /tmp/sam-word-context /tmp/sam-word-context/intermediate.npz --device mps --batch 640 --steps 10000 --evaluate 500
+.venv/bin/python scripts/fit_ru_neural_lm.py /tmp/sam-word-context models/ru_neural_lm.npz --device mps --batch 768 --steps 16000 --evaluate 1000 --lr .001 --seed 929 --initialize /tmp/sam-word-context/intermediate.npz
+
+For a CPU-only system use --device cpu. The published 26,000-update weights have SHA-256 1c3da9dde9f921f1d84745fa9ca50b1ca996505a07062c6456778bf4a7f5219d. On four independently composed example texts NumPy and PyTorch agreed within 0.000002 in the summed forward/backward score.
+
+Additional search for inflected and less frequent words
+
+models/ru_extended_lm.npz contains 84,841 word forms. The first 32,448 word indices match the original contextual lexicon. The additional counts cover 948,445 normalized source texts, including 25,184 distinct Russian Common Voice training prompts from the four acoustic preparation manifests documented in ru-acoustic.txt. The Tatoeba text credits and licenses above apply. Common Voice's published prompt and speech collection uses CC0. Words, pairs and triples are stored as aggregate frequencies. Before counting, the trainer excluded 11,293 distinct audio-indexed Tatoeba texts and Common Voice development prompts, together with text duplicates. The independently supplied file of 60 reserved question hashes was also checked explicitly, SHA-256 f2aa68479feecdd2be96a671e300f610b6fd07c0a8202b0a885e0274c65d4170. No further matching normalized string remained after ordinary exclusions.
+
+python3 scripts/train_ru_extended_lexicon.py rus_sentences_detailed.tsv.bz2 rus_sentences_with_audio.tsv.bz2 /tmp/sam-ru-c/cv/manifest.tsv /tmp/sam-ru-c/cv-extra/manifest-0-1-2.tsv /tmp/sam-ru-D/cv-more-middle/manifest-0-1-2.tsv /tmp/sam-ru-D/cv-more-tail/manifest-0-1-2.tsv --exclude-hashes /tmp/sam-ru-audit-e/exclude-hashes.txt --output models/ru_extended_lm.npz

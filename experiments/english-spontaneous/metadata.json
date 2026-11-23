@@ -1,0 +1,42 @@
+{
+  "status": "research candidate; separate from the active tutor",
+  "torch_version": "2.15.0",
+  "numpy_version": "2.4.4",
+  "parameters": 1604726,
+  "feature_rate_hz": 50,
+  "threshold": 0.65,
+  "format": "Local NumPy archives with PyTorch CPU inference and the Sam project phonetics/feature modules",
+  "files": {
+    "README.md": "4350b55df5205ebd2c4ddde8be2c845ab0b0d0702e32ceb5282732e372271445",
+    "acoustic.npz": "0ecd718317d8047ac02e55b7f91b63ff1917e9f37c20afcc3de269870207cc2a",
+    "ctcsegments.py": "f6ce7d9c14103ab7779ff3dda815bfa2dcea5a87fc5215358d0845f8512a476a",
+    "decoder.py": "74069142af1398cd7e60df5a0115ddd308e389ebc5f63fe0232f389a1d0d3c89",
+    "distance.py": "e5e4cf012d11687c38a770945b020d943c03974a31ac08b79453036e7870e583",
+    "english_word_segments_ami.npz": "2bff1178aa75cf0fad43ad0c26940d819b959720bd736d908f89b2f3793938ff",
+    "evidence.py": "cf4b139cf55b59c12cd43e81781fbe9108202c042fb19553431e7c85e53d7db7",
+    "final-policy.npz": "e5a5910e29fde0efe7835e70b3931e3bcb184ae429a008f73e32e4ba8e417b82",
+    "grammar.gz": "d8f4fa0f24222697e803e956be6dabdfb3f4a77714a56a3572cded2f62e91bc9",
+    "inference.py": "c5fd992bb5e76bb606efaeff00b0d2db979eb2b1c2f27ce50c8d29b336cf8754",
+    "joint.py": "833ec1a726998f95219d4b4bd2b48bf342669039bc0eaf026caa7b18836a0587",
+    "net.py": "f96c4a1bac773f3a27a081cd7a50438bf3e98181b6a15c9f94538ba488464ab3",
+    "policy.py": "5108fd68c62e3c9d3daeb28fe9d974080afd48b3db6075cf425eb72584820bde",
+    "recognize.py": "7d8ab7c37a5e17dd237bd791ae4f65e2b5aa54f71fcb7ac62d74207b859fc005",
+    "segments.py": "6315cda229d22d066776bb943d553d25768fbe8ef5dc54f3af6a909abb8d74b6",
+    "tokenizer.json": "0faaf1897d18f4139d412913ece50adb963b8d43ec003894230919545cabba1b"
+  },
+  "project_weight_sha256": {
+    "models/english_conversational_decision.npz": "ede1ce8bbf87425682ae46e36fad2347af366b932a125a7d031a82f7aa487dd8",
+    "models/english_conversational_gru.npz": "536e890ed37b5adc908d65506fd055411463a00c234cbd3741173c778567fe56",
+    "models/english_conversational_units.npz": "3e7ac62c1a22f0569130382ae070a25273664ec7f1903fb1afebd88289a75243",
+    "models/english_conversational_initial.npz": "0f1855b832efaa9022beb042f2c6d1d55dcb4df12d18e7425a3355acb528b204",
+    "models/english_conversation_phones.npz": "38ca0f9ac00e300d3d9b4b4e7aa290654f8203041865cd9a9e94e3c1f4658bf9",
+    "models/english_spelling.npz": "f4428932a4f86c9330a7c0965129e6fdf01a392d1d252a7efddbe711eeae7fdb",
+    "models/english_spoken_words.json.gz": "0b61f96c34006dd14b7e208d97d82231c703bd9b5500b337e6a6dfc15b7ac272"
+  },
+  "sources": [
+    "https://huggingface.co/datasets/edinburghcstr/ami",
+    "https://huggingface.co/datasets/CAiRE/ASCEND",
+    "See Sam notices/english-connected-speech.txt and notices/english-spelling.txt"
+  ],
+  "license": "The derived candidate acoustic weights and measurements are distributed under CC BY-SA 4.0 with the ASCEND, AMI, original project training-source, and contributors\u2019 credits."
+}

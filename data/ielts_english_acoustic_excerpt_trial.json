@@ -1,0 +1,170 @@
+{
+  "cutoff": 1000000.0,
+  "protocol": "Fixed held speakers. Threshold selected using leave-one-speaker-out predictions on the remaining speakers. Exact contiguous raw tokens, includes articles and disfluencies, rejects negation scope.",
+  "training_recordings": 578,
+  "crossfit": {
+    "total": {
+      "recordings": 578,
+      "accepted": 0,
+      "correct": 0
+    },
+    "long_at_least_8_words": {
+      "recordings": 115,
+      "accepted": 0,
+      "correct": 0
+    },
+    "by_speaker": {
+      "EDACC-C13-A": {
+        "recordings": 12,
+        "accepted": 0,
+        "correct": 0
+      },
+      "EDACC-C13-B": {
+        "recordings": 13,
+        "accepted": 0,
+        "correct": 0
+      },
+      "MIE002": {
+        "recordings": 98,
+        "accepted": 0,
+        "correct": 0
+      },
+      "MTD037PM": {
+        "recordings": 197,
+        "accepted": 0,
+        "correct": 0
+      },
+      "MTD039UID": {
+        "recordings": 165,
+        "accepted": 0,
+        "correct": 0
+      },
+      "asc-15": {
+        "recordings": 93,
+        "accepted": 0,
+        "correct": 0
+      }
+    }
+  },
+  "held": {
+    "total": {
+      "recordings": 173,
+      "accepted": 0,
+      "correct": 0
+    },
+    "long_at_least_8_words": {
+      "recordings": 54,
+      "accepted": 0,
+      "correct": 0
+    },
+    "by_speaker": {
+      "EDACC-C11-A": {
+        "recordings": 8,
+        "accepted": 0,
+        "correct": 0
+      },
+      "EDACC-C11-B": {
+        "recordings": 7,
+        "accepted": 0,
+        "correct": 0
+      },
+      "MIO076": {
+        "recordings": 100,
+        "accepted": 0,
+        "correct": 0
+      },
+      "asc-4": {
+        "recordings": 58,
+        "accepted": 0,
+        "correct": 0
+      }
+    }
+  },
+  "exploratory": {
+    "cutoff": -0.613051898277281,
+    "crossfit": {
+      "total": {
+        "recordings": 578,
+        "accepted": 15,
+        "correct": 9
+      },
+      "long_at_least_8_words": {
+        "recordings": 115,
+        "accepted": 6,
+        "correct": 3
+      },
+      "by_speaker": {
+        "EDACC-C13-A": {
+          "recordings": 12,
+          "accepted": 1,
+          "correct": 0
+        },
+        "EDACC-C13-B": {
+          "recordings": 13,
+          "accepted": 0,
+          "correct": 0
+        },
+        "MIE002": {
+          "recordings": 98,
+          "accepted": 2,
+          "correct": 1
+        },
+        "MTD037PM": {
+          "recordings": 197,
+          "accepted": 4,
+          "correct": 1
+        },
+        "MTD039UID": {
+          "recordings": 165,
+          "accepted": 4,
+          "correct": 4
+        },
+        "asc-15": {
+          "recordings": 93,
+          "accepted": 4,
+          "correct": 3
+        }
+      }
+    },
+    "held": {
+      "total": {
+        "recordings": 173,
+        "accepted": 13,
+        "correct": 2
+      },
+      "long_at_least_8_words": {
+        "recordings": 54,
+        "accepted": 4,
+        "correct": 0
+      },
+      "by_speaker": {
+        "EDACC-C11-A": {
+          "recordings": 8,
+          "accepted": 1,
+          "correct": 0
+        },
+        "EDACC-C11-B": {
+          "recordings": 7,
+          "accepted": 0,
+          "correct": 0
+        },
+        "MIO076": {
+          "recordings": 100,
+          "accepted": 11,
+          "correct": 1
+        },
+        "asc-4": {
+          "recordings": 58,
+          "accepted": 1,
+          "correct": 1
+        }
+      }
+    }
+  },
+  "selection_unit": "Distinct decoder keys; some AMI observations are crops of the same source turn. Later decodes of a key replace earlier ones. No weights or thresholds fit on held speakers.",
+  "sources": {
+    "fincal.jsonl": "3f54de5fa6a8420a2ac00472c1ae6f339c44b3d878361b39b1f36eabcac99ee4",
+    "fintune0.jsonl": "694ecca480f134b2b3bfdb804a9f504cc4361430c9f11b7650d258bdb0d9f95a",
+    "dev-long2.jsonl": "788b481d1e7c1203f85fd78c552f335fc09d3b1b74c259681a9e6a77b850f0d2"
+  }
+}

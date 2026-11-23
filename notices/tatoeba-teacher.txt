@@ -1,0 +1,86 @@
+Записи диктора в уроках английского
+
+Charles Kelly (CK) · English Sentences with Audio from the Tatoeba Project
+Ссылка, указанная диктором для атрибуции: http://www.manythings.org/tatoeba
+Страница автора о его записях: https://www.manythings.org/sentences/audio/
+
+Звук распространяется по лицензии Creative Commons Attribution–NonCommercial–NoDerivs 3.0 Unported (CC BY-NC-ND 3.0).
+https://creativecommons.org/licenses/by-nc-nd/3.0/
+В проект включены оригинальные MP3 без изменений, для некоммерческого воспроизведения.
+
+Тексты фраз распространяются отдельно по лицензии Creative Commons Attribution 2.0 France (CC BY 2.0 FR).
+https://creativecommons.org/licenses/by/2.0/fr/
+Ниже приведены точная фраза, имя участника, которому принадлежит текст в Tatoeba, и ссылка на конкретную запись CK.
+
+Для IELTS в конце страницы приложен каталог data/ielts_teacher_recordings.tsv. Для каждой реплики указаны sentence_id, audio_id, автор текста и точный текст. Страница предложения — https://tatoeba.org/en/sentences/show/SENTENCE_ID, оригинальная запись Charles Kelly (CK) — https://tatoeba.org/en/audio/download/AUDIO_ID. Условия использования этих записей и текстов те же, что указаны выше.
+
+What would you like to drink?
+Текст: CK · https://tatoeba.org/en/sentences/show/24765
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/4346
+
+Do you want some milk?
+Текст: CK · https://tatoeba.org/en/sentences/show/4014422
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/243845
+
+For here or to go?
+Текст: DJ_Saidez · https://tatoeba.org/en/sentences/show/9176763
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/784868
+
+It'll be ready soon.
+Текст: CK · https://tatoeba.org/en/sentences/show/5467380
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/291217
+
+I'd like a coffee.
+Текст: CK · https://tatoeba.org/en/sentences/show/5166559
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/281628
+
+Would you like coffee or tea?
+Текст: CK · https://tatoeba.org/en/sentences/show/62273
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/10196
+
+Goodbye!
+Текст: minshirui · https://tatoeba.org/en/sentences/show/516745
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/38745
+
+What's your name?
+Текст: CK · https://tatoeba.org/en/sentences/show/408293
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/32367
+
+Where are you from?
+Текст: saeb · https://tatoeba.org/en/sentences/show/370703
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/29135
+
+Ask me a question.
+Текст: Theocracy · https://tatoeba.org/en/sentences/show/3281753
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/196121
+
+It was nice talking to you.
+Текст: CK · https://tatoeba.org/en/sentences/show/1897730
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/346768
+
+Tea, please.
+Текст: etala · https://tatoeba.org/en/sentences/show/1362032
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/624468
+
+Coffee, please.
+Текст: CK · https://tatoeba.org/en/sentences/show/1907148
+Запись: Charles Kelly (CK) · https://tatoeba.org/en/audio/download/87408
+
+Сэм · Голоса преподавателя IELTS Speaking
+
+Английский стартовый вопрос “Where are you from?” полностью произнёс Charles Kelly. Воспроизводится исходный MP3 на условиях CC BY-NC-ND 3.0, указанных выше. Другие вопросы Сэм синтезирует локально из фрагментов речи диктора BDL. Записи CMU ARCTIC BDL предоставлены Carnegie Mellon University, Copyright © 2003. Их акустическая разметка и звук использованы для построения нового дифонного банка. Условия находятся в notices/CMU-ARCTIC-BDL-COPYING.txt проекта.
+http://www.festvox.org/cmu_arctic/
+
+Русский голос синтезируется из речи диктора Inego (Tatoeba). Аудио предоставлено на условиях CC BY 4.0. Короткие фрагменты переведены в PCM 16 кГц, размечены и сжаты. В новых репликах система соединяет фрагменты и управляет ритмом и интонацией.
+https://tatoeba.org/en/user/profile/Inego
+https://creativecommons.org/licenses/by/4.0/
+
+Исходные тексты Tatoeba распространяются по лицензии CC BY 2.0 FR или по более свободной лицензии участника. Полный перечень идентификаторов 1 055 записей для синтеза, авторов текстов и диктора находится в models/ru_teacher_voice.tsv и приложен ниже. Страница предложения открывается по адресу https://tatoeba.org/en/sentences/show/SENTENCE_ID, аудио — по адресу https://tatoeba.org/en/audio/download/AUDIO_ID.
+https://creativecommons.org/licenses/by/2.0/fr/
+
+Для четырёх целых реплик сохранена исходная интонация Inego. Звук переведён в моно PCM 16 кГц с подстройкой уровня и обрезкой тишины.
+
+«Привет!» — текст katjka · https://tatoeba.org/en/sentences/show/466968 · https://tatoeba.org/en/audio/download/35632
+«Спасибо!» — текст zmoo · https://tatoeba.org/en/sentences/show/374869 · https://tatoeba.org/en/audio/download/29615
+«Ты готов?» — текст aleph · https://tatoeba.org/en/sentences/show/882070 · https://tatoeba.org/en/audio/download/46504
+«Как тебя зовут?» — текст reiji · https://tatoeba.org/en/sentences/show/370366 · https://tatoeba.org/en/audio/download/29081

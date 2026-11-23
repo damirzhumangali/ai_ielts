@@ -1,0 +1,471 @@
+{
+  "language": "ru",
+  "focus": "questions beyond the small Russian grammar",
+  "file_hashes": {
+    "models/ru_word_lm.npz": "fa7cb082dafc2ea8a9f94fc4119e7f20845a57bcebbdf92807ac5257a477fd94",
+    "models/ru_word_acoustic.npz": "e1be196281ea52b0565b111c21f814b7a4fc2355f04b72b108114153a6f54181",
+    "models/ru_ctc.npz": "b4d19ef3d2195660075aa269dc1cb67c5e454d22837dd239490a9ea1cadaf840"
+  },
+  "sources": {
+    "language_training": {
+      "deduplicated_questions": 156965,
+      "spoken_vocabulary": 1100,
+      "recorded_Tatoeba_texts_excluded_before_fitting": 10482,
+      "credits": "notices/ru-word-lm.txt"
+    }
+  },
+  "frozen_evaluations": [
+    {
+      "selection": "14 questions and 10 unrelated utterances written before recording, all new voice recordings, same local Milena synthetic speaker as acoustic training at unseen tempos 156/198. Seven question sentences existed as full text in the training language corpus.",
+      "rows": [
+        {
+          "prompt": "Где твоя сестра?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Где твоя сестра?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Где твоя сестра?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Почему мы здесь одни?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Кому ты хочешь помочь?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Что мы будем делать потом?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Что мы будем делать потом?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Что мы будем делать потом?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Сколько вас было дома?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Зачем ему нужны деньги?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Как нам туда попасть?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Можно мне тоже посмотреть?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Можно мне тоже посмотреть?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Можно мне тоже посмотреть?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Кто знает русский язык?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Где ты купила эту книгу?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Какой город ты хочешь увидеть?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Какой город ты хочешь увидеть?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Какой город ты хочешь увидеть?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Чем мы можем тебе помочь?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Чем мы можем тебе помочь?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Чем мы можем тебе помочь?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Когда у тебя будет время?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Куда ты любишь ходить?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Куда ты любишь ходить?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Куда ты любишь ходить?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Ночью рыбаки вернулись в порт.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Пора закрывать дверь.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Эта книга лежала на полке.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Твой чай уже остыл.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Они ушли из дома вместе.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Мы хорошо провели отпуск.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Рядом проехал красный автобус.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Таня играет на флейте.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Мама убрала посуду.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Расписание поменяли утром.",
+          "target": false,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        }
+      ],
+      "open_decoder": {
+        "questions": {
+          "correct_read_back": 2,
+          "ask_to_repeat": 8,
+          "correct_first": 4
+        },
+        "unrelated_utterances": {
+          "ask_to_repeat": 10
+        }
+      },
+      "usual_russian_recognition": {
+        "questions": {
+          "correct_read_back": 2,
+          "ask_to_repeat": 8,
+          "correct_first": 4
+        },
+        "unrelated_utterances": {
+          "ask_to_repeat": 10
+        }
+      }
+    },
+    {
+      "selection": "After model freeze, 40 new questions were written. Before recording or scoring, selected all 23 whose every word is in the 1100-word lexicon, whose sequence is outside the grammar and whose complete normalized wording is absent from the entire Russian source text export (including authors outside the training subset). New local Milena recordings at 163/211 wpm. This measures unseen phrasing with one synthetic speaker.",
+      "rows": [
+        {
+          "prompt": "Где твой брат учит слова?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Куда ты хочешь поехать после школы?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Куда ты хочешь поехать после школы?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Куда ты хочешь поехать после школы?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Что можно сделать утром вместе?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Что можно сделать утром месте?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Что можно сделать утром месте?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Какой фильм хочет посмотреть твоя мама?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Где твоя сестра учит английский?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Где твоя сестра учить английский?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Где твоя сестра учить английский?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Что мы можем спросить у твоего друга?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Зачем нам сегодня идти домой?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Куда ты обычно ходишь после работы?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Почему тебе трудно говорить по-английски?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Почему тебе трудно говорить по-английски?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Почему тебе трудно говорить по-английски?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Где я могу купить книгу для тебя?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Что ещё мы можем увидеть в городе?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Что ещё можем умер два года?",
+            "firstPass": false,
+            "source": "ru-word-lm"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Что ещё можем умер два года?",
+            "firstPass": false,
+            "source": "ru-word-lm"
+          }
+        },
+        {
+          "prompt": "Кто хочет пойти сегодня в школу со мной?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Когда твой друг может прийти домой?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Когда твой друг может прийти домой?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Когда твой друг может прийти домой?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Какой вопрос ты хочешь задать завтра?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Сколько книг у тебя на столе?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Сколько книг у тебя на столе?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Сколько книг у тебя на столе?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Почему ты любишь этот город?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Чем мы будем заниматься после школы?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Кто может рассказать об этой книге?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Почему мы должны говорить об этом сегодня?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Куда мне лучше пойти вечером?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "Куда мне лучше пойти и чем?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "Куда мне лучше пойти и чем?",
+            "firstPass": false,
+            "source": "ru-word-lm-temporal"
+          }
+        },
+        {
+          "prompt": "Что мне нужно купить для моего брата?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "Как долго ты можешь ждать дома?",
+          "target": true,
+          "open_decoder": null,
+          "usual_russian_recognition": null
+        },
+        {
+          "prompt": "У кого можно спросить о работе?",
+          "target": true,
+          "open_decoder": {
+            "transcript": "У кого можно спросить работе?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          },
+          "usual_russian_recognition": {
+            "transcript": "У кого можно спросить работе?",
+            "firstPass": true,
+            "source": "ru-word-lm-temporal"
+          }
+        }
+      ],
+      "open_decoder": {
+        "questions": {
+          "ask_to_repeat": 14,
+          "correct_read_back": 3,
+          "incorrect_first": 2,
+          "incorrect_read_back": 3,
+          "correct_first": 1
+        },
+        "unrelated_utterances": {}
+      },
+      "usual_russian_recognition": {
+        "questions": {
+          "ask_to_repeat": 14,
+          "correct_read_back": 3,
+          "incorrect_first": 2,
+          "incorrect_read_back": 3,
+          "correct_first": 1
+        },
+        "unrelated_utterances": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+EdAcc conversational English speech
+
+This project uses The Edinburgh International Accents of English Corpus (EdAcc),
+by Ramon Sanabria, Nikolay Bogoychev, Nina Markl, Andrea Carmantini, Ondrej
+Klejch and Peter Bell (ICASSP 2023). EdAcc audio and human transcripts are
+licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+The selection of normalized transcripts and the acoustic features derived from
+these recordings are provided under that license.
+
+Corpus and credits: https://groups.inf.ed.ac.uk/edacc/
+Publisher's dataset: https://huggingface.co/datasets/edinburghcstr/edacc
+Research paper: https://arxiv.org/abs/2303.18110
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+Modifications: normalized English spelling, selected human-annotated turns,
+resampled to 16 kHz, trimmed edge silence and computed local acoustic features.
+Only the publisher's development split is used. Two full conversation IDs
+(C11 and C13) were reserved for internal tuning before model scoring.
+The publisher's test split was not used. The project's independent Chrome
+evaluation uses other corpora. Metrics from this adapted split are not
+standard EdAcc leaderboard results.
+
+The checked-in data/english_edacc_conversations.jsonl.gz manifest records the
+source recording names, speaker and split, text, quantized frame bounds and
+SHA-256 checksums. data/english_edacc_sources.json lists original downloads,
+archive hashes, sample counts, and the scales for unpacking the observations.
+Use scripts/prepare_edacc_conversations.py to rebuild with Python 3.11+, NumPy
+and DuckDB. Each manifest path is relative to corpus/edacc-conversations/.
+To unpack a recording, slice [offset:offset+length] from its NumPy array,
+cast to float32, then multiply each feature by its step and add its low.

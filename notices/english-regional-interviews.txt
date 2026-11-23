@@ -1,0 +1,16 @@
+Sam IELTS Speaking uses extracts of spontaneous interviews from the Corpus of Regional African American Language (CORAAL), ORAAL / University of Oregon.
+https://oraal.github.io/coraal
+https://oraal.github.io/coraal-components
+License: Creative Commons Attribution–NonCommercial–ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The training selection covers five components. CORAAL:DCA and CORAAL:ROC were reserved for independent browser evaluation.
+ATL (Atlanta GA, 2017): Charlie Farrington, Tyler Kendall, Patrick “Slay” Brooks, Emma Mullen and Chloe Tacata (2020).
+DTA (Detroit MI, 1966): Roger Shuy, Walt Wolfram, Tyler Kendall, Charlie Farrington, Jaidan McLean and Chloe Tacata (2023).
+LES (Lower East Side NY, 2008): Kara Becker, Charlie Farrington, Tyler Kendall, Chloe Tacata and Jaidan McLean (2021).
+PRV (Princeville NC, 2004): Ryan Rowe, Walt Wolfram, Tyler Kendall, Charlie Farrington and Brooke Josler (2018).
+VLD (Valdosta GA, 2017): Minnie Quartey, Charlie Farrington, Tyler Kendall, Lucas Jenson, Chloe Tacata and Jaidan McLean (2020).
+
+Modifications: selected time-aligned segments of participants' speech, omitted overlapping voices and transcript annotations, converted to 16 kHz mono PCM and extracted quantized acoustic measurements. The project manifest records speaker IDs, start/end seconds and segment PCM hashes for attribution and reproduction. One participant per city was reserved for development. The source recordings and shared adaptations retain the NC-SA terms. No provider endorsement is implied.
+
+Further training material comes from interviews with 38 additional participants in those same five components, plus later, continuous turns by 25 existing training participants. The later recordings begin after second 881 and preserve the original pauses and contiguous transcript lines. Source recording IDs, participant IDs, time spans and PCM checksums are in data/english_new_speech_records.jsonl.gz. Selection, number of usable clips, and speaker splits are documented in data/english_new_speech_sources.json.

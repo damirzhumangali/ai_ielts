@@ -1,0 +1,599 @@
+path	text	speaker	split	sentence_id	audio_id	text_author	single_audio
+214331.wav	А мы что?	Inego	dev	3464518	214331	marafon	1
+140324.wav	Я хочу ещё.	Inego	dev	2513414	140324	marafon	1
+1786.wav	Это не важно.	Inego	dev	5519	1786	Farol	1
+152966.wav	Я не один.	Inego	dev	2629992	152966	Olya	1
+926638.wav	Слушай музыку.	Inego	dev	3492990	926638	Inego	1
+25296.wav	Доброе утро!	Inego	dev	329715	25296	YURY0608	1
+928114.wav	Давай поговорим!	Inego	dev	2498261	928114	marafon	1
+32360.wav	Почему я?	Inego	dev	408110	32360	arseniiv	1
+1694.wav	Что это?	Inego	dev	5412	1694	TRANG	1
+180077.wav	Что будет?	Inego	dev	3036714	180077	marafon	1
+926698.wav	Воду, пожалуйста.	Inego	dev	3266371	926698	Inego	1
+31250.wav	Ещё чего!	Inego	dev	381858	31250	zmoo	1
+152542.wav	Я один.	Inego	dev	2606153	152542	Olya	0
+196983.wav	Это миф.	Inego	dev	3291425	196983	marafon	1
+78116.wav	Он учёный.	Inego	dev	1707552	78116	marafon	1
+161457.wav	Ты с нами?	Inego	dev	2649484	161457	Olya	1
+928102.wav	Попробуйте!	Inego	dev	2493748	928102	marafon	1
+1695.wav	У меня нет слов.	Inego	dev	5419	1695	ae5s	1
+195512.wav	Отстань.	Inego	dev	3257708	195512	marafon	1
+928042.wav	Серьёзно?	Inego	dev	1671031	928042	marafon	1
+926796.wav	Мне отпустить Тома?	Inego	dev	3276082	926796	Inego	1
+140477.wav	Вы слабы.	Inego	dev	2525383	140477	paul_lingvo	1
+180452.wav	Я рано?	Inego	dev	3055717	180452	marafon	0
+151907.wav	Он поэт.	Inego	dev	2559006	151907	Wezzel	1
+131942.wav	Не лги нам.	Inego	dev	2372919	131942	odexed	1
+107511.wav	До завтра.	Inego	dev	2215338	107511	marafon	1
+926569.wav	Я нормально выгляжу?	Inego	dev	3265831	926569	Inego	1
+71199.wav	Верно!	Inego	dev	1387383	71199	Balamax	0
+926682.wav	Выходи немедленно.	Inego	dev	3265840	926682	Inego	1
+180430.wav	Вам удобно?	Inego	dev	3054637	180430	marafon	1
+928279.wav	Он мёртв.	Inego	dev	2724217	928279	marafon	1
+30822.wav	Бери сколько угодно печенья.	Inego	dev	380013	30822	al_ex_an_der	1
+31156.wav	Мы каждый день смотрим телевизор.	Inego	dev	381240	31156	al_ex_an_der	1
+28995.wav	Я не знаю, что это.	Inego	train	366844	28995	Tassadar	1
+29575.wav	Мне чай с лимоном, пожалуйста.	Inego	train	374656	29575	zmoo	1
+1715.wav	Я сказал им послать мне ещё один билет.	Inego	train	5447	1715	al_ex_an_der	1
+214330.wav	А мы как же?	Inego	train	3464517	214330	marafon	1
+1738.wav	Когда я вырасту, я хочу стать королём.	Inego	train	5471	1738	Tonari	1
+1887.wav	«Я люблю играть в карты». — «Я тоже».	Inego	train	5621	1887	al_ex_an_der	1
+1792.wav	Ты можешь сделать это!	Inego	train	5525	1792	poji	1
+30492.wav	Ну давай же!	Inego	train	379110	30492	Dorenda	1
+25297.wav	Не важно.	Inego	train	329717	25297	YURY0608	1
+1872.wav	Ты сам удивишься, сколько можно выучить за неделю.	Inego	train	5606	1872	al_ex_an_der	1
+28134.wav	Я буду тут до десяти.	Inego	train	337750	28134	al_ex_an_der	1
+31169.wav	Скажешь, когда мне начинать.	Inego	train	381254	31169	al_ex_an_der	1
+31251.wav	Ещё чего не хватало!	Inego	train	381859	31251	zmoo	1
+28135.wav	Майку нравится играть в баскетбол.	Inego	train	337752	28135	al_ex_an_der	1
+28694.wav	Город находится западнее Лондона.	Inego	train	351229	28694	ErreFan	1
+31067.wav	Пожалуйста, поднимите этот вопрос на следующей встрече.	Inego	train	380999	31067	al_ex_an_der	1
+28236.wav	Мне нравятся музыка и английский язык.	Inego	train	338491	28236	rednaxela	1
+166144.wav	Слушай!	Inego	train	2771278	166144	marafon	1
+35632.wav	Привет!	Inego	train	466968	35632	katjka	1
+74632.wav	Зачем?	Inego	train	1543772	74632	shanghainese	0
+29615.wav	Спасибо!	Inego	train	374869	29615	zmoo	1
+928310.wav	Скажи!	Inego	train	2771269	928310	marafon	1
+1842.wav	Я уже не знаю, что делать.	Inego	train	5576	1842	vladb314	1
+30495.wav	Мама, почему у меня нет дяди с бородой?	Inego	train	379113	30495	Dorenda	1
+926477.wav	Мы хотим пойти.	Inego	train	3253550	926477	Inego	1
+29658.wav	Мне, пожалуйста, чашку кофе.	Inego	train	375922	29658	zmoo	1
+28064.wav	Я бегу как можно быстрее, чтобы догнать его.	Inego	train	337489	28064	Olya	1
+77425.wav	Дай это ей.	Inego	train	1692962	77425	Biga	1
+30812.wav	Будь что будет, я не отступлюсь.	Inego	train	380003	30812	al_ex_an_der	1
+1699.wav	Учиться нельзя заставлять. Учёбу нужно поощрять.	Inego	train	5429	1699	al_ex_an_der	1
+29669.wav	Я хочу сам завершить работу.	Inego	train	375949	29669	zmoo	1
+214332.wav	А как же мы?	Inego	train	3464520	214332	Selena777	1
+1696.wav	Не знаю, что и сказать.	Inego	train	5421	1696	ae5s	1
+28237.wav	Ему нравится и спорт, и учёба.	Inego	train	338492	28237	rednaxela	1
+28095.wav	Пожалуйста, дайте мне ещё один шанс.	Inego	train	337590	28095	mrtaistoi	1
+928081.wav	Сейчас утро.	Inego	train	2484233	928081	marafon	1
+928127.wav	Какая ерунда!	Inego	train	2514085	928127	marafon	1
+29686.wav	Сегодня жарко.	Inego	train	376032	29686	reiji	1
+928115.wav	Давайте поговорим!	Inego	train	2498262	928115	marafon	1
+926666.wav	Приведи улики.	Inego	train	3257276	926666	Inego	1
+195424.wav	Какой ваш?	Inego	train	3253861	195424	marafon	1
+926679.wav	Достань книгу.	Inego	train	3265817	926679	Inego	1
+29587.wav	Я хотел бы остановиться на одну ночь.	Inego	train	374753	29587	zmoo	1
+151899.wav	Это важно.	Inego	train	2556746	151899	paul_lingvo	1
+28777.wav	Как называется эта улица?	Inego	train	351799	28777	al_ex_an_der	1
+82320.wav	Я ем хлеб.	Inego	train	1862787	82320	soweli_Elepanto	1
+163078.wav	Я пил воду.	Inego	train	2704973	163078	odexed	1
+31074.wav	Когда ты начал учить немецкий?	Inego	train	381008	31074	al_ex_an_der	1
+29198.wav	В каком году вы родились?	Inego	train	370895	29198	reiji	1
+1767.wav	Ты должен рискнуть, чтобы сделать это.	Inego	train	5500	1767	al_ex_an_der	1
+31145.wav	У этих двух языков есть много общего.	Inego	train	381229	31145	al_ex_an_der	1
+1818.wav	Мне нужно задать тебе глупый вопрос.	Inego	train	5551	1818	Hellerick	1
+31149.wav	Её часы отстают на десять минут.	Inego	train	381233	31149	al_ex_an_der	1
+78138.wav	Давай!	Inego	train	1709173	78138	marafon	0
+928452.wav	Начинать?	Inego	train	4681906	928452	marafon	1
+928378.wav	Чего?	Inego	train	3469092	928378	marafon	1
+31113.wav	Он не знал, что делать с оставшейся едой.	Inego	train	381053	31113	al_ex_an_der	1
+31208.wav	Предупреждён — значит вооружён.	Inego	train	381316	31208	Olya	1
+926580.wav	Том умеет готовить?	Inego	train	3265848	926580	Inego	1
+28775.wav	Эта книга хорошо продавалась в Японии.	Inego	train	351794	28775	al_ex_an_der	1
+1882.wav	Дальше размышлять не имеет смысла.	Inego	train	5616	1882	al_ex_an_der	1
+28053.wav	Например, тебе нравится английский?	Inego	train	337461	28053	Olya	1
+31094.wav	Он объяснил мне, как играть на гитаре.	Inego	train	381031	31094	al_ex_an_der	1
+29542.wav	Я не люблю, когда ты гуляешь одна.	Inego	train	374363	29542	zmoo	1
+31104.wav	Я могу читать по-английски.	Inego	train	381042	31104	al_ex_an_der	1
+29082.wav	Пожалуйста, скажи мне своё имя.	Inego	train	370367	29082	reiji	1
+926866.wav	Сколько это продолжается?	Inego	train	3288414	926866	Inego	1
+29541.wav	Он прервал наш разговор.	Inego	train	374362	29541	zmoo	1
+28096.wav	Вы знаете столицу Бельгии?	Inego	train	337592	28096	Olya	1
+29653.wav	Она не хочет говорить об этом.	Inego	train	375916	29653	zmoo	1
+29588.wav	Ты можешь выбрать чего хочешь.	Inego	train	374756	29588	zmoo	1
+29692.wav	Папа, а почему зимой не бывает грома?	Inego	train	376101	29692	zmoo	1
+31147.wav	Вопрос в том, можно ли ей доверять.	Inego	train	381231	31147	al_ex_an_der	1
+30279.wav	Не зайдёте ли вы ко мне на чай?	Inego	train	378091	30279	Dorenda	1
+28732.wav	С детства я мечтал стать кондитером.	Inego	train	351631	28732	al_ex_an_der	1
+28054.wav	Когда Вам будет удобно?	Inego	train	337463	28054	vinkara	1
+926513.wav	Дай мне зубочистку.	Inego	train	3257281	926513	Inego	1
+30781.wav	Пожалуйста, расходуйте воду экономно.	Inego	train	379970	30781	al_ex_an_der	1
+28231.wav	Г-н Ванг из Китая.	Inego	train	338486	28231	rednaxela	1
+30644.wav	Не забудьте билет.	Inego	train	379443	30644	Olya	1
+1856.wav	Это не то, что может сделать каждый.	Inego	train	5590	1856	al_ex_an_der	1
+184658.wav	Я бы поел.	Inego	train	3148189	184658	odexed	1
+88539.wav	Да ну!	Inego	train	1939056	88539	marafon	0
+928182.wav	До послезавтра!	Inego	train	2553598	928182	marafon	1
+216710.wav	Кофе нет.	Inego	train	3522728	216710	marafon	1
+31253.wav	Какой кошмар!	Inego	train	381864	31253	zmoo	1
+928128.wav	Какая чушь!	Inego	train	2514093	928128	marafon	1
+1920.wav	Я не хочу идти в школу.	Inego	train	5654	1920	Tonari	1
+1755.wav	Сколько у тебя близких друзей?	Inego	train	5488	1755	Ann74	1
+926816.wav	Вот что важно.	Inego	train	3276389	926816	Inego	1
+1867.wav	Зачем ты сожалеешь о том, чего не сделал?	Inego	train	5601	1867	Ann74	1
+1845.wav	Я не хотел, чтобы это случилось.	Inego	train	5579	1845	al_ex_an_der	1
+30775.wav	Сегодня утром мне холодно.	Inego	train	379964	30775	al_ex_an_der	1
+29581.wav	Дядя дал мне книгу.	Inego	train	374665	29581	zmoo	1
+29079.wav	Я был один в аудитории.	Inego	train	370364	29079	reiji	1
+34443.wav	А вот и мы!	Inego	train	444201	34443	Hellerick	1
+1829.wav	Жаль, что мне не нужно сбрасывать вес.	Inego	train	5562	1829	al_ex_an_der	1
+29540.wav	Ему играть не с кем.	Inego	train	374361	29540	zmoo	1
+1900.wav	Мне это очень нравится.	Inego	train	5634	1900	zmoo	1
+1871.wav	Почему ты ещё не спишь так поздно?	Inego	train	5605	1871	Ann74	1
+28762.wav	Как ты думаешь, что она собирается делать?	Inego	train	351719	28762	Ann74	1
+29547.wav	Я люблю ходить в кино.	Inego	train	374368	29547	zmoo	1
+30833.wav	Он ищет работу.	Inego	train	380024	30833	al_ex_an_der	1
+1804.wav	Спасибо за объяснение.	Inego	train	5537	1804	al_ex_an_der	1
+926766.wav	Моё хобби — готовить.	Inego	train	3270809	926766	Inego	1
+30261.wav	Передайте дедушке привет.	Inego	train	378072	30261	Dorenda	1
+926562.wav	Дай мне время.	Inego	train	3265813	926562	Inego	1
+31073.wav	Нью-Йорк — самый большой город на свете.	Inego	train	381006	31073	al_ex_an_der	1
+926770.wav	Ничего не будет.	Inego	train	3270832	926770	Inego	1
+29570.wav	Я бы хотел поехать в Лондон.	Inego	train	374647	29570	zmoo	1
+196985.wav	А вот и мы.	Inego	train	3291430	196985	marafon	1
+928169.wav	Можешь пойти.	Inego	train	2532247	928169	marafon	1
+926654.wav	Давай, посмейся!	Inego	train	8375103	926654	Inego	1
+40643.wav	Какой он?	Inego	train	600939	40643	ae5s	1
+29731.wav	Я хочу поговорить с твоим дядей.	Inego	train	376526	29731	zmoo	1
+1795.wav	Я не люблю толпу.	Inego	train	5528	1795	al_ex_an_der	1
+31085.wav	На него всегда можно положиться в сложной ситуации.	Inego	train	381020	31085	al_ex_an_der	1
+926548.wav	Мне нужно собираться.	Inego	train	3264666	926548	Inego	1
+104197.wav	Дай их мне!	Inego	train	2174485	104197	marafon	1
+1781.wav	Ты хочешь сказать, что намеренно скрываешь свою красоту?	Inego	train	5514	1781	al_ex_an_der	1
+30835.wav	Я уже был в Саппоро до этого.	Inego	train	380026	30835	al_ex_an_der	1
+29679.wav	Я вчера купил книгу.	Inego	train	376025	29679	reiji	1
+31121.wav	Синано длиннее, чем все остальные реки в Японии.	Inego	train	381074	31121	al_ex_an_der	1
+25301.wav	Что ты хочешь делать?	Inego	train	329723	25301	YURY0608	1
+152963.wav	Ты не один.	Inego	train	2629967	152963	Olya	1
+30796.wav	Убить двух зайцев одним выстрелом.	Inego	train	379986	30796	Olya	1
+28046.wav	Она каждое утро принимает душ.	Inego	train	337431	28046	al_ex_an_der	1
+31115.wav	Знаешь, где находится Токийская башня?	Inego	train	381055	31115	al_ex_an_der	1
+180475.wav	Я у Тома.	Inego	train	3056686	180475	marafon	1
+926525.wav	Я поизучал вопрос.	Inego	train	3261202	926525	Inego	1
+196973.wav	Ну-ка сядь.	Inego	train	3291348	196973	marafon	1
+926733.wav	Сегодня возможен дождь.	Inego	train	3268726	926733	Inego	1
+30814.wav	Какая там погода?	Inego	train	380005	30814	al_ex_an_der	1
+28712.wav	Я не люблю яблоки.	Inego	train	351431	28712	al_ex_an_der	1
+928166.wav	Можешь идти.	Inego	train	2532236	928166	marafon	1
+190801.wav	Будет снег.	Inego	train	3184835	190801	marafon	1
+201485.wav	Это что?	Inego	train	3332367	201485	Biga	1
+31018.wav	Мне нравится бейсбол.	Inego	train	380943	31018	al_ex_an_der	1
+164565.wav	Мы в саду.	Inego	train	2718352	164565	marafon	1
+30813.wav	На твоём месте я бы сразу пошёл домой.	Inego	train	380004	30813	al_ex_an_der	1
+31011.wav	Ребёнок, родители которого умерли, называется сиротой.	Inego	train	380935	31011	al_ex_an_der	1
+29698.wav	Мне, Николай Алексеевич, нужно серьёзно поговорить с вами.	Inego	train	376114	29698	zmoo	1
+1754.wav	Давай подумаем, что может произойти в худшем случае.	Inego	train	5487	1754	Ann74	1
+30632.wav	Пожалуйста.	Inego	train	379409	30632	Olya	1
+30534.wav	Мы учимся не для жизни, а для школы.	Inego	train	379208	30534	al_ex_an_der	1
+1716.wav	У тебя не хватает терпения на меня.	Inego	train	5448	1716	Ann74	1
+152959.wav	Я тут один?	Inego	train	2629871	152959	Olya	1
+926873.wav	Я хочу яйца.	Inego	train	3289095	926873	Inego	1
+30780.wav	Кто ещё пришёл на вечеринку?	Inego	train	379969	30780	al_ex_an_der	1
+31091.wav	Этот кофе недостаточно горячий.	Inego	train	381027	31091	al_ex_an_der	1
+29657.wav	Он живёт в деревне.	Inego	train	375921	29657	zmoo	1
+926503.wav	Не слишком зазнавайся.	Inego	train	3257219	926503	Inego	1
+30790.wav	Алмаз настолько твёрд, что может резать стекло.	Inego	train	379980	30790	Olya	1
+928267.wav	Вы болеете.	Inego	train	2723351	928267	marafon	1
+31171.wav	Он и пальцем не пошевелит.	Inego	train	381256	31171	al_ex_an_der	1
+46236.wav	Вставай!	Inego	train	869615	46236	shanghainese	1
+166906.wav	Заходи.	Inego	train	2800482	166906	marafon	1
+31033.wav	Великий критик и поэт путешествуют вместе.	Inego	train	380959	31033	al_ex_an_der	1
+28713.wav	Ты занят в воскресенье после полудня?	Inego	train	351433	28713	al_ex_an_der	1
+28682.wav	Даже если постирать, цвет не полиняет.	Inego	train	351213	28682	al_ex_an_der	1
+928238.wav	Всё меняется.	Inego	train	2652706	928238	marafon	1
+28060.wav	Я прочитал этот рассказ в какой-то книге.	Inego	train	337478	28060	al_ex_an_der	1
+58097.wav	После вас.	Inego	train	1052347	58097	ae5s	1
+215090.wav	Том решит.	Inego	train	3480753	215090	marafon	1
+926529.wav	Я радуюсь вызовам.	Inego	train	3261255	926529	Inego	1
+926837.wav	Моё хобби — авиамоделирование.	Inego	train	3279962	926837	Inego	1
+204734.wav	Ты ранен.	Inego	train	3388450	204734	odexed	1
+76845.wav	Где я?	Inego	train	1677353	76845	marafon	0
+28786.wav	Её дочь сбежала с молодым писателем.	Inego	train	352405	28786	al_ex_an_der	1
+926639.wav	Я культурный.	Inego	train	3506502	926639	Inego	1
+30832.wav	Джил — единственная девушка в нашем клубе.	Inego	train	380023	30832	al_ex_an_der	1
+45976.wav	Кто в доме?	Inego	train	851598	45976	saiko	1
+165910.wav	Улыбочка.	Inego	train	2764131	165910	odexed	1
+197015.wav	Я запою.	Inego	train	3293685	197015	Balamax	1
+928429.wav	Оставь.	Inego	train	4421022	928429	marafon	1
+140386.wav	Так шумно.	Inego	train	2517912	140386	paul_lingvo	1
+96624.wav	Ух ты!	Inego	train	2029387	96624	marafon	0
+180744.wav	Я с Томом.	Inego	train	3068951	180744	marafon	1
+72177.wav	Ты врач?	Inego	train	1438251	72177	Avelesy	1
+926578.wav	Том может ходить?	Inego	train	3265846	926578	Inego	1
+29666.wav	Ему нельзя доверять.	Inego	train	375943	29666	zmoo	1
+928454.wav	Закрыть?	Inego	train	4681910	928454	marafon	1
+72673.wav	Где вход?	Inego	train	1460858	72673	Maksimo	1
+31069.wav	Двенадцать — это чётное число.	Inego	train	381001	31069	al_ex_an_der	1
+928515.wav	Дыхните.	Inego	train	5452770	928515	marafon	1
+217512.wav	Так лучше?	Inego	train	3560868	217512	marafon	1
+191397.wav	Вы о чём?	Inego	train	3187681	191397	marafon	1
+928068.wav	Притормози!	Inego	train	2463522	928068	marafon	1
+140220.wav	Что ты ела?	Inego	train	2505737	140220	paul_lingvo	1
+172314.wav	Входи.	Inego	train	2926515	172314	odexed	0
+165755.wav	Подвинься.	Inego	train	2758485	165755	odexed	1
+152144.wav	Немыслимо.	Inego	train	2580490	152144	paul_lingvo	1
+1713.wav	Тебе лучше поспать.	Inego	train	5445	1713	shanghainese	1
+28681.wav	Собака гналась за кошкой.	Inego	train	351212	28681	al_ex_an_der	1
+1810.wav	Мой компьютер кое на что годится.	Inego	train	5543	1810	Ann74	1
+31182.wav	Не читай на ходу.	Inego	train	381284	31182	al_ex_an_der	1
+31008.wav	Тогда мы были моложе.	Inego	train	380932	31008	al_ex_an_der	1
+928468.wav	Рано.	Inego	train	4897286	928468	marafon	0
+928248.wav	Они лгали.	Inego	train	2717496	928248	marafon	1
+196975.wav	Включи её.	Inego	train	3291350	196975	marafon	1
+31167.wav	Смешай красную краску с синей.	Inego	train	381252	31167	al_ex_an_der	1
+140484.wav	С нами Том.	Inego	train	2525858	140484	paul_lingvo	1
+30852.wav	Воскресенье для меня — особенный день.	Inego	train	380045	30852	al_ex_an_der	1
+197368.wav	Ты ещё жив.	Inego	train	3309812	197368	Balamax	1
+928180.wav	Они голодны.	Inego	train	2552363	928180	marafon	1
+928116.wav	Давайте работать!	Inego	train	2498514	928116	marafon	1
+139082.wav	Вот адрес.	Inego	train	2453220	139082	marafon	1
+30830.wav	Как часто ты его видишь?	Inego	train	380021	30830	al_ex_an_der	1
+71099.wav	Это плохо.	Inego	train	1369836	71099	Biga	1
+180427.wav	Ты жива?	Inego	train	3054618	180427	marafon	1
+165995.wav	Я слушаю.	Inego	train	2765749	165995	marafon	1
+28739.wav	Она всегда к нему придирается.	Inego	train	351649	28739	Ann74	1
+928391.wav	Здрасте.	Inego	train	3803577	928391	marafon	1
+31028.wav	Все мы считаем Томаса Эдисона великим изобретателем.	Inego	train	380953	31028	al_ex_an_der	1
+139781.wav	Ужасно.	Inego	train	2484245	139781	marafon	1
+926649.wav	Я улыбнулся.	Inego	train	5570942	926649	Inego	1
+40616.wav	Вы курите?	Inego	train	599913	40616	kobylkin	1
+28091.wav	Этот сыр изготовлен из овечьего молока.	Inego	train	337577	28091	al_ex_an_der	1
+928470.wav	Сваливаем.	Inego	train	4933673	928470	marafon	1
+161455.wav	Ты со мной?	Inego	train	2649482	161455	Olya	1
+46547.wav	Я замерз.	Inego	train	885132	46547	afyodor	1
+926835.wav	Выше — только небо.	Inego	train	3278115	926835	Inego	1
+171798.wav	Как ты?	Inego	train	2900081	171798	Selena777	0
+30602.wav	Конец — делу венец.	Inego	train	379346	30602	Olya	1
+928060.wav	Неплохо!	Inego	train	2268345	928060	marafon	1
+994673.wav	Вы полицейский?	Inego	train	3255953	994673	Inego	1
+928245.wav	Он разозлился.	Inego	train	2707002	928245	marafon	1
+28982.wav	Я вчера помог отцу.	Inego	train	366813	28982	Tassadar	1
+928170.wav	Можете пойти.	Inego	train	2532248	928170	marafon	1
+166027.wav	Я работал.	Inego	train	2767943	166027	Balamax	1
+926715.wav	Всё на месте?	Inego	train	3267948	926715	Inego	1
+28219.wav	Она не боится ничего.	Inego	train	338442	28219	rednaxela	1
+152725.wav	Возьми эти.	Inego	train	2613446	152725	Wezzel	1
+928247.wav	Мы лгали.	Inego	train	2717494	928247	marafon	1
+928434.wav	Холодная.	Inego	train	4508255	928434	marafon	1
+926696.wav	Соответствуй возрасту!	Inego	train	3265872	926696	Inego	1
+928346.wav	Подвиньтесь.	Inego	train	3006359	928346	marafon	1
+181606.wav	Выбора нет.	Inego	train	3096517	181606	Wezzel	1
+28779.wav	Это мнение дилетанта.	Inego	train	351801	28779	al_ex_an_der	1
+30861.wav	Аллен — поэт.	Inego	train	380058	30861	al_ex_an_der	1
+30507.wav	Я должна почистить целое ведро яблок для повидла.	Inego	train	379125	30507	Dorenda	1
+197002.wav	Том шутит.	Inego	train	3293423	197002	marafon	1
+45583.wav	Он плакал.	Inego	train	808483	45583	afyodor	1
+204736.wav	Ты ранена.	Inego	train	3388453	204736	odexed	1
+928480.wav	Могу.	Inego	train	4997367	928480	marafon	1
+1731.wav	Это не удивительно.	Inego	train	5464	1731	zmoo	1
+140476.wav	Ты слаба.	Inego	train	2525382	140476	paul_lingvo	1
+28994.wav	Она должна заботиться о том пожилом человеке.	Inego	train	366843	28994	Tassadar	1
+1729.wav	Тогда это проблема...	Inego	train	5461	1729	zmoo	1
+152592.wav	Я не знал.	Inego	train	2606676	152592	Olya	1
+926593.wav	Я полностью поправился.	Inego	train	3267340	926593	Inego	1
+926628.wav	Будут проблемы.	Inego	train	3281806	926628	Inego	1
+1836.wav	Ты мне больше не нравишься.	Inego	train	5569	1836	zmoo	1
+28699.wav	Он обещал жениться на ней.	Inego	train	351414	28699	ErreFan	1
+163164.wav	Я умираю?	Inego	train	2709286	163164	marafon	1
+165714.wav	Он здесь!	Inego	train	2754913	165714	Balamax	1
+66720.wav	Попустись.	Inego	train	1174316	66720	shanghainese	1
+39280.wav	Он спит?	Inego	train	541337	39280	ae5s	1
+164827.wav	Я не болен.	Inego	train	2723364	164827	marafon	1
+30509.wav	Где же ты был?	Inego	train	379127	30509	Dorenda	1
+1812.wav	Хм, теперь это действительно странно...	Inego	train	5545	1812	al_ex_an_der	1
+42271.wav	Это конец.	Inego	train	660702	42271	shanghainese	1
+928280.wav	Она мертва.	Inego	train	2724219	928280	marafon	1
+74825.wav	Веди.	Inego	train	1552620	74825	shanghainese	0
+74797.wav	Ты куришь?	Inego	train	1551618	74797	mrtaistoi	1
+926702.wav	Я переоденусь.	Inego	train	3267407	926702	Inego	1
+30664.wav	Врач посоветовал ему меньше работать.	Inego	train	379486	30664	al_ex_an_der	1
+30773.wav	Ты вступишь в наш клуб?	Inego	train	379962	30773	al_ex_an_der	1
+41860.wav	Не бойся.	Inego	train	637639	41860	shanghainese	1
+168756.wav	Это не еда.	Inego	train	2865710	168756	Wezzel	1
+661174.wav	Я не хочу играть в шахматы.	fjay69	dev	7477075	661174	fjay69	1
+656023.wav	Я хочу сделать это сегодня.	fjay69	dev	7997810	656023	fjay69	1
+727728.wav	Не говори мне это.	fjay69	dev	2431939	727728	odexed	1
+727715.wav	Что это значит?	fjay69	dev	467039	727715	Aqn	1
+679202.wav	Кофе, пожалуйста.	fjay69	dev	2443439	679202	sharptoothed	1
+664529.wav	Вы не могли бы передать ему сообщение?	fjay69	dev	6770930	664529	fjay69	1
+724871.wav	Прости, я не могу тебе помочь.	fjay69	dev	5010703	724871	marafon	1
+655953.wav	Она очень привередлива в еде.	fjay69	dev	7281585	655953	fjay69	1
+655990.wav	Том вышел из дома днём.	fjay69	dev	7554259	655990	fjay69	1
+724827.wav	Это слово трудно произнести.	fjay69	dev	2588714	724827	Wezzel	1
+661099.wav	Для меня большая честь быть здесь.	fjay69	dev	6872200	661099	fjay69	1
+681329.wav	Вам добавить хлеба?	fjay69	dev	4563982	681329	sharptoothed	1
+651191.wav	Давайте снова соберёмся в следующем году.	fjay69	dev	7798950	651191	fjay69	1
+651218.wav	Останови эту женщину.	fjay69	dev	8033091	651218	fjay69	1
+728275.wav	Том прожил короткую жизнь.	fjay69	dev	6892606	728275	fjay69	1
+679185.wav	Занят, как обычно?	fjay69	dev	2311270	679185	sharptoothed	1
+727727.wav	Что тебя беспокоит?	fjay69	dev	2382703	727727	marafon	1
+738748.wav	Вчера Мэри убралась в доме и постирала одежду.	fjay69	dev	8556192	738748	fjay69	1
+650091.wav	Все выглядят сонными.	fjay69	dev	6468708	650091	fjay69	1
+687079.wav	Не хочешь пойти вместе?	fjay69	dev	2504019	687079	sharptoothed	1
+674430.wav	Если хочешь, можешь остаться здесь.	fjay69	dev	7983890	674430	fjay69	1
+727765.wav	Я бы всё для тебя сделал, Том.	fjay69	dev	3859185	727765	marafon	1
+726783.wav	Том выиграл.	fjay69	dev	4363887	726783	odexed	1
+651144.wav	Он довольно самоуверен.	fjay69	dev	7076088	651144	fjay69	1
+655407.wav	С кем ты хотел поговорить?	fjay69	dev	6465011	655407	fjay69	1
+655450.wav	Можешь не отвечать на вопрос.	fjay69	train	6488059	655450	fjay69	1
+656031.wav	Я хочу научиться рисовать картины.	fjay69	train	8058810	656031	fjay69	1
+670021.wav	Я хотел купить книгу, чтобы читать в самолёте.	fjay69	train	8075201	670021	fjay69	1
+738505.wav	Скажи мне, пожалуйста, куда мы едем.	fjay69	train	7186985	738505	marafon	1
+655377.wav	Это слово не является общеупотребительным.	fjay69	train	6400316	655377	fjay69	1
+687175.wav	Ну вот, а я хотела не плакать сегодня.	fjay69	train	4566758	687175	sharptoothed	1
+664499.wav	Ты можешь вспомнить, что нам нужно сделать?	fjay69	train	6638295	664499	fjay69	1
+668778.wav	Я не люблю музыку так, как любишь ты.	fjay69	train	7242838	668778	fjay69	1
+668797.wav	Позволь мне сказать это только один раз.	fjay69	train	7457289	668797	fjay69	1
+651224.wav	Мы с Томом ещё не умерли.	fjay69	train	8058804	651224	fjay69	1
+670080.wav	Я решил стать учителем.	fjay69	train	8107395	670080	fjay69	1
+664411.wav	В Канаде говорят на французском и английском языках.	fjay69	train	6545647	664411	fjay69	1
+727712.wav	Доброе утро всем.	fjay69	train	398842	727712	FeuDRenais	1
+679215.wav	Вам нравится путешествовать?	fjay69	train	2479663	679215	sharptoothed	1
+668734.wav	Почему бы тебе не прийти сегодня вечером?	fjay69	train	7006484	668734	fjay69	1
+727769.wav	У вас есть какой-нибудь вопрос?	fjay69	train	4115387	727769	odexed	1
+651032.wav	Хочу поехать в город.	fjay69	train	6387544	651032	fjay69	1
+661034.wav	Ты можешь плавать столько, сколько хочется.	fjay69	train	6536695	661034	fjay69	1
+661014.wav	Дай мне почитать чего-нибудь интересного.	fjay69	train	6479233	661014	fjay69	1
+655842.wav	Мы хотим выучить несколько японских песен.	fjay69	train	6388227	655842	fjay69	1
+674420.wav	Повтори!	fjay69	train	7482122	674420	fjay69	1
+664448.wav	Я бы хотел остаться как можно дольше.	fjay69	train	6599733	664448	fjay69	1
+664413.wav	Я встретил его, когда он был в Японии.	fjay69	train	6552697	664413	fjay69	1
+655416.wav	Спасибо, что пришли сегодня ночью.	fjay69	train	6477765	655416	fjay69	1
+681367.wav	Предъявите билет, пожалуйста.	fjay69	train	4920358	681367	sharptoothed	1
+724834.wav	Мне не нравится её манера говорить.	fjay69	train	2766281	724834	marafon	1
+655348.wav	Давай наперегонки до автобусной остановки.	fjay69	train	6387719	655348	fjay69	1
+664379.wav	Зачем ты даёшь деньги такому человеку, как он?	fjay69	train	6479228	664379	fjay69	1
+679205.wav	Еще кофе, пожалуйста.	fjay69	train	2447613	679205	sharptoothed	1
+661164.wav	Не думаю, что мне будет страшно.	fjay69	train	7434317	661164	fjay69	1
+655928.wav	Мы любим ходить на пикники.	fjay69	train	7031649	655928	fjay69	1
+726753.wav	Бери пример с Тома!	fjay69	train	2983264	726753	marafon	1
+674442.wav	Она может плавать дальше, чем я.	fjay69	train	8166468	674442	fjay69	1
+726819.wav	Какая у вас была специализация в университете?	fjay69	train	8312941	726819	sharptoothed	1
+668835.wav	Никто из нас не хочет делать это сегодня.	fjay69	train	7746772	668835	fjay69	1
+726740.wav	Когда ты начала учить французский?	fjay69	train	2500265	726740	paul_lingvo	1
+727767.wav	Всем доброе утро.	fjay69	train	4007330	727767	marafon	1
+668803.wav	Не хотите ли сыграть с нами в футбол?	fjay69	train	7481992	668803	fjay69	1
+738758.wav	Я решил сказать Мэри, что я люблю её.	fjay69	train	8582963	738758	fjay69	1
+679313.wav	Приведи Тома.	fjay69	train	4920449	679313	sharptoothed	1
+679177.wav	Говори тихо.	fjay69	train	2063714	679177	sharptoothed	1
+679310.wav	Останови машину!	fjay69	train	4906473	679310	sharptoothed	1
+655847.wav	Играть в теннис - это очень весело.	fjay69	train	6390111	655847	fjay69	1
+661153.wav	До автобусной остановки десять минут пешком.	fjay69	train	7081891	661153	fjay69	1
+655888.wav	Кстати говоря, а кто такой Том?	fjay69	train	6456737	655888	fjay69	1
+668828.wav	Сколько ложек сахара ты обычно кладёшь в чай?	fjay69	train	7668262	668828	fjay69	1
+661154.wav	Том слишком ленивый, чтобы сделать это.	fjay69	train	7132598	661154	fjay69	1
+661002.wav	У меня всё ещё есть вопрос.	fjay69	train	6465419	661002	fjay69	1
+687120.wav	На каком языке ты обычно разговариваешь с Томом?	fjay69	train	3395570	687120	sharptoothed	1
+661016.wav	Мне было легко читать эту книгу.	fjay69	train	6479273	661016	fjay69	1
+678547.wav	Я не помню этот разговор.	fjay69	train	7750769	678547	fjay69	1
+651128.wav	Хочу стать меньше.	fjay69	train	6967522	651128	fjay69	1
+664422.wav	Расскажи мне, что ты знаешь о ситуации.	fjay69	train	6555259	664422	fjay69	1
+738487.wav	Сами ехал на автобусе на работу.	fjay69	train	6548769	738487	odexed	1
+651044.wav	Том даже не знает, как вскипятить воду.	fjay69	train	6390067	651044	fjay69	1
+651215.wav	Вы печёте хлеб?	fjay69	train	8027154	651215	fjay69	1
+651157.wav	Том сказал «привет».	fjay69	train	7462101	651157	fjay69	1
+724793.wav	Ему не терпится поехать в Китай.	fjay69	train	412145	724793	Hellerick	1
+687211.wav	Последнее, чего я хочу, — это ранить Тома.	fjay69	train	8130864	687211	sharptoothed	1
+727785.wav	Дайте мне чашку кофе, пожалуйста.	fjay69	train	5019643	727785	marafon	1
+728269.wav	Можно сделать и так.	fjay69	train	6772982	728269	fjay69	1
+655422.wav	Том находится в безвыходном положении.	fjay69	train	6478470	655422	fjay69	1
+656016.wav	Ты хорошо играешь в шахматы?	fjay69	train	7947523	656016	fjay69	1
+664390.wav	Можешь не тратить слова. С ним бесполезно говорить.	fjay69	train	6485282	664390	fjay69	1
+651225.wav	Правда ли, что Том был богатым?	fjay69	train	8058812	651225	fjay69	1
+674374.wav	Я отвечу вам в течение трёх дней.	fjay69	train	6554800	674374	fjay69	1
+670079.wav	Тебе нужно больше времени, чтобы закончить это?	fjay69	train	8107388	670079	fjay69	1
+664525.wav	Я бы, скорее, хотел жить один в деревне.	fjay69	train	6728992	664525	fjay69	1
+653937.wav	Пора готовить подарки детям.	fjay69	train	6469496	653937	fjay69	1
+726770.wav	У тебя какой рост?	fjay69	train	3559692	726770	sharptoothed	1
+738397.wav	Зачем мы едем в Австралию?	fjay69	train	2900040	738397	odexed	1
+664391.wav	Когда-то я каждое утро выходил на пробежку.	fjay69	train	6485329	664391	fjay69	1
+724845.wav	Нам следует читать как можно больше книг.	fjay69	train	3023077	724845	Ooneykcall	1
+738509.wav	Скажи ему, что мы уже едем.	fjay69	train	7251436	738509	marafon	1
+678481.wav	Насколько трудно в немецком языке произношение?	fjay69	train	6400300	678481	fjay69	1
+664399.wav	Том не мог привести свои мысли в порядок.	fjay69	train	6488863	664399	fjay69	1
+661177.wav	Мне не нравится, как Том поёт.	fjay69	train	7482055	661177	fjay69	1
+655925.wav	Во время путешествия легко потеряться.	fjay69	train	7006566	655925	fjay69	1
+661122.wav	Я знаю, почему у Тома проблемы.	fjay69	train	6978341	661122	fjay69	1
+728312.wav	Мы любим твои книги.	fjay69	train	7634329	728312	fjay69	1
+650098.wav	Дальше я сам.	fjay69	train	6481389	650098	fjay69	1
+668832.wav	Я сообщу вам, когда он будет готов.	fjay69	train	7709230	668832	fjay69	1
+681313.wav	Банальности не говори!	fjay69	train	4391327	681313	sharptoothed	1
+727737.wav	Огромное спасибо!	fjay69	train	2833810	727737	psykami	1
+687064.wav	На сколько я выгляжу?	fjay69	train	2258001	687064	sharptoothed	1
+738387.wav	Мы ехали через город.	fjay69	train	1489756	738387	heccele	1
+681322.wav	Не позволишь мне это сделать?	fjay69	train	4528494	681322	sharptoothed	1
+687195.wav	Какова арендная плата за эту комнату?	fjay69	train	4961233	687195	sharptoothed	1
+661078.wav	Мальчик вырос и стал знаменитым музыкантом.	fjay69	train	6690215	661078	fjay69	1
+670063.wav	Я хочу стать лучшим водителем.	fjay69	train	8099589	670063	fjay69	1
+738530.wav	Многие студенты едут в Европу, чтобы изучать музыку.	fjay69	train	8154291	738530	marafon	1
+726759.wav	Какая у тебя университетская специализация?	fjay69	train	3134144	726759	Ooneykcall	1
+687072.wav	Это как раз то, чего я хотел.	fjay69	train	2418891	687072	sharptoothed	1
+661069.wav	Он не любил путешествовать на самолёте.	fjay69	train	6631239	661069	fjay69	1
+653943.wav	Пожалуйста, подождите до полудня.	fjay69	train	6478328	653943	fjay69	1
+651046.wav	Прошлой ночью я с удовольствием посмотрел футбол.	fjay69	train	6390098	651046	fjay69	1
+738483.wav	Мы ещё едим.	fjay69	train	6442019	738483	odexed	1
+678511.wav	Сегодня мне приснилось, что я опаздываю на экзамен.	fjay69	train	6859247	678511	fjay69	1
+651066.wav	Один доллар сдачи, пожалуйста.	fjay69	train	6398436	651066	fjay69	1
+724840.wav	Деньги в твоём распоряжении.	fjay69	train	2927983	724840	odexed	1
+668782.wav	Том не мог решить, какую книгу читать.	fjay69	train	7252726	668782	fjay69	1
+664378.wav	Я одолжу тебе столько денег, сколько тебе нужно.	fjay69	train	6479224	664378	fjay69	1
+728257.wav	Давай я разрежу морковь.	fjay69	train	6552739	728257	fjay69	1
+727761.wav	Извините, а что это за очередь?	fjay69	train	3631282	727761	soniamiku	1
+728272.wav	Я намерен сменить работу.	fjay69	train	6818691	728272	fjay69	1
+664380.wav	Расскажи мне, что ты знаешь об этой проблеме.	fjay69	train	6479253	664380	fjay69	1
+661077.wav	Никто не знает, как это сделать.	fjay69	train	6689551	661077	fjay69	1
+738542.wav	Скажи им, чтобы шли домой.	fjay69	train	8639321	738542	marafon	1
+674387.wav	Ну и ладно.	fjay69	train	6687067	674387	fjay69	1
+724865.wav	Какой цветок тебе больше всего нравится?	fjay69	train	4672576	724865	odexed	1
+679240.wav	Я хочу стать еще счастливее.	fjay69	train	2789037	679240	sharptoothed	1
+655949.wav	Можно нам ещё по одной?	fjay69	train	7241428	655949	fjay69	1
+687207.wav	Есть что-нибудь, чего бы ты хотел поесть?	fjay69	train	6856474	687207	sharptoothed	1
+668851.wav	По понедельникам мы обычно идём играть в боулинг.	fjay69	train	7798941	668851	fjay69	1
+681341.wav	Спасибо вам сегодня за всё.	fjay69	train	4590687	681341	sharptoothed	1
+679225.wav	Почему ты мне не веришь?	fjay69	train	2536754	679225	sharptoothed	1
+727746.wav	В Японии есть похожая поговорка?	fjay69	train	3052588	727746	marafon	1
+655909.wav	Том нырнул в холодную воду.	fjay69	train	6961736	655909	fjay69	1
+655353.wav	Он потерял билет в кино.	fjay69	train	6389148	655353	fjay69	1
+687136.wav	Могу я задать вам еще один вопрос?	fjay69	train	3559677	687136	sharptoothed	1
+724885.wav	Что будем делать, если пойдёт дождь?	fjay69	train	7418191	724885	marafon	1
+738760.wav	Мы оба любим поэзию.	fjay69	train	8593320	738760	fjay69	1
+668866.wav	Положите книгу обратно на полку, когда прочитаете её.	fjay69	train	7986691	668866	fjay69	1
+679300.wav	Похоже, день сегодня будет долгим.	fjay69	train	3777188	679300	sharptoothed	1
+651222.wav	Я люблю бекон!	fjay69	train	8058775	651222	fjay69	1
+739360.wav	Зачем ты это носишь?	fjay69	train	6478416	739360	marafon	1
+681315.wav	Дай-ка я еще раз.	fjay69	train	4472540	681315	sharptoothed	1
+664427.wav	Вы не подскажете мне, где находится ближайший таксофон?	fjay69	train	6572007	664427	fjay69	1
+687094.wav	Забыл, что хотел сказать.	fjay69	train	2735899	687094	sharptoothed	1
+661158.wav	Он бегает до станции каждое утро.	fjay69	train	7307705	661158	fjay69	1
+653967.wav	Она подумала несколько минут.	fjay69	train	6543008	653967	fjay69	1
+653977.wav	Лучше дадим слово Тому.	fjay69	train	6598402	653977	fjay69	1
+664528.wav	Том отправил Мэри письмо на трёх страницах.	fjay69	train	6770860	664528	fjay69	1
+655960.wav	Можно я побегу с тобой?	fjay69	train	7423136	655960	fjay69	1
+738449.wav	Скажи детям, чтобы шли спать.	fjay69	train	5226393	738449	marafon	1
+651173.wav	Тому не нравится, когда его игнорируют.	fjay69	train	7582526	651173	fjay69	1
+727753.wav	У меня другой вопрос.	fjay69	train	3406302	727753	odexed	1
+724863.wav	Тому нужно два билета до Бостона.	fjay69	train	4609346	724863	marafon	1
+651198.wav	Это нечто, что я должен сделать.	fjay69	train	7896566	651198	fjay69	1
+728282.wav	Ты приехал в город?	fjay69	train	6992327	728282	fjay69	1
+654094.wav	Том не хочет плавать.	fjay69	train	7577839	654094	fjay69	1
+738737.wav	Эти деньги не мои.	fjay69	train	8499976	738737	fjay69	1
+668772.wav	Давай я проведу тебя по городу сегодня днём.	fjay69	train	7128337	668772	fjay69	1
+738787.wav	Сколько у вас людей?	fjay69	train	8805746	738787	fjay69	1
+726739.wav	Произношение во французском языке сложное?	fjay69	train	2500232	726739	paul_lingvo	1
+738742.wav	Лучше родиться везучим, чем богатым.	fjay69	train	8538615	738742	fjay69	1
+656018.wav	Депрессия может привести к самоубийству.	fjay69	train	7976524	656018	fjay69	1
+679263.wav	Том тебе всё ещё нравится?	fjay69	train	3447497	679263	sharptoothed	1
+687155.wav	Вот бы сегодня на ужин было карри.	fjay69	train	3872399	687155	sharptoothed	1
+651100.wav	Том устал настолько, что не мог говорить.	fjay69	train	6475239	651100	fjay69	1
+655952.wav	Наши родители живут напротив нас.	fjay69	train	7281479	655952	fjay69	1
+687178.wav	Пожалуйста, представьте отчет до конца этого месяца.	fjay69	train	4748572	687178	sharptoothed	1
+664570.wav	Я хотел закончить это вчера, но не смог.	fjay69	train	6890661	664570	fjay69	1
+726752.wav	Том забывчив.	fjay69	train	2983037	726752	marafon	1
+650079.wav	Она очень щедрая.	fjay69	train	6451265	650079	fjay69	1
+687078.wav	Пожалуйста, не кладите ничего на этот ящик.	fjay69	train	2495629	687078	sharptoothed	1
+687193.wav	И в Японии есть похожая пословица?	fjay69	train	4961217	687193	sharptoothed	1
+656033.wav	Мы не пели для Тома.	fjay69	train	8060540	656033	fjay69	1
+653934.wav	Пожалуйста, позвоните мне вечером.	fjay69	train	6465285	653934	fjay69	1
+650120.wav	Вы двое молодцы!	fjay69	train	6615709	650120	fjay69	1
+687141.wav	Я прибыл сегодня утром цел и невредим.	fjay69	train	3669943	687141	sharptoothed	1
+653965.wav	Я хочу свежеснесённых яиц.	fjay69	train	6541379	653965	fjay69	1
+661063.wav	Если будешь невнимательным, снова потерпишь неудачу.	fjay69	train	6626472	661063	fjay69	1
+738446.wav	Ты едешь домой?	fjay69	train	5167975	738446	marafon	1
+678523.wav	Мария сделала несколько сэндвичей с яйцом.	fjay69	train	6976932	678523	fjay69	1
+651031.wav	Он пожал руку девушке.	fjay69	train	6387532	651031	fjay69	1
+728285.wav	Ты ведёшь дневник снов?	fjay69	train	7054109	728285	fjay69	1
+687152.wav	Скажи мне, если найдешь себе нового парня.	fjay69	train	3871791	687152	sharptoothed	1
+670087.wav	Том и Мэри оба видели тебя.	fjay69	train	8124115	670087	fjay69	1
+738692.wav	Тогда зачем ты его продал?	fjay69	train	5144058	738692	Karok	1
+661005.wav	Он привык ходить на большие расстояния.	fjay69	train	6468813	661005	fjay69	1
+726762.wav	Почему Вы не снимете пальто?	fjay69	train	3258489	726762	marafon	1
+653923.wav	Пожалуйста, сходи в банк.	fjay69	train	6451628	653923	fjay69	1
+651214.wav	Я думаю, ты должен купить это.	fjay69	train	8021436	651214	fjay69	1
+738418.wav	Поезжайте с ней.	fjay69	train	4026398	738418	marafon	1
+681373.wav	Пожалуйста, вызовите врача.	fjay69	train	4920378	681373	sharptoothed	1
+664490.wav	Я не знаю, почему он ушёл из фирмы.	fjay69	train	6629756	664490	fjay69	1
+655415.wav	Она сделала ему новый костюм.	fjay69	train	6476984	655415	fjay69	1
+654036.wav	Он был здесь тогда.	fjay69	train	6992331	654036	fjay69	1
+679189.wav	Пойду спрошу Тома.	fjay69	train	2313748	679189	sharptoothed	1
+726809.wav	По-твоему, я толстый?	fjay69	train	6475894	726809	marafon	1
+661142.wav	Я мельком заметил его в толпе.	fjay69	train	7040350	661142	fjay69	1
+679206.wav	Можно мне чаю?	fjay69	train	2449941	679206	sharptoothed	1
+727840.wav	Вероятно, пойдёт дождь.	fjay69	train	6388229	727840	fjay69	1
+681371.wav	Приходите, пожалуйста, снова.	fjay69	train	4920373	681371	sharptoothed	1
+728327.wav	Сколько яиц в холодильнике?	fjay69	train	8161369	728327	fjay69	1
+678520.wav	Вам удобно сегодня днём?	fjay69	train	6967582	678520	fjay69	1
+655502.wav	Я думал, мне станет лучше.	fjay69	train	6687747	655502	fjay69	1
+655992.wav	Том всегда путешествовал с Мэри.	fjay69	train	7562430	655992	fjay69	1
+654024.wav	Он передал деньги продавцу.	fjay69	train	6955142	654024	fjay69	1
+651150.wav	Том всегда здоровый.	fjay69	train	7241423	651150	fjay69	1
+651148.wav	Том — сын Мэри?	fjay69	train	7218559	651148	fjay69	1
+728290.wav	Тот кот довольно толстый.	fjay69	train	7076091	728290	fjay69	1
+653993.wav	Могут остаться несколько шрамов.	fjay69	train	6628387	653993	fjay69	1
+687206.wav	Вы должны получить его до конца недели.	fjay69	train	6552161	687206	sharptoothed	1
+656017.wav	Он вышел несмотря на шторм.	fjay69	train	7971175	656017	fjay69	1
+653947.wav	Не одолжите мне телефон?	fjay69	train	6479206	653947	fjay69	1
+681297.wav	Не ходи за мной хвостом!	fjay69	train	4381546	681297	sharptoothed	1
+724815.wav	По-моему, он ошибается.	fjay69	train	1951909	724815	sharptoothed	1
+661133.wav	Я возьму отпуск в следующем месяце.	fjay69	train	7006567	661133	fjay69	1
+650156.wav	Кто уволился?	fjay69	train	7429795	650156	fjay69	1
+670048.wav	Том всё ещё делает это?	fjay69	train	8087391	670048	fjay69	1
+655988.wav	Сколько раз Том был арестован?	fjay69	train	7552969	655988	fjay69	1
+651114.wav	Я нашёл место, куда упал самолёт Тома.	fjay69	train	6486278	651114	fjay69	1
+726755.wav	Ты знаешь настоящее имя Тома?	fjay69	train	2983920	726755	marafon	1
+651213.wav	Я не ел мясо целый месяц.	fjay69	train	8021224	651213	fjay69	1
+679296.wav	Ты меня ненавидишь?	fjay69	train	3703495	679296	sharptoothed	1
+661167.wav	Я не очень часто сюда возвращаюсь.	fjay69	train	7442811	661167	fjay69	1
+650081.wav	Так светло.	fjay69	train	6452680	650081	fjay69	1
+655906.wav	Прошлым летом он был здоров.	fjay69	train	6927809	655906	fjay69	1
+679301.wav	Это же мой сидюк, да?	fjay69	train	3870505	679301	sharptoothed	1
+724861.wav	Он выпил воды из этого источника.	fjay69	train	4433652	724861	odexed	1
+728251.wav	Я вчера поздно ужинал.	fjay69	train	6466419	728251	fjay69	1
+654056.wav	Кто твой любимый фигурист?	fjay69	train	7132600	654056	fjay69	1
+670091.wav	Он сильная личность.	fjay69	train	8129503	670091	fjay69	1
+681316.wav	Прости, что опоздал.	fjay69	train	4510953	681316	sharptoothed	1
+728248.wav	Я сегодня очень устал.	fjay69	train	6463649	728248	fjay69	1
+661048.wav	Он самый ценный игрок нашей команды.	fjay69	train	6598497	661048	fjay69	1
+679190.wav	Вы торопитесь?	fjay69	train	2390297	679190	sharptoothed	1
+724888.wav	Зачем ты ешь такую гадость?	fjay69	train	8093775	724888	sharptoothed	1
+679273.wav	Нет ли здесь поблизости аптеки?	fjay69	train	3555187	679273	sharptoothed	1
+655956.wav	Том тоже может водить машину.	fjay69	train	7368038	655956	fjay69	1
+738460.wav	Вы едете туда одни.	fjay69	train	5460082	738460	marafon	1
+738404.wav	Ртом мы дышим, едим и разговариваем.	fjay69	train	3376282	738404	Selena777	1
+728305.wav	Том дал Мэри полотенце.	fjay69	train	7482062	728305	fjay69	1
+679212.wav	В этом магазине продают блокноты?	fjay69	train	2467249	679212	sharptoothed	1
+655482.wav	Я думал, что видел сон.	fjay69	train	6579901	655482	fjay69	1
+664426.wav	Том со скучающим видом просто сидел здесь.	fjay69	train	6564079	664426	fjay69	1
+674399.wav	Мой отец сидел и читал вечернюю газету.	fjay69	train	6991260	674399	fjay69	1
+687149.wav	Почему ты так хорошо говоришь по-английски?	fjay69	train	3716347	687149	sharptoothed	1
+653925.wav	Все вздохнули с облегчением.	fjay69	train	6453238	653925	fjay69	1
+654063.wav	Кошка в испуге подпрыгнула.	fjay69	train	7344765	654063	fjay69	1
+655942.wav	У неё много носовых платков.	fjay69	train	7099138	655942	fjay69	1
+664412.wav	Пойдёшь по этой дороге - выйдешь к станции.	fjay69	train	6550766	664412	fjay69	1
+728321.wav	Том был вооружён ножом.	fjay69	train	8096768	728321	fjay69	1
+679268.wav	Том правда встречается с японкой?	fjay69	train	3527590	679268	sharptoothed	1
+738494.wav	Кто едет в аэропорт встречать Тома?	fjay69	train	6729489	738494	marafon	1
+728254.wav	Ты можешь остаться подольше?	fjay69	train	6484240	728254	fjay69	1
+738771.wav	Том сидел на бревне и играл на гитаре.	fjay69	train	8654120	738771	fjay69	1
+651042.wav	Мы можем только надеяться.	fjay69	train	6389130	651042	fjay69	1
+655920.wav	На Марии была розовая блузка.	fjay69	train	6989638	655920	fjay69	1
+651061.wav	Я всё объясню потом.	fjay69	train	6394055	651061	fjay69	1
+674386.wav	Ну не злись ты так.	fjay69	train	6687057	674386	fjay69	1
+661184.wav	Ты можешь вынести отсюда этот мусор?	fjay69	train	7498744	661184	fjay69	1
+679260.wav	Том, что для тебя счастье?	fjay69	train	3326216	679260	sharptoothed	1
+650080.wav	Он пишет сценарий.	fjay69	train	6451589	650080	fjay69	1
+651138.wav	Он осмотрел дом.	fjay69	train	7031951	651138	fjay69	1
+726731.wav	Этот фильм интересный?	fjay69	train	1879847	726731	estong	1
+651081.wav	Я никак не могу вспомнить правильные слова.	fjay69	train	6445333	651081	fjay69	1
+738762.wav	Том опознал тело своей дочери.	fjay69	train	8608549	738762	fjay69	1
+655421.wav	Она получила разрешение водить машину.	fjay69	train	6478452	655421	fjay69	1
+687162.wav	Я из тех, кто легко поддается чужому влиянию.	fjay69	train	4381337	687162	sharptoothed	1
+661051.wav	Я знал, что Том лгал мне.	fjay69	train	6607210	661051	fjay69	1
+651171.wav	Всех пассажиров укачало во время шторма.	fjay69	train	7579260	651171	fjay69	1
+681356.wav	Том не явился на совещание.	fjay69	train	4891494	681356	sharptoothed	1
+670075.wav	Это была ужасная шутка.	fjay69	train	8107198	670075	fjay69	1
+727729.wav	Пожалуйста, подождите немного.	fjay69	train	2468536	727729	paul_lingvo	1
+728270.wav	Он собирается навестить дядю.	fjay69	train	6804287	728270	fjay69	1
+678534.wav	Весь мир узнает о ней.	fjay69	train	7098315	678534	fjay69	1
+738422.wav	Куда вы едете в отпуск?	fjay69	train	4256681	738422	marafon	1
+655473.wav	Он - идеальный муж для меня.	fjay69	train	6553360	655473	fjay69	1
+739295.wav	В последнее время эта курица не несла яиц.	fjay69	train	2389189	739295	marafon	1
+655898.wav	В школе я учусь усердно.	fjay69	train	6895344	655898	fjay69	1
+728313.wav	Вечеринка длилась три часа.	fjay69	train	7819799	728313	fjay69	1
+655839.wav	Я подумал, что это немного странно.	fjay69	train	6387539	655839	fjay69	1
+650157.wav	Перейди мост.	fjay69	train	7458953	650157	fjay69	1
+670074.wav	Поверни своё лицо в этом направлении.	fjay69	train	8105629	670074	fjay69	1
+654083.wav	Том выстрелил из пистолета.	fjay69	train	7552960	654083	fjay69	1
+738442.wav	Мы редко едим суп.	fjay69	train	4793608	738442	marafon	1
+681291.wav	Ничего не пригорело?	fjay69	train	4350346	681291	sharptoothed	1
