@@ -230,24 +230,73 @@ def _new_topic(state):
     return _state({"topic": topic})
 
 
+_CONNECTED_SPEECH = {
+    r"\bgonna\b": "going to",
+    r"\bwanna\b": "want to",
+    r"\bgotta\b": "got to",
+    r"\bkinda\b": "kind of",
+    r"\bsorta\b": "sort of",
+    r"\bdunno\b": "don't know",
+    r"\bcould've\b": "could have",
+    r"\bshould've\b": "should have",
+    r"\bwould've\b": "would have",
+}
+
+
+def normalize_connected_speech(text):
+    for pattern, replacement in _CONNECTED_SPEECH.items():
+        text = re.sub(pattern, replacement, text, flags=re.I)
+    return text
+
+
 def _detail(answer):
     # Select one self-contained clause. Do not turn the learner's statement into
     # a fact about the world or invent an activity for an unfamiliar answer.
     cleaned = re.sub(r"^(?:(?:yeah|yes|well|oh|uh|um|so|actually)\s*[,; ]\s*)+", "", answer, flags=re.I).strip()
-    target = cleaned or answer
-    clauses = [c.strip() for c in re.split(r"[.,;!?]|\s+(?:because|which|потому что|так как)\s+", target, flags=re.I) if c.strip()]
+    target = normalize_connected_speech(cleaned or answer)
+
+    # When candidate contrasts past and present ("I used to ... but now I prefer ..."),
+    # prioritize the current/active preference:
+    contrast_parts = re.split(
+        r"\b(?:but|however|nowadays|now|currently|these days|rather than|instead of|но|сейчас|теперь|вместо этого)\b",
+        target,
+        flags=re.I,
+    )
+    ordered_segments = [contrast_parts[-1]] + contrast_parts[:-1] if len(contrast_parts) > 1 else [target]
+
+    clauses = []
+    for seg in ordered_segments:
+        clauses.extend(
+            [c.strip() for c in re.split(r"[.,;!?]|\s+(?:because|which|потому что|так как)\s+", seg, flags=re.I) if c.strip()]
+        )
+
     for c in clauses:
-        preference = re.fullmatch(
-            r"I\s+(?:(?:really|especially|also)\s+)?(like|love|enjoy|dislike|hate|don't like)\s+(.+)",
-            c, re.I,
+        preference = re.search(
+            r"\bI\s+(?:(?:really|especially|also)\s+)?(like|love|enjoy|prefer|dislike|hate|don't like|want to|am into|'m into|am fond of|'m fond of|am keen on|'m keen on)\s+(.+)",
+            c,
+            re.I,
         )
         if preference:
-            phrase = _short_detail(preference[2])
+            pref_verb = preference[1].lower()
+            obj = preference[2].strip()
+            if "prefer" in pref_verb:
+                obj = re.split(r"\s+(?:to|over|rather than)\s+", obj, maxsplit=1, flags=re.I)[0].strip()
+            phrase = _short_detail(obj)
             if phrase and phrase.lower() not in {"it", "that", "this", "them", "doing it"}:
-                return ("dislike" if preference[1].lower() in ("dislike", "hate", "don't like") else "like"), phrase
-        russian = re.match(r"(?:мне (не )?нравится|я (не )?люблю)\s+(.+)", c, re.I)
+                kind = "dislike" if pref_verb in ("dislike", "hate", "don't like") else "like"
+                return kind, phrase
+        russian = re.search(
+            r"(?:мне\s+(?:не\s+)?нравится|(?:я\s+)?(?:не\s+)?люблю|(?:я\s+)?предпочитаю|(?:я\s+)?обожаю|(?:я\s+)?терпеть\s+не\s+могу)\s+(.+)",
+            c,
+            re.I,
+        )
         if russian:
-            return ("dislike" if russian[1] or russian[2] else "like"), _short_detail(russian[3])
+            kind = "dislike" if ("не " in russian[0] or "терпеть" in russian[0]) else "like"
+            obj = russian[1].strip()
+            if "предпочитаю" in russian[0]:
+                obj = re.split(r"\s+(?:а не|вместо)\s+", obj, maxsplit=1, flags=re.I)[0].strip()
+            return kind, _short_detail(obj)
+
     import english_detail_acoustic as detail_mod
     chosen = clauses[0] if clauses else target
     for c in clauses:

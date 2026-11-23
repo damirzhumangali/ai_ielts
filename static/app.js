@@ -1285,7 +1285,12 @@ function updateMeter(session, captured) {
     meter.value = Math.min(1, rms*7);
   } else meter.hidden = true;
   if (session.endpoint) session.ending = session.endpoint.update(elapsed, rms);
-  if (area === "talk" && session.endpoint) TalkPane.phase(session.endpoint.hasSpeech ? "hearing" : "listening");
+  if (area === "talk" && session.endpoint) {
+    if (session.endpoint.hasSpeech && byId("coach-face")?.dataset.phase === "speaking") {
+      haltPlayer();
+    }
+    TalkPane.phase(session.endpoint.hasSpeech ? "hearing" : "listening");
+  }
   let seconds = elapsed;
   if (session.endpoint?.waitForSpeech) {
     if (rms === null) {

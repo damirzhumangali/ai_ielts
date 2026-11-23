@@ -22,6 +22,7 @@ import learned_dialogue
 import pronunciation
 from lessons import LESSONS, STATES, STEP_ALIAS, valid_order
 import native_lines
+import real_ai_engine
 import review
 import ru_conversation_intent
 import russian_voice
@@ -115,7 +116,16 @@ def talk_turn(text, memory=None):
             reply = conversation.turn(question, session, lookup=learned_dialogue.lookup)
             reply["hint"] = "Ответ сохранён. В новом разговоре можно снова задать этот вопрос."
         return talk_reply(reply)
-    return talk_reply(conversation.turn(text, session, lookup=learned_dialogue.lookup))
+    turn_res = conversation.turn(text, session, lookup=learned_dialogue.lookup)
+    if not turn_res.get("understood") and real_ai_engine.is_live_mode():
+        lang = "ru" if re.search(r"[а-яё]", text, re.I) else "en"
+        ai_ans = real_ai_engine.call_llm(
+            "You are Sam, an AI speaking tutor. Answer the user's question clearly, warmly, and concisely in " + ("Russian" if lang == "ru" else "English") + ". 1-3 sentences maximum.",
+            text
+        )
+        if ai_ans:
+            turn_res = conversation._reply(session, ai_ans, source="coach", understood=True)
+    return talk_reply(turn_res)
 
 
 def _coach_language(value):
@@ -222,6 +232,17 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
     line, state = ielts_practice.turn(text, state, language, timing=speech_timing, spoken_text=spoken_text)
     if line is None:
         answer = coach_bridge.ask(text, session)
+        if (not answer or not answer.get("understood")) and real_ai_engine.is_live_mode():
+            ai_reply = real_ai_engine.generate_examiner_reply(
+                text,
+                phase=state["practice"]["phase"],
+                topic=state["topic"],
+                turn_idx=state["practice"]["turn"],
+                history=state["practice"]["samples"],
+                language="ru" if re.search(r"[а-яё]", text, re.I) else language
+            )
+            if ai_reply:
+                return _coach_view(conversation._reply(session, ai_reply, source="coach", awaiting=""), state, language, "encouraging")
         return _coach_view(answer or talk_turn(text, session), state, language, "neutral")
     if not line:
         return _coach_view({"text":"", "hint":"", "memory":session, "source":"coach",

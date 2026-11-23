@@ -351,6 +351,28 @@ def _feedback(state, language, *, long_only=False):
         long_only = True
     timing = p["timing"] if long_only or p["phase"] == "complete" else None
     answer = p["longAnswer"] if long_only else (p["samples"][-1] if p["samples"] else p["longAnswer"])
+    import real_ai_engine
+    if real_ai_engine.is_live_mode() and answer and len(answer.strip()) > 3:
+        timing_stats = None
+        if timing and timing.get("speechDetected"):
+            spoken_sec = timing.get("speakingSeconds", 0)
+            words = re.findall(r"\b[A-Za-z]+(?:'[A-Za-z]+)?\b", answer)
+            wpm = round(len(words) / (spoken_sec / 60)) if spoken_sec > 0 else 0
+            timing_stats = {
+                "duration": round(spoken_sec),
+                "wpm": wpm,
+                "pauses": round(timing.get("longestPauseSeconds", 0)),
+            }
+        card_title = _card(state, language)[0] if p["phase"] in ("preparation", "longTurn", "discussion") else state.get("topic", "General")
+        deep_ai = real_ai_engine.generate_deep_feedback(
+            answer,
+            phase=p["phase"],
+            cue_card=card_title,
+            timing_stats=timing_stats,
+            language=language
+        )
+        if deep_ai:
+            return deep_ai
     notes = []
     if timing and timing["speechDetected"]:
         duration = round(timing["speakingSeconds"])
@@ -363,6 +385,22 @@ def _feedback(state, language, *, long_only=False):
         if timing["spanSeconds"] < 55:
             notes.append("Чтобы говорить хотя бы минуту, разверни один пункт карточки в историю с двумя деталями." if language == "ru" else
                          "To build towards a minute, turn one point on the card into a short story with two details.")
+        elif timing["speakingSeconds"] >= 20 and answer:
+            words = re.findall(r"\b[A-Za-z]+(?:'[A-Za-z]+)?\b", answer)
+            if len(words) >= 10:
+                wpm = round(len(words) / (timing["speakingSeconds"] / 60))
+                if wpm < 85:
+                    notes.append(f"Темп речи составил около {wpm} сл/мин. Стремись к более плавному потоку речи (100–140 сл/мин)." if language == "ru" else
+                                 f"Your speaking rate was about {wpm} words per minute. Aim for a slightly brisker, more continuous flow (100–140 wpm).")
+                elif wpm > 175:
+                    notes.append(f"Темп речи был довольно быстрым ({wpm} сл/мин). Делай короткие паузы для смысловых ударений." if language == "ru" else
+                                 f"Your speaking rate was quite fast ({wpm} wpm). Make sure to leave natural brief pauses for emphasis.")
+                fillers = [w.lower() for w in words if w.lower() in ("um", "uh", "erm", "actually", "basically", "literally", "kinda", "sorta")]
+                filler_phrases = len(re.findall(r"\b(?:you know|i mean)\b", answer, re.I))
+                total_fillers = len(fillers) + filler_phrases
+                if total_fillers >= 4:
+                    notes.append(f"Слов-паразитов и заполнителей было {total_fillers}. Замена их короткой паузой на вдохе звучит более уверенно." if language == "ru" else
+                                 f"You used filler words {total_fillers} times. Replacing them with silent breathing pauses enhances coherence.")
         if not answer:
             notes.append("Можешь добавить текст записи, и мы разберём лексику и грамматику." if language == "ru" else
                          "You can add the words you used and we can work on vocabulary and grammar.")
@@ -383,14 +421,30 @@ def _feedback(state, language, *, long_only=False):
         notes.append("Теперь попробуй выразить эту мысль одним предложением по-английски." if language == "ru" else
                      "Try putting that idea into one sentence in English.")
         return " ".join(notes)
-    for pattern, fix in ((r"\b(?:I am|I'm) agree\b", "I agree"), (r"\bpeople is\b", "people are"),
-                         (r"\b(he|she|it) don't\b", None)):
+    for pattern, fix in (
+        (r"\b(?:I am|I'm) agree\b", "I agree"),
+        (r"\bpeople is\b", "people are"),
+        (r"\b(he|she|it) don't\b", None),
+        (r"\bdepend of\b", "depend on"),
+        (r"\bdiscuss about\b", "discuss"),
+        (r"\bexplain me\b", "explain to me"),
+        (r"\bmore better\b", "better"),
+        (r"\bmore easier\b", "easier"),
+        (r"\blisten music\b", "listen to music"),
+    ):
         found = re.search(pattern, answer, re.I)
         if found:
             corrected = fix or found[1] + " doesn't"
             notes.append(f"Попробуй заменить «{found[0]}» на «{corrected}»." if language == "ru" else
                          f'Try replacing “{found[0]}” with “{corrected}”.')
             return " ".join(notes)
+    if long_only and answer and len(answer.split()) >= 25:
+        content_words = [w.lower() for w in re.findall(r"\b[A-Za-z]{3,}\b", answer) if w.lower() not in {"the", "and", "that", "this", "for", "with", "was", "were", "are", "have", "had", "they", "there"}]
+        if content_words:
+            ttr = len(set(content_words)) / len(content_words)
+            if ttr >= 0.65:
+                notes.append("Хорошее лексическое разнообразие: вы использовали богатый словарный запас без лишних повторов." if language == "ru" else
+                             "Good lexical resource: you demonstrated a varied vocabulary across your monologue.")
     if REASON.search(answer) and EXAMPLE.search(answer):
         tip = ("Ты привёл и причину, и пример. Теперь попробуй коротко сравнить свой опыт с чужим.",
                "You gave a reason and a concrete example. Now try comparing your experience with someone else's.")
@@ -645,6 +699,21 @@ def turn(text, original, language, timing=None, spoken_text=None):
             changed["topic"] = old["topic"]
         p["turn"] += 1
         _remember(p, text)
+        import real_ai_engine
+        if real_ai_engine.is_live_mode() and len(text.strip()) > 1:
+            ai_reply = real_ai_engine.generate_examiner_reply(
+                text,
+                phase="interview",
+                topic=state["topic"],
+                turn_idx=p["turn"] - 1,
+                history=p["samples"],
+                language=language
+            )
+            if ai_reply:
+                if p["turn"] >= 3:
+                    card_prompt, _ = _set_part(changed, 2, language)
+                    return ai_reply + " " + card_prompt, changed
+                return ai_reply, changed
         if p["turn"] >= 3:
             return _set_part(changed, 2, language)
         return prompt(changed, language), changed
@@ -659,6 +728,18 @@ def turn(text, original, language, timing=None, spoken_text=None):
     if _needs_english(text, language):
         return _english_scaffold(text, state), state
     if phase in ("preparation", "longTurn"):
+        import real_ai_engine
+        if real_ai_engine.is_live_mode() and (coach.is_question(text) or re.search(r"\b(why|what|how|where|who|где|что|почему|зачем|как|ответь|почему не)\b", text, re.I)):
+            ai_reply = real_ai_engine.generate_examiner_reply(
+                text,
+                phase=phase,
+                topic=state["topic"],
+                turn_idx=p["turn"],
+                history=p["samples"],
+                language=help_language
+            )
+            if ai_reply:
+                return ai_reply, state
         if not coach._LANGUAGE.search(text) or coach._HESITATION.fullmatch(key) or key in {"не знаю", "да", "нет"}:
             cue = _card(state, help_language)[1][0]
             return ("Начни с первого пункта — " if help_language == "ru" else "Try starting with ") + cue + ".", state
@@ -671,6 +752,21 @@ def turn(text, original, language, timing=None, spoken_text=None):
                     "Start with your own view. What is one reason for it?"), state
         _remember(p, text)
         p["turn"] += 1
+        import real_ai_engine
+        if real_ai_engine.is_live_mode() and len(text.strip()) > 1:
+            if p["turn"] >= 3:
+                p["phase"] = "complete"
+                return _feedback(state, language), state
+            ai_reply = real_ai_engine.generate_examiner_reply(
+                text,
+                phase="discussion",
+                topic=state["topic"],
+                turn_idx=p["turn"] - 1,
+                history=p["samples"],
+                language=language
+            )
+            if ai_reply:
+                return ai_reply, state
         if p["turn"] >= 3:
             p["phase"] = "complete"
             return _feedback(state, language), state

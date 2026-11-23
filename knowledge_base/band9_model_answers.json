@@ -1,0 +1,19 @@
+{
+  "monologue_structure_model": {
+    "framework": "PPF (Past - Present - Future) + Reflection",
+    "part2_template": {
+      "opening": "I would like to talk about [topic], which has had a profound impact on my perspective.",
+      "context": "To provide a bit of background, this took place roughly a few years ago when I was...",
+      "core_narrative": "What stands out most vividly in my memory is the sheer excitement and unexpected challenges...",
+      "reflection": "Looking back on it now, I realize how much that experience shaped my values, and given the chance, I would certainly revisit it in the future."
+    },
+    "discourse_markers": [
+      "To begin with...",
+      "It is worth noting that...",
+      "Contrary to what one might expect...",
+      "Broadly speaking...",
+      "Consequently...",
+      "From a broader perspective..."
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "home_city": {
+    "keywords": ["city", "town", "apartment", "flat", "house", "neighbourhood", "area", "living", "live", "street", "building", "district", "almaty", "paris", "london", "moscow", "astana"],
+    "collocations": [
+      {"phrase": "bustling metropolis", "meaning": "оживленный мегаполис", "upgrade_from": "big crowded city"},
+      {"phrase": "leafy residential area", "meaning": "зеленый жилой район", "upgrade_from": "area with trees"},
+      {"phrase": "within walking distance of all amenities", "meaning": "в шаговой доступности от всех удобств", "upgrade_from": "close to shops"},
+      {"phrase": "hustle and bustle of city life", "meaning": "городская суета", "upgrade_from": "busy city noise"},
+      {"phrase": "steeped in history and culture", "meaning": "пропитанный историей и культурой", "upgrade_from": "has a lot of history"},
+      {"phrase": "panoramic view of the mountain range", "meaning": "панорамный вид на горный хребет", "upgrade_from": "nice mountain view"},
+      {"phrase": "sprawling urban landscape", "meaning": "разросшийся городской пейзаж", "upgrade_from": "very big city"}
+    ],
+    "grammar_structures": [
+      "What I find most appealing about my neighbourhood is the sense of community.",
+      "Having lived in the city center for several years, I appreciate its convenience despite the noise.",
+      "Not only is it well-connected by public transit, but it also boasts numerous green spaces."
+    ]
+  },
+  "travel_tourism": {
+    "keywords": ["trip", "travel", "journey", "visit", "vacation", "holiday", "tourist", "destination", "abroad", "foreign", "flight", "sightseeing"],
+    "collocations": [
+      {"phrase": "off the beaten track", "meaning": "вдали от проторенных туристических маршрутов", "upgrade_from": "quiet place with no tourists"},
+      {"phrase": "breathtaking / picturesque scenery", "meaning": "захватывающий дух живописный пейзаж", "upgrade_from": "very beautiful view"},
+      {"phrase": "immerse oneself in the local culture", "meaning": "погрузиться в местную культуру", "upgrade_from": "learn about local people"},
+      {"phrase": "it broadened my horizons significantly", "meaning": "это значительно расширило мой кругозор", "upgrade_from": "it was good for my mind"},
+      {"phrase": "unforgettable, once-in-a-lifetime experience", "meaning": "незабываемый уникальный опыт", "upgrade_from": "very memorable trip"},
+      {"phrase": "hospitality of the locals was second to none", "meaning": "гостеприимство местных жителей не знало равных", "upgrade_from": "people were very friendly"}
+    ],
+    "grammar_structures": [
+      "Had I not taken that trip, I never would have discovered my passion for photography.",
+      "It proved to be far more rewarding than I could have ever anticipated.",
+      "What struck me the most was the stark contrast between ancient traditions and modern lifestyle."
+    ]
+  },
+  "work_study": {
+    "keywords": ["job", "work", "career", "study", "university", "school", "degree", "profession", "boss", "colleagues", "coding", "programming", "engineer", "student"],
+    "collocations": [
+      {"phrase": "steep learning curve", "meaning": "быстрое и трудное освоение нового", "upgrade_from": "difficult to learn at first"},
+      {"phrase": "climb the career ladder", "meaning": "подниматься по карьерной лестнице", "upgrade_from": "get promoted"},
+      {"phrase": "strike a healthy work-life balance", "meaning": "поддерживать здоровый баланс между работой и жизнью", "upgrade_from": "have time for rest and work"},
+      {"phrase": "lucrative career prospects", "meaning": "прибыльные карьерные перспективы", "upgrade_from": "good money in the future"},
+      {"phrase": "demanding yet intellectually rewarding", "meaning": "требовательный, но приносящий интеллектуальное удовлетворение", "upgrade_from": "hard but interesting work"},
+      {"phrase": "hone essential analytical skills", "meaning": "оттачивать ключевые аналитические навыки", "upgrade_from": "learn to think better"}
+    ],
+    "grammar_structures": [
+      "Were I to choose a different career path, I would still pursue something technology-driven.",
+      "The more challenging the project becomes, the more driven I am to resolve it.",
+      "It requires a blend of rigorous theoretical knowledge and hands-on practical expertise."
+    ]
+  },
+  "hobbies_leisure": {
+    "keywords": ["hobby", "free time", "leisure", "music", "sport", "football", "reading", "gaming", "relaxation", "swimming", "art", "movies", "cinema"],
+    "collocations": [
+      {"phrase": "an excellent outlet for stress relief", "meaning": "отличный способ снять стресс", "upgrade_from": "helps me relax"},
+      {"phrase": "unwind after an exhausting day", "meaning": "расслабиться после утомительного дня", "upgrade_from": "rest after work"},
+      {"phrase": "avid reader / passionate enthusiast", "meaning": "заядлый читатель / страстный энтузиаст", "upgrade_from": "I like reading a lot"},
+      {"phrase": "cultivate a keen interest in", "meaning": "развивать глубокий интерес к", "upgrade_from": "start liking something"},
+      {"phrase": "lose track of time when fully immersed", "meaning": "терять счет времени при полном погружении", "upgrade_from": "forget time because it's fun"}
+    ],
+    "grammar_structures": [
+      "Engaging in music allows me to disconnect from daily pressures completely.",
+      "It is not merely a pastime, but rather an integral part of my daily routine."
+    ]
+  },
+  "technology_future": {
+    "keywords": ["technology", "computer", "internet", "ai", "artificial intelligence", "smartphone", "robot", "digital", "automation", "future"],
+    "collocations": [
+      {"phrase": "double-edged sword", "meaning": "палка о двух концах (имеет и плюсы, и минусы)", "upgrade_from": "has good and bad sides"},
+      {"phrase": "revolutionary breakthrough in automation", "meaning": "революционный прорыв в автоматизации", "upgrade_from": "very big new tech"},
+      {"phrase": "integral part of our day-to-day existence", "meaning": "неотъемлемая часть нашего повседневного существования", "upgrade_from": "everyone uses it every day"},
+      {"phrase": "poses serious privacy and ethical concerns", "meaning": "вызывает серьезные опасения по поводу приватности и этики", "upgrade_from": "can be dangerous for secrets"},
+      {"phrase": "usher in a new era of innovation", "meaning": "открыть новую эру инноваций", "upgrade_from": "start new good things"}
+    ],
+    "grammar_structures": [
+      "There is no denying that technological advancements have transformed the modern workplace.",
+      "While some argue that AI might replace human jobs, others believe it will amplify productivity."
+    ]
+  },
+  "environment_nature": {
+    "keywords": ["nature", "environment", "pollution", "climate", "global warming", "weather", "park", "trees", "clean", "planet", "green"],
+    "collocations": [
+      {"phrase": "pressing environmental issue", "meaning": "насущная экологическая проблема", "upgrade_from": "big nature problem"},
+      {"phrase": "reduce our carbon footprint", "meaning": "снизить углеродный след", "upgrade_from": "pollute less"},
+      {"phrase": "adopt sustainable eco-friendly practices", "meaning": "внедрять экологически устойчивые практики", "upgrade_from": "use green things"},
+      {"phrase": "irreversible damage to ecosystems", "meaning": "необратимый ущерб экосистемам", "upgrade_from": "bad harm to nature"}
+    ],
+    "grammar_structures": [
+      "Unless governments take immediate collective action, ecological degradation will worsen rapidly.",
+      "It is incumbent upon both individuals and corporations to preserve natural resources."
+    ]
+  }
+}

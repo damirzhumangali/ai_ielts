@@ -102,8 +102,9 @@ const TalkPane = (() => {
 
   function renderLastInput() {
     const item = byId("coach-heard");
-    item.textContent = currentChat.heard ? "Микрофон услышал «" + currentChat.heard + "»"
-      : currentChat.lastInput ? "Ты: «" + currentChat.lastInput + "»" : "";
+    const detail = currentChat.coachState?.detail ? " · Тема: " + (currentChat.coachState.topic || "") + " («" + currentChat.coachState.detail + "»)" : "";
+    item.textContent = currentChat.heard ? "Микрофон услышал «" + currentChat.heard + "»" + detail
+      : currentChat.lastInput ? "Ты: «" + currentChat.lastInput + "»" + detail : "";
     item.hidden = !item.textContent;
   }
 

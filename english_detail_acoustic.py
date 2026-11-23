@@ -501,10 +501,21 @@ def evidence(observed, result, encoded=None, *, segmental=True):
 
 def canonical_detail(word):
     # Keep time, agent, quantity and polarity distinctions; only normalise known
-    # orthographic counterparts. No stemming of past/present or singular/plural.
-    return {"favourite": "favorite", "colour": "color", "mum": "mom", "ok": "okay"}.get(
-        word, word
-    )
+    # orthographic counterparts and connected speech reductions.
+    return {
+        "favourite": "favorite",
+        "colour": "color",
+        "mum": "mom",
+        "ok": "okay",
+        "gonna": "going",
+        "wanna": "want",
+        "gotta": "got",
+        "kinda": "kind",
+        "sorta": "sort",
+        "could've": "could",
+        "should've": "should",
+        "would've": "would",
+    }.get(word, word)
 
 
 def elapsed_similarity(left, right):
@@ -586,10 +597,14 @@ def correct(result, minimum=0.65, ratio=3.0, readers=0, free=0.0):
     seen = set()
     for row in sorted(candidates(result), key=lambda r: r["score"], reverse=True):
         i, probability = row["index"], row["score"]
+        orig_word = row["original"]
+        cand_word = row["word"]
+        # Polarity / negation protection: require higher evidence ratio for negations
+        req_ratio = ratio * 1.3 if (kind(orig_word) == "negation" or kind(cand_word) == "negation") else ratio
         if (
             i in seen
             or probability < minimum
-            or probability < ratio * max(0.01, row["originalProb"])
+            or probability < req_ratio * max(0.01, row["originalProb"])
         ):
             continue
         if row["readings"] < readers or row["free"] < free:
