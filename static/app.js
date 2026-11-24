@@ -43,6 +43,7 @@ let recognizableLines = [];
 let clip = null, previewURL = null, playingURL = null, playVersion = 0, listenVersion = 0;
 let chosenCompareLine = "";
 let playbackRequest = null, bufferedPlayer = null;
+let talkOutputContext = null;
 
 function say(id, text, error = false) {
   const node = byId(id);
@@ -195,9 +196,26 @@ byId("grammar-prompts").onclick = event => {
   explainGrammar(event.target.textContent);
 };
 
+function unlockTalkOutput() {
+  // Resume during the click or Enter key, before waiting for the text and
+  // voice requests. This output context never requests a microphone stream.
+  if (navigator.userActivation?.isActive === false) return;
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  try {
+    if (!talkOutputContext || talkOutputContext.state === "closed") talkOutputContext = new Context();
+    if (talkOutputContext.state !== "running") talkOutputContext.resume().catch(() => {});
+  } catch { /* The HTML audio player is still available. */ }
+}
+
+function closeTalkOutput() {
+  if (talkOutputContext && talkOutputContext.state !== "closed") talkOutputContext.close().catch(() => {});
+  talkOutputContext = null;
+}
+
 function haltPlayer() {
   playVersion++;
-  if (byId("coach-face").dataset.phase === "speaking") TalkPane.phase("idle");
+  if (TalkPane.setReplyPlaying() || byId("coach-face").dataset.phase === "speaking") TalkPane.phase("idle");
   playbackRequest?.abort();
   playbackRequest = null;
   if (bufferedPlayer) {
@@ -220,8 +238,9 @@ function haltPlayer() {
   say("talk-audio-status", "");
 }
 
+const previewIds = ["preview", "lesson-preview", "review-preview", "talk-preview", "monologue-preview", "unheard-preview", "coach-word-preview"];
 function pausePreviews() {
-  for (const id of ["preview", "lesson-preview", "review-preview", "talk-preview", "monologue-preview", "unheard-preview"]) byId(id).pause();
+  for (const id of previewIds) byId(id).pause();
 }
 
 function endLive() {
@@ -264,35 +283,54 @@ const talkCheckCue = "Скажи «Yes», чтобы отправить репл
 // Keep complete human recordings intact. Adjacent synthesized sentences share
 // a request so their pauses and prosody remain in the same utterance.
 let recordedCoachLines;
-async function coachVoiceParts(text) {
-  const sentences = text.split(/(?<=[.!?])\s+|(?<=[.!?]["”])\s+/u);
-  if (sentences.length === 1) return [text];
-  recordedCoachLines ??= request("/api/coach/voice-lines").then(response => response.json()).then(lines => new Set(lines));
-  let recordings;
-  try {
-    recordings = await recordedCoachLines;
-  } catch {
-    recordedCoachLines = null;
-    return [text];
+async function coachVoiceParts(text, preset) {
+  if (preset === "nurlan") return VoiceTurn.referenceVoiceParts(text);
+  const sentences = text.split(/(?<=[.!?])\s+|(?<=[.!?]["”])\s+/u).map(s => s.trim()).filter(Boolean);
+  if (sentences.length <= 1) return [text];
+
+  if (preset === "classic") {
+    recordedCoachLines ??= request("/api/coach/voice-lines").then(response => response.json()).then(lines => new Set(lines));
+    let recordings;
+    try {
+      recordings = await recordedCoachLines;
+    } catch {
+      recordedCoachLines = null;
+      return [text];
+    }
+    const parts = [];
+    let pending = [];
+    for (const sentence of sentences) {
+      if (recordings.has(sentence)) {
+        if (pending.length) parts.push(pending.join(" "));
+        pending = [];
+        parts.push(sentence);
+      } else pending.push(sentence);
+    }
+    if (pending.length) parts.push(pending.join(" "));
+    return parts.length ? parts : [text];
   }
+
+  // Start with a short group of sentences. Prepare the next group during playback.
   const parts = [];
   let pending = [];
-  for (const sentence of sentences) {
-    if (recordings.has(sentence)) {
-      if (pending.length) parts.push(pending.join(" "));
+  let pendingLen = 0;
+  for (let i = 0; i < sentences.length; i++) {
+    const s = sentences[i];
+    pending.push(s);
+    pendingLen += s.length;
+    const isLast = i === sentences.length - 1;
+    const threshold = parts.length === 0 ? 30 : 50;
+    if (pendingLen >= threshold || (parts.length === 0 && (s.endsWith("?") || s.endsWith("!")) && pendingLen >= 20) || isLast) {
+      parts.push(pending.join(" "));
       pending = [];
-      parts.push(sentence);
-    } else pending.push(sentence);
+      pendingLen = 0;
+    }
   }
   if (pending.length) parts.push(pending.join(" "));
-  return parts;
+  return parts.length ? parts : [text];
 }
 
-function playVoiceClip(blob, rate, live, signal, onPlaying) {
-  if (playingURL) URL.revokeObjectURL(playingURL);
-  playingURL = URL.createObjectURL(blob);
-  player.src = playingURL;
-  player.playbackRate = rate;
+function playVoiceClip(blob, rate, context, signal, onPlaying, preferBuffer = false, hasNext = false) {
   return new Promise((resolve, reject) => {
     const finish = error => {
       signal.removeEventListener("abort", cancelled);
@@ -301,20 +339,22 @@ function playVoiceClip(blob, rate, live, signal, onPlaying) {
     };
     const cancelled = () => finish();
     signal.addEventListener("abort", cancelled, {once:true});
-    player.onplaying = onPlaying;
-    player.onended = () => finish();
-    player.onerror = () => finish(new Error("Не удалось воспроизвести звук."));
-    player.play().catch(async error => {
+    const playBuffer = async () => {
+      const audio = await context.decodeAudioData(await blob.arrayBuffer());
       if (signal.aborted) return;
-      // A user's microphone click can activate Web Audio even when delayed
-      // HTML media playback is blocked by the browser.
-      if (error.name !== "NotAllowedError" || live?.context?.state !== "running") throw error;
-      const audio = await live.context.decodeAudioData(await blob.arrayBuffer());
-      if (signal.aborted) return;
-      const source = live.context.createBufferSource();
-      source.buffer = audio;
+      let buffer = audio;
+      if (preferBuffer && audio.numberOfChannels === 1) {
+        const samples = audio.getChannelData(0);
+        const excerpt = VoiceTurn.referencePlaybackSamples(samples, audio.sampleRate, hasNext);
+        if (samples !== excerpt) {
+          buffer = context.createBuffer(1, excerpt.length, audio.sampleRate);
+          buffer.copyToChannel(excerpt, 0);
+        }
+      }
+      const source = context.createBufferSource();
+      source.buffer = buffer;
       source.playbackRate.value = rate;
-      source.connect(live.context.destination);
+      source.connect(context.destination);
       source.onended = () => {
         source.disconnect();
         bufferedPlayer = null;
@@ -323,6 +363,23 @@ function playVoiceClip(blob, rate, live, signal, onPlaying) {
       bufferedPlayer = source;
       source.start();
       onPlaying();
+    };
+    if (preferBuffer && context?.state === "running") {
+      // The initiating gesture has already unlocked this context.
+      playBuffer().catch(finish);
+      return;
+    }
+    if (playingURL) URL.revokeObjectURL(playingURL);
+    playingURL = URL.createObjectURL(blob);
+    player.src = playingURL;
+    player.playbackRate = rate;
+    player.onplaying = onPlaying;
+    player.onended = () => finish();
+    player.onerror = () => finish(new Error("Не удалось воспроизвести звук."));
+    player.play().catch(error => {
+      if (signal.aborted) return;
+      if (error.name !== "NotAllowedError" || context?.state !== "running") throw error;
+      return playBuffer();
     }).catch(finish);
   });
 }
@@ -339,18 +396,32 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
   const practice = mode === "practice";
   const openReply = mode === "talk";
   const coach = openReply && area === "talk" && TalkPane.coaching();
+  if (coach && !live) {
+    unlockTalkOutput();
+    TalkPane.setReplyPlaying(text, tone);
+  }
+  const outputContext = live?.context || (coach ? talkOutputContext : null);
+  const preset = coach ? byId("coach-voice-preset").value : null;
+  const rate = coach ? TalkPane.playbackRate() : 1;
+  // The server stretches a slow F5 clip before playback so that the unlocked
+  // Web Audio buffer can run at its native pitch, including on an automatic reply.
+  const voiceQuery = preset === "nurlan" && rate !== 1 ? {preset, rate} : {preset};
   if (coach) { TalkPane.beforeSpeaking(text); TalkPane.phase("thinking", text, tone); }
   const statusId = openReply ? (area === "talk" ? "talk-audio-status" : "lesson-status")
     : area === "review" ? "review-audio-status" : practice ? "supported-status" : "compare-status";
   const voiceLabel = practice ? text : {starter: "Стартовый голос", profile: "Мой тембр", demo: "Пример обучения"}[mode];
-  if (live) {
+  function armPlaybackTimeout() {
     clearTimeout(live.timer);
+    const timeout = openReply ? 60000 : 20000;
+    live.timer = setTimeout(() => {
+      if (liveSession === live) stopLive("Воспроизведение прервано. Можно снова включить разговор.");
+    }, preset === "nurlan" ? 120000 : timeout);
+  }
+  if (live) {
     const message = live.check ? "Распознано «" + live.check.text + "». " + (area === "talk" ? (live.check?.language === "ru" ? "Скажи «Да» или «Нет»." : talkCheckCue) : voiceCheckCue)
       : "Слушай ответ. Когда собеседник закончит, микрофон включится снова.";
     say(area + "-status", message);
-    live.timer = setTimeout(() => {
-      if (liveSession === live) stopLive("Воспроизведение прервано. Можно снова включить разговор.");
-    }, openReply ? 60000 : 20000);
+    armPlaybackTimeout();
   }
   if (playbackMode) say(statusId, "Готовим звук…");
   try {
@@ -358,30 +429,29 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
     if (live?.check && area === "lesson") url = "/api/confirm-voice?" + params({state:live.check.state, text:live.check.text});
     if (practice) url = "/api/practice-voice?" + params({text, state:area === "review" ? reviewCard.state : state});
     if (mode === "demo") url = "/static/voice-demo.wav";
-    const parts = coach ? await coachVoiceParts(text) : [text];
+    const parts = coach ? await coachVoiceParts(text, preset) : [text];
     if (ticket !== playVersion) return;
     const loadClip = async part => {
-      const response = openReply ? await request(coach ? "/api/coach/voice?" + params({russian:byId("coach-ru-voice").value}) : "/api/talk/voice", {
+      const response = openReply ? await request(coach ? "/api/coach/voice?" + params(voiceQuery) : "/api/talk/voice", {
         method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(coach ? {text:part,tone} : {text:part}), signal:controller.signal
       }) : await request(url, {signal:controller.signal});
       return response.blob();
     };
-    // Prepare only one clip ahead while the preceding clip is speaking.
-    // A rejection stays attached to its own clip even if playback is stopped.
-    const prepare = part => loadClip(part).then(blob => ({blob}), error => ({error}));
-    let next = prepare(parts[0]);
-    for (let index = 0; index < parts.length; index++) {
-      const {blob, error} = await next;
+    const clips = VoiceTurn.voiceClips(parts, loadClip, controller.signal, preset === "nurlan" ? 2 : 1);
+    let index = 0;
+    for await (const blob of clips) {
+      if (live && index > 0) armPlaybackTimeout();
       if (ticket !== playVersion) return;
-      if (error) throw error;
-      if (index + 1 < parts.length) next = prepare(parts[index + 1]);
-      await playVoiceClip(blob, coach ? TalkPane.playbackRate() : 1, live, controller.signal, () => {
+      await playVoiceClip(blob, preset === "nurlan" ? 1 : rate, outputContext, controller.signal, () => {
         if (ticket !== playVersion) return;
+        if (live) armPlaybackTimeout();
         if (coach) TalkPane.phase("speaking", text, tone);
         if (playbackMode) say(statusId, openReply ? "Звучит ответ." : "Звучит · " + voiceLabel);
-      });
+      }, preset === "nurlan", index + 1 < parts.length);
       if (ticket !== playVersion) return;
+      index++;
     }
+    if (ticket !== playVersion || controller.signal.aborted) return;
     if (nextQuestion) {
       if (liveSession !== live || byId("lesson").hidden) return;
       if (live) clearTimeout(live.timer);
@@ -407,7 +477,10 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
     if (coach) TalkPane.afterSpoken();
     if (openReply) {
       if (live) say(area + "-status", "Голосовой разговор приостановлен.");
-      say(statusId, error.name === "NotAllowedError" ? "Нажми «Слушать», чтобы включить звук." : error.message, true);
+      let message = error.message;
+      if (error.name === "NotAllowedError") message = "Нажми «Слушать», чтобы включить звук.";
+      else if (preset === "nurlan" && !error.status) message = "Не удалось воспроизвести голос из записи. " + message;
+      say(statusId, message, true);
     } else if (practice) {
       say(statusId, error.name === "NotAllowedError" ? "Нажми на фразу ещё раз, чтобы услышать образец." : error.message, true);
     } else if (playbackMode) {
@@ -421,10 +494,14 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
       say("lesson-status", error.name === "NotAllowedError" ? "Нажми «Слушать» рядом с репликой, чтобы включить звук." : error.message, true);
     }
   } finally {
-    if (playbackRequest === controller) playbackRequest = null;
+    if (playbackRequest === controller) {
+      controller.abort();
+      playbackRequest = null;
+      if (coach && !live) TalkPane.setReplyPlaying();
+    }
   }
 }
-for (const id of ["preview", "lesson-preview", "review-preview", "talk-preview", "monologue-preview", "unheard-preview"]) byId(id).addEventListener("play", () => {
+for (const id of previewIds) byId(id).addEventListener("play", () => {
   if (liveSession) stopLive("Разговор остановлен на время прослушивания записи.");
   else haltPlayer();
 });
@@ -567,8 +644,8 @@ function showTeacher(reply) {
     const message = TalkPane.replyMessage(aside, "lesson");
     const link = document.createElement("a");
     link.className = "continue-talk";
-    link.href = "#talk";
-    link.textContent = "Открыть свободный разговор";
+    link.href = "#ielts";
+    link.textContent = "Открыть тренировку IELTS Speaking";
     message.append(link);
     byId("messages").append(message);
   }
@@ -711,8 +788,8 @@ async function submitLesson(automatic = false) {
         /\?\s*$|^(?:who|what|which|where|when|why|how|can|could|do|does|are|is|will|would)\b/i.test(text)) {
       const next = document.createElement("a");
       next.className = "continue-talk";
-      next.href = "#talk";
-      next.textContent = "Задать этот вопрос в свободном разговоре";
+      next.href = "#ielts";
+      next.textContent = "Задать вопрос преподавателю IELTS";
       next.onclick = () => TalkPane.forward(text);
       const messages = byId("messages");
       messages.lastElementChild.append(next);
@@ -1169,19 +1246,30 @@ for (const area of ["lesson", "review", "talk"]) {
   answerNode(area, "answer").addEventListener("input", () => { answerTakes[area].suggestion = null; });
 }
 
-async function recognize(area, blob, check = null, freeQuestion = false, liveTalk = false) {
+async function listenToRecording(url, blob, signal) {
+  const response = await fetch(url, {method:"POST", headers:{"Content-Type":"audio/wav"}, body:blob, signal});
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Сервис распознавания недоступен.");
+  return result;
+}
+
+async function recognize(area, blob, check = null, freeQuestion = false, liveTalk = false, early = null, comparison = blob) {
   const version = listenVersion;
   const controller = new AbortController();
   asrRequest = controller;
-  const timer = setTimeout(() => controller.abort(), area === "talk" && !check ? VoiceTurn.recognitionTimeout(blob.size) : 12000);
+  let timer;
+  if (early) controller.signal.addEventListener("abort", () => early.cancel(), {once:true});
   say(area + "-status", check ? "Проверяем голосовое подтверждение…" : "Распознаём запись…");
   try {
     const listenState = check ? "voice_confirm" : area === "review" ? reviewCard.state : state;
     const url = freeQuestion ? "/api/talk/listen" : area === "talk" ? TalkPane.listenURL(!!check) : "/api/listen?" + params({state:listenState});
-    const response = await fetch(url, {method:"POST", headers:{"Content-Type":"audio/wav"}, body:blob, signal:controller.signal});
-    const result = await response.json();
+    let result = early ? await early.take(url, comparison).catch(() => null) : null;
+    if (!result && version === listenVersion) {
+      early?.cancel();
+      timer = setTimeout(() => controller.abort(), area === "talk" && !check ? VoiceTurn.recognitionTimeout(blob.size) : 12000);
+      result = await listenToRecording(url, blob, controller.signal);
+    }
     if (version !== listenVersion) return;
-    if (!response.ok) throw new Error(result.error || "Сервис распознавания недоступен.");
     if (check || liveTalk) return result;
     if (result.text) {
       const answer = answerNode(area, "answer");
@@ -1285,6 +1373,12 @@ function updateMeter(session, captured) {
     meter.value = Math.min(1, rms*7);
   } else meter.hidden = true;
   if (session.endpoint) session.ending = session.endpoint.update(elapsed, rms);
+  if (captured && session.early) {
+    session.early.observe(session.endpoint, elapsed, captured.peak, session.ending ? null : () => ({
+      url: TalkPane.listenURL(), blob: talkRecognitionBlob(session)
+    }));
+    if (session.early.waitForSpeech(session.ending, elapsed)) session.ending = null;
+  }
   if (area === "talk" && session.endpoint) {
     if (session.endpoint.hasSpeech && byId("coach-face")?.dataset.phase === "speaking") {
       haltPlayer();
@@ -1352,20 +1446,23 @@ async function startTalkPCM(session) {
   const rate = context.sampleRate;
   const keep = Math.ceil(.75 * rate / 1024);
   const meterWindow = Math.round(rate / 8);
-  let samples = 0, windowSamples = 0, power = 0;
+  let samples = 0, windowSamples = 0, power = 0, peak = 0;
   session.processor.port.onmessage = ({data}) => {
     if (recording !== session) return;
     session.lastAudioAt = performance.now();
     session.chunks.push(data);
     if (!session.endpoint.hasSpeech && session.chunks.length > keep) session.chunks.shift();
+    session.early?.floor.capture(data, session.endpoint);
     for (const value of data) {
       samples++;
       windowSamples++;
       power += value * value;
+      peak = Math.max(peak, Math.abs(value));
       if (windowSamples === meterWindow) {
-        updateMeter(session, {seconds: samples / rate, rms: Math.sqrt(power / windowSamples)});
+        updateMeter(session, {seconds: samples / rate, rms: Math.sqrt(power / windowSamples), peak});
         windowSamples = 0;
         power = 0;
+        peak = 0;
       }
     }
   };
@@ -1415,6 +1512,10 @@ async function decodeTake(session) {
     samples = session.chunks;
     rate = session.context.sampleRate;
   }
+  return pcmTake(session, samples, rate);
+}
+
+function pcmTake(session, samples, rate) {
   // Keep the onset pre-roll in addition to the selected recording duration.
   const clipSeconds = session.maxSeconds + (session.endpoint?.waitForSpeech ? 1 : 0);
   let remaining = Math.round(clipSeconds * rate);
@@ -1431,6 +1532,12 @@ async function decodeTake(session) {
     for (const value of block) peak = Math.max(peak,Math.abs(value));
   }
   return {blob, seconds:length/rate, silent:peak === 0};
+}
+
+function talkRecognitionBlob(session, fullBlob) {
+  const chunks = session.early.floor.recognitionChunks(session.chunks);
+  if (fullBlob && chunks === session.chunks) return fullBlob;
+  return pcmTake(session, chunks, session.context.sampleRate).blob;
 }
 
 function continueLive(current, heard) {
@@ -1492,6 +1599,7 @@ async function finishRecording(discard = false) {
   byId(area + "-level").hidden = true;
   labelMic(current);
   if (discard) {
+    current.early?.cancel();
     if (area === "talk") TalkPane.phase("idle");
     say(area + "-status", "Запись остановлена.");
     lockControls();
@@ -1515,7 +1623,9 @@ async function finishRecording(discard = false) {
     if (silent) {
       say(area+"-status", "В записи тишина. Проверь выбранный микрофон в настройках браузера и уровень входа в настройках звука Mac.", true);
     } else if (area !== "studio") {
-      heard = await recognize(area, blob, current.check, current.freeQuestion, current.live?.area === "talk");
+      const early = current.ending === "pause" && current.early?.candidate ? current.early : null;
+      const listenBlob = early ? talkRecognitionBlob(current, blob) : blob;
+      heard = await recognize(area, blob, current.check, current.freeQuestion, current.live?.area === "talk", early, listenBlob);
     }
     else if (area === "studio") say("studio-status", "Прослушай запись и сохрани пример.");
   } catch (error) {
@@ -1533,6 +1643,7 @@ async function finishRecording(discard = false) {
       } else say(area+"-status", error.message, true);
     }
   } finally {
+    current.early?.cancel();
     if (ticket === micGeneration) {
       recordingBusy = false;
       if (area === "talk" && !current.live && !current.longTurn && byId("coach-face").dataset.phase === "thinking") {
@@ -1601,6 +1712,8 @@ async function record(area, live = null, freeQuestion = false) {
       if (liveTalk && !session.analyser) throw new Error("Браузер не смог измерить сигнал микрофона. Попробуй записать реплику вручную.");
       const captured = (liveTalk || longTurn) && await startTalkPCM(session);
       if (pendingMic !== session) return;
+      if (captured && englishAnswer && TalkPane.coaching())
+        session.early = new VoiceTurn.PauseRecognition(listenToRecording, session.context.sampleRate);
       if (!captured) startPCM(session);
     }
     pendingMic = null; recording = session;

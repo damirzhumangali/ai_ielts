@@ -4,21 +4,24 @@ import server
 
 
 class CoachConversationTests(unittest.TestCase):
-    def test_bilingual_topic_survives_a_factual_aside(self):
+    def test_changing_language_after_an_off_topic_request_keeps_the_interview(self):
         def turn(reply, text):
             return server.coach_turn(text, reply["memory"], reply["coachState"], reply["language"])
 
         initial = server.start_coach("ru")
-        goal = turn(initial, "Слушай, а как стать богатым?")
-        english = turn(goal, "Давай продолжим на английском")
+        redirect = turn(initial, "Слушай, а как стать богатым?")
+        self.assertIn("IELTS", redirect["voiceText"])
+        self.assertEqual(redirect["coachState"], initial["coachState"])
+        english = turn(redirect, "Давай продолжим на английском")
         self.assertEqual(english["language"], "en")
-        self.assertEqual(english["coachState"]["goal_type"], goal["coachState"]["goal_type"])
+        self.assertEqual(english["coachState"], initial["coachState"])
         capital = turn(english, "What is the capital of Peru?")
-        self.assertIn("Lima", capital["text"])
+        self.assertIn("IELTS", capital["text"])
+        self.assertNotIn("Lima", capital["text"])
         russian = turn(capital, "Could we switch to Russian, please?")
         self.assertEqual(russian["language"], "ru")
         self.assertRegex(russian["text"], "[а-яё]")
-        self.assertEqual(russian["coachState"]["goal_type"], "wealth")
+        self.assertEqual(russian["coachState"], initial["coachState"])
 
     def test_rejects_unknown_mode_or_invalid_history(self):
         with self.assertRaises(ValueError):
@@ -56,30 +59,27 @@ class CoachConversationTests(unittest.TestCase):
         self.assertIn("I like coffee", turn("Как сказать я люблю кофе по-английски?")["text"])
         self.assertEqual(turn("Я люблю французский.")["coachState"]["move"], "reason")
 
-    def test_unbound_origin_and_quality_request_the_referent(self):
+    def test_unrelated_referential_questions_do_not_replace_interview_or_update_facts(self):
         initial = server.start_coach("ru")
-        for question in ("Это из Китая?", "Она родом из Батуми.", "Это что-то новое.", "Это безопасно?",
-                         "И он тоже из Тбилиси.", "Это что нибудь очень хрупкое?", "А это нечто необычное."):
+        for question in ("Это из Китая?", "Это безопасно?", "Это что нибудь очень хрупкое?"):
             reply = server.coach_turn(question, initial["memory"], initial["coachState"], "ru")
-            self.assertFalse(reply["understood"])
-            self.assertIn("спрашиваешь", reply["text"])
+            self.assertIn("IELTS", reply["text"])
             self.assertEqual(reply["coachState"], initial["coachState"])
         for description in ("Это хрупкое стекло.", "Я люблю что-нибудь хрустящее."):
             reply = server.coach_turn(description, initial["memory"], initial["coachState"], "ru")
             self.assertEqual(reply["coachState"]["move"], "reason")
         facts = server.coach_turn("Какая столица Японии?", initial["memory"], initial["coachState"], "ru")
         reply = server.coach_turn("Это дорогое?", facts["memory"], facts["coachState"], "ru")
-        self.assertIn("«", reply["text"])
-        self.assertEqual(reply["memory"]["focus"], facts["memory"]["focus"])
+        self.assertIn("IELTS", reply["text"])
+        self.assertEqual(reply["memory"]["focus"], initial["memory"]["focus"])
+        self.assertEqual(reply["memory"]["facts"], initial["memory"]["facts"])
 
     def test_spoken_questions_addressed_to_the_tutor_preserve_interview_state(self):
         initial = server.start_coach("ru")
         for question, expected in (
-            ("Сэм, умеешь ли ты читать на русском языке.", "читать по-русски"),
             ("Вы говорите по немецки.", "с русским и английским"),
-            ("Понимаешь мою мысль.", "мысль"),
-            ("Вы можете подсказать, какая валюта у Канады.", "CAD"),
-            ("Можешь чинить велосипеды.", "чинить велосипеды"),
+            ("Вы можете подсказать, какая валюта у Канады.", "IELTS"),
+            ("Можешь чинить велосипеды.", "IELTS"),
         ):
             with self.subTest(question=question):
                 reply = server.coach_turn(question, initial["memory"], initial["coachState"], "ru")
@@ -88,3 +88,6 @@ class CoachConversationTests(unittest.TestCase):
         for answer in ("Я могу читать на русском языке.", "Знаешь, я очень люблю готовить."):
             reply = server.coach_turn(answer, initial["memory"], initial["coachState"], "ru")
             self.assertEqual(reply["coachState"]["move"], "reason")
+        for clarification in ("Сэм, умеешь ли ты читать на русском языке.", "Понимаешь мою мысль."):
+            reply = server.coach_turn(clarification, initial["memory"], initial["coachState"], "ru")
+            self.assertEqual(reply["coachState"], initial["coachState"])

@@ -1,0 +1,99 @@
+{
+  "method": "Prior WAVs were rendered through the local F5 reference model with the earlier pronunciation and timing. Final WAVs were returned by the actual /api/coach/voice?preset=nurlan endpoint for the unmodified display texts. All transcripts are from on-device macOS DictationTranscriber in the indicated language. Check covers word identity, not native-like intonation or accent.",
+  "checks": [
+    {
+      "language": "ru",
+      "display_text": "О, Алматы, ебать!",
+      "final": {
+        "dictation": "О Алматы ебать",
+        "seconds": 1.845,
+        "sha256": "d54d48d90caefc65e9f5d613f6d3f70e6a1c430be0d079b34496b82766e7a629",
+        "audio": "almaty-ru.wav"
+      },
+      "prior": {
+        "dictation": "У Алматы ебать",
+        "seconds": 1.003,
+        "sha256": "4d43681d8600a8a0f8cbcde1323964a40e22a2f98380fe3cc804568f06a02834"
+      },
+      "timbre_check": {
+        "previous_audio": "almaty-ru-before.wav",
+        "previous_sha256": "0fdb386b1dc020ac05fb90353b349dd9e7b5e6b82d8524dd7c53d76d9e0f1bbc",
+        "city_bounds_seconds": {
+          "previous": [
+            0.66,
+            1.2
+          ],
+          "final": [
+            0.48,
+            1.02
+          ]
+        },
+        "method": "Word boundaries from local macOS time-indexed Russian dictation. Compare periodicity using normalized autocorrelation on 56 ms frames, spaced 10 ms apart, after a 30–1800 Hz bandpass. Exclude 35 ms at word edges and quiet frames. Weak periodicity is the fraction with peak correlation below 0.60. These signal measurements do not establish what a listener perceives.",
+        "weak_periodicity_percent": {
+          "previous": 17,
+          "final": 2
+        },
+        "observed_octave_jumps": {
+          "previous": 1,
+          "final": 0
+        },
+        "chrome": "Chrome played the new local F5 output to completion at normal and slow speed in the IELTS chat. Web Audio playbackRate was 1 in each case.",
+        "other_russian_texts_checked_by_dictation": [
+          "Алматы",
+          "Я вырос в Алматы.",
+          "Мы встретились в Алматы.",
+          "В Алматы я учился в школе."
+        ]
+      }
+    },
+    {
+      "language": "en",
+      "display_text": "grew up",
+      "final": {
+        "dictation": "Grew up",
+        "seconds": 1.099,
+        "sha256": "3b8a10a8c2f71b26a482e15f4dae980063a722c6a7fd16388c806309a5afe7c1",
+        "audio": "grew-up.wav"
+      },
+      "prior": {
+        "dictation": "Grow up",
+        "seconds": 0.693,
+        "sha256": "9bac3f986907267be811aec7f82b949aad72d170e3902daaf8b4726a438cb60a"
+      }
+    },
+    {
+      "language": "en",
+      "display_text": "I grew up in Almaty.",
+      "final": {
+        "dictation": "I grew up in Almaty",
+        "seconds": 2.027,
+        "sha256": "3d33b32a16ae7b58e5d35ecc1e080037598e0a1908030e222d2912b6b5a41897",
+        "audio": "grew-up-in-almaty.wav"
+      },
+      "prior": {
+        "dictation": "I grew up in Alma",
+        "seconds": 1.493,
+        "sha256": "c22cd6e97a870823f8ef04aa4a4af94b3ab49ca119c6b672839aa3ca74e9a61d"
+      }
+    },
+    {
+      "language": "en",
+      "display_text": "We grew up together.",
+      "final": {
+        "dictation": "We grew up together",
+        "seconds": 1.717,
+        "sha256": "7ad0a766f2b224924164a1a371ba60dfcfbee056b018daa37ce18c05112d2cd9"
+      }
+    },
+    {
+      "language": "ru",
+      "display_text": "Алматы",
+      "final": {
+        "dictation": "Алматы",
+        "seconds": 0.789,
+        "sha256": "f64a90efc7656a94117d0b8a2e025a6cffa27f9d77d571b176b83c6b7ac79977",
+        "audio": "almaty-city.wav"
+      }
+    }
+  ]
+}

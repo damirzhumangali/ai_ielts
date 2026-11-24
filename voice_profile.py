@@ -102,11 +102,12 @@ def _pitch_resample(x, ratio):
     return np.interp(pos, np.arange(len(x)), x).astype(np.float32)
 
 
-def _stretch(x, length):
+def _stretch(x, length, sample_rate=RATE):
     """WSOLA. Match each splice locally while retaining the global target pace."""
     if length == len(x):
         return x
-    frame, hop, search = 640, 320, 130
+    hop = round(.020 * sample_rate)
+    frame, search = 2 * hop, round(130 * sample_rate / RATE)
     if min(length, len(x)) < frame:
         return np.interp(np.linspace(0, len(x)-1, length), np.arange(len(x)), x)
     padded = np.pad(x, (0, frame + search + 1))
@@ -129,6 +130,118 @@ def _stretch(x, length):
         out[t:t+hop] = old*(1-mix) + segment[:hop]*mix
         out[t+hop:t+frame] = segment[hop:]
     return out[:length]
+
+
+def _preserve_formants(pcm, sample_rate, centers, ratios):
+    """Compensate vowel resonances for the upcoming local pitch shift."""
+    hop = max(1, round(.011 * sample_rate))
+    width = 4 * hop
+    window = np.hanning(width) ** .5
+    padded = np.pad(pcm, width // 2)
+    frames = np.lib.stride_tricks.sliding_window_view(padded, width)[::hop]
+    shifted = np.interp(np.arange(len(frames)) * hop, centers, ratios)
+    out, weight = np.zeros(len(padded)), np.zeros(len(padded))
+    bins = np.arange(width // 2 + 1)
+    keep = max(1, round(sample_rate * .00165))
+    for start in range(0, len(frames), 128):
+        spectra = np.fft.rfft(frames[start:start + 128] * window)
+        # Low quefrencies describe the vocal tract. Leave the individual
+        # harmonics in place so the new fundamental remains audible.
+        cepstrum = np.fft.irfft(np.log(np.maximum(1.e-8, abs(spectra))))
+        cepstrum[:, keep:-keep] = 0
+        envelopes = np.fft.rfft(cepstrum).real
+        for index, (spectrum, envelope) in enumerate(zip(spectra, envelopes), start):
+            difference = np.interp(bins * shifted[index], bins, envelope) - envelope
+            restored = np.fft.irfft(spectrum * np.exp(np.clip(difference, -.65, .65)), n=width)
+            sl = slice(index * hop, index * hop + width)
+            out[sl] += restored * window
+            weight[sl] += window * window
+    sl = slice(width // 2, width // 2 + len(pcm))
+    return out[sl] / np.maximum(weight[sl], 1.e-8)
+
+
+def _firm_delivery(pcm, sample_rate):
+    """Shape pitch accents, articulation and vocal brightness for an angry delivery."""
+    hop = max(1, round(.012 * sample_rate))
+    edges = np.r_[np.arange(0, len(pcm), hop), len(pcm)]
+    rms = np.sqrt(np.add.reduceat(pcm * pcm, edges[:-1]) / np.diff(edges))
+    strong = np.percentile(rms, 95)
+    active = np.flatnonzero(rms > max(8., strong * .075))
+    if not len(active):
+        return pcm
+
+    pitch = np.zeros(len(rms))
+    # A short closure before a consonant belongs to the same phrase. Reset the
+    # pitch contour only when an audible pause separates two groups of words.
+    for group in np.split(active, np.flatnonzero(np.diff(active) * hop > .18 * sample_rate) + 1):
+        first, last = group[0], group[-1]
+        pitch[first:last + 1] = np.interp(np.linspace(0, 1, last - first + 1),
+                                          [0, .13, .28, .54, .73, .9, 1], [0., 2.4, 3.8, 1.6, 0., -2.3, -3.25])
+    local_level = np.convolve(np.pad(rms, 7, mode="edge"), np.ones(15) / 15, mode="valid")
+    accents = np.clip((rms - local_level) / np.maximum(35., local_level), -.65, 1.)
+    # Let the first word emerge before the pitch accent. Shifting the attack
+    # itself smears short exclamations and names.
+    attack = np.clip(((edges[:-1] - edges[active[0]]) / sample_rate - .14) / .16, 0., 1.)
+    ratios = 2 ** (attack * (pitch + accents) / 12)
+    pace = ratios.copy()
+    # Tighten only the *interior* of a quiet pause. Keep the edges so quiet
+    # consonants or the release before a stressed vowel are not cut off.
+    quiet = np.flatnonzero(rms < max(8., strong * .022))
+    for gap in np.split(quiet, np.flatnonzero(np.diff(quiet) > 1) + 1):
+        if len(gap) >= 12 and gap[0] > active[0] and gap[-1] < active[-1]:
+            pace[gap[3:-3]] *= 1.75
+    output_edges = np.r_[0., np.cumsum(np.diff(edges) / pace)]
+    source_at = np.interp(np.arange(max(1, round(output_edges[-1]))), output_edges, edges)
+    source_samples = np.arange(len(pcm))
+    centers = (edges[:-1] + edges[1:]) * .5
+    gain = np.interp(source_samples, centers, 10 ** (.19 * accents))
+    # Parallel soft saturation strengthens existing voiced harmonics. A
+    # smooth presence boost adds edge in the vowel/consonant transition band
+    # without boosting the hiss of sibilants or adding synthetic noise.
+    drive = max(1., 1.8 * strong)
+    pressed = .60 * pcm + .40 * drive * np.tanh(1.85 * pcm / drive)
+    offsets = np.arange(-32, 33)
+    low, high = 2 * 950 / sample_rate, min(.86, 2 * 3400 / sample_rate)
+    band = (high * np.sinc(high * offsets) - low * np.sinc(low * offsets)) * np.hanning(len(offsets))
+    pressed += .90 * np.convolve(np.pad(pressed, 32, mode="edge"), band, mode="valid")
+    pressed = _preserve_formants(pressed, sample_rate, centers, ratios)
+    mix = np.interp(source_samples, centers, .2 + .8 * attack)
+    pressed = pcm + mix * (pressed - pcm)
+    cutoff = .96 / max(1., ratios.max())
+    taps = np.sinc(cutoff * np.arange(-16, 17)) * np.hanning(33)
+    filtered = np.convolve(np.pad(pressed * gain, 16, mode="edge"), taps / taps.sum(), mode="valid")
+    return np.interp(source_at, source_samples, filtered).astype(np.float32)
+
+
+def change_tempo(source_wav: bytes, playback_rate: float = 1., *, tone: str = "neutral") -> bytes:
+    """Apply tempo and an optional firm delivery to mono PCM16 at its native sample rate."""
+    if playback_rate == 1. and tone != "angry":
+        return source_wav
+    with wave.open(io.BytesIO(source_wav)) as source:
+        if source.getnchannels() != 1 or source.getsampwidth() != 2:
+            raise ValueError("Для изменения темпа и интонации нужна монофоническая озвучка PCM16.")
+        sample_rate = source.getframerate()
+        pcm = np.frombuffer(source.readframes(source.getnframes()), dtype="<i2").astype(np.float32)
+    if not len(pcm):
+        return source_wav
+    length = len(pcm) / playback_rate
+    if tone == "angry":
+        # One stretch combines the brisk delivery with the learner's selected
+        # playback speed. Retain the source loudness and headroom.
+        shaped = _firm_delivery(pcm, sample_rate)
+        stretched = _stretch(shaped, max(1, round(length / 1.035)), sample_rate)
+        level = np.sqrt(np.mean(pcm * pcm))
+        rendered_level = np.sqrt(np.mean(stretched * stretched))
+        peak = np.max(np.abs(stretched))
+        if rendered_level > 0:
+            stretched *= min(level / rendered_level, .97 * 32767 / peak)
+    else:
+        stretched = _stretch(pcm, max(1, round(length)), sample_rate)
+    output = io.BytesIO()
+    with wave.open(output, "wb") as dest:
+        dest.setparams((1, 2, sample_rate, 0, "NONE", "not compressed"))
+        dest.writeframes(np.clip(stretched, -32768, 32767).round().astype("<i2").tobytes())
+    return output.getvalue()
 
 
 def _summarize(blob):

@@ -1,0 +1,509 @@
+{
+  "method": "Local Chrome hands-free #ielts GPT 18+. Unaltered human WAV enters a virtual MediaStream .55 seconds after the application requests its microphone. Application VAD, worklet, listen, coach turn, local F5 and playback are observed. Microphone hardware and room acoustics not measured. All first spoken turns only. Each recording starts a new chat asking where the learner is from; recorded answers come from other contexts.",
+  "sessions": {
+    "base": {
+      "bullying": {
+        "reference": "Well, this one he was a man, he was very uh, sarcastic and he picked on people.",
+        "speaker": "DCA_se3_ag2_m_02",
+        "source": "CORAAL",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se3_ag2_m_02_1.mp3",
+        "recording_sha256": "2998f9ac1659ccdd5be4617b55a86d969781c33c38eeb6ae5e83ecd40e0a9267",
+        "recognition": [
+          {
+            "text": "I won a a a a a a.",
+            "source": "spoken-readback",
+            "confidence": 0.006,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      },
+      "dog": {
+        "reference": "Well my last dog I had, his name was Rico. And um, and he used to bark real loud and stuff. And- and chase us around the block and start barking and my mother have to come out and tell and us to stop.",
+        "speaker": "DCA_se2_ag1_f_01",
+        "source": "CORAAL",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se2_ag1_f_01_1.mp3",
+        "recording_sha256": "236dbd720197c2d5e4dce9eb365f355090bdf6e28d19c32af5c194afd654a01a",
+        "recognition": [
+          {
+            "text": "Or my last I he if me in we we come and um and he is the book with last I think so wanted block and start back in the mother have come out just.",
+            "source": "extended-passage",
+            "confidence": 0.95,
+            "firstPass": true
+          }
+        ],
+        "submitted": "Or my last I he if me in we we come and um and he is the book with last I think so wanted block and start back in the mother have come out just.",
+        "spoken_reply": "“book” caught my ear. Can you put me in the scene?",
+        "tone": "encouraging",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.778
+      },
+      "game": {
+        "reference": "yes I like candy crush a lot",
+        "speaker": "ASCEND-20",
+        "source": "ASCEND",
+        "source_url": null,
+        "recording_sha256": "503acb78595796c5191894f0551c8c9502e5c53e3bb1eee49e45c88bffcde330",
+        "recognition": [
+          {
+            "text": "Yeah I I can be.",
+            "source": "extendedEnglish",
+            "confidence": 0.95,
+            "firstPass": true
+          }
+        ],
+        "submitted": "Yeah I I can be.",
+        "spoken_reply": "“Yeah” caught my ear. Can you put me in the scene?",
+        "tone": "encouraging",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.688
+      },
+      "hospital": {
+        "reference": "I was born in a small hospital.",
+        "speaker": "CK",
+        "source": "Tatoeba",
+        "source_url": "https://tatoeba.org/en/audio/download/1130949",
+        "recording_sha256": "c849682d182edf514a6ea9be7e2e9280de162ea53c1a5f7f6ee42787ab7a8f24",
+        "recognition": [
+          {
+            "text": "I was born in a small hospital.",
+            "source": "english-word-lattice",
+            "confidence": 0.711,
+            "firstPass": true
+          }
+        ],
+        "submitted": "I was born in a small hospital.",
+        "spoken_reply": "“a small hospital” fits on a map. What bit of life there would never make the postcard?",
+        "tone": "playful",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 5.147
+      },
+      "theft": {
+        "reference": "While traveling in Europe, I was pickpocketed on a train.",
+        "speaker": "cblanken",
+        "source": "Tatoeba",
+        "source_url": "https://tatoeba.org/en/audio/download/1206569",
+        "recording_sha256": "d42416aa91f201a9a0e923226fbcfa22ecf68058095995ff940ed6cd0e26819e",
+        "recognition": [
+          {
+            "text": "Well surely in your I was take park that on the train.",
+            "source": "extendedEnglish",
+            "confidence": 0.95,
+            "firstPass": true
+          }
+        ],
+        "submitted": "Well surely in your I was take park that on the train.",
+        "spoken_reply": "“train” caught my ear. Can you put me in the scene?",
+        "tone": "encouraging",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.758
+      },
+      "unfair_school": {
+        "reference": "Well they were furious. If they couldn't find out who did it, everybody would have to stay in for a lunch, and then after lunch, j- you know after the evening classes, they would have to stay in for a hour or so after school.",
+        "speaker": "DCA_se1_ag3_f_02",
+        "source": "CORAAL",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag3_f_02_1.mp3",
+        "recording_sha256": "22502920f54ee834c7a0a50a5405c184ee1eb178adb273d727e011ede33dff83",
+        "recognition": [
+          {
+            "text": "But every three is it they kind of would be everybody had to stay uh for mind and then have to like you know I the even class they would have the stay and for all so to school.",
+            "source": "extended-passage",
+            "confidence": 0.95,
+            "firstPass": true
+          }
+        ],
+        "submitted": "But every three is it they kind of would be everybody had to stay uh for mind and then have to like you know I the even class they would have the stay and for all so to school.",
+        "spoken_reply": "The bit about “even class” sticks with me. Which side of that contrast matters more to you, and why?",
+        "tone": "encouraging",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 5.778
+      }
+    },
+    "final": {
+      "b1": {
+        "reference": "You stole my idea.",
+        "speaker": "CK",
+        "source": "Tatoeba",
+        "source_url": "https://audio.tatoeba.org/sentences/eng/1895651.mp3",
+        "recording_sha256": "d2d8534c27001035fa3db7c96bf278e53d3d95455d66d54d07b2a02b0692017c",
+        "recognition": [
+          {
+            "text": "You stole my idea.",
+            "source": "english-statement",
+            "confidence": 0.897,
+            "firstPass": true
+          }
+        ],
+        "submitted": "You stole my idea.",
+        "spoken_reply": "“idea” caught my ear. Can you put me in the scene?",
+        "tone": "encouraging",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.838
+      },
+      "b2": {
+        "reference": "I forgot my purse.",
+        "speaker": "pencil",
+        "source": "Tatoeba",
+        "source_url": "https://audio.tatoeba.org/sentences/eng/3635942.mp3",
+        "recording_sha256": "7121b0e253275bd4bbd41cf02d1a1327485c660b8a44068b1791ecc79758f8cd",
+        "recognition": [
+          {
+            "text": "I forgot my purse.",
+            "source": "english-statement",
+            "confidence": 0.979,
+            "firstPass": true
+          }
+        ],
+        "submitted": "I forgot my purse.",
+        "spoken_reply": "“purse” caught my ear. Can you put me in the scene?",
+        "tone": "encouraging",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.688
+      },
+      "b3": {
+        "reference": "I love the seasons.",
+        "speaker": "ROC_se0_ag2_f_04",
+        "source": "CORAAL",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/ROC_se0_ag2_f_04_1.mp3",
+        "recording_sha256": "073bf0c4bcb23b396e5612abd9d361e3828826dbf6cea2ff9d0e5de390bdfed4",
+        "recognition": [
+          {
+            "text": "Our last season.",
+            "source": "english-statement",
+            "confidence": 0.002,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      },
+      "bullying": {
+        "reference": "Well, this one he was a man, he was very uh, sarcastic and he picked on people.",
+        "speaker": "DCA_se3_ag2_m_02",
+        "source": "CORAAL",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se3_ag2_m_02_1.mp3",
+        "recording_sha256": "2998f9ac1659ccdd5be4617b55a86d969781c33c38eeb6ae5e83ecd40e0a9267",
+        "recognition": [
+          {
+            "text": "I won a a a a a a.",
+            "source": "spoken-readback",
+            "confidence": 0.006,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      },
+      "dog": {
+        "reference": "Well my last dog I had, his name was Rico. And um, and he used to bark real loud and stuff. And- and chase us around the block and start barking and my mother have to come out and tell and us to stop.",
+        "speaker": "DCA_se2_ag1_f_01",
+        "source": "CORAAL",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se2_ag1_f_01_1.mp3",
+        "recording_sha256": "236dbd720197c2d5e4dce9eb365f355090bdf6e28d19c32af5c194afd654a01a",
+        "recognition": [
+          {
+            "text": "Or my last I he if mean we we come and um and he is the book with that stuff I think so wanted block and start back in the mother have come out just.",
+            "source": "extended-passage",
+            "confidence": 0,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      },
+      "game": {
+        "reference": "yes I like candy crush a lot",
+        "speaker": "ASCEND-20",
+        "source": "ASCEND",
+        "source_url": null,
+        "recording_sha256": "503acb78595796c5191894f0551c8c9502e5c53e3bb1eee49e45c88bffcde330",
+        "recognition": [
+          {
+            "text": "Yeah I I can be.",
+            "source": "extendedEnglish",
+            "confidence": 0,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      },
+      "hospital": {
+        "reference": "I was born in a small hospital.",
+        "speaker": "CK",
+        "source": "Tatoeba",
+        "source_url": "https://tatoeba.org/en/audio/download/1130949",
+        "recording_sha256": "c849682d182edf514a6ea9be7e2e9280de162ea53c1a5f7f6ee42787ab7a8f24",
+        "recognition": [
+          {
+            "text": "I was born in a small hospital.",
+            "source": "english-word-lattice",
+            "confidence": 0.683,
+            "firstPass": true
+          }
+        ],
+        "submitted": "I was born in a small hospital.",
+        "spoken_reply": "Where did you grow up after that?",
+        "tone": "encouraging",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 2.031
+      },
+      "theft": {
+        "reference": "While traveling in Europe, I was pickpocketed on a train.",
+        "speaker": "cblanken",
+        "source": "Tatoeba",
+        "source_url": "https://tatoeba.org/en/audio/download/1206569",
+        "recording_sha256": "d42416aa91f201a9a0e923226fbcfa22ecf68058095995ff940ed6cd0e26819e",
+        "recognition": [
+          {
+            "text": "Well shall I in in your I was talk of the train.",
+            "source": "extendedEnglish",
+            "confidence": 0,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      },
+      "unfair_school": {
+        "reference": "Well they were furious. If they couldn't find out who did it, everybody would have to stay in for a lunch, and then after lunch, j- you know after the evening classes, they would have to stay in for a hour or so after school.",
+        "speaker": "DCA_se1_ag3_f_02",
+        "source": "CORAAL",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag3_f_02_1.mp3",
+        "recording_sha256": "22502920f54ee834c7a0a50a5405c184ee1eb178adb273d727e011ede33dff83",
+        "recognition": [
+          {
+            "text": "But every three is it they kind of would be everybody had to stay uh for mind and then have to like you know I the even class they would have the stay and for all so to school.",
+            "source": "extended-passage",
+            "confidence": 0,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      }
+    },
+    "fixed": {
+      "b1": {
+        "reference": "You stole my idea.",
+        "speaker": "CK",
+        "source": "Tatoeba",
+        "source_url": "https://audio.tatoeba.org/sentences/eng/1895651.mp3",
+        "recording_sha256": "d2d8534c27001035fa3db7c96bf278e53d3d95455d66d54d07b2a02b0692017c",
+        "recognition": [
+          {
+            "text": "You stole my idea.",
+            "source": "english-statement",
+            "confidence": 0.897,
+            "firstPass": true
+          }
+        ],
+        "submitted": "You stole my idea.",
+        "spoken_reply": "Hang on. You're saying I took the credit? Shit. What happened?",
+        "tone": "angry",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 5.345
+      },
+      "b2": {
+        "reference": "I forgot my purse.",
+        "speaker": "pencil",
+        "source": "Tatoeba",
+        "source_url": "https://audio.tatoeba.org/sentences/eng/3635942.mp3",
+        "recording_sha256": "7121b0e253275bd4bbd41cf02d1a1327485c660b8a44068b1791ecc79758f8cd",
+        "recognition": [
+          {
+            "text": "I forgot my purse.",
+            "source": "english-statement",
+            "confidence": 0.979,
+            "firstPass": true
+          }
+        ],
+        "submitted": "I forgot my purse.",
+        "spoken_reply": "Your purse took the day off without telling you. How did you manage without it?",
+        "tone": "playful",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 4.675
+      },
+      "c1": {
+        "reference": "She stole my watch.",
+        "speaker": "Them",
+        "source": "Tatoeba",
+        "source_url": "https://audio.tatoeba.org/sentences/eng/11849584.mp3",
+        "recording_sha256": "4213fa2549510339bfad7e948d94e3112388c3b298abae46a58425bae1d03b14",
+        "recognition": [
+          {
+            "text": "Is tom out?",
+            "source": "dictation",
+            "confidence": 0.525,
+            "firstPass": null
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      },
+      "c2": {
+        "reference": "Entering the house, I tripped over the mat.",
+        "speaker": "Auride",
+        "source": "Tatoeba",
+        "source_url": "https://audio.tatoeba.org/sentences/eng/24250.mp3",
+        "recording_sha256": "a60985656f500619a193abde68da376167bc48a5c7d9dd75e6a6aa60edf03ea8",
+        "recognition": [
+          {
+            "text": "And turned house I should do with the that.",
+            "source": "extendedEnglish",
+            "confidence": 0,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      },
+      "c3": {
+        "reference": "I'm happy to go back to the beach.",
+        "speaker": "rul",
+        "source": "Tatoeba",
+        "source_url": "https://audio.tatoeba.org/sentences/eng/12209307.mp3",
+        "recording_sha256": "b453f8e4de5a851e7f8123d140002a2f67ecc3abbefb066743a057ffa7c87912",
+        "recognition": [
+          {
+            "text": "I never to would beach.",
+            "source": "extendedEnglish",
+            "confidence": 0,
+            "firstPass": false
+          }
+        ],
+        "submitted": null,
+        "spoken_reply": "I didn't catch that. Where are you from?",
+        "tone": "neutral",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 3.365
+      }
+    },
+    "shipped_audio": {
+      "b1": {
+        "reference": "You stole my idea.",
+        "speaker": "CK",
+        "source": "Tatoeba",
+        "source_url": "https://audio.tatoeba.org/sentences/eng/1895651.mp3",
+        "recording_sha256": "d2d8534c27001035fa3db7c96bf278e53d3d95455d66d54d07b2a02b0692017c",
+        "recognition": [
+          {
+            "text": "You stole my idea.",
+            "source": "english-statement",
+            "confidence": 0.897,
+            "firstPass": true
+          }
+        ],
+        "submitted": "You stole my idea.",
+        "spoken_reply": "You're saying I took the credit? Shit. What happened?",
+        "tone": "angry",
+        "engine": "local-f5-reference",
+        "playback_finished": true,
+        "spoken_seconds": 4.1466666666666665,
+        "output_sha256": "bb873bdc6f7cbd5f56e0386c3bbd02dd712256a2423c259e4c51809f1c15ab12",
+        "sample": "idea-angry.wav"
+      }
+    }
+  },
+  "stages": {
+    "base": "Before this change, five previously encountered recordings chosen by content plus a separate known intelligible control (hospital).",
+    "final": "After ASR changes: same five, independent b1–b3 on first encounter, and separate hospital control.",
+    "fixed": "b1–b2 reused after seeing their missing situational reactions (regression, not blind). c1–c3 independent, preregistered before opening transcripts.",
+    "shipped_audio": "Repeat on the shipped build after removing an introductory phrase that sounded unclear in English. Identical human recording for b1."
+  },
+  "scores": {
+    "initial_five": {
+      "unique": 5,
+      "appropriate_first_turn_before": 0,
+      "inaccurate_submit_before": 4,
+      "appropriate_first_turn_after": 0,
+      "inaccurate_submit_after": 0
+    },
+    "b_blind": {
+      "unique": 3,
+      "accurate_transcript": 2,
+      "situational_first_reply": 0
+    },
+    "b_previously_seen_regression": {
+      "tested": 2,
+      "accurate_transcript": 2,
+      "situational_first_reply": 2
+    },
+    "c_blind_final": {
+      "unique": 3,
+      "accurate_transcript": 0,
+      "situational_first_reply": 0
+    },
+    "known_hospital_control": "counted separately, outside all eleven cases"
+  },
+  "audio": {
+    "idea-angry.wav": "Shipped angry reply played in Chrome, no tone command. Input was a real recording.",
+    "idea-previous-tone.wav": "Reconstructed earlier angry delivery of the same words from the same neutral local F5 speaker, for an A/B comparison.",
+    "purse-playful.wav": "Full playful reply played in Chrome in response to the human recording."
+  },
+  "blind_manifests_sha256": {
+    "sam-human-holdout": "67b4f8b951ac277253c7aa68bb7ba2f08d39f0856b3ca00d8647bdd1c0bc64bc",
+    "sam-human-round-c": "f447cce1dc61347fa1eac2c10ee58112072b7e69a4e841949051e839cc5817f1"
+  },
+  "travel_context_replay": {
+    "separately_from_scores": true,
+    "setup_typed": [
+      "Let's talk about travel.",
+      "I took a train to the coast."
+    ],
+    "spoken_question": "The bit about “train” sticks with me. You said, \"I took a train to the coast.\" What stood out to you about that trip?",
+    "human_voice_input": "I forgot my purse.",
+    "sam_spoken_reply": "Your purse took the day off without telling you. You said, \"I forgot my purse.\" Take me to one moment on that trip. What could you see or hear?",
+    "tone": "playful",
+    "heard_first_time": true,
+    "playback_finished": true
+  }
+}

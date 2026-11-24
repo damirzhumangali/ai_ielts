@@ -3,18 +3,21 @@
 const TalkPane = (() => {
   let memory = null;
   let pending = null;
-  let teaching = null;
   let forwardedQuestion = "";
   let currentChat = null;
   let requestedChat = null;
   let prepTimer = null;
   let opened = false;
   let enrollmentBusy = false;
+  let replyPlaying = null;
+  let coachStyle = "edgy";
   const chats = [];
   const coaching = () => location.hash === "#ielts";
   const russianMic = () => coaching() && currentChat?.language === "ru";
-  const phaseLabels = {idle:"Микрофон выключен", opening:"Включаю микрофон", listening:"Слушаю", hearing:"Слышу тебя",
-    thinking:"Обдумываю ответ", speaking:"Говорю", error:"Разговор на паузе"};
+  const phaseLabels = {
+    idle: "Микрофон выключен", opening: "Включаю микрофон", listening: "Слушаю", hearing: "Слышу тебя",
+    thinking: "Обдумываю ответ", speaking: "Говорю", error: "Разговор на паузе"
+  };
 
   function phase(name, caption, tone) {
     if (!coaching()) return;
@@ -37,17 +40,27 @@ const TalkPane = (() => {
     for (const b of byId("coach-stage").querySelectorAll("[data-language]"))
       b.setAttribute("aria-pressed", String(b.dataset.language === value));
     byId("talk-answer").lang = value;
-    byId("talk-answer").placeholder = "Ответь Сэму или задай вопрос…";
     byId("talk-live-help").textContent = value === "ru"
       ? "Говори после включения микрофона. Для смены языка скажи «Давай по-английски», для выхода — «Останови разговор»."
       : "Говори после включения микрофона. Для смены языка скажи «Speak Russian», для выхода — «Stop listening».";
     byId("talk-speech-guide").textContent = value === "ru"
-      ? "Задай вопрос своими словами и сделай паузу. Если Сэм переспросит, можешь переформулировать свою мысль."
+      ? "Ответь на вопрос Сэма или спроси о подготовке к IELTS Speaking. Закончи мысль и сделай паузу."
       : "Ответь по-английски своими словами. Можно сделать паузу между мыслью и примером. Если Сэм переспросит, можешь объяснить мысль по-другому.";
   }
 
   const tabKey = "sam.ielts.sessions.v1";
+  const autoplayKey = "sam.talk.spokenReplies.v1";
+  const styleKey = "sam.ielts.coachStyle.v1";
   let saveTimer = null;
+
+  function setCoachStyle(value) {
+    if ((value !== "edgy" && value !== "standard") || value === coachStyle) return;
+    coachStyle = value;
+    for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.coachStyle === value));
+    }
+    try { localStorage.setItem(styleKey, value); } catch {}
+  }
 
   function saveTab() {
     clearTimeout(saveTimer);
@@ -56,19 +69,20 @@ const TalkPane = (() => {
       const selected = chat === currentChat;
       const log = selected ? byId("talk-messages") : chat.log;
       const entries = [...log.children].slice(-36).map(article => ({
-        student:article.classList.contains("student"), text:article.querySelector(".utterance").textContent,
-        hint:article.querySelector(".hint")?.textContent, voiceText:article.dataset.spoken, tone:article.dataset.tone
+        student: article.classList.contains("student"), text: article.querySelector(".utterance").textContent,
+        hint: article.querySelector(".hint")?.textContent, voiceText: article.dataset.spoken, tone: article.dataset.tone
       }));
       return {
-        title:chat.title, entries, memory:selected ? memory : chat.memory, coachState:chat.coachState,
-        practice:chat.practice, language:chat.language, caption:chat.caption, spoken:chat.spoken, tone:chat.tone,
-        draft:selected ? byId("talk-answer").value : chat.draft, monologueDraft:chat.monologueDraft,
-        heard:chat.heard, lastInput:chat.lastInput, showTranscript:chat.showTranscript,
-        prepLeft:chat.prepEnd ? Math.max(0,(chat.prepEnd-Date.now())/1000) : chat.prepLeft,
-        phrases:chat.phrases, lastHint:chat.lastHint
+        title: chat.title, entries, memory: selected ? memory : chat.memory, coachState: chat.coachState,
+        chatMode: chat.chatMode || "ielts",
+        practice: chat.practice, language: chat.language, caption: chat.caption, spoken: chat.spoken, tone: chat.tone,
+        draft: selected ? byId("talk-answer").value : chat.draft, monologueDraft: chat.monologueDraft,
+        heard: chat.heard, lastInput: chat.lastInput, showTranscript: chat.showTranscript,
+        prepLeft: chat.prepEnd ? Math.max(0, (chat.prepEnd - Date.now()) / 1000) : chat.prepLeft,
+        phrases: chat.phrases, lastHint: chat.lastHint
       };
     });
-    try { sessionStorage.setItem(tabKey, JSON.stringify({saved, autoplay:byId("talk-autoplay").checked})); }
+    try { sessionStorage.setItem(tabKey, JSON.stringify({ saved })); }
     catch { /* The live session remains available if the browser disables storage or runs out of space. */ }
   }
 
@@ -84,18 +98,19 @@ const TalkPane = (() => {
       const restored = [];
       for (const data of stored.saved.slice(0, 10)) {
         if (!data?.coachState || !data.memory || !Array.isArray(data.entries) ||
-            !["en","ru"].includes(data.language) || ![1,2,3].includes(data.practice?.part) ||
-            (data.practice.cueCard && !Array.isArray(data.practice.cueCard.points))) continue;
+          !["en", "ru"].includes(data.language) || ![1, 2, 3].includes(data.practice?.part) ||
+          (data.practice.cueCard && !Array.isArray(data.practice.cueCard.points))) continue;
         const log = document.createDocumentFragment();
         for (const entry of data.entries.slice(-36)) {
           if (typeof entry.text !== "string") continue;
           log.append(entry.student ? makeMessage("student", entry.text) : replyMessage(entry, "talk"));
         }
-        restored.push({...data, title:typeof data.title === "string" ? data.title : "", log,
-          monologueURL:null, monologueBlob:null, unheardURL:null, prepEnd:null});
+        restored.push({
+          ...data, title: typeof data.title === "string" ? data.title : "", log,
+          monologueURL: null, monologueBlob: null, unheardURL: null, prepEnd: null
+        });
       }
       chats.push(...restored.filter(chat => chat.title));
-      byId("talk-autoplay").checked = stored.autoplay === true;
       return restored[0] || null;
     } catch { return null; }
   }
@@ -125,7 +140,8 @@ const TalkPane = (() => {
   }
 
   function switchChat(next) {
-    if ((next && next === currentChat) || pending || teaching) return;
+    if ((next && next === currentChat) || pending) return;
+    haltPlayer();
     const log = byId("talk-messages");
     const draft = byId("talk-answer");
     if (currentChat) {
@@ -134,11 +150,9 @@ const TalkPane = (() => {
       currentChat.log.replaceChildren(...log.children);
       currentChat.memory = memory;
       currentChat.draft = draft.value;
-      currentChat.teachQuestion = byId("talk-question").value;
-      currentChat.teachAnswer = byId("talk-teach-answer").value;
     }
     if (!next) {
-      next = {title:"", log:document.createDocumentFragment(), memory:null, draft:"", language:"en"};
+      next = { title: "", log: document.createDocumentFragment(), memory: null, draft: "", language: "en" };
     }
     pausePreparation();
     currentChat = next;
@@ -146,10 +160,7 @@ const TalkPane = (() => {
     log.replaceChildren(next.log);
     draft.value = next.draft;
     draft.style.height = "";
-    byId("talk-question").value = next.teachQuestion || "";
-    byId("talk-teach-answer").value = next.teachAnswer || "";
-    for (const id of ["talk-status", "talk-audio-status", "talk-teach-status"]) say(id, "");
-    haltPlayer();
+    for (const id of ["talk-status", "talk-audio-status"]) say(id, "");
     pausePreviews();
     clearLastTake("talk");
     answerTakes.talk.suggestion = null;
@@ -171,8 +182,39 @@ const TalkPane = (() => {
     return (location.hash === "#talk" || coaching()) && !byId("talk").hidden;
   }
 
-  function lock({micActive, recordingBusy, micArea, live}) {
-    const blocked = !memory || !!pending || !!teaching;
+  function prepareReferenceVoice() {
+    if (byId("coach-voice-preset").value === "nurlan") {
+      // Loading the local weights can overlap the time spent reading the
+      // question. The playback request handles errors if the voice is needed.
+      postJSON("/api/coach/voice/prepare", {}).catch(() => {});
+    }
+  }
+
+  function isReplyPlaying(text, tone = "neutral") {
+    return !!replyPlaying && replyPlaying.text === text && replyPlaying.tone === tone;
+  }
+
+  function setReplyPlaying(text = "", tone = "neutral") {
+    if (text ? isReplyPlaying(text, tone) : !replyPlaying) return false;
+    const previous = replyPlaying?.text;
+    replyPlaying = text ? {text, tone} : null;
+    byId("coach-replay-label").textContent = text ? "Остановить озвучку" : "Слушать";
+    for (const button of byId("talk-messages").querySelectorAll("[data-voice-text]")) {
+      if (button.dataset.voiceText !== previous && button.dataset.voiceText !== text) continue;
+      const playing = isReplyPlaying(button.dataset.voiceText, button.closest("article").dataset.tone);
+      button.textContent = playing ? "Остановить озвучку" : "Слушать";
+      button.setAttribute("aria-label", playing ? "Остановить озвучку" : "Слушать ответ «" + button.dataset.voiceText + "»");
+    }
+    return true;
+  }
+
+  function stopReply() {
+    haltPlayer();
+    afterSpoken();
+  }
+
+  function lock({ micActive, recordingBusy, micArea, live }) {
+    const blocked = !memory || !!pending;
     const draft = byId("talk-answer").value.trim();
     const button = byId("talk-live");
     button.disabled = !live && (blocked || micActive || recordingBusy);
@@ -182,10 +224,12 @@ const TalkPane = (() => {
     byId("talk-answer").disabled = blocked || micActive || recordingBusy || live;
     byId("talk-send").disabled = byId("talk-answer").disabled || !draft;
     byId("talk-mic").disabled = blocked || live || recordingBusy || (micActive && micArea !== "talk");
-    byId("talk-reset").disabled = !!pending || !!teaching || micActive || recordingBusy || live;
+    byId("talk-reset").disabled = !!pending || micActive || recordingBusy || live;
     byId("unheard-edit").disabled = blocked;
     byId("talk-autoplay").disabled = live;
-    byId("coach-ru-voice").disabled = live;
+    byId("coach-voice-preset").disabled = live;
+    byId("talk-quick-voice").disabled = live;
+    for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) button.disabled = !!pending;
     byId("coach-replay").hidden = !coaching() || !currentChat?.caption || !!live;
     byId("coach-replay").disabled = blocked || micActive || recordingBusy;
     byId("coach-enroll-save").disabled = enrollmentBusy || blocked || micActive || recordingBusy || live || !answerTakes.talk.russianSample;
@@ -203,9 +247,6 @@ const TalkPane = (() => {
     byId("talk-use-suggestion").disabled = blocked || micActive || recordingBusy || live;
     for (const button of byId("talk-messages").querySelectorAll("button")) {
       button.disabled = blocked || micActive || recordingBusy || live;
-    }
-    for (const id of ["talk-question", "talk-teach-answer", "talk-teach-save"]) {
-      byId(id).disabled = !!teaching || !!pending || micActive || recordingBusy || live;
     }
   }
 
@@ -231,7 +272,11 @@ const TalkPane = (() => {
       listen.className = "play";
       listen.textContent = "Слушать";
       listen.setAttribute("aria-label", "Слушать ответ «" + spoken + "»");
-      listen.onclick = () => speak(spoken, "talk", area, null, "", reply.tone);
+      if (area === "talk") listen.dataset.voiceText = spoken;
+      listen.onclick = () => {
+        if (area === "talk" && isReplyPlaying(spoken, reply.tone)) stopReply();
+        else speak(spoken, "talk", area, null, "", reply.tone);
+      };
       article.querySelector(".author").append(listen);
     }
     return article;
@@ -247,7 +292,7 @@ const TalkPane = (() => {
       currentChat.lastHint = reply.hint;
       log.append(makeMessage("student", input));
       if (!currentChat.title) {
-        currentChat.title = input.slice(0,120);
+        currentChat.title = input.slice(0, 120);
         chats.unshift(currentChat);
         const removed = chats.splice(24);
         for (const old of removed) {
@@ -258,7 +303,7 @@ const TalkPane = (() => {
       }
     }
     if (!reply.listenAgain) {
-      log.append(replyMessage(sameHint ? {...reply, hint:""} : reply, "talk"));
+      log.append(replyMessage(sameHint ? { ...reply, hint: "" } : reply, "talk"));
       currentChat.caption = reply.displayText || reply.text;
       currentChat.spoken = reply.voiceText ?? reply.text;
       currentChat.tone = reply.tone;
@@ -266,6 +311,8 @@ const TalkPane = (() => {
       byId("coach-caption").lang = /[а-яё]/i.test(reply.text) ? "ru" : "en";
     }
     currentChat.coachState = reply.coachState;
+    currentChat.chatMode = "ielts";
+    setCoachStyle(reply.coachStyle);
     if (reply.language) setLanguage(reply.language);
     if (reply.practice?.phase !== currentChat.practice?.phase || reply.practice?.cueCard?.title !== currentChat.practice?.cueCard?.title) {
       clearInterval(prepTimer);
@@ -282,8 +329,9 @@ const TalkPane = (() => {
   }
 
   async function exchange(text = "", live = null, extra = {}, displayText = text) {
-    if (!active() || pending || teaching) return;
+    if (!active() || pending) return;
     const isTurn = Boolean(text || extra.skipUnclear);
+    if (isTurn && !live && byId("talk-autoplay").checked) unlockTalkOutput();
     const controller = new AbortController();
     pending = controller;
     byId("coach-retry").hidden = true;
@@ -301,9 +349,19 @@ const TalkPane = (() => {
     }
     try {
       const path = "/api/coach";
-      const options = isTurn ? {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({text, memory, language:currentChat.language, coachState:currentChat.coachState, ...extra}), signal:controller.signal} : {signal:controller.signal};
-      const reply = await (await request(path + (isTurn ? "" : "?" + params({language:currentChat.language})), options)).json();
+      // Older free chats sometimes already contain exam progress. Ask for the
+      // current prompt without adding a user message or replaying the old reply.
+      const resumePractice = !isTurn && currentChat.chatMode === "free" && !!memory;
+      const postTurn = isTurn || resumePractice;
+      const repeatQuestion = currentChat.language === "ru" ? "Повтори вопрос" : "Repeat the question";
+      const settings = {language: currentChat.language, chatMode: "ielts", coachStyle};
+      const options = postTurn ? {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: resumePractice ? repeatQuestion : text,
+          memory: resumePractice ? { ...memory, awaiting: "" } : memory,
+          coachState: currentChat.coachState, ...extra, ...settings }), signal: controller.signal
+      } : { signal: controller.signal };
+      const reply = await (await request(path + (postTurn ? "" : "?" + params(settings)), options)).json();
       if (pending !== controller || !active()) return;
       if (text) currentChat.lastInput = displayText === text ? text : "";
       if (reply.skippedUnclear) {
@@ -401,7 +459,7 @@ const TalkPane = (() => {
         live.retries = 0;
         const groundedTopic = heard.groundedTopic === true;
         const label = groundedTopic ? "Распознанное слово" : "Распознанный фрагмент";
-        exchange(excerpt, live, {partialExcerpt:true, groundedTopic}, label + " · «" + excerpt + "»");
+        exchange(excerpt, live, { partialExcerpt: true, groundedTopic }, label + " · «" + excerpt + "»");
         return;
       }
       action = "clarify";
@@ -414,7 +472,7 @@ const TalkPane = (() => {
         stopLive("Голосовой разговор остановлен.");
       } else {
         const chat = currentChat;
-        exchange(text, live, {spokenAnswer:true}).then(accepted => {
+        exchange(text, live, { spokenAnswer: true }).then(accepted => {
           if (accepted && currentChat === chat && chat.unheardURL && !chat.unheardReviewOnly) clearUnclearRecording();
         });
       }
@@ -422,7 +480,7 @@ const TalkPane = (() => {
     }
     if (action === "confirm") {
       keepUnclearRecording(heard.text.trim());
-      live.check = {text:heard.text.trim(), language:heard.heardLanguage || currentChat.language};
+      live.check = { text: heard.text.trim(), language: heard.heardLanguage || currentChat.language };
       live.retries = 0;
       const prompt = live.check.language === "ru"
         ? "Сохранить ответ «" + live.check.text + "»? Скажи да или нет."
@@ -443,54 +501,33 @@ const TalkPane = (() => {
     keepUnclearRecording(heard.draft || (heard.detailOnly ? "" : heard.text?.trim()) || "");
     if (++live.retries >= 2) {
       live.retries = 0;
-      if (canSkip) exchange("", live, {skipUnclear:true});
+      if (canSkip) exchange("", live, { skipUnclear: true });
       else stopLive("Сэм пока не разобрал ответ. Можно прослушать запись и ввести свои слова.");
       return;
     }
     const firstQuestion = currentChat.practice?.phase === "interview" && currentChat.coachState?.practice?.turn === 0
       && currentChat.coachState.topic === "home" && !currentChat.coachState.goal && !memory?.awaiting;
-    let prompt = russianMic() ? "Я не разобрал основную мысль. Можешь сказать другими словами?"
-      : "Could you repeat that using simpler words?";
+    const ru = russianMic();
+    const move = currentChat.practice?.phase === "interview" && currentChat.coachState?.move;
+    const prompts = ru ? {
+      reason: "Я не расслышал причину. Почему ты так считаешь?",
+      example: "Я пропустил часть примера. Что произошло?",
+      compare: "Я не разобрал сравнение. В чём для тебя главное отличие?"
+    } : {
+      reason: "I missed your reason. What makes you say that?",
+      example: "I missed part of your example. What happened?",
+      compare: "I missed the comparison. What's the main difference for you?"
+    };
+    const general = ru
+      ? ["Я не расслышал основную мысль. Можешь повторить её?", "Я потерял часть фразы. Скажи ещё раз, я слушаю."]
+      : ["I missed your main point. Could you say it again?", "I lost part of that sentence. Could I hear it once more?"];
+    const previous = currentChat.lastRepair;
+    let prompt = prompts[move] || general[0];
     if (firstQuestion) prompt = russianMic() ? "Я не разобрал ответ. Из какого ты города или страны?"
       : "I didn't catch that. Where are you from?";
+    if (prompt === previous) prompt = general.find(line => line !== previous);
+    currentChat.lastRepair = prompt;
     speak(prompt, "talk", "talk", live);
-  }
-
-  async function teachAnswer(event) {
-    event.preventDefault();
-    if (pending || teaching || !active()) return;
-    const question = byId("talk-question").value.trim();
-    const answer = byId("talk-teach-answer").value.trim();
-    if (!question || !answer) {
-      say("talk-teach-status", "Заполни вопрос и ответ.", true);
-      return;
-    }
-    const controller = new AbortController();
-    teaching = controller;
-    say("talk-teach-status", "Сохраняем ответ…");
-    lockControls();
-    try {
-      const response = await request("/api/talk/teach", {method:"POST", signal:controller.signal,
-        headers:{"Content-Type":"application/json"}, body:JSON.stringify({question, answer})});
-      const result = await response.json();
-      if (teaching !== controller || !active()) return;
-      listPhrases(result.voicePhrases);
-      byId("talk-teach-form").reset();
-      if (!byId("talk-answer").value.trim()) {
-        byId("talk-answer").value = question;
-        say("talk-teach-status", "Ответ сохранён. Вопрос в поле диалога — нажми «Отправить», чтобы проверить.");
-      } else {
-        say("talk-teach-status", "Ответ сохранён. Задай этот вопрос в диалоге, когда будешь готов.");
-      }
-    } catch (error) {
-      if (teaching === controller && active()) say("talk-teach-status", error.message, true);
-    } finally {
-      if (teaching === controller) {
-        teaching = null;
-        lockControls();
-        if (active() && !byId("talk-question").value) byId("talk-answer").focus();
-      }
-    }
   }
 
   const longTurn = () => currentChat?.practice?.phase === "longTurn";
@@ -600,7 +637,7 @@ const TalkPane = (() => {
     const timeout = setTimeout(() => controller.abort(), VoiceTurn.recognitionTimeout(blob.size));
     say("talk-status", "Сэм слушает монолог…");
     try {
-      const response = await request("/api/coach/long-turn", {method:"POST", headers:{"Content-Type":"audio/wav"}, body:blob, signal:controller.signal});
+      const response = await request("/api/coach/long-turn", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: blob, signal: controller.signal });
       const result = await response.json();
       if (chat !== currentChat || ticket !== micGeneration || !active()) return;
       if (!result.speechDetected) {
@@ -608,11 +645,11 @@ const TalkPane = (() => {
         say("talk-status", "В монологе не слышно речи. Прослушай запись и попробуй ещё раз.", true);
         return;
       }
-      const {durationSeconds, speakingSeconds, longPauses, longestPauseSeconds, spanSeconds, speechDetected} = result;
-      const speechTiming = {durationSeconds, speakingSeconds, longPauses, longestPauseSeconds, spanSeconds, speechDetected};
+      const { durationSeconds, speakingSeconds, longPauses, longestPauseSeconds, spanSeconds, speechDetected } = result;
+      const speechTiming = { durationSeconds, speakingSeconds, longPauses, longestPauseSeconds, spanSeconds, speechDetected };
       const spokenText = result.transcriptComplete ? result.transcript || "" : "";
       chat.monologueDraft = spokenText || result.draft || "";
-      const accepted = await exchange("Finish my answer", liveSession === live ? live : null, {speechTiming, spokenText}, spokenText || "Монолог · " + Math.round(spanSeconds) + " с");
+      const accepted = await exchange("Finish my answer", liveSession === live ? live : null, { speechTiming, spokenText }, spokenText || "Монолог · " + Math.round(spanSeconds) + " с");
       if (!accepted) chat.retryLong = true;
     } catch (error) {
       chat.retryLong = true;
@@ -625,6 +662,13 @@ const TalkPane = (() => {
   }
 
   function init() {
+    try { setCoachStyle(localStorage.getItem(styleKey)); } catch {}
+    for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) {
+      button.onclick = () => setCoachStyle(button.dataset.coachStyle);
+    }
+    // Old session snapshots also saved an unchecked default for users who
+    // never changed the setting. Only an explicit choice sets this preference.
+    try { byId("talk-autoplay").checked = localStorage.getItem(autoplayKey) !== "off"; } catch { }
     byId("coach-retry").onclick = () => exchange();
     byId("coach-feedback").onclick = () => {
       if (currentChat.practice?.phase === "complete") requestChat(null);
@@ -667,7 +711,7 @@ const TalkPane = (() => {
     byId("monologue-form").onsubmit = event => {
       event.preventDefault();
       const text = byId("monologue-text").value.trim();
-      if (text) exchange(text, null, {longTurnTranscript:true});
+      if (text) exchange(text, null, { longTurnTranscript: true });
     };
     byId("monologue-text").oninput = () => { currentChat.monologueDraft = byId("monologue-text").value; scheduleSave(); };
     document.addEventListener("visibilitychange", () => {
@@ -677,9 +721,11 @@ const TalkPane = (() => {
     byId("talk-form").onsubmit = event => {
       event.preventDefault();
       const text = byId("talk-answer").value.trim();
-      if (text && memory) exchange(text, null, currentChat.editingUnheard ? {spokenAnswer:true} : {});
+      if (text && memory) exchange(text, null, currentChat.editingUnheard ? { spokenAnswer: true } : {});
     };
     const draft = byId("talk-answer");
+    // A restored tab can outlive the server. Warm the voice while the learner types.
+    draft.addEventListener("focus", prepareReferenceVoice, {once:true});
     draft.addEventListener("input", () => {
       draft.style.height = "auto";
       draft.style.height = Math.min(draft.scrollHeight, 100) + "px";
@@ -693,9 +739,25 @@ const TalkPane = (() => {
       }
     });
     const tools = byId("talk-tools");
-    const voice = byId("coach-ru-voice");
-    try { if (localStorage.getItem("coach.ru.voice") === "system") voice.value = "system"; } catch {}
-    voice.onchange = () => { try { localStorage.setItem("coach.ru.voice", voice.value); } catch {} };
+    const voice = byId("coach-voice-preset");
+    const quickVoice = byId("talk-quick-voice");
+    quickVoice.replaceChildren(...Array.from(voice.options, option => option.cloneNode(true)));
+    const presetKey = "coach.voice.preset.v2";
+    try {
+      // Migrate the old Brian default once. Later explicit choices, including Brian, persist.
+      const previous = localStorage.getItem("coach.voice.preset") || localStorage.getItem("coach.ru.voice");
+      const saved = localStorage.getItem(presetKey) || (previous === "unified" ? null : previous);
+      if (Array.from(voice.options).some(option => option.value === saved)) voice.value = saved;
+      localStorage.setItem(presetKey, voice.value);
+    } catch { /* Keep the selected voice for this tab when storage is unavailable. */ }
+    quickVoice.value = voice.value;
+    for (const selector of [voice, quickVoice]) {
+      selector.onchange = () => {
+        voice.value = quickVoice.value = selector.value;
+        prepareReferenceVoice();
+        try { localStorage.setItem(presetKey, selector.value); } catch {}
+      };
+    }
     byId("talk-settings").onclick = () => {
       tools.showModal();
       if (coaching()) refreshEnrollment();
@@ -717,8 +779,10 @@ const TalkPane = (() => {
       enrollmentBusy = true;
       lockControls();
       try {
-        const response = await request("/api/coach/pronunciation", {method:"POST", body:sample,
-          headers:{"Content-Type":"audio/wav", "X-Spoken-Phrase":encodeURIComponent(text)}});
+        const response = await request("/api/coach/pronunciation", {
+          method: "POST", body: sample,
+          headers: { "Content-Type": "audio/wav", "X-Spoken-Phrase": encodeURIComponent(text) }
+        });
         const result = await response.json();
         say("coach-enroll-status", "Сохранено произношение фразы «" + result.text + "».");
         input.value = "";
@@ -731,11 +795,13 @@ const TalkPane = (() => {
       if (event.target !== tools) return;
       const rect = tools.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right ||
-          event.clientY < rect.top || event.clientY > rect.bottom) tools.close();
+        event.clientY < rect.top || event.clientY > rect.bottom) tools.close();
     });
-    byId("talk-teach-form").onsubmit = teachAnswer;
     byId("talk-reset").onclick = () => requestChat(null);
-    byId("coach-replay").onclick = () => speak(currentChat.spoken || currentChat.caption, "talk", "talk", null, "", currentChat.tone);
+    byId("coach-replay").onclick = () => {
+      if (replyPlaying) stopReply();
+      else speak(currentChat.spoken || currentChat.caption, "talk", "talk", null, "", currentChat.tone);
+    };
     for (const b of byId("coach-stage").querySelectorAll("[data-language]")) {
       b.onclick = () => {
         if (b.dataset.language === currentChat.language || b.disabled) return;
@@ -757,27 +823,32 @@ const TalkPane = (() => {
           finishRecording();
         } else stopLive("Голосовой разговор остановлен.");
       } else if (active() && !byId("talk-live").disabled && !document.hidden) {
+        // A restored chat can resume after the server has restarted.
+        if (!russianMic())
+          postJSON("/api/coach/listen/prepare", {}).catch(() => {});
         const keepDraft = !!byId("talk-answer").value.trim();
-        liveSession = {area:"talk", retries:0, timer:null, keepDraft};
+        liveSession = { area: "talk", retries: 0, timer: null, keepDraft };
         const live = liveSession;
         if (longTurn() || !currentChat.spoken) { record("talk", live); return; }
         const Context = window.AudioContext || window.webkitAudioContext;
         try {
-          if (Context) { live.context = new Context(); live.context.resume().catch(() => {}); }
-        } catch {}
+          if (Context) { live.context = new Context(); live.context.resume().catch(() => { }); }
+        } catch { }
         lockControls();
         speak(currentChat.spoken, "talk", "talk", live, "", currentChat.tone);
       }
     };
     byId("talk-autoplay").onchange = () => {
-      scheduleSave();
-      if (!byId("talk-autoplay").checked) haltPlayer();
+      const checked = byId("talk-autoplay").checked;
+      try { localStorage.setItem(autoplayKey, checked ? "on" : "off"); } catch { }
+      if (checked) unlockTalkOutput();
+      else if (replyPlaying) stopReply();
     };
   }
 
   async function refreshEnrollment() {
     try {
-      const {phrases} = await (await request("/api/coach/pronunciation")).json();
+      const { phrases } = await (await request("/api/coach/pronunciation")).json();
       byId("coach-enrolled").replaceChildren(...phrases.map(text => {
         const item = document.createElement("li");
         item.append(document.createTextNode(text));
@@ -788,7 +859,7 @@ const TalkPane = (() => {
         del.onclick = async () => {
           del.disabled = true;
           try {
-            await postJSON("/api/coach/pronunciation/forget", {text});
+            await postJSON("/api/coach/pronunciation/forget", { text });
             item.remove();
             say("coach-enroll-status", "Твой образец удалён.");
           } catch (e) { del.disabled = false; say("coach-enroll-status", e.message, true); }
@@ -801,18 +872,18 @@ const TalkPane = (() => {
 
   function leave() {
     opened = false;
+    closeTalkOutput();
     pausePreparation();
     saveTab();
     if (byId("talk-tools").open) byId("talk-tools").close();
     pending?.abort();
-    teaching?.abort();
     say("talk-status", "");
-    if (teaching) say("talk-teach-status", "Проверь сохранение ответа, задав этот вопрос в диалоге.");
-    pending = teaching = null;
+    pending = null;
   }
 
   async function open() {
     opened = true;
+    prepareReferenceVoice();
     byId("coach-pronunciation").hidden = byId("coach-voice-settings").hidden = false;
     const next = requestedChat || (!currentChat ? restoreTab() : null);
     requestedChat = null;
@@ -822,9 +893,10 @@ const TalkPane = (() => {
     byId("coach-history").setAttribute("aria-expanded", String(show));
     byId("coach-history").textContent = show ? "Вернуться к учителю" : "Переписка";
     setLanguage(currentChat.language);
-    phase("idle", currentChat.caption || "", currentChat.tone || "neutral");
+    const wasFreeChat = currentChat.chatMode === "free";
+    phase("idle", wasFreeChat ? "" : currentChat.caption || "", currentChat.tone || "neutral");
     renderLastInput();
-    if (!memory) await exchange();
+    if (!memory || wasFreeChat) await exchange();
     else { renderPractice(); startPreparation(); scheduleSave(); }
     if (!active() || !forwardedQuestion) return;
     const question = forwardedQuestion;
@@ -840,11 +912,15 @@ const TalkPane = (() => {
       answer.focus();
     }
   }
-  return {init, lock, open, leave, coaching, russianMic, phase, replyMessage, afterCapture, cancelExchange, editRecordedDraft,
-    beforeSpeaking, afterSpoken, startPreparation, longTurn, completeRecording, playbackRate:() => currentChat?.coachState?.practice?.playbackRate || 1, isOpen:() => opened, forward(text) { forwardedQuestion = text; },
+  return {
+    init, lock, open, leave, coaching, russianMic, phase, replyMessage, setReplyPlaying, afterCapture, cancelExchange, editRecordedDraft,
+    beforeSpeaking, afterSpoken, startPreparation, longTurn, completeRecording, playbackRate: () => currentChat?.coachState?.practice?.playbackRate || 1, isOpen: () => opened, forward(text) { forwardedQuestion = text; },
     listenURL(checking = false) {
-      const {topic, move, goal_type, goal_move} = currentChat.coachState || {};
-      return "/api/coach/listen?" + params({language:checking ? liveSession?.check?.language || currentChat.language : currentChat.language, bilingual:"yes", phase:currentChat.practice?.phase || "", check:checking ? "yes" : "no",
-        ...(topic ? {topic, move} : {}), ...(goal_type ? {goal_type, goal_move} : {})});
-    }};
+      const { topic, move, goal_type, goal_move } = currentChat.coachState || {};
+      return "/api/coach/listen?" + params({
+        language: checking ? liveSession?.check?.language || currentChat.language : currentChat.language, bilingual: "yes", phase: currentChat.practice?.phase || "", check: checking ? "yes" : "no",
+        ...(topic ? { topic, move } : {}), ...(goal_type ? { goal_type, goal_move } : {})
+      });
+    }
+  };
 })();

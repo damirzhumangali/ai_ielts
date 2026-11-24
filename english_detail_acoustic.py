@@ -664,24 +664,23 @@ def refine(observed, result):
     items = paths.get(selected)
     is_faithful = False
     prob = 0.0
-    if items:
+    if items and gate is not None and center is not None and scale is not None:
+        import english_answer_support
+
         feat = path_features(result, selected, items)
-        if gate is not None and center is not None and scale is not None:
-            norm_f = (feat - center) / np.maximum(0.001, scale)
-            logit = float(norm_f @ gate)
-            prob = 1.0 / (1.0 + np.exp(-np.clip(logit, -20, 20)))
-        else:
-            prob = float(feat[10])
-        words = revised.split()
-        is_faithful = bool(
-            (prob >= auto)
-            or (feat[10] >= 0.40 and feat[8] >= 0.90 and len(words) >= 3)
-        )
+        norm_f = (feat - center) / np.maximum(0.001, scale)
+        prob = 1.0 / (1.0 + np.exp(-np.clip(float(norm_f @ gate), -20, 20)))
+        # A familiar vocabulary and a high average word score say little about
+        # a misheard event. Require the unassisted and language-guided decodes
+        # to independently support this whole reading before reacting to it.
+        words = english_answer_support.tokens(revised)
+        is_faithful = (revised == selected and prob >= auto and bool(words)
+                       and all(any(english_answer_support.tokens(s) == words for s in result.get(key, ()))
+                               for key in ("greedy", "readings")))
 
     if is_faithful:
         raw.pop("uncertainWords", None)
-        conf = max(0.95, round(float(max(prob, 0.95)), 3))
-        raw.update(text=revised, firstPass=True, confirm=False, confidence=conf)
+        raw.update(text=revised, firstPass=True, confirm=False, confidence=round(float(prob), 3))
     elif revised != raw.get("text"):
         # Word positions changed; calculate uncertainty for the current display.
         import english_answer_support

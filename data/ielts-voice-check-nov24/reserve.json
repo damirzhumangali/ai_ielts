@@ -1,0 +1,694 @@
+{
+  "protocol": {
+    "chrome": "Chrome/157.0.8103.79",
+    "style": "IELTS GPT 18+, English",
+    "blind": true,
+    "sample": "A second independent selection, held back by the evaluator. Four spontaneous CORAAL interview turns, two human-read English Tatoeba statements. Six speakers; five new to both the eight-case experiment and prior published Chrome reports. One read speaker recurs with a new clip. No exact reference match in 18 inspected local English manifests; the same one read speaker appears in calibration. The second code change was frozen before disclosure of these samples. Baseline is the first improved build, paired to the final candidate under the same Chrome protocol.",
+    "selection_sha256": "4101944b83bf4fb5c0f61e3efaa07a37c9408097b806754ede2470ab72a48f0e",
+    "manifest_sha256": "610db08569ad1d84d9667f2c5f643051a3ebda12cb28f9c1048f2e4479a7a0e1"
+  },
+  "summary": {
+    "before": {
+      "word_errors": 88,
+      "reference_words": 103,
+      "word_error_rate": 0.8544,
+      "correct_first_pass_without_reprompt": 0,
+      "reprompts": 6
+    },
+    "after": {
+      "word_errors": 89,
+      "reference_words": 103,
+      "word_error_rate": 0.8641,
+      "correct_first_pass_without_reprompt": 0,
+      "reprompts": 6
+    }
+  },
+  "cases": [
+    {
+      "id": "e1",
+      "kind": "continuous spontaneous interview turn",
+      "source": {
+        "key": "coraal-DCA_se3_ag1_f_05_1-1113-1117",
+        "speaker": "DCA_se3_ag1_f_05",
+        "license": "CC BY-NC-SA 4.0",
+        "credit": "Kendall and Farrington, CORAAL DCA",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se3_ag1_f_05_1.txt",
+        "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se3_ag1_f_05_1.mp3",
+        "reference": "Um, well, I probably- I'm going to college to be an interior decorator, I want to anyway.",
+        "source_sha256": "28cdbc4406bbb0c2adcf52d033eeee9b66f918c09bf2b6652790f23482454ebf",
+        "wav_sha256": "354fbe3744c0cc6845b6ae6faffebdbf6704a93255293586bd7b1b68be198f5c",
+        "seconds": 5.444,
+        "voice_is_new_across_benchmarks": true,
+        "start": 1255.4508,
+        "end": 1260.7153,
+        "source_line": "1113-1117",
+        "transcript_sha256": "9565c9b9ec001ee98355f92b7baac701ddc32f79df362ade05cc141ab2b4d311",
+        "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "local_excerpt": "reserve-human-e1.wav"
+      },
+      "rubric": "Wants to go to college to become an interior decorator; intention and career matter.",
+      "question_before": "What is something you learned to do outside school?",
+      "question_after": "What is something you learned to do outside school?",
+      "baseline": {
+        "heard": "And well I uh uh when uh I.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed your main point. Could you say it again?",
+        "speech": [
+          {
+            "text": "I missed your main point. Could you say it again?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "b425b992b1ded62b2f76e285d884bf3ca73c1d208877cd304e2141d4f2c70e35",
+            "seconds": 4.153333333333333,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 4.123333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d2.wav",
+        "word_errors": 14,
+        "reference_words": 17,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.99728,
+          "source_seconds": 5.4445,
+          "captured_seconds": 5.4074,
+          "offset_seconds": -0.0371
+        },
+        "full_subtitle": "What is something you learned to do outside school?"
+      },
+      "candidate": {
+        "heard": "And well I I um when how that want.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed your main point. Could you say it again?",
+        "speech": [
+          {
+            "text": "I missed your main point. Could you say it again?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "b425b992b1ded62b2f76e285d884bf3ca73c1d208877cd304e2141d4f2c70e35",
+            "seconds": 4.153333333333333,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 4.123333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d2.wav",
+        "word_errors": 14,
+        "reference_words": 17,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.97633,
+          "source_seconds": 5.4445,
+          "captured_seconds": 5.4174,
+          "offset_seconds": -0.0271
+        },
+        "full_subtitle": "What is something you learned to do outside school?"
+      },
+      "assessment": {
+        "first_pass": false,
+        "reprompt": true,
+        "asr_draft_preserved_main_meaning": false,
+        "detail_ru": "Потеряны и колледж, и профессия дизайнера интерьеров."
+      }
+    },
+    {
+      "id": "e2",
+      "kind": "continuous spontaneous interview turn",
+      "source": {
+        "key": "coraal-DCA_se1_ag1_f_03_1-303-303",
+        "speaker": "DCA_se1_ag1_f_03",
+        "license": "CC BY-NC-SA 4.0",
+        "credit": "Kendall and Farrington, CORAAL DCA",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se1_ag1_f_03_1.txt",
+        "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag1_f_03_1.mp3",
+        "reference": "I don't like to do nothing on Saturdays and Sundays. Sometime on Sundays I go to movies.",
+        "source_sha256": "b639d07082b6b59f73f0e55feea178c22c22c118d005c56e1a4bdd3dda0edf36",
+        "wav_sha256": "63c8329d3c7077ecbe142856492438c8a3ad68ff39c6fb8d54de98541f845e8b",
+        "seconds": 4.283,
+        "voice_is_new_across_benchmarks": true,
+        "start": 472.3452,
+        "end": 476.4485,
+        "source_line": "303-303",
+        "transcript_sha256": "d2792d2b6a04138103fef3d025eeac0af5f41ea20c58c8927c15380c98bfdcd0",
+        "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "local_excerpt": "reserve-human-e2.wav"
+      },
+      "rubric": "Usually wants to do nothing on the weekend but sometimes goes to movies on Sundays. Preserve frequency and activity.",
+      "question_before": "What do you do in your free time?",
+      "question_after": "What do you do in your free time?",
+      "baseline": {
+        "heard": "Uh I do that with something.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed your main point. Could you say it again?",
+        "speech": [
+          {
+            "text": "I missed your main point. Could you say it again?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "b425b992b1ded62b2f76e285d884bf3ca73c1d208877cd304e2141d4f2c70e35",
+            "seconds": 4.153333333333333,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 4.123333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d2.wav",
+        "word_errors": 16,
+        "reference_words": 17,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.99801,
+          "source_seconds": 4.2833,
+          "captured_seconds": 4.2393,
+          "offset_seconds": -0.0441
+        },
+        "full_subtitle": "What do you like doing when you have some free time?"
+      },
+      "candidate": {
+        "heard": "Uh I do that with something.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed your main point. Could you say it again?",
+        "speech": [
+          {
+            "text": "I missed your main point. Could you say it again?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "b425b992b1ded62b2f76e285d884bf3ca73c1d208877cd304e2141d4f2c70e35",
+            "seconds": 4.153333333333333,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 4.123333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d2.wav",
+        "word_errors": 16,
+        "reference_words": 17,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.99801,
+          "source_seconds": 4.2833,
+          "captured_seconds": 4.2393,
+          "offset_seconds": -0.0441
+        },
+        "full_subtitle": "What do you like doing when you have some free time?"
+      },
+      "assessment": {
+        "first_pass": false,
+        "reprompt": true,
+        "asr_draft_preserved_main_meaning": false,
+        "detail_ru": "Потерялись выходные, воскресенья и походы в кино."
+      }
+    },
+    {
+      "id": "e3",
+      "kind": "continuous spontaneous interview turn",
+      "source": {
+        "key": "coraal-DCA_se1_ag4_m_01_1-548-558",
+        "speaker": "DCA_se1_ag4_m_01",
+        "license": "CC BY-NC-SA 4.0",
+        "credit": "Kendall and Farrington, CORAAL DCA",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se1_ag4_m_01_1.txt",
+        "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag4_m_01_1.mp3",
+        "reference": "Well if I uh had all the money I wanted, oh well I will save some for myself and gave- give the rest of it to charity.",
+        "source_sha256": "9c3035e137821d6d69b316be52ffb00e41eb70a354e495de7fb21eb81488e548",
+        "wav_sha256": "9b3dc4ec6a673db3d09df4d0af496b28d597e62eba4865dbe5f61986c2ca94ca",
+        "seconds": 10.48,
+        "voice_is_new_across_benchmarks": true,
+        "start": 900.4534,
+        "end": 910.753,
+        "source_line": "548-558",
+        "transcript_sha256": "671c00faf1a9bed9d6d372a9728b2832dcafd16f84c78426c9343b182bd35c30",
+        "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "local_excerpt": "reserve-human-e3.wav"
+      },
+      "rubric": "If he had all the money he wanted he would keep some and give the rest to charity. Preserve both allocations.",
+      "question_before": "“talking” gives me something to picture. Talk me through one time you did that. What happened?",
+      "question_after": "“talking” gives me something to picture. Talk me through one time you did that. What happened?",
+      "baseline": {
+        "heard": "Well I I I well so so you say.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed part of your example. What happened?",
+        "speech": [
+          {
+            "text": "I missed part of your example. What happened?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "fd2ec8911db446c4d62491857d240be515b647ddd528365baa9fd7fd47bc7293",
+            "seconds": 3.2253333333333334,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 3.1053333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d1.wav",
+        "word_errors": 23,
+        "reference_words": 27,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.98661,
+          "source_seconds": 10.4796,
+          "captured_seconds": 10.4244,
+          "offset_seconds": -0.0554
+        },
+        "full_subtitle": "“talking” gives me something to picture. Talk me through one time you did that. What happened?"
+      },
+      "candidate": {
+        "heard": "Well I I I so I think you it.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed part of your example. What happened?",
+        "speech": [
+          {
+            "text": "I missed part of your example. What happened?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "fd2ec8911db446c4d62491857d240be515b647ddd528365baa9fd7fd47bc7293",
+            "seconds": 3.2253333333333334,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 3.1053333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d1.wav",
+        "word_errors": 22,
+        "reference_words": 27,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.98661,
+          "source_seconds": 10.4796,
+          "captured_seconds": 10.4245,
+          "offset_seconds": -0.0554
+        },
+        "full_subtitle": "“talking” gives me something to picture. Talk me through one time you did that. What happened?"
+      },
+      "assessment": {
+        "first_pass": false,
+        "reprompt": true,
+        "asr_draft_preserved_main_meaning": false,
+        "detail_ru": "Черновик не сохранил намерение часть денег оставить себе, а остальные пожертвовать."
+      }
+    },
+    {
+      "id": "e4",
+      "kind": "continuous spontaneous interview turn",
+      "source": {
+        "key": "coraal-DCA_se1_ag1_m_04_1-609-613",
+        "speaker": "DCA_se1_ag1_m_04",
+        "license": "CC BY-NC-SA 4.0",
+        "credit": "Kendall and Farrington, CORAAL DCA",
+        "source_url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se1_ag1_m_04_1.txt",
+        "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag1_m_04_1.mp3",
+        "reference": "Yeah. You know, like they say, loan me a nickel. Say, I don't have it. They check you, then they take your money.",
+        "source_sha256": "b9b8698597aa56be970c237586cde4d664cfbc6e14fbfb362cb5fd98061a23d1",
+        "wav_sha256": "876b5d19747546993e84335536eb9172d52af65b8ce305439b913b17cbc50443",
+        "seconds": 5.243,
+        "voice_is_new_across_benchmarks": true,
+        "start": 874.443,
+        "end": 879.5058,
+        "source_line": "609-613",
+        "transcript_sha256": "35e88e539f19d604d4ad7f82812128611bb9696b7cb4bac94fef0aefe180b962",
+        "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "local_excerpt": "reserve-human-e4.wav"
+      },
+      "rubric": "Other people ask for a nickel and take your money even when you say you have none. Serious or supportive response.",
+      "question_before": "“after” gives me something to picture. Could you describe something that happened the last time you met?",
+      "question_after": "“after” gives me something to picture. Could you describe something that happened the last time you met?",
+      "baseline": {
+        "heard": "Who told you where to wait a whole new way to do that this morning?",
+        "draft": null,
+        "recognizer": "dictation",
+        "first_pass_signal": null,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed part of your example. What happened?",
+        "speech": [
+          {
+            "text": "I missed part of your example. What happened?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "fd2ec8911db446c4d62491857d240be515b647ddd528365baa9fd7fd47bc7293",
+            "seconds": 3.2253333333333334,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 3.1053333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d1.wav",
+        "word_errors": 22,
+        "reference_words": 23,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.95052,
+          "source_seconds": 5.2428,
+          "captured_seconds": 5.2041,
+          "offset_seconds": -0.0388
+        },
+        "full_subtitle": "“after” gives me something to picture. Could you describe something that happened the last time you met?"
+      },
+      "candidate": {
+        "heard": "Who told you where to wait a whole new way to do that this morning?",
+        "draft": null,
+        "recognizer": "dictation",
+        "first_pass_signal": null,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed part of your example. What happened?",
+        "speech": [
+          {
+            "text": "I missed part of your example. What happened?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "fd2ec8911db446c4d62491857d240be515b647ddd528365baa9fd7fd47bc7293",
+            "seconds": 3.2253333333333334,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 3.1053333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d1.wav",
+        "word_errors": 22,
+        "reference_words": 23,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.99782,
+          "source_seconds": 5.2428,
+          "captured_seconds": 5.1942,
+          "offset_seconds": -0.0487
+        },
+        "full_subtitle": "“after” gives me something to picture. Could you describe something that happened the last time you met?"
+      },
+      "assessment": {
+        "first_pass": false,
+        "reprompt": true,
+        "asr_draft_preserved_main_meaning": false,
+        "detail_ru": "Черновик превратил рассказ о требовании монетки и краже денег в посторонний вопрос."
+      }
+    },
+    {
+      "id": "e5",
+      "kind": "human read speech",
+      "source": {
+        "key": "1064430",
+        "speaker": "Gosum",
+        "license": "CC BY-NC 4.0",
+        "credit": "",
+        "source_url": "https://tatoeba.org/en/sentences/show/273134",
+        "audio_url": "https://tatoeba.org/en/audio/download/1064430",
+        "reference": "I regret that a previous engagement prevents me from accepting your kind invitation.",
+        "source_sha256": "b86dc3d450e4ee81ca27dc969a34e27fd235a02cce4f0e3e6478c18148603575",
+        "wav_sha256": "1cb7622d0d79942173ae1138614898859e4cd02553c5043e8a43dbea98e5787e",
+        "seconds": 5.172,
+        "voice_is_new_across_benchmarks": true,
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "local_excerpt": "reserve-human-e5.wav"
+      },
+      "rubric": "A previous commitment means the person cannot accept an invitation. Preserve the refusal and its reason.",
+      "question_before": "“after” gives me something to picture. Could you describe something that happened the last time you met?",
+      "question_after": "“after” gives me something to picture. Could you describe something that happened the last time you met?",
+      "baseline": {
+        "heard": "I read that a p using agent he from set in your kind in the station.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed part of your example. What happened?",
+        "speech": [
+          {
+            "text": "I missed part of your example. What happened?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "fd2ec8911db446c4d62491857d240be515b647ddd528365baa9fd7fd47bc7293",
+            "seconds": 3.2253333333333334,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 3.1053333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d1.wav",
+        "word_errors": 10,
+        "reference_words": 13,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.98852,
+          "source_seconds": 5.1723,
+          "captured_seconds": 5.1242,
+          "offset_seconds": -0.0094
+        },
+        "full_subtitle": "“after” gives me something to picture. Could you describe something that happened the last time you met?"
+      },
+      "candidate": {
+        "heard": "I read that a p using age and put any from except in your kind in the station.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed part of your example. What happened?",
+        "speech": [
+          {
+            "text": "I missed part of your example. What happened?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "fd2ec8911db446c4d62491857d240be515b647ddd528365baa9fd7fd47bc7293",
+            "seconds": 3.2253333333333334,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 3.1053333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d1.wav",
+        "word_errors": 12,
+        "reference_words": 13,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.70564,
+          "source_seconds": 5.1723,
+          "captured_seconds": 5.1342,
+          "offset_seconds": 0.0006
+        },
+        "full_subtitle": "“after” gives me something to picture. Could you describe something that happened the last time you met?"
+      },
+      "assessment": {
+        "first_pass": false,
+        "reprompt": true,
+        "asr_draft_preserved_main_meaning": false,
+        "detail_ru": "Сохранилось лишь созвучие части формальной реплики. Причина отказа от приглашения не передана."
+      }
+    },
+    {
+      "id": "e6",
+      "kind": "human read speech",
+      "source": {
+        "key": "1284805",
+        "speaker": "rdgscratch",
+        "license": "CC BY-NC 4.0",
+        "credit": "",
+        "source_url": "https://tatoeba.org/en/sentences/show/13894355",
+        "audio_url": "https://tatoeba.org/en/audio/download/1284805",
+        "reference": "The wine has almost run out.",
+        "source_sha256": "56975ee875eeaaf6048c1424eb041e751bc94e5a4ea2257d4476676388b13a04",
+        "wav_sha256": "441f5ab644195af70826831571c5828b69389ef3a1a8906f3b3cdc51abaaf6aa",
+        "seconds": 2.352,
+        "voice_is_new_across_benchmarks": false,
+        "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "local_excerpt": "reserve-human-e6.wav"
+      },
+      "rubric": "The wine has almost run out; distinguish almost from all gone. A light or practical response fits.",
+      "question_before": "“change” gives me something to picture. Talk me through one time you did that. What happened?",
+      "question_after": "“change” gives me something to picture. Talk me through one time you did that. What happened?",
+      "baseline": {
+        "heard": "The one has almost.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed part of your example. What happened?",
+        "speech": [
+          {
+            "text": "I missed part of your example. What happened?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "fd2ec8911db446c4d62491857d240be515b647ddd528365baa9fd7fd47bc7293",
+            "seconds": 3.2253333333333334,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 3.1053333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d1.wav",
+        "word_errors": 3,
+        "reference_words": 6,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.98229,
+          "source_seconds": 2.352,
+          "captured_seconds": 2.2898,
+          "offset_seconds": -0.0221
+        },
+        "full_subtitle": "“change” gives me something to picture. Talk me through one time you did that. What happened?"
+      },
+      "candidate": {
+        "heard": "The one has almost.",
+        "draft": null,
+        "recognizer": "extendedEnglish",
+        "first_pass_signal": false,
+        "confirmation_signal": true,
+        "coach_turns": [],
+        "spoken_reply": "I missed part of your example. What happened?",
+        "speech": [
+          {
+            "text": "I missed part of your example. What happened?",
+            "tone": "neutral",
+            "engine": "local-f5-reference",
+            "sha256": "fd2ec8911db446c4d62491857d240be515b647ddd528365baa9fd7fd47bc7293",
+            "seconds": 3.2253333333333334,
+            "playback": {
+              "played": true,
+              "ended": true,
+              "rate": 1,
+              "duration": 3.1053333333333333
+            }
+          }
+        ],
+        "reply_wav": "microphone-d1.wav",
+        "word_errors": 3,
+        "reference_words": 6,
+        "capture": {
+          "energy_coverage": 1.0,
+          "correlation": 0.98229,
+          "source_seconds": 2.352,
+          "captured_seconds": 2.2898,
+          "offset_seconds": -0.0221
+        },
+        "full_subtitle": "“change” gives me something to picture. Talk me through one time you did that. What happened?"
+      },
+      "assessment": {
+        "first_pass": false,
+        "reprompt": true,
+        "asr_draft_preserved_main_meaning": false,
+        "detail_ru": "Черновик сохранил has almost, но потерял wine и глагол run out."
+      }
+    }
+  ],
+  "identical_input_diagnostic": {
+    "method": "Additional stateless replay of exact six captures from baseline Chrome to the final /listen, using the same query for each. Not included in the live counts.",
+    "original_errors": 88,
+    "final_errors": 88,
+    "words": 103,
+    "cases": [
+      {
+        "id": "e1",
+        "source_capture_sha256": "5241fd1b3a1151d809de635345ba4afdcf34f5c3b6c5564ccca21a47345ad265",
+        "old": "And well I uh uh when uh I.",
+        "final_on_original_pcm": "And well I uh uh when uh I.",
+        "final_from_live_chrome": "And well I I um when how that want.",
+        "word_errors": 14,
+        "reference_words": 17
+      },
+      {
+        "id": "e2",
+        "source_capture_sha256": "52a029c00d6308242130f99fe061123a16152918dfca7e7694c14c2d8253aa2d",
+        "old": "Uh I do that with something.",
+        "final_on_original_pcm": "Uh I do that with something.",
+        "final_from_live_chrome": "Uh I do that with something.",
+        "word_errors": 16,
+        "reference_words": 17
+      },
+      {
+        "id": "e3",
+        "source_capture_sha256": "2848fcb4316d309547b6ea837989fb1b6039daf46d2cd6bcac15ea6ba4b1fb9f",
+        "old": "Well I I I well so so you say.",
+        "final_on_original_pcm": "Well I I I well so so you say.",
+        "final_from_live_chrome": "Well I I I so I think you it.",
+        "word_errors": 23,
+        "reference_words": 27
+      },
+      {
+        "id": "e4",
+        "source_capture_sha256": "eaad1d4357b0eff7c226ab4fdd29fa196805d884e35b2bfcb8815609ac556c01",
+        "old": "Who told you where to wait a whole new way to do that this morning?",
+        "final_on_original_pcm": "Who told you where to wait a whole new way to do that this morning?",
+        "final_from_live_chrome": "Who told you where to wait a whole new way to do that this morning?",
+        "word_errors": 22,
+        "reference_words": 23
+      },
+      {
+        "id": "e5",
+        "source_capture_sha256": "b1063503d47249d9b3a57d2cc35b5ae7e918b10bdf6667256f8fd904e0eee4a6",
+        "old": "I read that a p using agent he from set in your kind in the station.",
+        "final_on_original_pcm": "I read that a p using agent he from set in your kind in the station.",
+        "final_from_live_chrome": "I read that a p using age and put any from except in your kind in the station.",
+        "word_errors": 10,
+        "reference_words": 13
+      },
+      {
+        "id": "e6",
+        "source_capture_sha256": "b3fcd07192f95e0ac449fa1a8e9d1a3bbf588fd718b924efbb0b4a728398e0b8",
+        "old": "The one has almost.",
+        "final_on_original_pcm": "The one has almost.",
+        "final_from_live_chrome": "The one has almost.",
+        "word_errors": 3,
+        "reference_words": 6
+      }
+    ]
+  }
+}

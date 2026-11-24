@@ -65,6 +65,21 @@ class DetailSpeechTests(unittest.TestCase):
         self.assertEqual(revised["uncertainWords"], [2])
         self.assertNotIn("detailEvidence", revised)
 
+    def test_acoustic_vocabulary_coverage_cannot_certify_a_disputed_sentence(self):
+        words = "they helped us"
+        raw = dict(text=words, firstPass=False, confirm=True, confidence=.28,
+                   readings=[words], greedy=["they held us"], detailEvidence={"paths": {words: [True]}})
+        features = np.ones(25)
+        selection = (None, 0., (), np.ones(25) / 25, np.zeros(25), np.ones(25), .55)
+        with patch.object(detail, "selection", return_value=selection), \
+             patch.object(detail, "best_path", return_value=words), \
+             patch.object(detail, "correct", return_value=(words, [])), \
+             patch.object(detail, "path_features", return_value=features):
+            self.assertFalse(detail.refine([], raw)["firstPass"])
+            supported = detail.refine([], {**raw, "greedy": [words]})
+        self.assertTrue(supported["firstPass"])
+        self.assertAlmostEqual(supported["confidence"], 0.731, places=3)
+
 
 if __name__ == "__main__":
     unittest.main()

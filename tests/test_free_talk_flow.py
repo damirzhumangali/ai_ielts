@@ -1,7 +1,8 @@
+import json
 import os
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import conversation
 import dialog
@@ -12,6 +13,30 @@ import starter_tts
 
 
 class FreeTalkFlow(unittest.TestCase):
+    def test_legacy_http_chat_accepts_its_old_payload_and_continues_an_ielts_session(self):
+        handler = server.TutorHandler.__new__(server.TutorHandler)
+        handler.path = "/api/talk"
+        handler._check_origin = Mock()
+        handler._json = Mock()
+        server.TutorHandler._dispatch(handler, False)
+        start = handler._json.call_args.args[0]
+        self.assertEqual(start["practice"]["phase"], "interview")
+        handler._body = Mock(return_value=json.dumps({
+            "text": "What is the capital of Peru?", "memory": start["memory"],
+        }).encode())
+        server.TutorHandler._dispatch(handler, True)
+        redirect = handler._json.call_args.args[0]
+        self.assertIn("IELTS", redirect["voiceText"])
+        self.assertNotIn("Lima", redirect["text"])
+        self.assertEqual(redirect["coachState"], start["coachState"])
+        answer = "I live in Lima because I work at the university."
+        handler._body.return_value = json.dumps({
+            "text": answer, "memory": redirect["memory"], "coachState": redirect["coachState"],
+            "language": "en", "chatMode": "free",
+        }).encode()
+        server.TutorHandler._dispatch(handler, True)
+        self.assertEqual(handler._json.call_args.args[0]["coachState"]["practice"]["samples"], [answer])
+
     def test_unknown_question_can_be_taught_in_the_conversation(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"CHAT_DATA_DIR": tmp}):
             question = "When does the Riverside library close?"
@@ -29,13 +54,14 @@ class FreeTalkFlow(unittest.TestCase):
             server.talk_turn("Remember this answer: Eight.", fresh["memory"])
             self.assertEqual(learned_dialogue.lookup(question)["answer"], "It closes at seven.")
 
-    def test_answer_inside_a_lesson_keeps_the_order_and_the_step(self):
+    def test_off_topic_question_in_a_lesson_keeps_the_order_and_the_step(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"CHAT_DATA_DIR": tmp}):
             body = {"state": "cafe_milk", "text": "Why is the sky blue?", "order": {"drink": "tea"}, "attempts": 1}
             reply = server.lesson_conversation(body, dialog.turn(body["state"], body["text"], body["order"]))
-            self.assertIn("light", reply["aside"]["text"].lower())
+            self.assertIn("IELTS", reply["hint"])
+            self.assertNotIn("aside", reply)
             self.assertEqual((reply["action"], reply["state"], reply["order"], reply["attempts"]),
-                             ("aside", "cafe_milk", {"drink": "tea"}, 1))
+                             ("clarify", "cafe_milk", {"drink": "tea"}, 1))
 
     def test_voice_teaching_can_pause_between_command_and_answer_or_cancel(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"CHAT_DATA_DIR": tmp}):

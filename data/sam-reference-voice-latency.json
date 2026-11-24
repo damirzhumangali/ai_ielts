@@ -1,0 +1,740 @@
+{
+  "hardware": {
+    "model": "Mac16,12",
+    "chip": "Apple M4",
+    "ram_gib": 16,
+    "macos": "27.0.1"
+  },
+  "versions": {
+    "before": "16-step reference F5, process-cached, all speech synthesized on demand",
+    "after": "7-step F5 dynamic speech, stored 12-step fixed greetings, prewarm on opening"
+  },
+  "chrome": "Chrome/157.0.8103.79",
+  "date": "2026-11-23",
+  "method": "One paired browser run per build on the same Mac with freshly launched local servers and clean Chrome profiles. An opening was selected on a normally loaded IELTS page; the first case begins before any prior synthesis requests. Other cases follow in the listed order. An independent saved teacher utterance is replayed by pressing Listen. No external language generation. Time to speech = from click to real media playing adjusted for initial audible PCM (two consecutive 10 ms windows above 0.006 RMS), audio output muted in headless Chrome. Clock stops at browser audio playback; physical speaker latency is not measured. Interclip silence includes the tail and the head of neighboring sound clips; it excludes within-clip linguistic pauses. No external requests for speech. Timing is specific to this Mac/run and workload.",
+  "raw_sha256": {
+    "baseline-final.json": "24502abc50be567fd6b4e86921b7d8873a70aa6a52914cfdc30524decad371c3",
+    "candidate-final.json": "e39965149f5d368fdd761c75b2b183d19e2926479770be92b0365fc2a978c2fa",
+    "baseline-hot.json": "6692d169f22041cfd5ebfa1812a4c6e0ded04529dff61fe662e87738156f1ada",
+    "candidate-hot.json": "4ae7af4cad664d340d02ad40ddb8f3b42648e5acd303b16081c9be91bab1b919",
+    "e2e-offline-final.json": "c8808274d089a5d623105f24268ede4c4237ac045457779fc272737b32d488db",
+    "e2e-final.json": "4646b98ba10d1d8e06fb0e4b10096cb2d2cf66e51e4775bb4008228ba23ce241"
+  },
+  "scenarios": [
+    {
+      "id": "ielts-initial",
+      "text": "Where are you from?",
+      "before": {
+        "navigation_to_click_ms": 224,
+        "first_speech_ms": 17078,
+        "completed_ms": 18104,
+        "longest_interclip_silence_ms": null,
+        "interclip_silence_ms": [],
+        "number_of_clips": 1,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "Where are you from?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 70,
+            "response_from_click_ms": 16949,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 16971,
+            "first_voice_from_click_ms": 17078,
+            "last_voice_from_click_ms": 18083,
+            "ended_from_click_ms": 18104,
+            "audible_onset_in_pcm_ms": 130,
+            "audio_duration_ms": 1131,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": true
+      },
+      "after": {
+        "navigation_to_click_ms": 263,
+        "first_speech_ms": 214,
+        "completed_ms": 1439,
+        "longest_interclip_silence_ms": null,
+        "interclip_silence_ms": [],
+        "number_of_clips": 1,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "Where are you from?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 72,
+            "response_from_click_ms": 74,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 84,
+            "first_voice_from_click_ms": 214,
+            "last_voice_from_click_ms": 1305,
+            "ended_from_click_ms": 1439,
+            "audible_onset_in_pcm_ms": 130,
+            "audio_duration_ms": 1195,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": true
+      }
+    },
+    {
+      "id": "ielts-warm-replay",
+      "text": "Where are you from?",
+      "before": {
+        "navigation_to_click_ms": 18718,
+        "first_speech_ms": 135,
+        "completed_ms": 1141,
+        "longest_interclip_silence_ms": null,
+        "interclip_silence_ms": [],
+        "number_of_clips": 1,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "Where are you from?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 0,
+            "response_from_click_ms": 3,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 5,
+            "first_voice_from_click_ms": 135,
+            "last_voice_from_click_ms": 1120,
+            "ended_from_click_ms": 1141,
+            "audible_onset_in_pcm_ms": 130,
+            "audio_duration_ms": 1131,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": false
+      },
+      "after": {
+        "navigation_to_click_ms": 2133,
+        "first_speech_ms": 142,
+        "completed_ms": 1213,
+        "longest_interclip_silence_ms": null,
+        "interclip_silence_ms": [],
+        "number_of_clips": 1,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "Where are you from?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 0,
+            "response_from_click_ms": 1,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 12,
+            "first_voice_from_click_ms": 142,
+            "last_voice_from_click_ms": 1078,
+            "ended_from_click_ms": 1213,
+            "audible_onset_in_pcm_ms": 130,
+            "audio_duration_ms": 1195,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": false
+      }
+    },
+    {
+      "id": "one-sentence-uncached",
+      "text": "When you use ChatGPT to practise English with a friend, what do you usually talk about and how do you check that the advice is helpful?",
+      "before": {
+        "navigation_to_click_ms": 47,
+        "first_speech_ms": 12154,
+        "completed_ms": 20020,
+        "longest_interclip_silence_ms": null,
+        "interclip_silence_ms": [],
+        "number_of_clips": 1,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "When you use ChatGPT to practise English with a friend, what do you usually talk about and how do you check that the advice is helpful?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 0,
+            "response_from_click_ms": 11872,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 11874,
+            "first_voice_from_click_ms": 12154,
+            "last_voice_from_click_ms": 19278,
+            "ended_from_click_ms": 20020,
+            "audible_onset_in_pcm_ms": 280,
+            "audio_duration_ms": 8032,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": false
+      },
+      "after": {
+        "navigation_to_click_ms": 91,
+        "first_speech_ms": 10336,
+        "completed_ms": 19520,
+        "longest_interclip_silence_ms": 523,
+        "interclip_silence_ms": [
+          523
+        ],
+        "number_of_clips": 2,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "When you use ChatGPT to practise English with a friend,",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 2,
+            "response_from_click_ms": 10200,
+            "status": 200
+          },
+          {
+            "text": "what do you usually talk about and how do you check that the advice is helpful?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 10200,
+            "response_from_click_ms": 13140,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 10206,
+            "first_voice_from_click_ms": 10336,
+            "last_voice_from_click_ms": 14300,
+            "ended_from_click_ms": 14593,
+            "audible_onset_in_pcm_ms": 130,
+            "audio_duration_ms": 4213,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 14613,
+            "first_voice_from_click_ms": 14823,
+            "last_voice_from_click_ms": 18881,
+            "ended_from_click_ms": 19520,
+            "audible_onset_in_pcm_ms": 210,
+            "audio_duration_ms": 4789,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": false
+      }
+    },
+    {
+      "id": "one-sentence-warm-replay",
+      "text": "When you use ChatGPT to practise English with a friend, what do you usually talk about and how do you check that the advice is helpful?",
+      "before": {
+        "navigation_to_click_ms": 20088,
+        "first_speech_ms": 297,
+        "completed_ms": 8171,
+        "longest_interclip_silence_ms": null,
+        "interclip_silence_ms": [],
+        "number_of_clips": 1,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "When you use ChatGPT to practise English with a friend, what do you usually talk about and how do you check that the advice is helpful?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 1,
+            "response_from_click_ms": 4,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 17,
+            "first_voice_from_click_ms": 297,
+            "last_voice_from_click_ms": 7428,
+            "ended_from_click_ms": 8170,
+            "audible_onset_in_pcm_ms": 280,
+            "audio_duration_ms": 8032,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": false
+      },
+      "after": {
+        "navigation_to_click_ms": 19688,
+        "first_speech_ms": 143,
+        "completed_ms": 9310,
+        "longest_interclip_silence_ms": 524,
+        "interclip_silence_ms": [
+          524
+        ],
+        "number_of_clips": 2,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "When you use ChatGPT to practise English with a friend,",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 2,
+            "response_from_click_ms": 6,
+            "status": 200
+          },
+          {
+            "text": "what do you usually talk about and how do you check that the advice is helpful?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 6,
+            "response_from_click_ms": 12,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 13,
+            "first_voice_from_click_ms": 143,
+            "last_voice_from_click_ms": 4090,
+            "ended_from_click_ms": 4383,
+            "audible_onset_in_pcm_ms": 130,
+            "audio_duration_ms": 4213,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 4404,
+            "first_voice_from_click_ms": 4614,
+            "last_voice_from_click_ms": 8671,
+            "ended_from_click_ms": 9310,
+            "audible_onset_in_pcm_ms": 210,
+            "audio_duration_ms": 4789,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": false
+      }
+    },
+    {
+      "id": "multiple-sentences-uncached",
+      "text": "ChatGPT can suggest a different way to describe a busy street. Could you give me an example from your own neighborhood?",
+      "before": {
+        "navigation_to_click_ms": 31,
+        "first_speech_ms": 7770,
+        "completed_ms": 18417,
+        "longest_interclip_silence_ms": 3762,
+        "interclip_silence_ms": [
+          3762
+        ],
+        "number_of_clips": 2,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "ChatGPT can suggest a different way to describe a busy street.",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 0,
+            "response_from_click_ms": 7575,
+            "status": 200
+          },
+          {
+            "text": "Could you give me an example from your own neighborhood?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 7576,
+            "response_from_click_ms": 14933,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 7580,
+            "first_voice_from_click_ms": 7770,
+            "last_voice_from_click_ms": 11400,
+            "ended_from_click_ms": 11440,
+            "audible_onset_in_pcm_ms": 190,
+            "audio_duration_ms": 3691,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 14942,
+            "first_voice_from_click_ms": 15162,
+            "last_voice_from_click_ms": 17449,
+            "ended_from_click_ms": 18417,
+            "audible_onset_in_pcm_ms": 220,
+            "audio_duration_ms": 3328,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": false
+      },
+      "after": {
+        "navigation_to_click_ms": 93,
+        "first_speech_ms": 3087,
+        "completed_ms": 11083,
+        "longest_interclip_silence_ms": 1212,
+        "interclip_silence_ms": [
+          1212
+        ],
+        "number_of_clips": 2,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "ChatGPT can suggest a different way to describe a busy street.",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 1,
+            "response_from_click_ms": 2894,
+            "status": 200
+          },
+          {
+            "text": "Could you give me an example from your own neighborhood?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 2894,
+            "response_from_click_ms": 5288,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 2897,
+            "first_voice_from_click_ms": 3087,
+            "last_voice_from_click_ms": 6802,
+            "ended_from_click_ms": 7564,
+            "audible_onset_in_pcm_ms": 190,
+            "audio_duration_ms": 4512,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 7584,
+            "first_voice_from_click_ms": 8014,
+            "last_voice_from_click_ms": 10255,
+            "ended_from_click_ms": 11083,
+            "audible_onset_in_pcm_ms": 430,
+            "audio_duration_ms": 3328,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": false
+      }
+    },
+    {
+      "id": "free-greeting",
+      "text": "Yo! I'm Sam, your unfiltered English coach and bro. We can talk about literally anything like ChatGPT. If you mess up your English, I'll roast the mistake and fix it for you. What's on your mind?",
+      "before": {
+        "navigation_to_click_ms": 18586,
+        "first_speech_ms": 10947,
+        "completed_ms": 34293,
+        "longest_interclip_silence_ms": 6856,
+        "interclip_silence_ms": [
+          3955,
+          6856,
+          2427
+        ],
+        "number_of_clips": 4,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "Yo! I'm Sam, your unfiltered English coach and bro.",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 3,
+            "response_from_click_ms": 10731,
+            "status": 200
+          },
+          {
+            "text": "We can talk about literally anything like ChatGPT.",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 10732,
+            "response_from_click_ms": 18076,
+            "status": 200
+          },
+          {
+            "text": "If you mess up your English, I'll roast the mistake and fix it for you.",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 18077,
+            "response_from_click_ms": 27154,
+            "status": 200
+          },
+          {
+            "text": "What's on your mind?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 27155,
+            "response_from_click_ms": 33004,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 10736,
+            "first_voice_from_click_ms": 10947,
+            "last_voice_from_click_ms": 14277,
+            "ended_from_click_ms": 14325,
+            "audible_onset_in_pcm_ms": 210,
+            "audio_duration_ms": 3588,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 18082,
+            "first_voice_from_click_ms": 18232,
+            "last_voice_from_click_ms": 20604,
+            "ended_from_click_ms": 21050,
+            "audible_onset_in_pcm_ms": 150,
+            "audio_duration_ms": 2976,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 27162,
+            "first_voice_from_click_ms": 27461,
+            "last_voice_from_click_ms": 30712,
+            "ended_from_click_ms": 31386,
+            "audible_onset_in_pcm_ms": 320,
+            "audio_duration_ms": 4224,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 33010,
+            "first_voice_from_click_ms": 33140,
+            "last_voice_from_click_ms": 34179,
+            "ended_from_click_ms": 34293,
+            "audible_onset_in_pcm_ms": 130,
+            "audio_duration_ms": 1184,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": true
+      },
+      "after": {
+        "navigation_to_click_ms": 11312,
+        "first_speech_ms": 140,
+        "completed_ms": 12994,
+        "longest_interclip_silence_ms": 864,
+        "interclip_silence_ms": [
+          223,
+          864,
+          585
+        ],
+        "number_of_clips": 4,
+        "all_clips_ended": true,
+        "requests": [
+          {
+            "text": "Yo! I'm Sam, your unfiltered English coach and bro.",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 2,
+            "response_from_click_ms": 5,
+            "status": 200
+          },
+          {
+            "text": "We can talk about literally anything like ChatGPT.",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 5,
+            "response_from_click_ms": 7,
+            "status": 200
+          },
+          {
+            "text": "If you mess up your English, I'll roast the mistake and fix it for you.",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 3682,
+            "response_from_click_ms": 3686,
+            "status": 200
+          },
+          {
+            "text": "What's on your mind?",
+            "path": "/api/coach/voice",
+            "start_from_click_ms": 7304,
+            "response_from_click_ms": 7308,
+            "status": 200
+          }
+        ],
+        "clips": [
+          {
+            "playing_from_click_ms": 10,
+            "first_voice_from_click_ms": 140,
+            "last_voice_from_click_ms": 3575,
+            "ended_from_click_ms": 3683,
+            "audible_onset_in_pcm_ms": 130,
+            "audio_duration_ms": 3588,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 3687,
+            "first_voice_from_click_ms": 3797,
+            "last_voice_from_click_ms": 6639,
+            "ended_from_click_ms": 7305,
+            "audible_onset_in_pcm_ms": 110,
+            "audio_duration_ms": 3616,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 7313,
+            "first_voice_from_click_ms": 7503,
+            "last_voice_from_click_ms": 11359,
+            "ended_from_click_ms": 11800,
+            "audible_onset_in_pcm_ms": 190,
+            "audio_duration_ms": 4491,
+            "rate": 1
+          },
+          {
+            "playing_from_click_ms": 11804,
+            "first_voice_from_click_ms": 11944,
+            "last_voice_from_click_ms": 12730,
+            "ended_from_click_ms": 12994,
+            "audible_onset_in_pcm_ms": 140,
+            "audio_duration_ms": 1195,
+            "rate": 1
+          }
+        ],
+        "response_engines": [
+          "local-f5-reference"
+        ],
+        "reopened_microphone": true
+      }
+    }
+  ],
+  "new_answer_after_warm_up": {
+    "priming_text": "When a conversation feels difficult, take a breath and tell me what you would like to say.",
+    "method": "The same different priming sentence was played to completion before the uncached measurement in both versions. This new test sentence was never sent earlier in either run.",
+    "text": "If ChatGPT offers several examples for your English class, how do you choose one that suits the topic and explain why it is a good choice?",
+    "before": {
+      "navigation_to_click_ms": 58,
+      "first_speech_ms": 12301,
+      "completed_ms": 20519,
+      "longest_interclip_silence_ms": null,
+      "interclip_silence_ms": [],
+      "number_of_clips": 1,
+      "all_clips_ended": true,
+      "requests": [
+        {
+          "text": "If ChatGPT offers several examples for your English class, how do you choose one that suits the topic and explain why it is a good choice?",
+          "path": "/api/coach/voice",
+          "start_from_click_ms": 0,
+          "response_from_click_ms": 12158,
+          "status": 200
+        }
+      ],
+      "clips": [
+        {
+          "playing_from_click_ms": 12161,
+          "first_voice_from_click_ms": 12301,
+          "last_voice_from_click_ms": 19805,
+          "ended_from_click_ms": 20519,
+          "audible_onset_in_pcm_ms": 140,
+          "audio_duration_ms": 8213,
+          "rate": 1
+        }
+      ],
+      "response_engines": [
+        "local-f5-reference"
+      ],
+      "reopened_microphone": false
+    },
+    "after": {
+      "navigation_to_click_ms": 37,
+      "first_speech_ms": 2880,
+      "completed_ms": 12167,
+      "longest_interclip_silence_ms": 419,
+      "interclip_silence_ms": [
+        419
+      ],
+      "number_of_clips": 2,
+      "all_clips_ended": true,
+      "requests": [
+        {
+          "text": "If ChatGPT offers several examples for your English class,",
+          "path": "/api/coach/voice",
+          "start_from_click_ms": 0,
+          "response_from_click_ms": 2764,
+          "status": 200
+        },
+        {
+          "text": "how do you choose one that suits the topic and explain why it is a good choice?",
+          "path": "/api/coach/voice",
+          "start_from_click_ms": 2764,
+          "response_from_click_ms": 5701,
+          "status": 200
+        }
+      ],
+      "clips": [
+        {
+          "playing_from_click_ms": 2770,
+          "first_voice_from_click_ms": 2880,
+          "last_voice_from_click_ms": 6759,
+          "ended_from_click_ms": 6879,
+          "audible_onset_in_pcm_ms": 110,
+          "audio_duration_ms": 3989,
+          "rate": 1
+        },
+        {
+          "playing_from_click_ms": 6898,
+          "first_voice_from_click_ms": 7178,
+          "last_voice_from_click_ms": 11518,
+          "ended_from_click_ms": 12167,
+          "audible_onset_in_pcm_ms": 280,
+          "audio_duration_ms": 5099,
+          "rate": 1
+        }
+      ],
+      "response_engines": [
+        "local-f5-reference"
+      ],
+      "reopened_microphone": false
+    }
+  },
+  "end_to_end": {
+    "humanSource": "Tatoeba/1130949, CK, I was born in a small hospital.",
+    "reference": "I was born in a small hospital.",
+    "text": "Can you tell me more?",
+    "accepted": true,
+    "endOfLearnerSpeechToTutorSpeechMs": 10657,
+    "endOfSpeechToRecognitionRequestMs": 2729,
+    "recognitionMs": 5643,
+    "dialogueRequestMs": 20,
+    "dialogueResponseToAudibleSpeechMs": 2265,
+    "condition": "A separately replayed real prior Tatoeba recording through the same IELTS voice session on an isolated local instance. The existing rules-based dialogue engine was explicitly selected, preventing cloud text generation. F5 was warmed with a different phrase. The input was a Web Audio virtual microphone; no physical microphone. End of human speech located from the last 10 ms PCM window above 0.006 RMS."
+  },
+  "end_to_end_with_prior_12step_voice": {
+    "humanSource": "Tatoeba/1130949, CK, I was born in a small hospital.",
+    "reference": "I was born in a small hospital.",
+    "text": "I see, that's quite a modest beginning! Could you tell me a little bit about the town or neighborhood where you grew up, perhaps whether it was a bustling metropolis or a quiet, leafy residential area?",
+    "accepted": true,
+    "endOfLearnerSpeechToTutorSpeechMs": 22316,
+    "endOfSpeechToRecognitionRequestMs": 2726,
+    "recognitionMs": 5504,
+    "dialogueRequestMs": 10296,
+    "dialogueResponseToAudibleSpeechMs": 3790,
+    "condition": "Earlier 12-step candidate, using the normally configured app on 127.0.0.1:8765 after its paired utterances. This is a historical observation before the final 7-step voice update. The text generation provider for this run was not observed. Its time is included and is separate from ASR and local speech synthesis. Not an offline-only measurement."
+  },
+  "notes": [
+    "The baseline IELTS opening generated its first utterance from scratch, warming F5. The candidate served a locally prepared opening and warmed the engine independently. Thus the first new long utterance immediately following the opening includes remaining startup work on the candidate. The separate warm-model control compares first-time synthesis with both models explicitly warmed.",
+    "The browser measured existing replies, so LLM and speech recognition time are outside the paired text-to-speech cases. Speech-recognition and dialogue delays appear only in the separate end-to-end runs.",
+    "Stock greetings and immediately repeated text benefit from caching. These times cannot describe a newly written response.",
+    "Each figure is an individual run on the same Mac and is not a population percentile."
+  ]
+}

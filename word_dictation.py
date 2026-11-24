@@ -4,6 +4,7 @@ from functools import lru_cache
 import gzip
 import json
 from pathlib import Path
+import threading
 
 import numpy as np
 
@@ -138,6 +139,28 @@ class WordTransitions:
         prob = (freq + backoff * np.exp(self.bigram(second)[dest])) / total
         return float(np.log(backoff / total)), dest, np.log(prob).astype("f")
 
+    @lru_cache(maxsize=256)
+    def search_row(self, older, previous, word):
+        """The beam may revisit the same three-word history on many audio frames."""
+        local = self.trigram(previous, word)
+        longer = self.fourgrams.get((older, previous, word))
+        row = self.bigram(word)
+        if local is None and longer is None:
+            return row
+        row = row.copy()
+        if local is not None:
+            backoff, dest, weight = local
+            row += backoff
+            row[dest] = weight
+        if longer is not None:
+            dest, freq = longer
+            blend = 4. + len(dest)
+            total = freq.sum() + blend
+            weights = np.log((freq + blend * np.exp(row[dest])) / total)
+            row += np.log(blend / total)
+            row[dest] = weights
+        return row
+
     def endings(self):
         # All words can end a sentence via backoff, including unfamiliar pairs.
         scores = []
@@ -169,12 +192,25 @@ class WordTransitions:
         return score
 
 
-@lru_cache(maxsize=2)
-def _graph(model_path=MODEL):
+_language_lock = threading.Lock()
+
+
+@lru_cache(maxsize=6)
+def _load_language(model_path, reverse):
     with gzip.open(model_path, "rt", encoding="utf8") as stream:
         data = json.load(stream)
-    words = data["words"]
-    language = WordTransitions(data)
+    return data["words"], WordTransitions(data, reverse)
+
+
+def language_model(model_path, reverse=False):
+    # A microphone request can arrive while the opening prompt is warming this index.
+    with _language_lock:
+        return _load_language(model_path, reverse)
+
+
+@lru_cache(maxsize=2)
+def _graph(model_path=MODEL):
+    words, language = language_model(model_path)
     labels = _acoustic_model()["labels"].tolist()
     index = {phone: i for i, phone in enumerate(labels)}
     # Full and reduced pronunciations share one language-model word and history.
@@ -212,8 +248,7 @@ def _graph(model_path=MODEL):
 def _reverse_graph(model_path=MODEL):
     base = _graph() if model_path == MODEL else _graph(model_path)
     words, _, _, labels, starts, ends, silence, word_ids, first_variant = base
-    with gzip.open(model_path, "rt", encoding="utf8") as stream:
-        language = WordTransitions(json.load(stream), reverse=True)
+    _, language = language_model(model_path, reverse=True)
     positions = np.repeat(starts + ends, ends - starts + 1) - np.arange(len(labels))
     return words, language, language.endings(), labels[positions], starts, ends, silence, word_ids, first_variant
 
@@ -235,26 +270,14 @@ def _search(frames, lm_weight=6.5, beam=12, with_cost=False, reverse=False, *, g
         entry_score = None
         if len(live):
             ids = live + 1
-            terminals = [a + np.argmax(variant_scores[a:b])
+            terminals = [a if b == a + 1 else a + np.argmax(variant_scores[a:b])
                          for a, b in zip(first_variant[live], first_variant[live+1])]
             history[t-1, ids] = link[ends[terminals]]
-            lm = np.stack([language.bigram(word) for word in ids])
-            for row_idx, (word, parent) in enumerate(zip(ids, history[t-1, ids])):
-                previous = 0 if parent < 0 else int(parent % n)
-                local = language.trigram(previous, word)
-                if local is not None:
-                    backoff, dest, weight = local
-                    lm[row_idx] += backoff
-                    lm[row_idx, dest] = weight
-                grandparent = history.flat[parent] if parent >= 0 else -1
-                longer = language.fourgrams.get((0 if grandparent < 0 else int(grandparent % n), previous, word))
-                if longer is not None:
-                    dest, freq = longer
-                    blend = 4. + len(dest)
-                    total = freq.sum() + blend
-                    weights = np.log((freq + blend * np.exp(lm[row_idx, dest])) / total)
-                    lm[row_idx] += np.log(blend / total)
-                    lm[row_idx, dest] = weights
+            parents = history[t-1, ids]
+            grandparents = np.where(parents >= 0, history.ravel()[parents], -1)
+            previous = np.where(parents >= 0, parents % n, 0)
+            older = np.where(grandparents >= 0, grandparents % n, 0)
+            lm = np.stack([language.search_row(a, b, word) for a, b, word in zip(older, previous, ids)])
             values = completed[live, None] + lm_weight * lm[:, 1:] - 1.1
             rows = np.argmax(values, axis=0)
             entry_score = np.max(values, axis=0)

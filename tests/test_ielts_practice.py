@@ -1,4 +1,6 @@
+import json
 import unittest
+from unittest.mock import Mock, patch
 
 import ielts_practice
 import server
@@ -14,7 +16,201 @@ def audio_timing():
             "longPauses": 3, "longestPauseSeconds": 3.2}
 
 
+class CoachStyleTests(unittest.TestCase):
+    def test_angry_replay_reads_the_last_remark_once_in_either_language(self):
+        for language, request, answer in (("ru", "Скажи это злым голосом!", "Я вырос в Алматы."),
+                                          ("en", "Say that in an angry voice.", "I grew up in Almaty.")):
+            with self.subTest(language=language):
+                start = server.start_coach(language, coach_style="edgy")
+                detail = turn(start, answer, coach_style="edgy")
+                replay = turn(detail, request, coach_style="edgy")
+                self.assertEqual((replay["text"], replay["voiceText"]), (detail["text"], detail["voiceText"]))
+                self.assertEqual(replay["tone"], "angry")
+                self.assertEqual(replay["coachState"], detail["coachState"])
+                back = turn(replay, "Repeat the question.", coach_style="edgy")
+                self.assertNotEqual(back["tone"], "angry")
+                self.assertEqual(back["coachState"], detail["coachState"])
+
+    def test_redirect_streak_resets_after_an_answer_and_does_not_leak_into_examiner_style(self):
+        start = server.start_coach("en", coach_style="edgy")
+        first = turn(start, "What is the capital of France?", coach_style="edgy")
+        second = turn(first, "Какая валюта в Канаде?", coach_style="edgy")
+        self.assertEqual((first["tone"], second["tone"]), ("neutral", "angry"))
+        self.assertEqual(second["coachState"], start["coachState"])
+        standard = turn(second, "What is the price of oil?", coach_style="standard")
+        self.assertNotEqual(standard["tone"], "angry")
+        words = "I get angry when my team loses."
+        answer = turn(second, words, coach_style="edgy")
+        self.assertEqual(answer["coachState"]["practice"]["samples"], [words])
+        self.assertNotEqual(answer["tone"], "angry")
+        self.assertEqual(turn(answer, "What is the capital of France?", coach_style="edgy")["tone"], "neutral")
+
+    def test_personal_reaction_at_the_part_two_handoff_keeps_the_card_and_timer(self):
+        page = server.start_coach("en", coach_style="edgy")
+        for words in ("I grew up in Almaty.", "I work with my brother.",
+                      "My landlord kept my deposit even though I left the flat spotless."):
+            page = turn(page, words, coach_style="edgy")
+        self.assertEqual(page["tone"], "angry")
+        self.assertEqual(page["practice"]["phase"], "preparation")
+        self.assertIn("deposit", page["displayText"])
+        self.assertIn("minute", page["displayText"])
+        self.assertIn(page["practice"]["cueCard"]["title"], page["voiceText"])
+
+    def test_http_style_reaches_both_the_opening_and_the_next_reply(self):
+        handler = server.TutorHandler.__new__(server.TutorHandler)
+        handler._check_origin = Mock()
+        handler._json = Mock()
+        handler.path = "/api/coach?language=en&coachStyle=edgy"
+        with patch.object(server, "prepare_coach_listening"):
+            handler._dispatch(False)
+        start = handler._json.call_args.args[0]
+        self.assertEqual(start["coachStyle"], "edgy")
+        self.assertIn("Where are you from?", start["voiceText"])
+
+        handler.path = "/api/coach"
+        answer = "I grew up in Almaty."
+        body = {"text": answer, "language": "en", "coachStyle": "edgy",
+                "coachState": start["coachState"], "memory": start["memory"]}
+        handler._body = Mock(return_value=json.dumps(body).encode())
+        handler._dispatch(True)
+        reply = handler._json.call_args.args[0]
+        self.assertEqual(reply["coachStyle"], "edgy")
+        self.assertEqual(reply["coachState"]["practice"]["samples"], [answer])
+
+    def test_teacher_can_swear_in_both_languages_without_the_learner_swearing(self):
+        cases = (
+            ("en", "I grew up in Almaty.", "Give me feedback.", r"(?i)\b(?:\w*fuck\w*|\w*shit\w*)\b"),
+            ("ru", "Я вырос в Алматы.", "Разбери мой ответ.", r"(?i)\b\w*(?:бля|еб[аиёу]|ёб|ху[йяеё]|пизд)\w*\b"),
+        )
+        for language, answer, feedback, swearing in cases:
+            for style in ("standard", "edgy"):
+                with self.subTest(language=language, style=style):
+                    start = server.start_coach(language, coach_style=style)
+                    follow = turn(start, answer, coach_style=style, spoken_answer=True)
+                    review = turn(follow, feedback, coach_style=style)
+                    self.assertEqual(follow["coachState"]["practice"]["samples"], [answer])
+                    self.assertEqual(review["coachState"], follow["coachState"])
+                    for field in ("text", "voiceText"):
+                        speech = follow[field] + " " + review[field]
+                        if style == "edgy":
+                            self.assertRegex(speech, swearing)
+                        else:
+                            self.assertNotRegex(start[field] + " " + speech, swearing)
+
+    def test_style_switch_and_off_topic_question_preserve_the_pending_exam_turn(self):
+        start = server.start_coach("en", coach_style="standard")
+        answer = "I grew up in a small town where my grandparents still live."
+        page = turn(start, answer, coach_style="edgy")
+        with patch("real_ai_engine.generate_free_chat_reply", side_effect=AssertionError("unexpected free chat")):
+            aside = turn(page, "What is the capital of France?", chat_mode="free", coach_style="edgy")
+        self.assertNotIn("Paris", aside["text"] + aside["voiceText"])
+        self.assertIn("IELTS", aside["text"])
+        self.assertEqual(aside["coachState"], page["coachState"])
+        repeated = turn(aside, "Repeat the question.", coach_style="standard")
+        self.assertEqual(repeated["text"], ielts_practice.prompt(page["coachState"], "en"))
+        self.assertEqual(repeated["coachState"]["practice"]["samples"], [answer])
+
+        excerpt = turn(page, "village", coach_style="edgy", partial_excerpt=True, grounded_topic=True)
+        self.assertIn("“village”", excerpt["text"])
+        self.assertNotIn("village", excerpt["voiceText"].lower())
+        self.assertEqual(excerpt["coachState"], page["coachState"])
+        with self.assertRaises(ValueError):
+            turn(excerpt, "village", coach_style="edgy", partial_excerpt=True, grounded_topic=True)
+
+    def test_edgy_style_leaves_room_for_a_timed_monologue(self):
+        start = server.start_coach("en", coach_style="edgy")
+        card = turn(start, "Part two", coach_style="edgy")
+        ready = turn(card, "I'm ready", coach_style="edgy")
+        answer = "My grandmother and I walked to the park every Sunday."
+        listening = turn(ready, answer, coach_style="edgy", spoken_answer=True)
+        self.assertTrue(listening["listenAgain"])
+        self.assertEqual((listening["text"], listening["voiceText"]), ("", ""))
+        self.assertEqual(listening["coachState"]["practice"]["longAnswer"], answer)
+        finished = turn(listening, "Finish my answer", coach_style="edgy", speech_timing=audio_timing())
+        self.assertEqual(finished["practice"]["phase"], "discussion")
+        self.assertEqual(finished["coachState"]["practice"]["longAnswer"], answer)
+        self.assertEqual(finished["coachState"]["practice"]["timing"], audio_timing())
+
+
 class UnifiedPracticeTests(unittest.TestCase):
+    def test_exam_answers_can_discuss_the_same_subjects_as_lookup_requests(self):
+        page = server.start_coach("en")
+        for words in ("Weather in Almaty changes a lot between seasons.",
+                      "Book clubs in my town meet at the library.",
+                      "My sister asked, 'What the fuck?' and we both laughed."):
+            with self.subTest(words=words):
+                self.assertEqual(turn(page, words)["coachState"]["practice"]["samples"], [words])
+
+    def test_off_topic_questions_and_tasks_do_not_advance_or_answer_in_either_chat_mode(self):
+        for mode in ("ielts", "free"):
+            start = server.start_coach("en", mode)
+            answer = "I live in Boston."
+            page = turn(start, answer, chat_mode=mode)
+            for words, spoken in (("What's the fucking capital of Peru?", False),
+                                  ("Write me a Python script to sort files", True),
+                                  ("Какая валюта в Канаде", True)):
+                with self.subTest(mode=mode, words=words), \
+                     patch("real_ai_engine.is_live_mode", return_value=True), \
+                     patch("real_ai_engine.generate_free_chat_reply", side_effect=AssertionError("free chat invoked")), \
+                     patch("real_ai_engine.generate_examiner_reply", side_effect=AssertionError("off-topic turn delegated")):
+                    reply = turn(page, words, chat_mode=mode, spoken_answer=spoken)
+                    self.assertIn("IELTS", reply["voiceText"])
+                    self.assertNotRegex(reply["text"], r"Lima|CAD|import os")
+                    self.assertEqual(reply["coachState"], page["coachState"])
+                    self.assertEqual(reply["memory"]["facts"], page["memory"]["facts"])
+                    self.assertEqual(turn(reply, "Repeat the question", chat_mode=mode)["text"], page["text"])
+
+    def test_coursework_accepts_profanity_in_both_languages_and_preserves_spoken_details(self):
+        initial = server.start_coach("en", "ielts")
+        criteria = turn(initial, "How the fuck is IELTS Speaking assessed?", chat_mode="ielts")
+        self.assertIn("fluency", criteria["text"].lower())
+        self.assertEqual(criteria["coachState"], initial["coachState"])
+        usage = turn(initial, "Can I say “fucking cold” in IELTS Speaking?", chat_mode="ielts")
+        self.assertIn("fucking cold", usage["voiceText"])
+        self.assertIn("examiner", usage["voiceText"])
+        self.assertEqual(usage["coachState"], initial["coachState"])
+        answer = "I still use that fucking skate ramp because my sister built it herself."
+        for spoken in (True, False):
+            reply = turn(initial, answer, chat_mode="ielts", spoken_answer=spoken)
+            self.assertEqual(reply["coachState"]["practice"]["samples"], [answer])
+            self.assertIn("fucking skate ramp", reply["voiceText"])
+            self.assertIn("my sister built it herself", reply["voiceText"])
+        russian = server.start_coach("ru", "ielts")
+        answer = "О, Алматы, ебать! Я вырос там, рядом с горами."
+        reply = turn(russian, answer, chat_mode="ielts", spoken_answer=True)
+        self.assertEqual(reply["coachState"]["practice"]["samples"], [answer])
+        monologue = turn(turn(initial, "Start Part 2"), "I'm ready")
+        answer = "My dad showed me how he fixed the damn roof after the storm."
+        with patch("real_ai_engine.is_live_mode", return_value=True), \
+             patch("real_ai_engine.generate_examiner_reply", side_effect=AssertionError("unexpected interruption")):
+            reply = turn(monologue, answer, chat_mode="ielts", spoken_answer=True)
+        self.assertEqual(reply["coachState"]["practice"]["longAnswer"], answer)
+        self.assertTrue(reply["listenAgain"])
+
+    def test_spoken_ielts_uses_the_full_answer_for_local_followups(self):
+        start = server.start_coach("en", "ielts")
+        discussion = turn(start, "Part three", chat_mode="ielts")
+        words = "I live in a small town because my parents bought a house near the station."
+        with patch("real_ai_engine.is_live_mode", side_effect=AssertionError("unexpected provider probe")):
+            for page in (start, discussion):
+                result = turn(page, words, chat_mode="ielts", spoken_answer=True)
+                self.assertEqual(result["coachState"]["practice"]["samples"], [words])
+                self.assertIn("near the station", result["text"])
+            for answer in ("People need time to think about this.", "I would spend that money on the park."):
+                result = turn(result, answer, chat_mode="ielts", spoken_answer=True)
+            self.assertEqual(result["practice"]["phase"], "complete")
+
+    def test_typed_ielts_uses_the_same_immediate_followup_as_speech(self):
+        start = server.start_coach("en", "ielts")
+        words = "I live in a small town because my sister lives near the mountains."
+        with patch("real_ai_engine.is_live_mode", side_effect=AssertionError("unexpected provider probe")):
+            for page in (start, turn(start, "Part three", chat_mode="ielts")):
+                typed = turn(page, words, chat_mode="ielts")
+                spoken = turn(page, words, chat_mode="ielts", spoken_answer=True)
+                self.assertEqual(typed["voiceText"], spoken["voiceText"])
+                self.assertIn("my sister lives near the mountains", typed["voiceText"])
+                self.assertEqual(typed["coachState"]["practice"]["samples"], [words])
+
     def test_home_questions_distinguish_birth_origin_and_residence(self):
         start = server.start_coach()
         examples = {
@@ -93,8 +289,7 @@ class UnifiedPracticeTests(unittest.TestCase):
             with self.subTest(text=text, options=options), self.assertRaises(ValueError):
                 turn(start, text, skip_unclear=True, **options)
         pending = {**start, "memory": {**start["memory"], "awaiting": "teach_answer"}}
-        goal = turn(start, "Слушай, а как стать богатым?")
-        for page in (turn(start, "Part two"), goal, pending):
+        for page in (turn(start, "Part two"), pending):
             with self.subTest(page=page["coachState"]), self.assertRaises(ValueError):
                 turn(page, "", skip_unclear=True)
 
@@ -175,7 +370,8 @@ class UnifiedPracticeTests(unittest.TestCase):
         self.assertEqual(page["text"], "How would you describe it?")
         self.assertEqual(page["coachState"]["practice"]["samples"], ["I'm from Almaty."])
         aside = turn(page, "Сколько минут в двух часах?")
-        self.assertIn("120", aside["text"])
+        self.assertIn("IELTS", aside["text"])
+        self.assertNotIn("120", aside["text"])
         self.assertEqual(aside["coachState"], page["coachState"])
         page = turn(aside, "I like the quiet park near my house.")
         self.assertIn("quiet park", page["text"])
@@ -224,10 +420,11 @@ class UnifiedPracticeTests(unittest.TestCase):
                 self.assertIn("I'm from", page["text"])
                 self.assertEqual(page["coachState"], initial["coachState"])
         page = turn(initial, "У вас сейчас снег.")
-        self.assertIn("snowing", page["text"])
+        self.assertIn("IELTS", page["text"])
         self.assertEqual(page["coachState"], initial["coachState"])
         page = turn(initial, "Какая валюта в Канаде?")
-        self.assertIn("CAD", page["text"])
+        self.assertIn("IELTS", page["text"])
+        self.assertNotIn("CAD", page["text"])
         self.assertEqual(page["coachState"], initial["coachState"])
         self.assertEqual(turn(page, "Продолжим интервью")["text"], initial["text"])
         russian = turn(turn(page, "Start Part 2"), "Давай продолжим по-русски")

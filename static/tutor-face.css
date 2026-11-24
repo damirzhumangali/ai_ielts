@@ -154,6 +154,20 @@ tutor-face[data-tone="encouraging"] .tutor-face-eye {
   height: .72em;
   border-radius: .8em .8em .3em .3em;
 }
+tutor-face[data-phase="speaking"][data-tone="angry"] .tutor-face-eye::before {
+  content: "";
+  position: absolute;
+  top: -.22em;
+  left: -.1em;
+  width: 1.23em;
+  height: .18em;
+  border-radius: .15em;
+  background: var(--face-ink);
+  transform: rotate(17deg);
+}
+tutor-face[data-phase="speaking"][data-tone="angry"] .tutor-face-eye-right::before {
+  transform: rotate(-17deg);
+}
 
 @keyframes tutor-face-blink {
   0%, 42%, 45%, 100% { scale: 1 1; }

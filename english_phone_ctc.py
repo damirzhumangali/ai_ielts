@@ -3,7 +3,6 @@
 from functools import lru_cache
 from pathlib import Path
 import gzip
-import json
 import math
 from heapq import nlargest
 
@@ -85,10 +84,7 @@ class Lexicon:
     """Phone trie with homophones and the project's word-sequence probabilities."""
 
     def __init__(self, model):
-        with gzip.open(model, "rt") as f:
-            base = json.load(f)
-        self.words = base["words"]
-        self.gram = word_dictation.WordTransitions(base)
+        self.words, self.gram = word_dictation.language_model(model)
         self.children = [{}]
         self.ends = [[]]
         self.last = [0]

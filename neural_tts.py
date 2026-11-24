@@ -1,0 +1,104 @@
+"""Neural Text-to-Speech engine using Microsoft Edge Neural TTS.
+
+Provides studio-quality, highly natural, expressive human voices for Russian,
+English, and bilingual speech with code-switching and street slang support.
+"""
+
+import asyncio
+import re
+import sys
+from typing import Optional
+
+# The single unified multilingual voice for Sam: ONE real person who natively speaks both English and Russian
+SAM_UNIFIED_VOICE = "en-US-BrianMultilingualNeural"
+
+VOICE_PRESETS = {
+    "unified": "en-US-BrianMultilingualNeural",        # One single person for both Russian & English!
+    "andrew": "en-US-AndrewMultilingualNeural",        # Alternative single person (warm tone)
+    "dmitry": "ru-RU-DmitryNeural",                    # Russian-only timbre
+    "ryan": "en-GB-RyanNeural",                        # British-only timbre
+}
+
+# In-memory LRU cache for synthesized speech clips: (text, voice, tone) -> bytes
+_AUDIO_CACHE: dict[tuple[str, str, str], bytes] = {}
+_MAX_CACHE_ENTRIES = 150
+
+
+def clean_text_for_speech(text: str) -> str:
+    """Strip markdown formatting, emojis, and symbols that sound awkward in TTS."""
+    # Remove markdown bold, italic, code
+    text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
+    text = re.sub(r"\*([^*]+)\*", r"\1", text)
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+    text = re.sub(r"__([^_]+)__", r"\1", text)
+    # Replace em-dashes and en-dashes with natural comma pauses
+    text = re.sub(r"\s*[—–]\s*", ", ", text)
+    # Normalize quotes
+    text = text.replace("«", '"').replace("»", '"').replace("“", '"').replace("”", '"')
+    # Remove emojis
+    text = re.sub(r"[\U00010000-\U0010ffff]", "", text)
+    # Remove bullet markers at line starts
+    text = re.sub(r"^\s*[-*•]\s*", "", text, flags=re.MULTILINE)
+    # Clean excessive whitespace
+    return " ".join(text.split()).strip()
+
+
+async def _synthesize_async(text: str, voice: str, rate: str = "+3%", pitch: str = "+0Hz") -> Optional[bytes]:
+    """Execute asynchronous edge-tts communication stream and collect MP3 bytes."""
+    try:
+        import edge_tts
+        comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
+        chunks = []
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                chunks.append(chunk["data"])
+        return b"".join(chunks) if chunks else None
+    except Exception:
+        return None
+
+
+def synthesize(text: str, tone: str = "neutral", voice: Optional[str] = None, preset: str = "unified") -> Optional[bytes]:
+    """Synthesize text into natural, expressive MP3 speech.
+
+    By default, uses a single unified multilingual voice (Brian) who speaks
+    BOTH Russian and English as one single human being.
+    """
+    # Keep unit tests fast, fully offline, and deterministic
+    if "unittest" in sys.modules:
+        return None
+
+    if not isinstance(text, str) or not text.strip():
+        return None
+
+    cleaned = clean_text_for_speech(text)
+    if not cleaned:
+        return None
+
+    # Choose voice: unified single speaker by default
+    if not voice:
+        voice = VOICE_PRESETS.get(preset.lower(), SAM_UNIFIED_VOICE)
+
+    # For top neural models, pitch and rate should remain natural (+0Hz / +0%)
+    # to avoid metallic vocoder resampling artifacts
+    rate, pitch = ("+6%", "+6Hz") if tone == "angry" else ("+0%", "+0Hz")
+
+    cache_key = (cleaned, voice, tone)
+    if cache_key in _AUDIO_CACHE:
+        return _AUDIO_CACHE[cache_key]
+
+    candidates = [voice]
+    if voice != SAM_UNIFIED_VOICE:
+        candidates.append(SAM_UNIFIED_VOICE)
+
+    for candidate in candidates:
+        try:
+            audio = asyncio.run(_synthesize_async(cleaned, candidate, rate=rate, pitch=pitch))
+            if audio and len(audio) > 500:
+                if len(_AUDIO_CACHE) >= _MAX_CACHE_ENTRIES:
+                    _AUDIO_CACHE.clear()
+                _AUDIO_CACHE[cache_key] = audio
+                return audio
+        except Exception:
+            continue
+
+    return None

@@ -1,5 +1,6 @@
 """Local microphone analysis for the bilingual IELTS tutor."""
 import io
+import threading
 import wave
 
 import numpy as np
@@ -9,6 +10,7 @@ import english_spelling
 import english_answer_support
 import english_detail_acoustic
 import english_extended_speech
+import english_phone_ctc
 import english_passage
 from ielts_practice import ANSWER_LIMIT
 import coach_language_id
@@ -16,6 +18,7 @@ import learned_dialogue
 import russian_voice
 import speaking_coach
 import starter
+import statement_recognition
 import talk_recognition
 import word_dictation
 
@@ -24,6 +27,30 @@ RATE = 16000
 FRAME = 320
 LONG_SECONDS = 123
 SHORT_SECONDS = 93
+_short_warmup_lock = threading.Lock()
+_short_warmup_started = False
+
+
+def _load_short_answer_languages():
+    # Start with the graphs used earliest during a short answer. The statement
+    # and phone decoders share their forward word probabilities.
+    for path, reverse in ((word_dictation.MODEL, False), (word_dictation.MODEL, True),
+                          (statement_recognition.MODEL, False), (statement_recognition.MODEL, True),
+                          (english_phone_ctc.GRAMMAR, False)):
+        if path.is_file():
+            try:
+                word_dictation.language_model(path, reverse)
+            except (ValueError, OSError):
+                continue
+
+
+def warmup_short_answers():
+    """Prepare local English dictionaries once while the learner hears the opening."""
+    global _short_warmup_started
+    with _short_warmup_lock:
+        if not _short_warmup_started:
+            threading.Thread(target=_load_short_answer_languages, name="ielts-word-models", daemon=True).start()
+            _short_warmup_started = True
 
 
 def activity(samples):
@@ -188,7 +215,8 @@ def _passage(samples, intervals, language, examples, bilingual, *, statements_on
         if not _ready(result):
             return None
         if statements_only and (result.get("firstPass") is not True or result.get("heardLanguage") != "en"
-                                or len(result["text"].split()) < 2 or "?" in result["text"]
+                                or result.get("partialExcerpt") or result.get("detailOnly")
+                                or len(result["text"].split()) < 2 or speaking_coach.is_question(result["text"])
                                 or result["text"].lower().startswith(("remember this answer", "stop listening"))):
             return None
         results.append(result)
@@ -217,6 +245,80 @@ def _grounded_detail(result, samples, state):
             "detailOnly": not bool(result.get("text"))}
 
 
+def _conflicting_details(first, second, *, compounds=False):
+    """Do not use a resegmented answer when its polarity, people or quantities disagree."""
+    a, b = (english_answer_support.tokens(text) for text in (first, second))
+    if not a or not b:
+        return False
+    for words, other in ((a, b), (b, a)):
+        if compounds:
+            # One acoustic lexicon may spell a compound as two words.
+            joined = []
+            for word in words:
+                if joined and joined[-1] + word in other:
+                    joined[-1] += word
+                else:
+                    joined.append(word)
+            words = joined
+        matches, _ = english_answer_support.align(words, other)
+        for word, matched in zip(words, matches):
+            if not matched and (word.isdigit() or english_detail_acoustic.kind(word) in ("negation", "number", "person", "time")):
+                return True
+    return False
+
+
+def _tempo_verified(samples, examples, short, extended):
+    """Recheck borderline pronunciations without recording another learner turn."""
+    if samples is None or len(samples) > 5 * RATE or _conflicting_details(short, extended, compounds=True):
+        return False
+    from english_conversational_ctc import edit
+    boundary = english_phone_ctc.SYMBOLS["|"]
+    paths = [[p for p in english_phone_ctc.encode(text) or () if p != boundary]
+             for text in (short, extended)]
+    if not all(paths) or edit(*paths) > .1 * max(map(len, paths)):
+        return False
+    prepared = starter.prepare_mic(samples)
+    if prepared is None or len(prepared) > 4 * RATE:
+        return False
+    words = english_answer_support.tokens(short)
+    # Keep room sound and the edges for the normal microphone preprocessing
+    # in each trial. Applying noise reduction twice changes weak consonants.
+    positions = np.arange(len(samples))
+    for speed in (.96, 1.06):
+        variant = np.interp(np.arange(0, len(samples) - 1, speed), positions, samples)
+        trial = _english(wave_bytes(variant), examples, False)
+        if (trial.get("source") not in ("english-statement", "english-word-lattice", "english-conversational-ctc")
+                or trial.get("firstPass") is not True or not _ready(trial) or trial.get("partialExcerpt")
+                or english_answer_support.tokens(trial["text"]) != words):
+            return False
+    return True
+
+
+def _reconcile_english(short, extended, samples=None, examples=()):
+    """Compare full readings from different acoustic networks on the same utterance."""
+    if (_ready(extended) or extended.get("source") != "extendedEnglish"
+            or short.get("source") not in ("english-statement", "english-word-lattice")
+            or any(item.get("heardLanguage") != "en" or item.get("partialExcerpt") or item.get("detailOnly")
+                   for item in (short, extended))):
+        return extended
+    words = english_answer_support.tokens(short.get("text", ""))
+    other = english_answer_support.tokens(extended.get("text", ""))
+    if not words or not other or speaking_coach.is_question(short["text"]):
+        return extended
+    probability = short.get("confidence", 0)
+    weak = extended.get("uncertainWords")
+    if (words == other and len(short["text"].split()) >= 5 and probability >= .5 and weak is not None
+            and len(weak) <= len(words) / 5):
+        return {**short, "source": "english-cross-decoder", "confirm": False, "firstPass": True}
+    if probability >= .15 and len(words) >= 3 and _tempo_verified(samples, examples, short["text"], extended["text"]):
+        return {**short, "source": "english-pronunciation-consensus", "confirm": False, "firstPass": True}
+    # A useful editable draft can still fall short of the first-pass threshold.
+    # A more tentative second reading used to discard the entire first draft.
+    if probability >= .25 and extended.get("confidence", 0) < .25:
+        return {**short, "confirm": True, "firstPass": False}
+    return extended
+
+
 def listen(wav, language, state, *, checking=False, bilingual=False):
     samples = starter.read_wav(wav, max_seconds=10 if checking else SHORT_SECONDS)
     examples = ((*speaking_coach.speech_examples(state, language="en"), "Speak Russian.",
@@ -224,22 +326,27 @@ def listen(wav, language, state, *, checking=False, bilingual=False):
     answering = bool(not checking and state and state.get("phase") in ("interview", "discussion")
                      and not state.get("goal_type"))
     answer_limit = ANSWER_LIMIT if answering else 400
-    if answering:
-        continuous = _continuous_answer(samples, language, bilingual)
-        if continuous is not None:
-            return continuous if _ready(continuous) else _grounded_detail(continuous, samples, state)
+    continuous = _continuous_answer(samples, language, bilingual) if answering else None
+    if continuous is not None and (_ready(continuous) or len(samples) > 18 * RATE):
+        return continuous if _ready(continuous) else _grounded_detail(continuous, samples, state)
     if len(samples) <= 18 * RATE:
-        verify_origin = bool(not checking and state and state.get("phase") == "interview"
-                             and state.get("topic") == "home" and state.get("move") == "opening"
-                             and not state.get("goal_type"))
-        result = _one(wav, language, examples, checking, bilingual, samples, verify_origin=verify_origin)
-        if (checking or _ready(result) or language != "en" or result.get("heardLanguage") == "ru"
-                or result.get("reason") == "silence"):
-            return result
-        if answering and not result.get("partialExcerpt") and len(samples) < 6 * RATE:
-            extended = _continuous_answer(samples, language, bilingual, minimum=1.4)
-            if extended and (extended.get("text") or extended.get("partialExcerpt")):
-                return extended if _ready(extended) else _grounded_detail(extended, samples, state)
+        result = continuous
+        heard_whole_first = continuous is not None
+        if result is None:
+            verify_origin = bool(not checking and state and state.get("phase") == "interview"
+                                 and state.get("topic") == "home" and state.get("move") == "opening"
+                                 and not state.get("goal_type"))
+            result = _one(wav, language, examples, checking, bilingual, samples, verify_origin=verify_origin)
+            if (checking or _ready(result) or language != "en" or result.get("heardLanguage") == "ru"
+                    or result.get("reason") == "silence"):
+                return result
+            if answering and not result.get("partialExcerpt") and len(samples) < 6 * RATE:
+                extended = _continuous_answer(samples, language, bilingual, minimum=1.4)
+                if extended and (extended.get("text") or extended.get("partialExcerpt")):
+                    continuous = extended
+                    result = _reconcile_english(result, extended, samples, examples)
+                    if _ready(result):
+                        return result
         # A pause to think can separate two complete clauses. Only join their
         # texts if every clause, including the one after the pause, is verified.
         if len(samples) < 4 * RATE:
@@ -247,9 +354,18 @@ def listen(wav, language, state, *, checking=False, bilingual=False):
         spans = activity(samples)
         groups = phrases(spans)
         if 2 <= len(groups) <= 4 and any(b - a >= .7 * RATE for (_, a), (b, _) in zip(groups, groups[1:])):
-            separate = _passage(samples, spans, "en", examples, False, statements_only=True)
-            if separate and len(separate["text"]) <= answer_limit:
+            separate = _passage(samples, spans, "en", examples, bilingual, statements_only=True)
+            draft = result.get("draft") or result.get("text", "")
+            if (separate and len(separate["text"]) <= answer_limit
+                    and (continuous is None or not _conflicting_details(draft, separate["text"]))):
                 return separate
+        elif (heard_whole_first and continuous.get("source") == "extendedEnglish"
+              and continuous.get("heardLanguage") == "en" and not continuous.get("partialExcerpt")
+              and 4.5 * RATE <= len(samples) <= 7 * RATE):
+            short = {**_english(wav, examples, False), "heardLanguage": "en"}
+            result = _reconcile_english(short, continuous, samples, examples)
+            if _ready(result):
+                return result
         return _grounded_detail(result, samples, state)
     spans = activity(samples)
     result = _passage(samples, spans, language, examples, bilingual)

@@ -525,11 +525,25 @@ def _translation(phrase):
     return f"{subject}{negative} {verb} {'to ' if obj in _ACTIVITIES else ''}{obj}{complement}"
 
 
+def translation_reply(translated, state, language):
+    spoken = translated if translated.endswith("?") else translated + "."
+    if state["wording"] == "say":
+        reply = _pick(language, f'In English you can say, "{spoken}"',
+                      f'По-английски можно сказать «{translated}».')
+        state["wording"] = "try"
+    else:
+        reply = _pick(language, f'Try saying, "{spoken}"', f'Попробуй произнести «{translated}».')
+        state["wording"] = "say"
+    return reply
+
+
 def is_question(answer):
     # A question quoted inside an account belongs to the original speaker.
     # Leave any question to Sam after the closing quotation mark in the text.
     answer = re.sub(
-        r"""(\b(?:asked|said|wondered|asking|saying|thought)(?:\s+(?:me|us|them|him|her|myself))?[, :]*)(?:“[^”]*”|"[^"]*")""",
+        r"""(\b(?:asked|said|wondered|asking|saying|thought|спросил[аи]?|сказал[аи]?|подумал[аи]?)"""
+        r"""(?:\s+(?:me|us|them|him|her|myself|меня|мне))?[, :]*)(?:“[^”]*”|"[^"]*"|"""
+        r"""«[^»]*»|‘[^’]*’|'(?:[^']|'(?=\w))*')""",
         r"\1 their words", answer, flags=re.I,
     )
     body = _GOAL_LEADING.sub("", question_body(answer))
@@ -550,7 +564,7 @@ def is_question(answer):
             bool(embedded) or russian_tutor_action(answer) is not None)
 
 
-def continue_session(message, state, *, language="en", max_length=400):
+def continue_session(message, state, *, language="en", max_length=400, exam=False):
     """Return (coach speech or None, state). A None turn belongs to the general tutor."""
     state = _state(state)
     topics = _pick(language, TOPICS, RU_TOPICS)
@@ -568,16 +582,8 @@ def continue_session(message, state, *, language="en", max_length=400):
         return _ask(state, language), state
     translated = _translation(key)
     if translated:
-        spoken = translated if translated.endswith("?") else translated + "."
-        if state["wording"] == "say":
-            reply = _pick(language, f'In English you can say, "{spoken}"',
-                          f'По-английски можно сказать «{translated}».')
-            state["wording"] = "try"
-        else:
-            reply = _pick(language, f'Try saying, "{spoken}"', f'Попробуй произнести «{translated}».')
-            state["wording"] = "say"
-        return reply, state
-    goal = _goal_from_message(key)
+        return translation_reply(translated, state, language), state
+    goal = None if exam else _goal_from_message(key)
     if state["goal"] and re.match(r"(?:i (?:want|would like)|i'd like|я (?:хочу|мечтаю))\b", _GOAL_LEADING.sub("", key)):
         # A stated intention can answer "Which skill would you start with?"
         # while a fresh question can interrupt and switch to another goal.
@@ -612,7 +618,7 @@ def continue_session(message, state, *, language="en", max_length=400):
         return scaffold[state["move"]], state
     # A spoken question may arrive without punctuation. A time clause at the
     # start of an answer ("When I was nine, ...") is ordinary interview speech.
-    if len(answer) <= 400 and is_question(answer):
+    if not exam and len(answer) <= 400 and is_question(answer):
         return None, state
     if state["goal"]:
         detail = _short_detail(answer)
@@ -673,7 +679,7 @@ def speech_examples(state, *, language="en"):
             "example": ("Вчера я гулял с сестрой.",), "compare": ("У нас есть парк.",),
         }
         return (*by_move[state["move"]], "Повтори вопрос.", "Новая тема.", "Давай дальше.",
-                "Слушай, а как стать богатым?", "С чего начать?")
+                "Дай подсказку.", "Разбери мой ответ.")
     replies = {
         "opening": TOPICS[state["topic"]][5],
         "reason": ("Because it is fun.", "It helps me relax.", "I get to see my friends."),

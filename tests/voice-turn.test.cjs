@@ -2,7 +2,65 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {SpeechEndpoint, nextAction, confirmation, talkAction} = require("../static/voice-turn.js");
+const {SpeechEndpoint, nextAction, confirmation, talkAction, referenceVoiceParts} = require("../static/voice-turn.js");
+const {referencePlaybackSamples, voiceClips} = require("../static/voice-turn.js");
+
+test("F5 clip boundaries preserve weak consonants, internal silence and the final ending", () => {
+  const rate = 16000, samples = new Float32Array(rate * 2);
+  samples.fill(.003, 4000, 4800);
+  samples.fill(.12, 4800, 9600);
+  samples.fill(.1, 16000, 20000);
+  samples.fill(.003, 20000, 22080);
+  const join = referencePlaybackSamples(samples, rate, true);
+  const last = referencePlaybackSamples(samples, rate, false);
+  const removedStart = 4000 - 1280;
+  assert.equal(join.length, samples.length - .45 * rate - removedStart);
+  assert.deepEqual(join.slice(1280, 22080 - removedStart), samples.slice(4000, 22080));
+  assert.equal(last.length, samples.length - removedStart);
+  const quiet = samples.map(v => v / 10);
+  assert.equal(referencePlaybackSamples(quiet, rate, true), quiet);
+});
+
+test("local synthesis looks two clips ahead in order and drops queued requests on stop", async () => {
+  const calls = [], control = new AbortController();
+  const clips = voiceClips(["one", "two", "three", "four"], async part => {
+    calls.push(part);
+    return part;
+  }, control.signal, 2);
+  assert.equal((await clips.next()).value, "one");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls, ["one", "two", "three"]);
+  control.abort();
+  assert.equal((await clips.next()).done, true);
+  assert.equal(calls.includes("four"), false);
+});
+
+test("F5 can start a long question at a clause boundary and keep a short one in one breath", () => {
+  const short = "Could you explain how you use ChatGPT?";
+  assert.deepEqual(referenceVoiceParts(short), [short]);
+  const first = "After you describe the main benefit of ChatGPT,";
+  const second = "explain how you would use it to practise your speaking.";
+  assert.deepEqual(referenceVoiceParts(first + " " + second), [first, second]);
+  const russian = ["Опиши пример из своей жизни,", "когда тебе пригодился совет преподавателя английского языка."];
+  assert.deepEqual(referenceVoiceParts(russian.join(" ")), russian);
+});
+
+test("speech chunks retain titles, initials, decimal numbers and all the words of the question", () => {
+  const text = "Can you remember what Dr. Lee in the U.S. did with ChatGPT when she was preparing for her IELTS score of 7.5 in the speaking test?";
+  const parts = referenceVoiceParts(text);
+  assert.ok(parts.length > 1);
+  assert.equal(parts.join(" "), text);
+  assert.ok(parts.some(part => part.includes("Dr. Lee in the U.S. did with ChatGPT")));
+  assert.ok(parts.some(part => part.includes("7.5 in the speaking test?")));
+});
+
+test("a long unpunctuated description can start before a complete prepositional phrase", () => {
+  const opening = "Describe one specific change you would make to public transport";
+  const details = "in a city facing long journeys to work throughout the winter without access to a dependable rail service for its outlying neighbourhoods.";
+  const parts = referenceVoiceParts(opening + " " + details);
+  assert.equal(parts[0], opening);
+  assert.equal(parts.join(" "), opening + " " + details);
+});
 
 test("Russian read-back requires a confident spoken confirmation", () => {
   for (const [text, expected] of [["Да.", "send"], ["Нет.", "replace"], ["Останови разговор.", "stop"],
@@ -137,12 +195,12 @@ test('Part 2 preserves long thinking pauses and times two minutes from the first
   assert.equal(endpoint.update(130, .001), 'limit');
 });
 
-test('an English explanation can continue after a two-second thinking pause', () => {
+test('even a short English opening can continue after a 2.6-second thinking pause', () => {
   const english = new SpeechEndpoint(true, 45, false, false, true);
-  for (let t = 0; t <= .875; t += .125) assert.equal(english.update(t, .035), null);
-  for (let t = 1; t < 3; t += .125) assert.equal(english.update(t, .001), null);
+  for (let t = 0; t <= .375; t += .125) assert.equal(english.update(t, .035), null);
+  for (let t = .5; t < 3; t += .125) assert.equal(english.update(t, .001), null);
   assert.equal(english.update(3, .032), null);
-  assert.equal(english.update(5.5, .001), 'pause');
+  assert.equal(english.update(6, .001), 'pause');
 });
 
 test('a developed English answer stays open for a second clause after three seconds', () => {

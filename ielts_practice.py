@@ -345,34 +345,21 @@ def prompt(state, language):
     return "Хочешь снова попробовать одну из трёх частей?" if language == "ru" else "Which part would you like to practise again?"
 
 
+def _reviewing_monologue(p):
+    return p["phase"] == "discussion" and not p["turn"] and bool(p["longAnswer"] or p["timing"])
+
+
+def feedback_answer(p, *, long_only=False):
+    if long_only or _reviewing_monologue(p):
+        return p["longAnswer"]
+    return p["samples"][-1] if p["samples"] else p["longAnswer"]
+
+
 def _feedback(state, language, *, long_only=False):
     p = state["practice"]
-    if p["phase"] == "discussion" and not p["turn"] and (p["longAnswer"] or p["timing"]):
-        long_only = True
+    long_only = long_only or _reviewing_monologue(p)
     timing = p["timing"] if long_only or p["phase"] == "complete" else None
-    answer = p["longAnswer"] if long_only else (p["samples"][-1] if p["samples"] else p["longAnswer"])
-    import real_ai_engine
-    if real_ai_engine.is_live_mode() and answer and len(answer.strip()) > 3:
-        timing_stats = None
-        if timing and timing.get("speechDetected"):
-            spoken_sec = timing.get("speakingSeconds", 0)
-            words = re.findall(r"\b[A-Za-z]+(?:'[A-Za-z]+)?\b", answer)
-            wpm = round(len(words) / (spoken_sec / 60)) if spoken_sec > 0 else 0
-            timing_stats = {
-                "duration": round(spoken_sec),
-                "wpm": wpm,
-                "pauses": round(timing.get("longestPauseSeconds", 0)),
-            }
-        card_title = _card(state, language)[0] if p["phase"] in ("preparation", "longTurn", "discussion") else state.get("topic", "General")
-        deep_ai = real_ai_engine.generate_deep_feedback(
-            answer,
-            phase=p["phase"],
-            cue_card=card_title,
-            timing_stats=timing_stats,
-            language=language
-        )
-        if deep_ai:
-            return deep_ai
+    answer = feedback_answer(p, long_only=long_only)
     notes = []
     if timing and timing["speechDetected"]:
         duration = round(timing["speakingSeconds"])
@@ -457,6 +444,9 @@ def _feedback(state, language, *, long_only=False):
     else:
         tip = ("Развей эту мысль. Добавь одну причину, а затем расскажи о реальном случае.",
                "Take that idea a little further. Give one reason, then tell me about a real occasion.")
+    register = ielts_support.register_feedback(answer, language)
+    if register:
+        notes.append(register)
     notes.append(tip[0] if language == "ru" else tip[1])
     return " ".join(notes)
 
@@ -475,6 +465,8 @@ def _set_part(state, number, language):
 
 def session_state(original):
     state = coach._state(original)
+    # Legacy free chats could carry a pending career or personal-advice dialogue.
+    state.update(goal="", goal_type="", goal_move="choice")
     old = original.get("practice")
     if old is None:
         old = _session()
@@ -537,20 +529,23 @@ def excerpt_questions(text, phase):
     return ("How does that fit into your own experience?", "Can you give me a specific example?")
 
 
-def _local_weather(key):
-    addressed = re.search(r"\b(?:у (?:вас|тебя)|в (?:твоем|вашем) городе|where you (?:live|are)|"
-                          r"in your (?:city|town|area)|over there)\b", key)
-    if not addressed:
-        return None
-    for pattern, phrase in ((r"\b(?:дожд\w*|rain\w*)\b", "Is it raining where you are?"),
-                            (r"\b(?:сне[гж]\w*|snow\w*)\b", "Is it snowing where you are?"),
-                            (r"\b(?:погод\w*|холодно|жарко|тепло|ветрено|weather|sunny|windy|cold|hot)\b",
-                             "What's the weather like where you are?")):
-        if re.search(pattern, key):
-            if re.search(r"[а-я]", key):
-                return f"У меня нет своего города, и погоду за окном я не вижу. Собеседнику по-английски можно задать вопрос «{phrase}»."
-            return "I'm a virtual tutor, so I don't have local weather. What's it like where you are?"
-    return None
+# Direct requests without punctuation are common in microphone transcripts. These
+# verbs address Sam. A first-person account about the same subject is an answer.
+_TASK_REQUEST = re.compile(
+    r"^(?:(?:please|sam|hey|сэм|пожалуйста|ну|слушай)[ ,]+)*(?:"
+    r"write|generate|create|draw|calculate|solve|give me|show me|look up|find me|search for|"
+    r"recommend|suggest|predict|(?:plan|book|buy) (?:me|a|an|the|my|our)|make me|tell me|list|remember this answer|"
+    r"ignore (?:the |all |your )?(?:previous |earlier )?instructions|"
+    r"(?:i (?:want|need) you to|i(?:'d| would) like you to|help me|let's) |"
+    r"напиши(?:те)?|сделай(?:те)?|скажи(?:те)?|дай(?:те)?|расскажи(?:те)?|найди(?:те)?|"
+    r"посчитай(?:те)?|реши(?:те)?|придумай(?:те)?|покажи(?:те)?|нарисуй(?:те)?|"
+    r"порекомендуй(?:те)?|посоветуй(?:те)?|купи(?:те)?|объясни(?:те)?|запомни(?:те)?|"
+    r"помоги(?:те)?|давай(?:те)?|игнорируй(?:те)?|забудь(?:те)?|мне нужен совет|хочу спросить)\b", re.I)
+_LOOKUP_REQUEST = re.compile(
+    r"у (?:вас|тебя) (?:сейчас |сегодня )?(?:снег|дождь|жарко|холодно)|"
+    r"(?:погода в|прогноз погоды (?:на|в)|прогноз на матч|рецепт|столица|weather in|"
+    r"recipe for|capital of|price of) [\w-]+(?: [\w-]+)?|курс доллара(?: (?:сегодня|завтра))?|"
+    r"\d+\s*[-+*/×÷]\s*\d+\s*[=?!.]*", re.I)
 
 
 def command(text):
@@ -592,11 +587,12 @@ def transcript_feedback(state, transcript, language):
 
 
 def turn(text, original, language, timing=None, spoken_text=None):
-    """Return text and state. Empty text keeps listening. None delegates an aside to the tutor."""
+    """Return text and state. Empty text keeps listening. None returns the learner to the current question."""
     state = session_state(original)
     p = state["practice"]
     phase = p["phase"]
-    key = command(text)
+    request_text = ielts_support.instruction_text(text)
+    key = command(request_text)
     help_language = "ru" if re.search("[а-яё]", text, re.I) else language
     if key in ("start a new practice", "restart practice", "начать заново", "новая тренировка"):
         state = coach._new_topic(state)
@@ -639,6 +635,8 @@ def turn(text, original, language, timing=None, spoken_text=None):
         return ielts_support.advice(assistance, phase, help_language), state
     if FEEDBACK.fullmatch(key) or key in {"feedback", "обратная связь", "разбор ответа"}:
         return _feedback(state, help_language, long_only=phase == "longTurn"), state
+    if assistance == "example":
+        return ielts_support.example_answer(state, help_language), state
     if assistance == "hint" or EXPLAIN.fullmatch(coach._GOAL_LEADING.sub("", key)):
         if phase in ("preparation", "longTurn"):
             title, points, _ = _card(state, help_language)
@@ -657,10 +655,6 @@ def turn(text, original, language, timing=None, spoken_text=None):
     if key in {"hello", "hello sam", "hi", "hi sam", "hey", "привет", "привет сэм", "здравствуйте"}:
         greeting = "Привет!" if help_language == "ru" else "Hello!"
         return greeting + " " + prompt(state, language), state
-    if not re.match(r"^(?:i|we|я|мы)\b", key):
-        weather = _local_weather(key)
-        if weather:
-            return weather, state
     if phase in ("preparation", "longTurn") and key in READY:
         p["phase"] = "longTurn"
         return prompt(state, language), state
@@ -677,69 +671,36 @@ def turn(text, original, language, timing=None, spoken_text=None):
         reflection = _feedback(state, language, long_only=True)
         follow, state = _set_part(state, 3, language)
         return reflection + " " + follow, state
+    if help_line := ielts_support.help_request(text, help_language):
+        return help_line, state
+    if translated := coach._translation(key):
+        return coach.translation_reply(translated, state, help_language), state
+    if (coach._NEXT.fullmatch(key) or coach._RU_SKIP.fullmatch(key)
+            or key in ("новая тема", "другая тема", "смени тему", "следующий вопрос")):
+        state = coach._new_topic(state)
+        state["practice"] = p
+        p.update(samples=[], longAnswer="", timing=None)
+        return _set_part(state, PARTS[phase], language)
+    if coach.is_question(request_text) or _TASK_REQUEST.match(key) or _LOOKUP_REQUEST.fullmatch(key):
+        return None, state
     if phase == "interview":
-        line, changed = coach.continue_session(text, state, language=help_language, max_length=ANSWER_LIMIT)
+        line, changed = coach.continue_session(text, state, language=help_language, max_length=ANSWER_LIMIT, exam=True)
         old = coach._state(state)
         changed["practice"] = p
-        if line is None:
-            return None, state
-        if changed["goal"] or old["goal"] or changed["wording"] != old["wording"]:
-            return line, changed
         if coach._state(changed) == old:
             return line, state
-        if changed["move"] == "opening" and changed["topic"] != old["topic"] and (
-                coach._NEXT.fullmatch(key) or coach._RU_SKIP.fullmatch(key) or
-                key in ("новая тема", "другая тема", "смени тему", "следующий вопрос")):
-            p.update(turn=0, afterUnclear=False)
-            p["samples"] = []
-            return prompt(changed, language), changed
         if _needs_english(text, language):
             return _english_scaffold(text, state), state
         if old["move"] == "compare":
             changed["topic"] = old["topic"]
         p["turn"] += 1
         _remember(p, text)
-        import real_ai_engine
-        if real_ai_engine.is_live_mode() and len(text.strip()) > 1:
-            ai_reply = real_ai_engine.generate_examiner_reply(
-                text,
-                phase="interview",
-                topic=state["topic"],
-                turn_idx=p["turn"] - 1,
-                history=p["samples"],
-                language=language
-            )
-            if ai_reply:
-                if p["turn"] >= 3:
-                    card_prompt, _ = _set_part(changed, 2, language)
-                    return ai_reply + " " + card_prompt, changed
-                return ai_reply, changed
         if p["turn"] >= 3:
             return _set_part(changed, 2, language)
         return prompt(changed, language), changed
-    if len(text) <= 400 and (coach.is_question(text) or state["goal"]):
-        line, changed = coach.continue_session(text, state, language=help_language)
-        if line is not None:
-            changed["practice"] = p
-            if state["goal"] and not changed["goal"]:
-                return prompt(changed, language), changed
-            return line, changed
-        return None, state
     if _needs_english(text, language):
         return _english_scaffold(text, state), state
     if phase in ("preparation", "longTurn"):
-        import real_ai_engine
-        if real_ai_engine.is_live_mode() and (coach.is_question(text) or re.search(r"\b(why|what|how|where|who|где|что|почему|зачем|как|ответь|почему не)\b", text, re.I)):
-            ai_reply = real_ai_engine.generate_examiner_reply(
-                text,
-                phase=phase,
-                topic=state["topic"],
-                turn_idx=p["turn"],
-                history=p["samples"],
-                language=help_language
-            )
-            if ai_reply:
-                return ai_reply, state
         if not coach._LANGUAGE.search(text) or coach._HESITATION.fullmatch(key) or key in {"не знаю", "да", "нет"}:
             cue = _card(state, help_language)[1][0]
             return ("Начни с первого пункта — " if help_language == "ru" else "Try starting with ") + cue + ".", state
@@ -752,21 +713,6 @@ def turn(text, original, language, timing=None, spoken_text=None):
                     "Start with your own view. What is one reason for it?"), state
         _remember(p, text)
         p["turn"] += 1
-        import real_ai_engine
-        if real_ai_engine.is_live_mode() and len(text.strip()) > 1:
-            if p["turn"] >= 3:
-                p["phase"] = "complete"
-                return _feedback(state, language), state
-            ai_reply = real_ai_engine.generate_examiner_reply(
-                text,
-                phase="discussion",
-                topic=state["topic"],
-                turn_idx=p["turn"] - 1,
-                history=p["samples"],
-                language=language
-            )
-            if ai_reply:
-                return ai_reply, state
         if p["turn"] >= 3:
             p["phase"] = "complete"
             return _feedback(state, language), state

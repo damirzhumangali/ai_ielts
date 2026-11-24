@@ -15,7 +15,7 @@ from typing import Any, Dict, Optional
 AGY_BIN = os.environ.get("ANTIGRAVITY_AGENTAPI_EXE", "/Users/damirfile/.gemini/bin/agy")
 MODEL = "gemini-3.8-flash-low"
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:1.5b")
+OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:3b")
 TIMEOUT_SECONDS = 15
 
 # Cache for fast responses and deduplication
@@ -59,9 +59,10 @@ def call_ollama(system_prompt: str, user_prompt: str, timeout: int = 15) -> Opti
             {"role": "user", "content": user_prompt}
         ],
         "stream": False,
+        "keep_alive": "60m",
         "options": {
             "temperature": 0.7,
-            "num_predict": 450
+            "num_predict": 110
         }
     }
     data = json.dumps(payload).encode("utf-8")
@@ -129,6 +130,48 @@ def call_llm(system_prompt: str, user_prompt: str, timeout: int = TIMEOUT_SECOND
     except Exception:
         pass
     return None
+
+
+def generate_free_chat_reply(
+    user_text: str,
+    history: list[str] = None,
+    language: str = "ru",
+    personality: str = "edgy"
+) -> Optional[str]:
+    """Generate free-form, uncensored GPT-style conversation with inline error roast/explanation."""
+    if not is_available():
+        return None
+
+    history_str = "\n".join(f"- {h}" for h in (history or [])[-4:]) if history else "Начало разговора"
+
+    if personality == "edgy":
+        system_prompt = f"""Ты Сэм — дерзкий, угарный, саркастичный бро и репетитор английского без цензуры (вайб Гордона Рамзи и уличного лондонца).
+С тобой можно говорить о ЧЁМ УГОДНО как с ChatGPT: жизнь, код, пиво, работа, отношения, любые темы.
+История диалога:
+{history_str}
+
+ТВОЙ СТИЛЬ:
+- Общайся как живой свойский чел без корпоративной цензуры: используй мат и уличный сленг (блять, нахуй, пиздец, fuck, shit, damn, ебать, охренеть), когда это к месту и смешно.
+- Если юзер написал что-то на английском с ошибкой — сразу угарно разъеби косяк и покажи, как надо.
+Пример:
+Юзер: "I drinked beer yesterday and it was more better"
+Сэм: "Блять, какое нахуй 'drinked'?! Не drinked, а DRANK, это же irregular verb, ебать! И никакого 'more better' — просто BETTER! Правильно: 'I drank beer yesterday and it was better'. А так выбор одобряю, бро."
+
+ПРАВИЛА:
+1. Отвечай ёмко и сочно (2-3 коротких предложения). Никакой лишней воды.
+2. Если в английском есть ошибки — обязательно разъеби их и объясни правильный вариант.
+3. Если ошибок нет или разговор на русском — отвечай живо, с матом и юмором на тему юзера."""
+    else:
+        system_prompt = f"""You are Sam, a friendly, intelligent AI tutor like ChatGPT.
+Chat freely with the user about any topic they want.
+History:
+{history_str}
+Rules:
+1. Chat naturally, answer questions, provide helpful advice.
+2. If the user makes any English grammar or vocabulary mistakes, politely explain the mistake and show the correct natural version.
+3. Keep replies concise (2-4 sentences)."""
+
+    return call_llm(system_prompt, user_text, timeout=15)
 
 
 def generate_examiner_reply(

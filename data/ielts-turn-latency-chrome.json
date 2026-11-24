@@ -1,0 +1,988 @@
+{
+  "date": "2026-11-23",
+  "hardware": {
+    "model": "Mac16,12",
+    "chip": "Apple M4",
+    "ram_GiB": 16
+  },
+  "test": "Paired Chrome IELTS end-of-learner-speech to first tutor audio, ms.",
+  "normal_entry": "/#ielts then click the IELTS mode and start hands-free conversation. Each run has a fresh Chrome profile.",
+  "method": {
+    "input": "Recorded real human speech played into a MediaStream using the Web Audio API at normal speed, beginning 550 ms after the microphone opens. The actual app recorder/endpoint is used. This is not a live participant on a physical microphone. No model prediction or dialogue answer is stubbed.",
+    "timing": "Browser performance clock. Human end is the final 10-ms frame with RMS >0.006 of full scale; tutor onset is the first of two consecutive such frames in the actual decoded F5 audio, offset from Web Audio playback scheduling. Chrome audio output muted. Physical DAC/speaker, room and microphone hardware latency not measured. Values are elapsed time for individual runs, not population percentiles.",
+    "conditions": "Both versions ran with fresh server/model processes for row 1. Same WAV bytes and order, same machine, real-time replay, Python 3.11 server/F5, Python 3.14 extended ASR subprocess. Each later row starts a clean browser and reuses that version’s server and caches, including repeated F5 text. OS caches were not flushed. Fixed IELTS follow-ups in the updated build can be packaged, listing per audio request. An isolated loopback server explicitly disables external generation, selecting the local IELTS dialogue implementation in both versions. A separate spot check uses the ordinary running application.",
+    "pause_control": "The hotel/hospital case inserts a 2.40 s interval between two intact human utterances by CK. The original CORAAL passage is unedited; its naturally quiet 2.96 s interval includes a soft hesitation “mm”. The corpus annotates pauses of 0.48 and 1.13 s around that hesitation. No synthesized learner speech.",
+    "time_sign": "Milliseconds from the end of the human utterance; negative means during the utterance. All recognition POSTs are observed, including discarded preliminary ones. The warm-up endpoint is excluded. The committed transcript is read from the actual dialogue POST. A successful exact turn also appears in practice.samples. A wrong transcript forwarded without a clarification is reported as incorrect.",
+    "audio_integrity": "Each posted recognition WAV is aligned to the original sample sequence by FFT cross-correlation at 16 kHz. Reported overall and final-600-ms normalized correlation, coverage of source signal energy, and separate pre- and post-pause correlations. The last 600 ms ends at the last active frame of the source.",
+    "scope": "These are repeatable regression recordings, not a new blind set for measuring ASR accuracy. The Part 3 case deliberately reuses the same short recorded sentence to exercise a different follow-up text; accuracy refers to transcription, not relevance of the answer to the examiner’s prompt."
+  },
+  "summary": {
+    "unique_audio_inputs": 4,
+    "human_speakers": 3,
+    "paired_scenarios": 6,
+    "distinct_inputs_transcribed_exactly": {
+      "baseline": 2,
+      "updated": 2
+    },
+    "candidate_turns_cutting_off_human_audio": 0,
+    "candidate_misheard_inputs_submitted_without_a_clarification": [
+      "ck-hotel-pause-hospital",
+      "coraal-DCA_se2_ag1_f_03_1-288-296"
+    ],
+    "prepared_wavs": {
+      "baseline": 9,
+      "updated": 43
+    }
+  },
+  "sources": [
+    {
+      "key": "tt-1130949",
+      "speaker": "CK",
+      "reference": "I was born in a small hospital.",
+      "license": "CC BY-NC-ND 3.0",
+      "audio_url": "https://tatoeba.org/en/audio/download/1130949",
+      "wav_sha256": "c849682d182edf514a6ea9be7e2e9280de162ea53c1a5f7f6ee42787ab7a8f24",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/11927328"
+    },
+    {
+      "key": "tt-204012",
+      "speaker": "Susan1430",
+      "reference": "I have a husband.",
+      "license": "CC BY-NC 4.0",
+      "audio_url": "https://tatoeba.org/en/audio/download/204012",
+      "wav_sha256": "cf6e357d3ce2f271b368eee0942047671b6f285b89a5a7a5373b143bcba32335",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/3374184"
+    },
+    {
+      "key": "ck-hotel-pause-hospital",
+      "speaker": "CK",
+      "reference": "I live in this hotel. I was born in a small hospital.",
+      "parts": [
+        {
+          "key": "tt-37061",
+          "speaker": "CK",
+          "reference": "I live in this hotel.",
+          "license": "CC BY-NC-ND 3.0",
+          "audio_url": "https://tatoeba.org/en/audio/download/37061",
+          "wav_sha256": "af8c67b98ebdcfd68afc9f05fcee5fc039ab9bba7e16385f1fced2b3f95f559e",
+          "sentence_url": "https://tatoeba.org/en/sentences/show/488157"
+        },
+        {
+          "key": "tt-1130949",
+          "speaker": "CK",
+          "reference": "I was born in a small hospital.",
+          "license": "CC BY-NC-ND 3.0",
+          "audio_url": "https://tatoeba.org/en/audio/download/1130949",
+          "wav_sha256": "c849682d182edf514a6ea9be7e2e9280de162ea53c1a5f7f6ee42787ab7a8f24",
+          "sentence_url": "https://tatoeba.org/en/sentences/show/11927328"
+        }
+      ],
+      "wav_sha256": "524f727d5dfce823b39584c6cc4e2b59f2a8beb9af0b1a860b7d55db599b4ce4",
+      "inner_pause_start": 1.72,
+      "inner_pause_end": 4.12,
+      "inner_pause_seconds": 2.4,
+      "assembly": "Two unaltered spoken clauses from the same human speaker, joined locally with exactly 2.40 s below the energy threshold. Not a spontaneous pause. Original audio not redistributed."
+    },
+    {
+      "key": "coraal-DCA_se2_ag1_f_03_1-288-296",
+      "reference": "History, geography, science, math, reading, mm. We have physical education. And that's all.",
+      "speaker": "DCA_se2_ag1_f_03",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se2_ag1_f_03_1.mp3",
+      "transcript_url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se2_ag1_f_03_1.txt",
+      "license": "CC BY-NC-SA 4.0",
+      "credit": "Kendall, Fasold, Farrington, McLarty, Arnson & Josler (2018), CORAAL:DCA",
+      "wav_sha256": "058c3b0488a09eddb6eb3f17d2d80eabaf09f8b86023a05760078037c46de3ae",
+      "start_seconds": 329.5489,
+      "end_seconds": 341.0532,
+      "source": "CORAAL",
+      "assembly": "Original contiguous 11.50 s excerpt from an oral interview. No inserted pause.",
+      "setup": [
+        "Next topic"
+      ],
+      "thresholdQuietWindow": {
+        "start": 4.83,
+        "end": 7.79,
+        "seconds": 2.96,
+        "contains": "Quietly spoken \"mm\" between two annotated pauses of 0.48 and 1.13 s. No edit."
+      }
+    },
+    {
+      "key": "ck-hospital-part3",
+      "speaker": "CK",
+      "reference": "I was born in a small hospital.",
+      "license": "CC BY-NC-ND 3.0",
+      "audio_url": "https://tatoeba.org/en/audio/download/1130949",
+      "wav_sha256": "c849682d182edf514a6ea9be7e2e9280de162ea53c1a5f7f6ee42787ab7a8f24",
+      "sentence_url": "https://tatoeba.org/en/sentences/show/11927328",
+      "setup": [
+        "Start Part 3"
+      ],
+      "sameAudioAs": "tt-1130949"
+    }
+  ],
+  "runtime_signatures": {
+    "static/voice-turn.js": {
+      "baseline": "519f2105cb5b556f7a5b2329550d35213fdb03bc4e4edf3987b0024b2d50838c",
+      "updated": "55835d532402ec72e5a81bb6413a8b869ee462aebe6264b29fbc755cc10e44a3"
+    },
+    "static/app.js": {
+      "baseline": "d2220bc7b9ececb11c10c4c13c6a8e0a161690e9a10def6e6d12e58ee58d4b10",
+      "updated": "fbdd4c34ec25ac4c6a1e1e9cfae30ab95183cebeda25ae502f8c9807c589e302"
+    },
+    "static/talk.js": {
+      "baseline": "4f1a9f20e49bac75afa7c6770ec7d931a421f709a01dcd37b3e03bda37bba01e",
+      "updated": "540ee9b6dd393bbf7294919a074a2da604ffa230929cfaf607e8ce150c103222"
+    },
+    "static/microphone-worklet.js": {
+      "baseline": "1b73f3c817bd5566f4a77b542d727af4a42836c3dfec503de23397a73f85dff3",
+      "updated": "1b73f3c817bd5566f4a77b542d727af4a42836c3dfec503de23397a73f85dff3"
+    },
+    "server.py": {
+      "baseline": "e14a352c419a2ef447ab5ced8d2b3a306edf09ad44ffc434467fb4189935edf6",
+      "updated": "87b6831698173bbbab4a82775a1ef104d9ac70648b8851167f5be139491326fc"
+    },
+    "coach_audio.py": {
+      "baseline": "0b82f6b08baaf48166d5fff642c1f067898953cf616dc56c88a8d87918ea9b42",
+      "updated": "8bd2f17e2240eee917c4c184f8ecc29cfbed711b95044c71d408efdbdd30ec0a"
+    },
+    "english_phone_ctc.py": {
+      "baseline": "c408f61df1bf2bbcb64484b96f1f2088df92b1a3c02c23dc4ad53ef64671d133",
+      "updated": "e134e0a955f311c9f76d9c21846f505eabcf8eb78bf65ecaad299fe8de32eb60"
+    },
+    "word_dictation.py": {
+      "baseline": "d7ce2aa778760b3abe2e2c5e2ca46e8fc06f8cb7c53fb6ebc85e4dbc5b6c7ef1",
+      "updated": "c16586b115493d41fa19ac195baf60f3f85578f3b4f81df3d8c44526f312f0e4"
+    },
+    "local_voice_clone.py": {
+      "baseline": "85f01675e867baca6a1a00ae18ea877adc9f679e7b5b42fbd2fb936250817182",
+      "updated": "72f7a52de1c520e18f0560d9062b11e9bd85788c712f435680bc68a47f1543bb"
+    },
+    "ielts_practice.py": {
+      "baseline": "76991bd1d030356f16b7f555b7af1062eef2d7dc16be3bf36e363bfb8a4d1dc4",
+      "updated": "956b944d5f0391eefce4fb2961f5ee72187e3bbfd13dd1c6d67b3af7e94f874a"
+    }
+  },
+  "shared_acoustic_assets": {
+    "models/english_extended_acoustic.npz": "e50e171bc37968d5d46f3db33a3e23330c7d53507d666a2d670ef967d9bc6c3e",
+    "experiments/english-spontaneous/grammar.gz": "d8f4fa0f24222697e803e956be6dabdfb3f4a77714a56a3572cded2f62e91bc9",
+    "models/english_extended_word_votes.npy": "b32bb126f99da4b1d06f7cc460e88062a161d728ca49d785e29f9ecaef49088f",
+    "nurlan_ref.wav": "dd762c97957a6f01271838915ab312e010006e5db4aeae13ffb354d5f5d9042a"
+  },
+  "pairs": [
+    {
+      "sequence": 1,
+      "case": "tt-1130949",
+      "baseline": {
+        "case": "tt-1130949",
+        "prompt": "Where are you from?",
+        "temperature": "cold server, fresh first voice turn",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "correct_transcript_and_followup",
+        "input_words_sent_to_dialogue": "I was born in a small hospital.",
+        "reference": "I was born in a small hospital.",
+        "tutor_spoke": [
+          "Can you tell me more?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 11273,
+        "input_mic_stopped_after_speech_ms": 2683,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 2721,
+            "response_after_speech_ms": 8563,
+            "request_ms": 5842,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I was born in a small hospital.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 2.5272,
+              "file_sha256": "70527a3314cf42167e8a7b9e54cdbde00ef378b464984b34fe79b40fa9f9bbc2",
+              "alignment_samples": -151,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9957,
+              "correlation_final_600ms": 0.9866
+            },
+            "role": "final recognition after microphone closed"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 8565,
+        "dialogue_http_ms": 21,
+        "dialogue_done_to_first_tutor_sound_ms": 2687,
+        "audio_http": [
+          {
+            "time_ms": 2432,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Can you tell me more?",
+            "packaged_reference_voice": false
+          }
+        ],
+        "source_voiced_end_seconds": 2.28,
+        "source_voiced_onset_seconds": 0.17,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "updated": {
+        "case": "tt-1130949",
+        "prompt": "Where are you from?",
+        "temperature": "cold server, fresh first voice turn",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "correct_transcript_and_followup",
+        "input_words_sent_to_dialogue": "I was born in a small hospital.",
+        "reference": "I was born in a small hospital.",
+        "tutor_spoke": [
+          "Can you tell me more?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 3431,
+        "input_mic_stopped_after_speech_ms": 3138,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 523,
+            "response_after_speech_ms": 2557,
+            "request_ms": 2034,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I was born in a small hospital.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 2.5283,
+              "file_sha256": "141b4ca220ee3c96d15eb7ba76dd46844295f45f601d0d00ad4342d61254a715",
+              "alignment_samples": -135,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9957,
+              "correlation_final_600ms": 0.9866
+            },
+            "role": "recognition started with microphone open"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 3158,
+        "dialogue_http_ms": 18,
+        "dialogue_done_to_first_tutor_sound_ms": 254,
+        "audio_http": [
+          {
+            "time_ms": 2,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Can you tell me more?",
+            "packaged_reference_voice": true
+          }
+        ],
+        "source_voiced_end_seconds": 2.28,
+        "source_voiced_onset_seconds": 0.17,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "change_ms": -7842,
+      "raw_trace_sha256": {
+        "baseline": "0bfc654e11481f778b059f0cf5f9de5a9e73da8dd2ed44dedecbe065814bcf93",
+        "updated": "57cd03ae12b4d000f056838f09bb5ac3aef1d403849d50a8774b0fbfbda74f8e"
+      }
+    },
+    {
+      "sequence": 2,
+      "case": "tt-204012",
+      "baseline": {
+        "case": "tt-204012",
+        "prompt": "Where are you from?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "correct_transcript_and_followup",
+        "input_words_sent_to_dialogue": "I have a husband.",
+        "reference": "I have a husband.",
+        "tutor_spoke": [
+          "Can you tell me more?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 3384,
+        "input_mic_stopped_after_speech_ms": 2618,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 2639,
+            "response_after_speech_ms": 3128,
+            "request_ms": 489,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I have a husband.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 1.9968,
+              "file_sha256": "b032fd38ebc35c0cedac41e822b45356289ebb2977c78a26e52ebf33b2173c16",
+              "alignment_samples": -135,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9841,
+              "correlation_final_600ms": 0.9754
+            },
+            "role": "final recognition after microphone closed"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 3129,
+        "dialogue_http_ms": 3,
+        "dialogue_done_to_first_tutor_sound_ms": 253,
+        "audio_http": [
+          {
+            "time_ms": 1,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Can you tell me more?",
+            "packaged_reference_voice": false
+          }
+        ],
+        "source_voiced_end_seconds": 1.85,
+        "source_voiced_onset_seconds": 0.08,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "updated": {
+        "case": "tt-204012",
+        "prompt": "Where are you from?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "correct_transcript_and_followup",
+        "input_words_sent_to_dialogue": "I have a husband.",
+        "reference": "I have a husband.",
+        "tutor_spoke": [
+          "Can you tell me more?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 3415,
+        "input_mic_stopped_after_speech_ms": 3110,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 511,
+            "response_after_speech_ms": 933,
+            "request_ms": 422,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I have a husband.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 1.9968,
+              "file_sha256": "b78ff3d4bae575b8e9ed7072246b4239946fb64293fe365f7908c9e3155cc822",
+              "alignment_samples": -135,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9841,
+              "correlation_final_600ms": 0.9754
+            },
+            "role": "recognition started with microphone open"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 3158,
+        "dialogue_http_ms": 4,
+        "dialogue_done_to_first_tutor_sound_ms": 254,
+        "audio_http": [
+          {
+            "time_ms": 1,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Can you tell me more?",
+            "packaged_reference_voice": true
+          }
+        ],
+        "source_voiced_end_seconds": 1.85,
+        "source_voiced_onset_seconds": 0.08,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "change_ms": 31,
+      "raw_trace_sha256": {
+        "baseline": "7da43311694a1f74d2d645bd9ef90e0dcde46d922f341addeb91f74cd2e02017",
+        "updated": "88f213d7a6296cf771cd60f482639ca81eab354b4752c462d03f494feb353a1c"
+      }
+    },
+    {
+      "sequence": 3,
+      "case": "ck-hotel-pause-hospital",
+      "baseline": {
+        "case": "ck-hotel-pause-hospital",
+        "prompt": "Where are you from?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "incorrect_or_partial_transcript_sent",
+        "input_words_sent_to_dialogue": "I in the so I was born in a small hospital.",
+        "reference": "I live in this hotel. I was born in a small hospital.",
+        "tutor_spoke": [
+          "Can you tell me more?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 6171,
+        "input_mic_stopped_after_speech_ms": 3355,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 3405,
+            "response_after_speech_ms": 5915,
+            "request_ms": 2510,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I in the so I was born in a small hospital.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 6.4768,
+              "file_sha256": "6c63ba244b921b79e115690a5ffcb0c0e884a9d0ab9a00b6b723c3f70871cf64",
+              "alignment_samples": -159,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9954,
+              "correlation_final_600ms": 0.9866,
+              "correlation_before_pause": 0.9947,
+              "correlation_after_pause": 0.9957
+            },
+            "role": "final recognition after microphone closed"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 5916,
+        "dialogue_http_ms": 1,
+        "dialogue_done_to_first_tutor_sound_ms": 254,
+        "audio_http": [
+          {
+            "time_ms": 1,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Can you tell me more?",
+            "packaged_reference_voice": false
+          }
+        ],
+        "source_voiced_end_seconds": 6.23,
+        "source_voiced_onset_seconds": 0.19,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "updated": {
+        "case": "ck-hotel-pause-hospital",
+        "prompt": "Where are you from?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "incorrect_or_partial_transcript_sent",
+        "input_words_sent_to_dialogue": "I in the so I was born in a small hospital.",
+        "reference": "I live in this hotel. I was born in a small hospital.",
+        "tutor_spoke": [
+          "Can you tell me more?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 3666,
+        "input_mic_stopped_after_speech_ms": 3355,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": -4005,
+            "response_after_speech_ms": -1269,
+            "request_ms": 2736,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I you and this hotel.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 1.7603,
+              "file_sha256": "ea3e06f8182758c6600d128d262e535eb52dff5ad92a26e38c0cd3a6756dbbca",
+              "alignment_samples": -159,
+              "coverage_of_source_energy": 0.353168,
+              "correlation_to_source": 0.9947,
+              "correlation_final_600ms": null,
+              "correlation_before_pause": 0.9947,
+              "correlation_after_pause": null
+            },
+            "role": "discarded pre-end recognition; speech continued"
+          },
+          {
+            "submitted_after_speech_ms": 506,
+            "response_after_speech_ms": 1496,
+            "request_ms": 989,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I in the so I was born in a small hospital.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 6.4768,
+              "file_sha256": "56a123077a93b91ea7170fd97475aabd2c280f5d25e9fa7cd6487092dfec6100",
+              "alignment_samples": -159,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9954,
+              "correlation_final_600ms": 0.9866,
+              "correlation_before_pause": 0.9947,
+              "correlation_after_pause": 0.9957
+            },
+            "role": "recognition started with microphone open"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 3411,
+        "dialogue_http_ms": 2,
+        "dialogue_done_to_first_tutor_sound_ms": 254,
+        "audio_http": [
+          {
+            "time_ms": 1,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Can you tell me more?",
+            "packaged_reference_voice": true
+          }
+        ],
+        "source_voiced_end_seconds": 6.23,
+        "source_voiced_onset_seconds": 0.19,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 2,
+        "capture_preserved_last_words": true
+      },
+      "change_ms": -2505,
+      "raw_trace_sha256": {
+        "baseline": "61c349fb03deeb17c27a7257cfc61b701b57a35c82190219adf4e9eb11912b34",
+        "updated": "90358a65521f099cf8cb33f05b8963e4459035b7f26da3e6b9c32474c52b8c5a"
+      }
+    },
+    {
+      "sequence": 4,
+      "case": "tt-1130949",
+      "baseline": {
+        "case": "tt-1130949",
+        "prompt": "Where are you from?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "correct_transcript_and_followup",
+        "input_words_sent_to_dialogue": "I was born in a small hospital.",
+        "reference": "I was born in a small hospital.",
+        "tutor_spoke": [
+          "Can you tell me more?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 4701,
+        "input_mic_stopped_after_speech_ms": 2677,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 2720,
+            "response_after_speech_ms": 4447,
+            "request_ms": 1727,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I was born in a small hospital.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 2.5272,
+              "file_sha256": "70527a3314cf42167e8a7b9e54cdbde00ef378b464984b34fe79b40fa9f9bbc2",
+              "alignment_samples": -151,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9957,
+              "correlation_final_600ms": 0.9866
+            },
+            "role": "final recognition after microphone closed"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 4447,
+        "dialogue_http_ms": 1,
+        "dialogue_done_to_first_tutor_sound_ms": 253,
+        "audio_http": [
+          {
+            "time_ms": 0,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Can you tell me more?",
+            "packaged_reference_voice": false
+          }
+        ],
+        "source_voiced_end_seconds": 2.28,
+        "source_voiced_onset_seconds": 0.17,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "updated": {
+        "case": "tt-1130949",
+        "prompt": "Where are you from?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "correct_transcript_and_followup",
+        "input_words_sent_to_dialogue": "I was born in a small hospital.",
+        "reference": "I was born in a small hospital.",
+        "tutor_spoke": [
+          "Can you tell me more?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 3495,
+        "input_mic_stopped_after_speech_ms": 3189,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 590,
+            "response_after_speech_ms": 2055,
+            "request_ms": 1465,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+            "text": "I was born in a small hospital.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 2.5272,
+              "file_sha256": "70527a3314cf42167e8a7b9e54cdbde00ef378b464984b34fe79b40fa9f9bbc2",
+              "alignment_samples": -151,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9957,
+              "correlation_final_600ms": 0.9866
+            },
+            "role": "recognition started with microphone open"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 3238,
+        "dialogue_http_ms": 2,
+        "dialogue_done_to_first_tutor_sound_ms": 255,
+        "audio_http": [
+          {
+            "time_ms": 2,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Can you tell me more?",
+            "packaged_reference_voice": true
+          }
+        ],
+        "source_voiced_end_seconds": 2.28,
+        "source_voiced_onset_seconds": 0.17,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "change_ms": -1206,
+      "raw_trace_sha256": {
+        "baseline": "e74047b6a758e817d3c2b4cdd087046d352457e15ffb862a39d62285c99fe88d",
+        "updated": "9918f55f38b21843f9085a3e2bc4800db869dd6e28845220e8c3b8d860477140"
+      }
+    },
+    {
+      "sequence": 5,
+      "case": "coraal-DCA_se2_ag1_f_03_1-288-296",
+      "baseline": {
+        "case": "coraal-DCA_se2_ag1_f_03_1-288-296",
+        "prompt": "What is something you learned to do outside school?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "incorrect_or_partial_transcript_sent",
+        "input_words_sent_to_dialogue": "He speak not p side right we it the.",
+        "reference": "History, geography, science, math, reading, mm. We have physical education. And that's all.",
+        "tutor_spoke": [
+          "You said, \"He speak not p side right we it the.\"",
+          "What made you want to learn it?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 7796,
+        "input_mic_stopped_after_speech_ms": 3357,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 3424,
+            "response_after_speech_ms": 4864,
+            "request_ms": 1439,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=learning&move=opening",
+            "text": "He speak not p side right we it the.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 11.4626,
+              "file_sha256": "8eab5b674d8e7fa6da0ad7b9bfd16d3ea4cb7a87cfc93f9c2c3b28f97d152e1d",
+              "alignment_samples": -671,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9965,
+              "correlation_final_600ms": 0.9964,
+              "correlation_before_pause": 0.9967,
+              "correlation_after_pause": 0.996
+            },
+            "role": "final recognition after microphone closed"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 4864,
+        "dialogue_http_ms": 8,
+        "dialogue_done_to_first_tutor_sound_ms": 2924,
+        "audio_http": [
+          {
+            "time_ms": 2752,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "You said, \"He speak not p side right we it the.\"",
+            "packaged_reference_voice": false
+          },
+          {
+            "time_ms": 1995,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "What made you want to learn it?",
+            "packaged_reference_voice": false
+          }
+        ],
+        "source_voiced_end_seconds": 11.35,
+        "source_voiced_onset_seconds": 0.06,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "updated": {
+        "case": "coraal-DCA_se2_ag1_f_03_1-288-296",
+        "prompt": "What is something you learned to do outside school?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "incorrect_or_partial_transcript_sent",
+        "input_words_sent_to_dialogue": "He speak not p side right we it the.",
+        "reference": "History, geography, science, math, reading, mm. We have physical education. And that's all.",
+        "tutor_spoke": [
+          "You said, \"He speak not p side right we it the.\"",
+          "What made you want to learn it?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 6041,
+        "input_mic_stopped_after_speech_ms": 3354,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 522,
+            "response_after_speech_ms": 1815,
+            "request_ms": 1293,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=learning&move=opening",
+            "text": "He speak not p side right we it the.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 11.4625,
+              "file_sha256": "3cf9fa54642f17f6a81f6942c52cee5589aa7a0094106d3eefe971542f81aec3",
+              "alignment_samples": -671,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 1.0,
+              "correlation_final_600ms": 1.0,
+              "correlation_before_pause": 1.0,
+              "correlation_after_pause": 1.0
+            },
+            "role": "recognition started with microphone open"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 3418,
+        "dialogue_http_ms": 2,
+        "dialogue_done_to_first_tutor_sound_ms": 2621,
+        "audio_http": [
+          {
+            "time_ms": 2465,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "You said, \"He speak not p side right we it the.\"",
+            "packaged_reference_voice": false
+          },
+          {
+            "time_ms": 2081,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "What made you want to learn it?",
+            "packaged_reference_voice": false
+          }
+        ],
+        "source_voiced_end_seconds": 11.35,
+        "source_voiced_onset_seconds": 0.06,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "change_ms": -1755,
+      "raw_trace_sha256": {
+        "baseline": "2fabfa0dcb37929c3e88f7b530a080446d62e2dfc43c024a239776f583dec4b1",
+        "updated": "830ba3df0b067a38e98faf1d707841eb665ba683d2cf049927ab8895e5a618ca"
+      }
+    },
+    {
+      "sequence": 6,
+      "case": "ck-hospital-part3",
+      "baseline": {
+        "case": "ck-hospital-part3",
+        "prompt": "Why do some neighbourhoods have more places to meet than others?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "correct_transcript_and_followup",
+        "input_words_sent_to_dialogue": "I was born in a small hospital.",
+        "reference": "I was born in a small hospital.",
+        "tutor_spoke": [
+          "Should residents or local officials decide how public spaces are used?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 7239,
+        "input_mic_stopped_after_speech_ms": 2682,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 2727,
+            "response_after_speech_ms": 4504,
+            "request_ms": 1777,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=discussion&check=no&topic=home&move=opening",
+            "text": "I was born in a small hospital.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 2.5283,
+              "file_sha256": "23a18553b23f956ba72eeb7eb448019996b97551ae03c3c293e4baf9ac9a944b",
+              "alignment_samples": -135,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 1.0,
+              "correlation_final_600ms": 0.9999
+            },
+            "role": "final recognition after microphone closed"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 4505,
+        "dialogue_http_ms": 1,
+        "dialogue_done_to_first_tutor_sound_ms": 2733,
+        "audio_http": [
+          {
+            "time_ms": 2560,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Should residents or local officials decide how public spaces are used?",
+            "packaged_reference_voice": false
+          }
+        ],
+        "source_voiced_end_seconds": 2.28,
+        "source_voiced_onset_seconds": 0.17,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "updated": {
+        "case": "ck-hospital-part3",
+        "prompt": "Why do some neighbourhoods have more places to meet than others?",
+        "temperature": "warm server, fresh Chrome profile",
+        "chrome": "Chrome/157.0.8103.79",
+        "outcome": "correct_transcript_and_followup",
+        "input_words_sent_to_dialogue": "I was born in a small hospital.",
+        "reference": "I was born in a small hospital.",
+        "tutor_spoke": [
+          "Should residents or local officials decide how public spaces are used?"
+        ],
+        "last_human_speech_to_first_tutor_sound_ms": 6150,
+        "input_mic_stopped_after_speech_ms": 3189,
+        "no_tutor_audio_before_end": true,
+        "microphone_reopened": true,
+        "asr": [
+          {
+            "submitted_after_speech_ms": 591,
+            "response_after_speech_ms": 2047,
+            "request_ms": 1456,
+            "failed": null,
+            "query": "?language=en&bilingual=yes&phase=discussion&check=no&topic=home&move=opening",
+            "text": "I was born in a small hospital.",
+            "first_pass": true,
+            "confirm": false,
+            "capture": {
+              "captured_seconds": 2.5272,
+              "file_sha256": "70527a3314cf42167e8a7b9e54cdbde00ef378b464984b34fe79b40fa9f9bbc2",
+              "alignment_samples": -151,
+              "coverage_of_source_energy": 1.0,
+              "correlation_to_source": 0.9957,
+              "correlation_final_600ms": 0.9866
+            },
+            "role": "recognition started with microphone open"
+          }
+        ],
+        "dialogue_submit_after_speech_ms": 3238,
+        "dialogue_http_ms": 2,
+        "dialogue_done_to_first_tutor_sound_ms": 2909,
+        "audio_http": [
+          {
+            "time_ms": 2736,
+            "engine": "local-f5-reference",
+            "cache_header": null,
+            "text": "Should residents or local officials decide how public spaces are used?",
+            "packaged_reference_voice": false
+          }
+        ],
+        "source_voiced_end_seconds": 2.28,
+        "source_voiced_onset_seconds": 0.17,
+        "browser_errors": [],
+        "dialogue_submission_count": 1,
+        "recognition_attempt_count": 1,
+        "capture_preserved_last_words": true
+      },
+      "change_ms": -1089,
+      "raw_trace_sha256": {
+        "baseline": "e97224335c18b68b40ba2dd40df52bedfcd38aaaffaef14fa3a976c51b7ba608",
+        "updated": "c866a4213f97350dab96ed6fbcb8eabf34dc3ebd9ef14eb10fd709c33a71ed96"
+      }
+    }
+  ],
+  "standard_application_spot_check": {
+    "case": "tt-1130949",
+    "prompt": "Where are you from?",
+    "temperature": "Application on standard port; preexisting server cache state not controlled.",
+    "chrome": "Chrome/157.0.8103.79",
+    "outcome": "correct_transcript_and_followup",
+    "input_words_sent_to_dialogue": "I was born in a small hospital.",
+    "reference": "I was born in a small hospital.",
+    "tutor_spoke": [
+      "Can you tell me more?"
+    ],
+    "last_human_speech_to_first_tutor_sound_ms": 3434,
+    "input_mic_stopped_after_speech_ms": 3133,
+    "no_tutor_audio_before_end": true,
+    "microphone_reopened": true,
+    "asr": [
+      {
+        "submitted_after_speech_ms": 518,
+        "response_after_speech_ms": 2544,
+        "request_ms": 2026,
+        "failed": null,
+        "query": "?language=en&bilingual=yes&phase=interview&check=no&topic=home&move=opening",
+        "text": "I was born in a small hospital.",
+        "first_pass": true,
+        "confirm": false,
+        "capture": {
+          "captured_seconds": 2.5272,
+          "file_sha256": "70527a3314cf42167e8a7b9e54cdbde00ef378b464984b34fe79b40fa9f9bbc2",
+          "alignment_samples": -151,
+          "coverage_of_source_energy": 1.0,
+          "correlation_to_source": 0.9957,
+          "correlation_final_600ms": 0.9866
+        },
+        "role": "recognition started with microphone open"
+      }
+    ],
+    "dialogue_submit_after_speech_ms": 3160,
+    "dialogue_http_ms": 21,
+    "dialogue_done_to_first_tutor_sound_ms": 254,
+    "audio_http": [
+      {
+        "time_ms": 1,
+        "engine": "local-f5-reference",
+        "cache_header": null,
+        "text": "Can you tell me more?",
+        "packaged_reference_voice": true
+      }
+    ],
+    "source_voiced_end_seconds": 2.28,
+    "source_voiced_onset_seconds": 0.17,
+    "browser_errors": [],
+    "dialogue_submission_count": 1,
+    "recognition_attempt_count": 1,
+    "capture_preserved_last_words": true
+  },
+  "production_trace_sha256": "0daee09f2b4f4f6053b0fabe713a86b1509ec3773767aab343b3eef3544a4bd2"
+}

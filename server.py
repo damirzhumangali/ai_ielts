@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -14,17 +15,18 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import dialog
 import conversation
 import coach_audio
-import coach_bridge
 import english_word_segments
 import coach_language
+import coach_style as delivery
 import ielts_practice
 import learned_dialogue
 import pronunciation
+import reference_pronunciation
 from lessons import LESSONS, STATES, STEP_ALIAS, valid_order
 import native_lines
+import neural_tts
 import real_ai_engine
 import review
-import ru_conversation_intent
 import russian_voice
 import speaking_coach
 import starter
@@ -45,6 +47,7 @@ ASSETS = {
     "/static/tutor-face.css": ("tutor-face.css", "text/css; charset=utf-8"),
     "/static/review-progress.js": ("review-progress.js", "text/javascript; charset=utf-8"),
     "/static/voice-turn.js": ("voice-turn.js", "text/javascript; charset=utf-8"),
+    "/static/voice-words.js": ("voice-words.js", "text/javascript; charset=utf-8"),
     "/static/ielts-followup-demo.wav": ("ielts-followup-demo.wav", "audio/wav"),
     "/static/microphone-worklet.js": ("microphone-worklet.js", "text/javascript; charset=utf-8"),
     "/static/voice-demo.wav": ("voice-demo.wav", "audio/wav"),
@@ -134,32 +137,63 @@ def _coach_language(value):
     return value
 
 
-def _coach_view(reply, state, language, tone):
-    examples = (list(dict.fromkeys([*russian_voice.enrolled_phrases(),
-                "Подскажи, как мне стать инженером?", "Какая валюта в Канаде?",
-                "Я не хочу играть в шахматы.", *russian_voice.phrases()])) if language == "ru" else
-                list(speaking_coach.speech_examples(state, language="en")))
+def prepare_coach_listening(*, short_answers):
+    if short_answers:
+        coach_audio.warmup_short_answers()
+    if coach_audio.english_extended_speech.MODEL.is_file():
+        try:
+            coach_audio.english_extended_speech.warmup()
+        except OSError:
+            pass  # The NumPy reader remains available with the base installation.
+
+
+def _coach_view(reply, state, language, tone, coach_style):
+    examples = list(speaking_coach.speech_examples(state, language=language))
     practice = ielts_practice.view(state, language)
     if practice["phase"] == "preparation" and reply["text"] == ielts_practice.prompt(state, language):
         reply = {**reply, "displayText": ("У тебя минута на заметки." if language == "ru" else
                                           "You have a minute to make notes.")}
     spoken = reply.get("voiceText") or reply["text"]
-    return {**reply, "coachState":state, "language":language, "tone":tone, "practice":practice,
+    return {**reply, "coachState":state, "coachStyle":coach_style, "language":language, "tone":tone, "practice":practice,
             "playbackRate":state["practice"]["playbackRate"],
             "voiceText":native_lines.coach_wording(spoken) if language == "en" else spoken, "voicePhrases":examples}
 
 
-def start_coach(language="en"):
+def start_coach(language="en", chat_mode="ielts", *, coach_style="standard"):
     _coach_language(language)
+    delivery.validate(coach_style)
     text, state = ielts_practice.start(language)
+    if coach_style == "edgy":
+        text = delivery.opening(language)
     return _coach_view(conversation._reply(conversation._memory(None), text, source="coach"),
-                       state, language, "encouraging")
+                       state, language, "encouraging", coach_style)
+
+
+_ANGRY_REPLAY = re.compile(
+    r"(?:(?:пожалуйста,? )?(?:скажи|повтори|произнеси|задай)(?: (?:это|вопрос|еще раз|тот же вопрос))?"
+    r"(?:,? (?:но |только )?)(?:сердито|зло|сердитым (?:голосом|тоном)|злым (?:голосом|тоном)|как будто ты злишься)"
+    r"|(?:please )?(?:say|repeat|ask)(?: (?:that|it|the question|that question))? (?:again )?"
+    r"(?:angrily|in an angry (?:voice|tone)))(?:,? (?:пожалуйста|please))?"
+)
+_EDGY_REDIRECTS = {
+    "ru": (
+        ("Оставим это на после IELTS.", "Давай по делу. У нас IELTS Speaking.", "Вернёмся к твоему ответу для IELTS."),
+        ("Да блин, мы опять отвлеклись. Вернёмся к IELTS.", "Чёрт, опять в сторону. Давай закончим вопрос IELTS.",
+         "Меня уже бесит этот круг. Давай всё-таки про IELTS."),
+    ),
+    "en": (
+        ("Save that one for after IELTS.", "Let's stick with IELTS Speaking.", "Back to your IELTS answer for a second."),
+        ("Damn, we're off track again. Back to IELTS.", "Another detour? Let's finish the IELTS question first.",
+         "This is getting pretty frustrating. Let's get back to IELTS."),
+    ),
+}
 
 
 def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text=None,
                long_turn_transcript=False, partial_excerpt=False, grounded_topic=False, spoken_answer=False,
-               skip_unclear=False):
+               skip_unclear=False, chat_mode="ielts", coach_style="standard"):
     _coach_language(language)
+    delivery.validate(coach_style)
     if not ielts_practice.validate_state(state) or not isinstance(text, str):
         raise ValueError("Проверь реплику и состояние разговора с учителем.")
     state = ielts_practice.session_state(state)
@@ -174,7 +208,7 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
             raise ValueError("Пропустить можно только нераспознанный ответ на вопрос интервью или дискуссии.")
         line = ielts_practice.skip_unclear(state, language)
         reply = conversation._reply(session, line, source="coach", understood=False)
-        return _coach_view({**reply, "skippedUnclear": True}, state, language, "encouraging")
+        return _coach_view({**reply, "skippedUnclear": True}, state, language, "encouraging", coach_style)
     maximum = (4000 if phase in ("preparation", "longTurn") or long_turn_transcript else
                ielts_practice.ANSWER_LIMIT if spoken_answer and phase in ("interview", "discussion") and not state["goal"] else 400)
     text = text.strip()
@@ -196,7 +230,7 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
         reply = conversation._reply(session, line, source="coach")
         if grounded_topic:
             reply.update(groundedTopic=True, voiceText=follow)
-        return _coach_view({**reply, "partialExcerpt": True}, state, language, "encouraging")
+        return _coach_view({**reply, "partialExcerpt": True}, state, language, "encouraging", coach_style)
     if speech_timing is not None or spoken_text is not None:
         if phase not in ("preparation", "longTurn") or ielts_practice.command(text) not in ielts_practice.FINISH:
             raise ValueError("Запись относится к завершению монолога.")
@@ -209,50 +243,95 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
         if phase not in ("discussion", "complete") or not (state["practice"]["timing"] or {}).get("speechDetected"):
             raise ValueError("Расшифровку можно добавить после записанного монолога.")
         line, state = ielts_practice.transcript_feedback(state, text, language)
-        return _coach_view(conversation._reply(session, line, source="coach"), state, language, "encouraging")
+        tone = "encouraging"
+        if coach_style == "edgy" and state["practice"]["longAnswer"] == text:
+            line, tone = delivery.feedback(line, session, language, answer=text)
+        return _coach_view(conversation._reply(session, line, source="coach"), state, language, tone, coach_style)
+    key = ielts_practice.command(text)
+    if coach_style == "edgy" and _ANGRY_REPLAY.fullmatch(key):
+        words = ielts_practice.prompt(state, language)
+        if re.search(r"\b(?:это|that|it)\b", key) and "question" not in key and 0 < len(session["last"]) < 600:
+            words = session["last"]
+        reply = conversation._reply(session, words, source="coach", awaiting="")
+        return _coach_view(reply, state, language, "angry", coach_style)
+    requested_style = delivery.style_request(text)
+    if requested_style:
+        help_language = "ru" if re.search(r"[а-яё]", text, re.I) else language
+        if requested_style != "status":
+            coach_style = requested_style
+        if requested_style == "standard":
+            line = "Хорошо, продолжим без мата." if help_language == "ru" else "Sure, let's keep it clean."
+        else:
+            line = delivery.explain(coach_style, help_language)
+        line += " " + ielts_practice.prompt(state, language)
+        reply = conversation._reply(session, line, source="coach", awaiting="")
+        return _coach_view(reply, state, language, "encouraging", coach_style)
     language_request = coach_language.request(text)
     if language_request:
         target, intent = language_request
         line = coach_language.reply(language_request, "ru" if re.search(r"[а-яё]", text, re.I) else language)
         if intent == "switch" and target in {"ru", "en"}:
             language = target
+            if coach_style == "edgy":
+                choices = (("По-русски? Охуенно, погнали.", "Перейдём на русский. Где мы остановились?", "Ладно, теперь по-русски.")
+                           if language == "ru" else ("English it is. Forget the fancy bullshit.", "Sure, let's switch to English.",
+                                                    "Back to English. Pick up where you left off."))
+                line = conversation._vary(session, *choices)
             line += " " + ielts_practice.prompt(state, language)
         reply = conversation._reply(session, line, source="coach", awaiting="")
-        return _coach_view(reply, state, language, "encouraging")
-    if len(text) <= 400 and (session["awaiting"] == "teach_answer" or
-                             re.match(r"^(?:remember this answer|запомни (?:этот )?ответ)\b", text, re.I)):
-        return _coach_view(talk_turn(text, session), state, language, "neutral")
-    referent = coach_bridge.referential_question(text, session)
-    if referent is not None:
-        return _coach_view(referent, state, language, "neutral")
-    aside = ru_conversation_intent.answer(text, session["last"])
-    if aside:
-        return _coach_view(conversation._reply(session, aside, source="coach"), state, language, "neutral")
-    previous_samples = state["practice"]["samples"]
+        return _coach_view(reply, state, language, "encouraging", coach_style)
+    old_samples = state["practice"]["samples"]
     line, state = ielts_practice.turn(text, state, language, timing=speech_timing, spoken_text=spoken_text)
+    help_language = "ru" if re.search(r"[а-яё]", text, re.I) else language
     if line is None:
-        answer = coach_bridge.ask(text, session)
-        if (not answer or not answer.get("understood")) and real_ai_engine.is_live_mode():
-            ai_reply = real_ai_engine.generate_examiner_reply(
-                text,
-                phase=state["practice"]["phase"],
-                topic=state["topic"],
-                turn_idx=state["practice"]["turn"],
-                history=state["practice"]["samples"],
-                language="ru" if re.search(r"[а-яё]", text, re.I) else language
-            )
-            if ai_reply:
-                return _coach_view(conversation._reply(session, ai_reply, source="coach", awaiting=""), state, language, "encouraging")
-        return _coach_view(answer or talk_turn(text, session), state, language, "neutral")
+        choices = (("Давай вернёмся к IELTS Speaking.", "Продолжим тренировку IELTS Speaking.")
+                   if help_language == "ru" else
+                   ("Let's get back to IELTS Speaking.", "Let's continue your IELTS Speaking practice."))
+        tone = "neutral"
+        if coach_style == "edgy":
+            repeated = any(session["last"].startswith(prefix + " ") for redirects in _EDGY_REDIRECTS.values()
+                           for group in redirects for prefix in group)
+            choices = _EDGY_REDIRECTS[help_language][1 if repeated else 0]
+            tone = "angry" if repeated else "neutral"
+        line = conversation._vary(session, *choices) + " " + ielts_practice.prompt(state, language)
+        reply = conversation._reply(session, line, source="coach", awaiting="")
+        return _coach_view(reply, state, language, tone, coach_style)
     if not line:
         return _coach_view({"text":"", "hint":"", "memory":session, "source":"coach",
-                            "understood":True, "listenAgain":True}, state, language, "neutral")
-    if text.isascii() and len(text) <= 400 and previous_samples != state["practice"]["samples"]:
-        # Keep facts such as a learner's home available for their next direct question.
-        session = conversation.turn(text, session)["memory"]
+                            "understood":True, "listenAgain":True}, state, language, "neutral", coach_style)
+    tone = "encouraging"
+    display = None
+    if coach_style == "edgy":
+        practice = state["practice"]
+        if key in {"привет", "привет сэм", "здравствуйте", "hello", "hello sam", "hi", "hi sam", "hey"}:
+            choices = (("Здорово! Забей на зубрёжку и прочую хуйню.", "Привет! Ну что, продолжаем?", "Я тут. Давай с того же места.")
+                       if help_language == "ru" else ("Hey! Let's skip the textbook bullshit.", "Hey there. Ready when you are.",
+                                                      "Hi again! Pick up where you left off."))
+            line = conversation._vary(session, *choices) + " " + ielts_practice.prompt(state, language)
+        elif old_samples != practice["samples"] and practice["samples"] and practice["samples"][-1] == text:
+            if practice["phase"] == "complete":
+                line, tone = delivery.feedback(line, session, language, answer=text)
+            elif practice["phase"] == "preparation":
+                # Keep the card and its one-minute instruction, even on a sensitive answer.
+                card = line
+                styled, tone = delivery.followup(card, session, language, answer=text)
+                reaction = styled.replace(card, "", 1).strip()
+                line = " ".join(filter(None, (reaction, card)))
+                timing = "У тебя минута на заметки." if language == "ru" else "You have a minute to make notes."
+                display = " ".join(filter(None, (reaction, timing)))
+            else:
+                line, tone = delivery.followup(line, session, language, answer=text)
+        elif (key in ielts_practice.FINISH and phase in ("preparation", "longTurn") and practice["phase"] == "discussion"
+              or ielts_practice.FEEDBACK.fullmatch(key) or key in {"feedback", "обратная связь", "разбор ответа"}):
+            answer = ielts_practice.feedback_answer(practice, long_only=practice["phase"] == "longTurn")
+            if answer:
+                line, tone = delivery.feedback(line, session, help_language, answer=answer)
+    elif re.search(r"\b(?:rich|wealthy|millionaire|богат\w*|миллион\w*)\b", text, re.I):
+        tone = "playful"
     reply = conversation._reply(session, line, source="coach", awaiting="")
-    playful = re.search(r"\b(?:rich|wealthy|millionaire|богат\w*|миллион\w*)\b", text, re.I)
-    return _coach_view(reply, state, language, "playful" if playful else "encouraging")
+    if display:
+        reply["displayText"] = display
+    return _coach_view(reply, state, language, tone, coach_style)
 
 
 def lesson_conversation(body, reply):
@@ -262,17 +341,10 @@ def lesson_conversation(body, reply):
     question = text.endswith("?") or re.match(conversation.QUESTION_START + r"\b", conversation.question_body(text))
     asks_about_self = bool(re.search(r"\b(?:my|me|do i|did i|am i)\b", text, re.I))
     if question and (reply["action"] == "clarify" or (reply["action"] == "answer" and asks_about_self)):
-        answer = conversation.turn(text, memory, lookup=learned_dialogue.lookup)
-        # Reuse the actual question for this branch, including a café order already in progress.
         resume = dialog.turn(body["state"], "Could you repeat that?", body.get("order"),
                              attempts=body.get("attempts", 0))
-        if answer["understood"]:
-            view = talk_reply(answer)
-            return {**resume, "action": "aside", "attempts": body.get("attempts", 0),
-                    "aside": {k: view[k] for k in ("text", "hint", "voiceText", "source")},
-                    "talkMemory": answer["memory"]}
         return {**resume, "action": "clarify", "attempts": body.get("attempts", 0),
-                "hint": "Пока не знаю ответа на этот вопрос. Можешь научить меня в свободном разговоре."}
+                "hint": "Продолжим устную подготовку к IELTS. Ответь на текущий вопрос."}
     if reply["action"] == "advance" and body["state"] in {"name", "city", "hotel_name", "hotel_name_walkin"}:
         fact = conversation.turn(text, memory)
         if fact["understood"]:
@@ -351,10 +423,12 @@ class TutorServer(ThreadingHTTPServer):
 class TutorHandler(BaseHTTPRequestHandler):
     timeout = 15
 
-    def _send(self, status, data, content_type):
+    def _send(self, status, data, content_type, *, voice_engine=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
+        if voice_engine:
+            self.send_header("X-Sam-Voice", voice_engine)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -379,7 +453,8 @@ class TutorHandler(BaseHTTPRequestHandler):
             raise RequestError(400, "Запрос получен не полностью.")
         return data
 
-    def _fields(self, *names, lesson_turn=False, review_level=False, conversation_turn=False, coach_turn=False):
+    def _fields(self, *names, lesson_turn=False, review_level=False, conversation_turn=False, coach_turn=False,
+                legacy_talk=False):
         try:
             maximum = 65536 if conversation_turn or lesson_turn else 8192
             payload = json.loads(self._body("application/json", maximum).decode("utf-8"))
@@ -387,12 +462,16 @@ class TutorHandler(BaseHTTPRequestHandler):
             raise RequestError(400, "Ожидается объект JSON.") from error
         if not isinstance(payload, dict):
             raise RequestError(400, "Проверь поля запроса.")
+        if legacy_talk:
+            payload.setdefault("language", "en")
+            if "coachState" not in payload:
+                payload["coachState"] = ielts_practice.start(_coach_language(payload["language"]))[1]
         required, supplied = set(names), set(payload)
         if coach_turn:
             if "coachState" not in supplied or not ielts_practice.validate_state(payload["coachState"]):
                 raise RequestError(400, "Неверное состояние разговора с учителем.")
             supplied.remove("coachState")
-            supplied.difference_update(("speechTiming", "spokenText", "longTurnTranscript", "partialExcerpt", "groundedTopic", "spokenAnswer", "skipUnclear"))
+            supplied.difference_update(("speechTiming", "spokenText", "longTurnTranscript", "partialExcerpt", "groundedTopic", "spokenAnswer", "skipUnclear", "chatMode", "chat_mode", "coachStyle"))
         memory_key = "memory" if conversation_turn else "talkMemory"
         if (conversation_turn or lesson_turn) and memory_key in supplied:
             supplied.remove(memory_key)
@@ -454,18 +533,18 @@ class TutorHandler(BaseHTTPRequestHandler):
             elif path == "/api/lessons":
                 self._json({"lessons": list(LESSONS.values())})
             elif path == "/api/talk":
-                self._json(talk_reply(conversation.start()))
+                self._json(start_coach())
             elif path == "/api/coach":
-                if coach_audio.english_extended_speech.MODEL.is_file():
-                    try:
-                        coach_audio.english_extended_speech.warmup()
-                    except OSError:
-                        pass  # The NumPy reader remains available with the base installation.
-                self._json(start_coach(query_value("language") if "language" in query else "en"))
+                language = query_value("language") if "language" in query else "en"
+                prepare_coach_listening(short_answers=language == "en")
+                style = query_value("coachStyle") if "coachStyle" in query else "standard"
+                self._json(start_coach(language, coach_style=style))
             elif path == "/api/coach/voice-lines":
                 self._json(native_lines.recorded_sentences())
             elif path == "/api/coach/pronunciation":
                 self._json({"phrases":russian_voice.enrolled_phrases()})
+            elif path == "/api/coach/voice/words":
+                self._json({"words": reference_pronunciation.entries()})
             elif path == "/api/start":
                 lesson = query_value("lesson") if "lesson" in query else "intro"
                 if lesson not in LESSONS:
@@ -535,30 +614,77 @@ class TutorHandler(BaseHTTPRequestHandler):
             reply = dialog.turn(body["state"], body["text"], body.get("order"),
                                 attempts=body.get("attempts", 0))
             self._json(lesson_reply(lesson_conversation(body, reply)))
-        elif path == "/api/talk":
-            body = self._fields("text", conversation_turn=True)
-            self._json(talk_turn(body["text"], body.get("memory")))
-        elif path == "/api/coach":
-            body = self._fields("text", "language", conversation_turn=True, coach_turn=True)
+        elif path in ("/api/coach", "/api/talk"):
+            body = self._fields("text", "language", conversation_turn=True, coach_turn=True, legacy_talk=path == "/api/talk")
             self._json(coach_turn(body["text"], body.get("memory"), body["coachState"], body["language"],
                                   speech_timing=body.get("speechTiming"), spoken_text=body.get("spokenText"),
                                   long_turn_transcript=body.get("longTurnTranscript", False),
                                   spoken_answer=body.get("spokenAnswer", False),
                                   skip_unclear=body.get("skipUnclear", False),
                                   partial_excerpt=body.get("partialExcerpt", False),
-                                  grounded_topic=body.get("groundedTopic", False)))
+                                  grounded_topic=body.get("groundedTopic", False),
+                                  chat_mode=body.get("chatMode", body.get("chat_mode", "ielts")),
+                                  coach_style=body.get("coachStyle", "standard")))
+        elif path == "/api/coach/listen/prepare":
+            self._fields()
+            prepare_coach_listening(short_answers=True)
+            self._json({"preparing": True}, 202)
+        elif path == "/api/coach/voice/words":
+            body = self._fields("word", "spoken")
+            reference_pronunciation.save(body["word"], body["spoken"])
+            self._json({"words": reference_pronunciation.entries()})
+        elif path == "/api/coach/voice/words/forget":
+            body = self._fields("word")
+            reference_pronunciation.forget(body["word"])
+            self._json({"words": reference_pronunciation.entries()})
+        elif path == "/api/coach/voice/prepare":
+            self._fields()
+            import local_voice_clone
+            local_voice_clone.prepare()
+            self._json({"preparing": True}, 202)
         elif path == "/api/coach/voice":
             body = self._fields("text", "tone")
-            engine = query_value("russian") if "russian" in query else "own"
-            if engine not in ("own", "system"):
-                raise RequestError(400, "Выбери голос учителя в настройках.")
-            if not 1 <= len(body["text"].strip()) <= 2400 or body["tone"] not in ("neutral", "playful", "encouraging"):
+            preset = query_value("preset") if "preset" in query else (query_value("russian") if "russian" in query else "unified")
+            tone = body["tone"]
+            if not isinstance(body["text"], str) or not 1 <= len(body["text"].strip()) <= 2400 or tone not in ("neutral", "playful", "encouraging", "angry"):
                 raise RequestError(400, "Проверь длину текста и стиль голоса.")
-            recording = native_lines.exact_recording(body["text"])
+            if preset == "nurlan":
+                import local_voice_clone
+                rate = query_value("rate") if "rate" in query else "1"
+                if rate not in ("1", "0.8"):
+                    raise RequestError(400, "Выбери обычный или медленный темп.")
+                try:
+                    sound = (local_voice_clone.synthesize(body["text"], tone="angry") if tone == "angry" else
+                             local_voice_clone.synthesize(body["text"]))
+                except local_voice_clone.VoiceUnavailable as error:
+                    raise RequestError(503, str(error)) from error
+                if rate == "0.8":
+                    from voice_profile import change_tempo
+                    sound = change_tempo(sound, float(rate))
+                self._send(200, sound, "audio/wav", voice_engine="local-f5-reference")
+                return
+            recording = native_lines.exact_recording(body["text"]) if tone != "angry" else None
             if recording:
                 self._send(200, recording.audio(), "audio/mpeg")
             else:
-                self._send(200, starter_tts.synthesize_coach(body["text"], tone=body["tone"], russian=engine), "audio/wav")
+                if preset != "classic" and preset not in ("own", "system"):
+                    import elevenlabs_tts
+                    if elevenlabs_tts.get_api_key():
+                        cloned_sound = elevenlabs_tts.synthesize(body["text"], tone=tone)
+                        if cloned_sound:
+                            self._send(200, cloned_sound, "audio/mpeg")
+                            return
+
+                    sound = neural_tts.synthesize(body["text"], tone=body["tone"], preset=preset)
+                    if sound:
+                        self._send(200, sound, "audio/mpeg")
+                        return
+                engine = "system" if preset == "system" else "own"
+                sound = starter_tts.synthesize_coach(body["text"], tone="neutral" if tone == "angry" else tone, russian=engine)
+                if tone == "angry":
+                    from voice_profile import change_tempo
+                    sound = change_tempo(sound, tone=tone)
+                self._send(200, sound, "audio/wav")
         elif path == "/api/coach/long-turn":
             self._json(coach_audio.long_turn(self._body("audio/wav", 12_000_000)))
         elif path == "/api/coach/listen":
@@ -580,13 +706,15 @@ class TutorHandler(BaseHTTPRequestHandler):
             body = self._fields("text")
             self._json({"removed":russian_voice.forget(body["text"])})
         elif path == "/api/talk/teach":
-            body = self._fields("question", "answer")
-            saved = learned_dialogue.teach(body["question"], body["answer"])
-            self._json({**saved, "message": "Ответ сохранён.", "voicePhrases": talk_phrases()})
+            raise RequestError(410, "Сэм ведёт IELTS Speaking. Для тренировки произношения используй словарь голоса.")
         elif path == "/api/talk/voice":
             text = self._fields("text")["text"].strip()
             if not 1 <= len(text) <= 2400:
                 raise RequestError(400, "Слишком длинная или пустая реплика для озвучки.")
+            sound = neural_tts.synthesize(text)
+            if sound:
+                self._send(200, sound, "audio/mpeg")
+                return
             spoken = pronunciation.speech_text(text)
             if not spoken or len(spoken) > 3200:
                 raise RequestError(400, "Для этой реплики доступен текстовый ответ.")
@@ -675,6 +803,12 @@ def main():
     with server:
         print(f"Урок открыт по адресу http://127.0.0.1:{server.server_port}/", flush=True)
         if options.open:
+            # Start the installed default voice while the browser itself opens.
+            # The worker is reused by the page and by subsequent typed replies.
+            if importlib.util.find_spec("f5_tts") is not None:
+                import local_voice_clone
+                if local_voice_clone.REF_AUDIO.is_file() and local_voice_clone.MODEL.is_dir():
+                    local_voice_clone.prepare()
             webbrowser.open(f"http://127.0.0.1:{server.server_port}/")
         try:
             server.serve_forever()

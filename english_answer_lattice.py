@@ -135,6 +135,7 @@ import multispeaker_acoustic
 import english_phone_ctc
 import english_phone_model
 import english_word_evidence as word_check
+import english_short_acoustics
 import ru_letter_beam
 import starter
 
@@ -328,7 +329,20 @@ def summarize_words(features, model):
     ]
 
 
-def evaluate(
+def candidate_row(features, score, observations, i, model):
+    local = summarize_words(observations, model)
+    competing = np.delete(features[:, [0, 1, 2, 3, -7]], i, axis=0)
+    margins = (
+        (competing.min(0) - features[i, [0, 1, 2, 3, -7]]) * 15
+        if len(competing)
+        else np.zeros(5)
+    )
+    next_score = np.delete(score, i)
+    rank_margin = min(4.0, score[i] - next_score.max()) if len(next_score) else 0.0
+    return np.r_[features[i], local, rank_margin, np.clip(margins, -3.0, 3.0)]
+
+
+def candidate_rows(
     candidates, features, previous, frames, letters, phones, phonetic, characters, model
 ):
     score = features @ model["rank"]
@@ -352,23 +366,31 @@ def evaluate(
             )
         )
         word_observations.append(observations)
-        local = summarize_words(observations, model)
-        competing = np.delete(features[:, [0, 1, 2, 3, -7]], i, axis=0)
-        margins = (
-            (competing.min(0) - features[i, [0, 1, 2, 3, -7]]) * 15
-            if len(competing)
-            else np.zeros(5)
+        rows.append(candidate_row(features, score, observations, i, model))
+    return [candidates[i] for i in selected], np.stack(rows), word_observations
+
+
+def evaluate(candidates, features, previous, frames, letters, phones, phonetic, characters, model, observed):
+    paths, rows, word_observations = candidate_rows(
+        candidates, features, previous, frames, letters, phones, phonetic, characters, model
+    )
+    raw_scores = rows @ model["wrank"]
+    prior = posterior(rows, model, "g")
+    j = int(raw_scores.argmax())
+    probability = float(prior[j])
+    verified = probability >= model["automatic"] and word_observations[j][:, 38].min() >= 0
+    local = english_short_acoustics.weights()
+    if not verified and local is not None:
+        j, probability, verified = english_short_acoustics.choose(
+            observed, paths, raw_scores, prior, word_observations, local
         )
-        next_score = np.delete(score, i)
-        rank_margin = min(4.0, score[i] - next_score.max()) if len(next_score) else 0.0
-        rows.append(np.r_[features[i], local, rank_margin, np.clip(margins, -3.0, 3.0)])
-    all_features = np.stack(rows)
-    j = np.argmax(all_features @ model["wrank"])
-    path = candidates[selected[j]]
+        verified = verified and word_observations[j][:, 38].min() >= 0
+    path = paths[j]
     details = word_observations[j]
     return (
         path,
-        float(posterior(all_features[j], model, "g")),
+        probability,
+        verified,
         details,
         posterior(details, model, "w"),
     )
@@ -490,14 +512,13 @@ def answer(
         spoken,
         model,
     )
-    picked, prob, word_rows, confidence = evaluate(
-        candidates, x, previous, frames, letters, phones, variants, chars, model
+    picked, prob, verified, word_rows, confidence = evaluate(
+        candidates, x, previous, frames, letters, phones, variants, chars, model, observed
     )
     if not 3 <= len(picked) <= 60 or w.asks_question(picked):
         return None
     confident = False
-    # Column 38 is the weakest full-word acoustic margin over close lexical competitors.
-    if prob >= model["automatic"] and word_rows[:, 38].min() >= 0.0:
+    if verified:
         grammatical = word_check.measures(picked, frames, letters, phones)
         confident = grammatical[4] >= -0.5
     result = {

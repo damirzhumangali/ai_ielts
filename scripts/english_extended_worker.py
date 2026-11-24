@@ -96,6 +96,7 @@ def decode_observations(observed, calibration, votes):
         )
     if "_localFrames" in readout:
         from english_extended_word_choice import choices
+        import english_extended_length_edits as length_edits
         reviewed = english_detail_acoustic.refine(
             observed, english_answer_support.readings_support(result, len(observed))
         )
@@ -107,6 +108,11 @@ def decode_observations(observed, calibration, votes):
             readout["_localFrames"], inference.tok, inference.net.units,
             inference.net.choice_weights, inference.net.choice_margin,
         )
+        if length_edits.MODEL.is_file() and not reviewed.get("firstPass"):
+            proposal = length_edits.revise(
+                proposal, result["readings"], result["greedy"], result["alternatives"],
+                readout["_localFrames"], inference.tok, inference.net.units,
+            )
         if proposal != anchor:
             result["acousticWordRevision"] = {"anchor": anchor, "text": proposal}
     return result

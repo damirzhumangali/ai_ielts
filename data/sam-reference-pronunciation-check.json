@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-23",
+  "synthesizer": "Local F5 reference preset; Apple Silicon MPS. Baseline: 16 sampling steps with raw spelling and character-based duration. Final: 7 sampling steps, spoken-word duration floor and explicit letter names.",
+  "method": "POST /api/coach/voice?preset=nurlan on localhost. Independent macOS on-device English and Russian DictationTranscriber processed the actual returned PCM16 WAVs. The final endpoint identified the reference voice by the X-Sam-Voice response header. Case and punctuation are ignored for exact-word comparison.",
+  "limitations": "The same target term was tested in a small set of phrases. Dictation can infer a name from context, so this does not independently verify each phoneme, perceived naturalness or all English words.",
+  "paired": {
+    "cases": 3,
+    "exact_before": 0,
+    "exact_after": 3,
+    "target_name_before": 1,
+    "target_name_after": 3
+  },
+  "all_final": {
+    "cases": 8,
+    "exact": 7,
+    "target_name_cases": 7,
+    "recognized_target_name": 7
+  },
+  "cases": [
+    {
+      "id": "en-a",
+      "language": "en",
+      "display_text": "I use ChatGPT to practice English.",
+      "spoken_form": "I use Chat gee pee tee to practice English.",
+      "group": "paired",
+      "before": {
+        "dictation": "I use ChatGPT to practic English",
+        "wav_seconds": 2.016,
+        "sha256_wav": "add56c21e59f399fe1c140c2ff80d0b54f923c12824fb9c422c56d8251b98e4c",
+        "exact_words": false,
+        "target_name_recognized": true
+      },
+      "after": {
+        "dictation": "I use ChatGPT to practice English",
+        "wav_seconds": 3.019,
+        "sha256_wav": "f3f00502cdde8d985b57b22e0a34ab3e3c59b12db9c7b55a99fe276a0add0efb",
+        "exact_words": true,
+        "target_name_recognized": true
+      }
+    },
+    {
+      "id": "en-b",
+      "language": "en",
+      "display_text": "Do you think ChatGPT can help with pronunciation?",
+      "spoken_form": "Do you think Chat gee pee tee can help with pronunciation?",
+      "group": "paired",
+      "before": {
+        "dictation": "Do you think that can help with pronunciation?",
+        "wav_seconds": 2.912,
+        "sha256_wav": "9b9905c21b3500968b802c679aacc20ca82599ad0bbad0b9161b1d80088031ae",
+        "exact_words": false,
+        "target_name_recognized": false
+      },
+      "after": {
+        "dictation": "Do you think ChatGPT can help with pronunciation?",
+        "wav_seconds": 3.616,
+        "sha256_wav": "c76ccbca6b2cc5b1712c49f022fe45aa72635a7561967ce384308f863e386c2b",
+        "exact_words": true,
+        "target_name_recognized": true
+      }
+    },
+    {
+      "id": "ru-a",
+      "language": "ru",
+      "display_text": "Я использую ChatGPT для практики.",
+      "spoken_form": "Я использую чат джи пи ти для практики.",
+      "group": "paired",
+      "before": {
+        "dictation": "Я использую CGT для практики",
+        "wav_seconds": 1.963,
+        "sha256_wav": "49aabf8e319f452b4c1b49d8514ed954b916c2014baffd98ba7937f90163c7fe",
+        "exact_words": false,
+        "target_name_recognized": false
+      },
+      "after": {
+        "dictation": "Я использую ChatGPT для практики",
+        "wav_seconds": 2.709,
+        "sha256_wav": "1ba8e8bd5065346c52996e4b77eecbfe844a6f893bc051e97b567939db185927",
+        "exact_words": true,
+        "target_name_recognized": true
+      }
+    },
+    {
+      "id": "fresh-en",
+      "language": "en",
+      "display_text": "ChatGPT gives me feedback on my English.",
+      "spoken_form": "Chat gee pee tee gives me feedback on my English.",
+      "group": "additional_regression_check",
+      "after": {
+        "dictation": "ChatGPT gives me feedback on my English",
+        "wav_seconds": 3.317,
+        "sha256_wav": "81dcaadff46e5e07ad87b397580f67718897dd74f7900660e5c991d038b0069c",
+        "exact_words": true,
+        "target_name_recognized": true
+      }
+    },
+    {
+      "id": "initials",
+      "language": "en",
+      "display_text": "Say GPT out loud.",
+      "spoken_form": "Say gee pee tee out loud.",
+      "group": "additional_regression_check",
+      "after": {
+        "dictation": "Say GPT out loud",
+        "wav_seconds": 2.112,
+        "sha256_wav": "c9aa0446a2d0287058adaf0c085fc85c9d987f2a7331aa881be0f69e955cb170",
+        "exact_words": true,
+        "target_name_recognized": true
+      }
+    },
+    {
+      "id": "chatbot",
+      "language": "en",
+      "display_text": "Is that ChatGPT or just a chatbot?",
+      "spoken_form": "Is that Chat gee pee tee or just a chatbot?",
+      "group": "additional_regression_check",
+      "after": {
+        "dictation": "Is that ChatGPT or just a chat but",
+        "wav_seconds": 3.317,
+        "sha256_wav": "1775e179858f7b4a6641fad67b51d64011dd2c269da60e1b0f4743003ed524d3",
+        "exact_words": false,
+        "target_name_recognized": true
+      }
+    },
+    {
+      "id": "unheard-en",
+      "language": "en",
+      "display_text": "I've never asked ChatGPT to explain a joke.",
+      "spoken_form": "I've never asked Chat gee pee tee to explain a joke.",
+      "group": "new_phrase_after_configuration_frozen",
+      "after": {
+        "dictation": "I've never asked ChatGPT to explain a joke",
+        "wav_seconds": 3.616,
+        "sha256_wav": "38fa4f2e1c65bee06435f60a3d891b04a40b028af0811e5fd83efbfa757b4466",
+        "exact_words": true,
+        "target_name_recognized": true
+      }
+    },
+    {
+      "id": "unheard-plain",
+      "language": "en",
+      "display_text": "Which part of the lesson was hardest for you?",
+      "spoken_form": "Which part of the lesson was hardest for you?",
+      "group": "new_phrase_after_configuration_frozen",
+      "after": {
+        "dictation": "Which part of the lesson was hardest for you?",
+        "wav_seconds": 2.699,
+        "sha256_wav": "4288b21fd1e516de3d7c88d993a13f1ff9dbb4be83485efd1c2bc44c3b417462",
+        "exact_words": true,
+        "target_name_recognized": null
+      }
+    }
+  ]
+}

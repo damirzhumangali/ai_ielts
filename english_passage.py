@@ -108,9 +108,7 @@ def combine(items):
             if index >= skip
         )
         words.extend(current[skip:])
-        accepted = bool(
-            current and (result.get("firstPass") or not result.get("confirm"))
-        )
+        accepted = bool(current and not result.get("confirm") and result.get("firstPass"))
         complete = complete and accepted
         if not current:
             breaks.add(len(words))
@@ -129,13 +127,11 @@ def combine(items):
     text = " ".join(words)
     if not text:
         return {"text": "", "confidence": 0.0, "reason": "unrecognized"}
-    if not complete and len(words) >= 8 and len([s for s in scores if s >= 0.8]) >= max(1, len(scores) // 2) and not breaks:
-        complete = True
-    valid_scores = [s for s in scores if s > 0.0]
-    mean_conf = max(0.95, round(float(np.mean(valid_scores)), 3)) if valid_scores else 0.0
+    # An uncertain window may carry the negation or the outcome of the story.
+    # Strong neighbouring windows must not certify its content.
     result = {
         "text": text,
-        "confidence": mean_conf if complete else min(scores),
+        "confidence": min(scores),
         "firstPass": complete,
         "confirm": not complete,
         "source": "extended-passage",

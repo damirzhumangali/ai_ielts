@@ -1,5 +1,7 @@
 """Speaker profile should generalize to an utterance excluded from training."""
 import tempfile
+import io
+import wave
 from pathlib import Path
 import unittest
 
@@ -23,6 +25,57 @@ def controlled_recording(blob):
 
 
 class VoiceProfileTests(unittest.TestCase):
+    def test_angry_delivery_accents_then_lowers_pitch_at_both_playback_speeds(self):
+        # A steady input makes the added pitch movement directly measurable.
+        for sample_rate in (16000, 24000):
+            x = 28000 * np.sin(2 * np.pi * 180 * np.arange(2 * sample_rate) / sample_rate)
+            data = io.BytesIO()
+            with wave.open(data, "wb") as dest:
+                dest.setparams((1, 2, sample_rate, 0, "NONE", "not compressed"))
+                dest.writeframes(x.round().astype("<i2").tobytes())
+            source = data.getvalue()
+            self.assertEqual(vp.change_tempo(source, 1, tone="neutral"), source)
+            for rate in (1., .8):
+                with self.subTest(sample_rate=sample_rate, rate=rate):
+                    rendered = vp.change_tempo(source, rate, tone="angry")
+                    with wave.open(io.BytesIO(rendered)) as reader:
+                        self.assertEqual(reader.getparams()[:3], (1, 2, sample_rate))
+                        y = np.frombuffer(reader.readframes(reader.getnframes()), "<i2").astype(float)
+                    self.assertEqual(len(y), round(len(x) / (1.035 * rate)))
+                    rms_ratio = np.sqrt(np.mean(y ** 2) / np.mean(x ** 2))
+                    self.assertLess(abs(20 * np.log10(rms_ratio)), .5)
+                    self.assertLess(np.max(np.abs(y)), 32767)
+                    pitches = []
+                    for start, end in ((.10, .27), (.81, .98)):
+                        window = y[round(len(y) * start):round(len(y) * end)]
+                        spectrum = abs(np.fft.rfft(window * np.hanning(len(window)), n=sample_rate))
+                        pitches.append(spectrum.argmax())
+                    self.assertGreater(pitches[0], 187)
+                    self.assertLess(pitches[1], 172)
+
+    def test_angry_delivery_tightens_interior_pauses_and_projects_the_voice_midrange(self):
+        sr = vp.RATE
+        t = np.arange(sr) / sr
+        # An artificial voiced vowel with two broad resonances.
+        harmonics = np.arange(120, 4200, 120)[:, None]
+        envelope = np.exp(-((harmonics - 480) / 240) ** 2) + .18 * np.exp(-((harmonics - 1850) / 340) ** 2)
+        syllables = ((120 / harmonics) ** .4 * envelope * np.sin(2 * np.pi * harmonics * t)).sum(axis=0)
+        syllables *= .22 / np.max(abs(syllables)) * (.55 + .45 * np.cos(2 * np.pi * 2.5 * t) ** 2)
+        source = np.r_[syllables, np.zeros(round(.4 * sr)), syllables]
+        result = voice._decode(vp.change_tempo(voice._wav(source), tone="angry"))
+
+        def presence_db(samples):
+            power = abs(np.fft.rfft(samples)) ** 2
+            hz = np.fft.rfftfreq(len(samples), 1 / sr)
+            return 10 * np.log10(power[(hz > 1250) & (hz < 2500)].sum() / power[(hz > 220) & (hz < 900)].sum())
+
+        def pause_fraction(samples):
+            audible = np.flatnonzero(abs(samples) > .03)
+            return np.diff(audible).max() / len(samples)
+
+        self.assertGreater(presence_db(result) - presence_db(source), 2.5)
+        self.assertLess(pause_fraction(result), .85 * pause_fraction(source))
+
     @classmethod
     def setUpClass(cls):
         cls.temp = tempfile.TemporaryDirectory()

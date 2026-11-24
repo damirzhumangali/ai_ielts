@@ -1,0 +1,3066 @@
+{
+  "method": "Replay of the short lattice on historical validation WAVs, including lexical, grammatical and competing-reading checks. Metrics precede dialogue routing.",
+  "training": 473,
+  "before": {
+    "recordings": 338,
+    "referenceWords": 2075,
+    "candidateWordErrors": 868,
+    "exactCandidates": 87,
+    "accepted": 34,
+    "acceptedExact": 32,
+    "acceptedInexact": 2
+  },
+  "after": {
+    "recordings": 338,
+    "referenceWords": 2075,
+    "candidateWordErrors": 842,
+    "exactCandidates": 92,
+    "accepted": 36,
+    "acceptedExact": 34,
+    "acceptedInexact": 2
+  },
+  "recordings": [
+    {
+      "id": "1063412",
+      "speaker": "Auride",
+      "words": 13,
+      "beforeWordErrors": 8,
+      "afterWordErrors": 8,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "951138",
+      "speaker": "Auride",
+      "words": 10,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "951270",
+      "speaker": "Auride",
+      "words": 10,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "78973",
+      "speaker": "BE",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "42103",
+      "speaker": "BE",
+      "words": 5,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "3832",
+      "speaker": "BE",
+      "words": 5,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "73877",
+      "speaker": "BE",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "35364",
+      "speaker": "BE",
+      "words": 7,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "25237",
+      "speaker": "BE",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "131759",
+      "speaker": "BE",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "73563",
+      "speaker": "BE",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "196951",
+      "speaker": "BE",
+      "words": 7,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "162700",
+      "speaker": "BE",
+      "words": 8,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "104604",
+      "speaker": "BE",
+      "words": 8,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "194176",
+      "speaker": "BE",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "203659",
+      "speaker": "BE",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "53242",
+      "speaker": "CK",
+      "words": 8,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "80902",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "700679",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "562653",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "22404",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "134184",
+      "speaker": "CK",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "580674",
+      "speaker": "CK",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "123741",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1063389",
+      "speaker": "CK",
+      "words": 13,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1067641",
+      "speaker": "CK",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "715914",
+      "speaker": "CK",
+      "words": 8,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "663789",
+      "speaker": "CK",
+      "words": 3,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "225029",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "977779",
+      "speaker": "CK",
+      "words": 9,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "111192",
+      "speaker": "CK",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "598334",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "174160",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "894032",
+      "speaker": "CK",
+      "words": 9,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "697114",
+      "speaker": "RB",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "697232",
+      "speaker": "RB",
+      "words": 13,
+      "beforeWordErrors": 12,
+      "afterWordErrors": 10,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "711058",
+      "speaker": "RB",
+      "words": 8,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "697078",
+      "speaker": "RB",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "697157",
+      "speaker": "RB",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "86968",
+      "speaker": "Susan1430",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "222498",
+      "speaker": "Susan1430",
+      "words": 4,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "82867",
+      "speaker": "Susan1430",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "159050",
+      "speaker": "Susan1430",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "7361",
+      "speaker": "Susan1430",
+      "words": 8,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "240347",
+      "speaker": "Susan1430",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "77843",
+      "speaker": "Susan1430",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "125095",
+      "speaker": "Susan1430",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "108952",
+      "speaker": "Susan1430",
+      "words": 3,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "236512",
+      "speaker": "Susan1430",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "66637",
+      "speaker": "Susan1430",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "122948",
+      "speaker": "Susan1430",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "122929",
+      "speaker": "Susan1430",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "219523",
+      "speaker": "Susan1430",
+      "words": 4,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "111072",
+      "speaker": "Susan1430",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "45819",
+      "speaker": "Susan1430",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "14998",
+      "speaker": "Susan1430",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1099788",
+      "speaker": "Them",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "1098820",
+      "speaker": "Them",
+      "words": 9,
+      "beforeWordErrors": 9,
+      "afterWordErrors": 9,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1158098",
+      "speaker": "Them",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1130451",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1158039",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1278546",
+      "speaker": "amychang",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206533",
+      "speaker": "cblanken",
+      "words": 11,
+      "beforeWordErrors": 9,
+      "afterWordErrors": 9,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218940",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218889",
+      "speaker": "cblanken",
+      "words": 9,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206581",
+      "speaker": "cblanken",
+      "words": 11,
+      "beforeWordErrors": 8,
+      "afterWordErrors": 8,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218850",
+      "speaker": "cblanken",
+      "words": 12,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1219030",
+      "speaker": "cblanken",
+      "words": 8,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206724",
+      "speaker": "cblanken",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1204337",
+      "speaker": "cblanken",
+      "words": 9,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206799",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218779",
+      "speaker": "cblanken",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206773",
+      "speaker": "cblanken",
+      "words": 9,
+      "beforeWordErrors": 8,
+      "afterWordErrors": 8,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218927",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206524",
+      "speaker": "cblanken",
+      "words": 10,
+      "beforeWordErrors": 9,
+      "afterWordErrors": 9,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1219184",
+      "speaker": "cblanken",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1207349",
+      "speaker": "cblanken",
+      "words": 7,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206514",
+      "speaker": "cblanken",
+      "words": 5,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218854",
+      "speaker": "cblanken",
+      "words": 12,
+      "beforeWordErrors": 10,
+      "afterWordErrors": 10,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206634",
+      "speaker": "cblanken",
+      "words": 11,
+      "beforeWordErrors": 9,
+      "afterWordErrors": 9,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605096",
+      "speaker": "jendav",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "518433",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "467181",
+      "speaker": "jendav",
+      "words": 4,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605196",
+      "speaker": "jendav",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605127",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605200",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605202",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605255",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605082",
+      "speaker": "jendav",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605175",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605124",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605187",
+      "speaker": "jendav",
+      "words": 4,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605247",
+      "speaker": "jendav",
+      "words": 4,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605088",
+      "speaker": "jendav",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605240",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605223",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605230",
+      "speaker": "jendav",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "605233",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "225570",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "249849",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "206248",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "167436",
+      "speaker": "pencil",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "203391",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "200887",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "223272",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "176961",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "275492",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "140401",
+      "speaker": "pencil",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": true
+    },
+    {
+      "id": "256711",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "16119",
+      "speaker": "pencil",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "140403",
+      "speaker": "pencil",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "180633",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "93647",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "239428",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "121869",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "200517",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "238766",
+      "speaker": "rhys_mcg",
+      "words": 9,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "211437",
+      "speaker": "rhys_mcg",
+      "words": 7,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "194868",
+      "speaker": "rhys_mcg",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "250207",
+      "speaker": "rhys_mcg",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "191692",
+      "speaker": "rhys_mcg",
+      "words": 10,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "17286",
+      "speaker": "rhys_mcg",
+      "words": 7,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "250634",
+      "speaker": "rhys_mcg",
+      "words": 7,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249058",
+      "speaker": "rul",
+      "words": 3,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247155",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249329",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247051",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285300",
+      "speaker": "rul",
+      "words": 12,
+      "beforeWordErrors": 11,
+      "afterWordErrors": 9,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285423",
+      "speaker": "rul",
+      "words": 5,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247363",
+      "speaker": "rul",
+      "words": 9,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1147962",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "113464",
+      "speaker": "CK",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "153568",
+      "speaker": "CK",
+      "words": 9,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "1189182",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "301156",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "281180",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "96637",
+      "speaker": "CK",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "251011",
+      "speaker": "CK",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "421162",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "90614",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "724756",
+      "speaker": "CK",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1062813",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "464133",
+      "speaker": "CK",
+      "words": 11,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "275981",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "125781",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "607626",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "664641",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "259773",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1120854",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "125655",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "561789",
+      "speaker": "CK",
+      "words": 12,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "676462",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "600950",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1037860",
+      "speaker": "CK",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "541408",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "907052",
+      "speaker": "CK",
+      "words": 8,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "892527",
+      "speaker": "CK",
+      "words": 8,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "537642",
+      "speaker": "CK",
+      "words": 8,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "811983",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "895981",
+      "speaker": "CK",
+      "words": 8,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "933241",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "371346",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1136458",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "397239",
+      "speaker": "CK",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "702303",
+      "speaker": "CK",
+      "words": 8,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "90151",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "747204",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "296724",
+      "speaker": "CK",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "1158052",
+      "speaker": "Them",
+      "words": 3,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1152969",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1111734",
+      "speaker": "Them",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "1115374",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1113449",
+      "speaker": "Them",
+      "words": 3,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1129433",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1099966",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1219059",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218973",
+      "speaker": "cblanken",
+      "words": 12,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1197608",
+      "speaker": "cblanken",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218853",
+      "speaker": "cblanken",
+      "words": 11,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206545",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206492",
+      "speaker": "cblanken",
+      "words": 10,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206725",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1207332",
+      "speaker": "cblanken",
+      "words": 5,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1219156",
+      "speaker": "cblanken",
+      "words": 12,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218834",
+      "speaker": "cblanken",
+      "words": 11,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206721",
+      "speaker": "cblanken",
+      "words": 5,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1219007",
+      "speaker": "cblanken",
+      "words": 7,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218982",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1204772",
+      "speaker": "cblanken",
+      "words": 12,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206601",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206794",
+      "speaker": "cblanken",
+      "words": 9,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218804",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206577",
+      "speaker": "cblanken",
+      "words": 9,
+      "beforeWordErrors": 9,
+      "afterWordErrors": 9,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218775",
+      "speaker": "cblanken",
+      "words": 10,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218761",
+      "speaker": "cblanken",
+      "words": 11,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206730",
+      "speaker": "cblanken",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206706",
+      "speaker": "cblanken",
+      "words": 11,
+      "beforeWordErrors": 8,
+      "afterWordErrors": 8,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206727",
+      "speaker": "cblanken",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "1219016",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206565",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1206800",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "156366",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "267594",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "188627",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "273004",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "200981",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "108947",
+      "speaker": "pencil",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "275031",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "54792",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "140402",
+      "speaker": "pencil",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "272837",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "216690",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "231913",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "236125",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "85315",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "57522",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "223242",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "190610",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "253628",
+      "speaker": "pencil",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "231874",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "4148",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "118411",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "231836",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "226749",
+      "speaker": "pencil",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "92863",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "165540",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "276125",
+      "speaker": "pencil",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": true
+    },
+    {
+      "id": "946512",
+      "speaker": "Auride",
+      "words": 11,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "946508",
+      "speaker": "Auride",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "946412",
+      "speaker": "Auride",
+      "words": 12,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "997222",
+      "speaker": "Auride",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1073651",
+      "speaker": "Auride",
+      "words": 9,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "956221",
+      "speaker": "Auride",
+      "words": 9,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "942616",
+      "speaker": "Auride",
+      "words": 12,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "951157",
+      "speaker": "Auride",
+      "words": 11,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "962034",
+      "speaker": "Auride",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247181",
+      "speaker": "rul",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285559",
+      "speaker": "rul",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249478",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285435",
+      "speaker": "rul",
+      "words": 5,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247256",
+      "speaker": "rul",
+      "words": 5,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285480",
+      "speaker": "rul",
+      "words": 5,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247217",
+      "speaker": "rul",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "18471",
+      "speaker": "BE",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "128113",
+      "speaker": "BE",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605184",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605157",
+      "speaker": "jendav",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605263",
+      "speaker": "jendav",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605234",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605147",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "467193",
+      "speaker": "jendav",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605241",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605207",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "605176",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605222",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605220",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605205",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "605154",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605236",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605163",
+      "speaker": "jendav",
+      "words": 7,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "467191",
+      "speaker": "jendav",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "467179",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605156",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605231",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "605232",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605094",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "108940",
+      "speaker": "Susan1430",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "251905",
+      "speaker": "rhys_mcg",
+      "words": 5,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "541858",
+      "speaker": "samir_t",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1284806",
+      "speaker": "rdgscratch",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1099962",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1152970",
+      "speaker": "Them",
+      "words": 7,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1152961",
+      "speaker": "Them",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1112877",
+      "speaker": "Them",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1158690",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1114130",
+      "speaker": "Them",
+      "words": 4,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1123731",
+      "speaker": "Them",
+      "words": 12,
+      "beforeWordErrors": 9,
+      "afterWordErrors": 9,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1158671",
+      "speaker": "Them",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1129361",
+      "speaker": "Them",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1112832",
+      "speaker": "Them",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285481",
+      "speaker": "rul",
+      "words": 3,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249441",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249322",
+      "speaker": "rul",
+      "words": 3,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249056",
+      "speaker": "rul",
+      "words": 3,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247805",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285636",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247681",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": true,
+      "afterFirstPass": true
+    },
+    {
+      "id": "1285333",
+      "speaker": "rul",
+      "words": 3,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249081",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247815",
+      "speaker": "rul",
+      "words": 3,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249198",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249442",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285387",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249476",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247860",
+      "speaker": "rul",
+      "words": 4,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1249399",
+      "speaker": "rul",
+      "words": 6,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247515",
+      "speaker": "rul",
+      "words": 8,
+      "beforeWordErrors": 8,
+      "afterWordErrors": 8,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "978158",
+      "speaker": "Auride",
+      "words": 6,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "946410",
+      "speaker": "Auride",
+      "words": 5,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "946492",
+      "speaker": "Auride",
+      "words": 7,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "962026",
+      "speaker": "Auride",
+      "words": 12,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "946510",
+      "speaker": "Auride",
+      "words": 9,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1041131",
+      "speaker": "Auride",
+      "words": 10,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "653326",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "259323",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "623124",
+      "speaker": "CK",
+      "words": 6,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "912577",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1039624",
+      "speaker": "CK",
+      "words": 5,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "94307",
+      "speaker": "CK",
+      "words": 8,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "910273",
+      "speaker": "CK",
+      "words": 9,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "660065",
+      "speaker": "CK",
+      "words": 4,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1110095",
+      "speaker": "Them",
+      "words": 4,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1112868",
+      "speaker": "Them",
+      "words": 4,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1121381",
+      "speaker": "Them",
+      "words": 3,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1158624",
+      "speaker": "Them",
+      "words": 7,
+      "beforeWordErrors": 1,
+      "afterWordErrors": 1,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "139786",
+      "speaker": "BE",
+      "words": 5,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "6274",
+      "speaker": "BE",
+      "words": 11,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "162551",
+      "speaker": "BE",
+      "words": 4,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "166743",
+      "speaker": "BE",
+      "words": 5,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1219096",
+      "speaker": "cblanken",
+      "words": 6,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1197627",
+      "speaker": "cblanken",
+      "words": 10,
+      "beforeWordErrors": 9,
+      "afterWordErrors": 9,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1218857",
+      "speaker": "cblanken",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1204391",
+      "speaker": "cblanken",
+      "words": 11,
+      "beforeWordErrors": 11,
+      "afterWordErrors": 11,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1285602",
+      "speaker": "rul",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247066",
+      "speaker": "rul",
+      "words": 3,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 3,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247535",
+      "speaker": "rul",
+      "words": 6,
+      "beforeWordErrors": 6,
+      "afterWordErrors": 6,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "1247778",
+      "speaker": "rul",
+      "words": 5,
+      "beforeWordErrors": 5,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "951276",
+      "speaker": "Auride",
+      "words": 9,
+      "beforeWordErrors": 8,
+      "afterWordErrors": 8,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "946422",
+      "speaker": "Auride",
+      "words": 5,
+      "beforeWordErrors": 4,
+      "afterWordErrors": 4,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "946580",
+      "speaker": "Auride",
+      "words": 11,
+      "beforeWordErrors": 8,
+      "afterWordErrors": 8,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "942502",
+      "speaker": "Auride",
+      "words": 7,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "467167",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605161",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 7,
+      "afterWordErrors": 7,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "605097",
+      "speaker": "jendav",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 5,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "467173",
+      "speaker": "jendav",
+      "words": 5,
+      "beforeWordErrors": 3,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "221221",
+      "speaker": "pencil",
+      "words": 5,
+      "beforeWordErrors": 2,
+      "afterWordErrors": 2,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "205503",
+      "speaker": "pencil",
+      "words": 7,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    },
+    {
+      "id": "541864",
+      "speaker": "samir_t",
+      "words": 6,
+      "beforeWordErrors": 0,
+      "afterWordErrors": 0,
+      "beforeFirstPass": false,
+      "afterFirstPass": false
+    }
+  ]
+}

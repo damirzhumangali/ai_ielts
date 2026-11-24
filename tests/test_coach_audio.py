@@ -12,6 +12,59 @@ def voice(seconds):
 
 
 class InterviewAudioTests(unittest.TestCase):
+    def test_two_full_english_readings_can_verify_an_uncertain_answer(self):
+        draft = {"source": "english-word-lattice", "heardLanguage": "en", "text": "I couldn't finish before dinner.",
+                 "confirm": True, "firstPass": False, "confidence": .57}
+        other = {**draft, "source": "extendedEnglish", "text": "I could not finish before dinner.",
+                 "confidence": .03, "uncertainWords": [2]}
+        state = {"phase": "interview", "move": "reason", "topic": "work"}
+        for seconds in (3, 5):
+            with self.subTest(seconds=seconds), patch.object(mic, "_continuous_answer",
+                    side_effect=[None, other] if seconds == 3 else [other]), \
+                    patch.object(mic, "_english", return_value=draft) as short:
+                heard = mic.listen(mic.wave_bytes(voice(seconds)), "en", state)
+                self.assertEqual(heard["text"], draft["text"])
+                self.assertTrue(heard["firstPass"])
+                self.assertEqual(short.call_count, 1)
+        for changed in ({"text": "I could finish before dinner."}, {"uncertainWords": [1, 2, 3]},
+                        {"partialExcerpt": True}, {"heardLanguage": "ru"}, {"source": "english-conversational-readback"}):
+            self.assertFalse(mic._reconcile_english(draft, {**other, **changed})["firstPass"])
+        self.assertFalse(mic._reconcile_english({**draft, "confidence": .23}, other)["firstPass"])
+
+    def test_uncertain_second_decoder_can_keep_a_better_editable_draft(self):
+        draft = {"source": "english-statement", "heardLanguage": "en", "text": "My sister makes pottery.",
+                 "confirm": True, "firstPass": False, "confidence": .46}
+        other = {**draft, "source": "extendedEnglish", "text": "My is a pot.", "confidence": .01}
+        self.assertEqual(mic._reconcile_english(draft, other), draft)
+        self.assertEqual(mic._reconcile_english(draft, {**other, "partialExcerpt": True})["text"], other["text"])
+
+    def test_tempo_recheck_requires_both_complete_accepted_readings(self):
+        draft = {"source": "english-statement", "text": "We both play guitar.",
+                 "firstPass": True, "confidence": .75, "confirm": False}
+        sound = voice(2)
+        with patch.object(mic.starter, "prepare_mic", return_value=sound), \
+                patch.object(mic, "_english", side_effect=[draft, draft]) as read:
+            self.assertTrue(mic._tempo_verified(sound, (), draft["text"], draft["text"]))
+            self.assertEqual(read.call_count, 2)
+        for failed in ({"confirm": True}, {"partialExcerpt": True}, {"source": "personal"},
+                       {"text": "We play guitar."}):
+            with patch.object(mic.starter, "prepare_mic", return_value=sound), \
+                    patch.object(mic, "_english", return_value={**draft, **failed}) as read:
+                self.assertFalse(mic._tempo_verified(sound, (), draft["text"], draft["text"]))
+                self.assertEqual(read.call_count, 1)
+        with patch.object(mic, "_english") as read:
+            self.assertFalse(mic._tempo_verified(sound, (), "I stayed four days.", "I stayed more days."))
+            self.assertFalse(mic._tempo_verified(sound, (), "We both play guitar.", "She walks to school."))
+            read.assert_not_called()
+
+    def test_resuming_the_chat_starts_only_one_dictionary_warmup(self):
+        with patch.object(mic, "_short_warmup_started", False), patch.object(mic.threading, "Thread") as thread:
+            mic.warmup_short_answers()
+            mic.warmup_short_answers()
+            thread.assert_called_once()
+            self.assertIs(thread.call_args.kwargs["target"], mic._load_short_answer_languages)
+            thread.return_value.start.assert_called_once_with()
+
     def test_counts_inner_pause_without_counting_leading_and_trailing_silence(self):
         sound = np.concatenate([np.zeros(16000), voice(1.2), np.zeros(19200), voice(.6), np.zeros(32000)])
         info = mic.timing(sound, mic.activity(sound))
@@ -93,6 +146,16 @@ class InterviewAudioTests(unittest.TestCase):
         self.assertTrue(uncertain["partialExcerpt"])
         self.assertTrue(uncertain["detailOnly"])
         self.assertFalse(combine([(first,False), (last,False)])["text"] == result["text"])
+
+    def test_a_confident_start_cannot_confirm_an_uncertain_end_of_a_story(self):
+        from english_passage import combine
+        start = {"text": "we paid before we left town", "firstPass": True, "confidence": .87}
+        ending = {"text": "they gave us the keys", "confirm": True, "confidence": .62}
+        joined = combine([(start, False), (ending, False)])
+        self.assertFalse(joined["firstPass"])
+        self.assertTrue(joined["confirm"])
+        self.assertLessEqual(joined["confidence"], .62)
+        self.assertEqual(combine([(start, False)])["confidence"], .87)
 
     def test_overlapping_audio_only_collapses_the_same_spoken_occurrence(self):
         from english_passage import combine
@@ -195,3 +258,33 @@ class InterviewAudioTests(unittest.TestCase):
             self.assertEqual(result['text'], 'I like cycling. It helps me relax.')
         with patch.object(mic, '_one', side_effect=[unsure, first, {**last, 'confirm': True}]):
             self.assertEqual(mic.listen(wav, 'en', None), unsure)
+
+    def test_live_interview_rechecks_both_sides_of_a_pause_after_a_tentative_whole_reading(self):
+        wav = mic.wave_bytes(np.concatenate((voice(2.4), np.zeros(mic.RATE), voice(2.3))))
+        state = {"topic": "home", "move": "reason", "phase": "interview"}
+        first = {"text": "We went upstairs.", "firstPass": True, "heardLanguage": "en", "confidence": .95}
+        last = {**first, "text": "We found the door locked."}
+        draft = {"text": "We went upstairs and found a door locked.", "confirm": True, "confidence": .5,
+                 "heardLanguage": "en", "firstPass": False}
+        cases = (
+            (draft, last, True),
+            (draft, {**last, "text": "", "firstPass": False}, False),
+            (draft, {**last, "confirm": True}, False),
+            (draft, {**last, "heardLanguage": "ru"}, False),
+            (draft, {**last, "partialExcerpt": True}, False),
+            (draft, {**last, "text": "What is your name"}, False),
+            ({**draft, "text": "We went upstairs and the door was never locked."}, last, False),
+            ({**draft, "text": "We went upstairs on Monday and found a door locked."}, last, False),
+        )
+        for whole, second, accepted in cases:
+            with self.subTest(whole=whole["text"], second=second), \
+                 patch.object(mic, "_continuous_answer", side_effect=[whole, None, None]), \
+                 patch.object(mic, "_one", side_effect=[first, second]) as hear, \
+                 patch.object(mic, "_grounded_detail", side_effect=lambda result, *_: result):
+                reply = mic.listen(wav, "en", state, bilingual=True)
+                self.assertTrue(all(call.args[4] for call in hear.call_args_list))
+                self.assertEqual(reply["firstPass"], accepted)
+                if accepted:
+                    self.assertEqual(reply["text"], first["text"] + " " + second["text"])
+                else:
+                    self.assertEqual(reply, whole)

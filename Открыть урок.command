@@ -2,7 +2,9 @@
 set -eu
 cd -- "${0:A:h}"
 url='http://127.0.0.1:8765/'
-if [[ -x .venv/bin/python ]]; then
+if [[ -x .venv311/bin/python ]] && .venv311/bin/python -c 'import importlib.util; raise SystemExit(importlib.util.find_spec("f5_tts") is None)' ; then
+  python=.venv311/bin/python
+elif [[ -x .venv/bin/python ]]; then
   python=.venv/bin/python
 else
   python=python3
