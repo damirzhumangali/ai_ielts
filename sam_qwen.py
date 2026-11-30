@@ -290,6 +290,26 @@ def _pick_unseen(pool, seed_byte, recent_replies):
     return choices[seed_byte % len(choices)]
 
 
+_MASKED_PROFANITY = (
+    (re.compile(r"\bпох\*+[йяю]\w*", re.I), lambda m: "похуй" if m[0].lower().endswith("й") else m[0].replace("*", "у")),
+    (re.compile(r"\bна\s*х\*+й\b", re.I), "на хуй"),
+    (re.compile(r"\bх\*+([йяеёию]\w*)", re.I), r"ху\1"),
+    (re.compile(r"\bбл\*+([дт]\w*|я\w*)?", re.I), lambda m: "блядь" if not m[1] else "бля" + m[1]),
+    (re.compile(r"\bп\*+зд(\w*)", re.I), r"пизд\1"),
+    (re.compile(r"\bеб\*+(\w*)", re.I), r"еба\1"),
+    (re.compile(r"\bиди\*+т(\w*)", re.I), r"идиот\1"),
+    (re.compile(r"\bf\*+ck(\w*)", re.I), r"fuck\1"),
+    (re.compile(r"\bsh\*+t(\w*)", re.I), r"shit\1"),
+    (re.compile(r"\bb\*+tch(\w*)", re.I), r"bitch\1"),
+)
+
+
+def _unmask_profanity(text):
+    for pattern, repl in _MASKED_PROFANITY:
+        text = pattern.sub(repl, text)
+    return text
+
+
 def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=()):
     """Normalize tone escalation and guarantee natural profanity on angry edgy turns."""
     cleaned = _LEAKED_TONE_PREFIX.sub("", line).strip()
@@ -362,14 +382,29 @@ def _messages(text, language, style, history, question, previous_answer, task):
         return [{"role": "system", "content": _SPOKEN_TRANSITION[language]}, {"role": "user", "content": exchange}]
     mode = {"conversation": _CONVERSATION, "spoken": _SPOKEN,
             "question": _QUESTION, "recall": _RECALL}[task]
-    system_prompt = _PLAYFUL_SYSTEM if style == "edgy" and task in ("conversation", "question") else _SYSTEM
-    instructions = [mode[language]] if task == "spoken" else [system_prompt[language], mode[language]]
+    spoken_edgy = task == "spoken" and style == "edgy" and (language == "ru" or is_hostile(text))
+    system_prompt = _PLAYFUL_SYSTEM if style == "edgy" and (task in ("conversation", "question") or spoken_edgy) else _SYSTEM
+    if task == "spoken" and not spoken_edgy:
+        instructions = [mode[language]]
+    elif task == "spoken":
+        spoken_edgy_hint = (
+            "Reply strictly in English (never switch to Russian even if earlier turns were Russian) and write words in full without asterisks (*). "
+            "In evidence copy 1 to 4 exact clue words from the user's latest line, then give your genuine 18+ spoken reply matching tone."
+            if language == "en" else
+            "Отвечай строго по-русски и пиши все слова целиком без звёздочек (*) внутри слов. "
+            "В `evidence` скопируй 1–4 ключевых слова из реплики собеседника, затем сразу дай живой ответ в `reply` в том же тоне `tone`."
+        )
+        instructions = [system_prompt[language], _PLAYFUL[language], spoken_edgy_hint]
+    else:
+        instructions = [system_prompt[language], mode[language]]
     if task == "spoken" and language == "en" and is_question(text):
         instructions = ["Answer the learner's direct request in one brief English sentence. When they ask "
                         "how to say something, give the actual wording. In evidence copy a few words from their request."]
     elif style == "edgy" and task == "question":
         instructions.append(_PLAYFUL_QUESTION[language])
-    elif style == "edgy" and task in ("conversation", "spoken"):
+    elif style == "edgy" and task == "conversation":
+        instructions.append(_PLAYFUL[language])
+    elif style == "edgy" and task == "spoken" and len(instructions) == 1:
         instructions.append(_PLAYFUL[language])
     # UI history already contains tutor questions. Session-only callers may
     # have just the last learner answer and the pending tutor question.
@@ -421,6 +456,27 @@ def _stem_en(word):
     return word
 
 
+def _stem_ru(word):
+    """Strip common Russian inflection endings while keeping a meaningful root (>=4 chars)."""
+    word = word.replace("ё", "е")
+    if len(word) < 5 or not word.isalpha():
+        return word
+    for suffix in ("ами", "ями", "ыми", "ими", "ого", "его", "ому", "ему",
+                   "ов", "ев", "ам", "ям", "ах", "ях", "ом", "ем", "ой", "ей",
+                   "ая", "яя", "ую", "юю", "ый", "ий", "ое", "ее", "ые", "ие",
+                   "ать", "ять", "ить", "еть", "ть", "ти", "ли", "ла", "ло",
+                   "ет", "ут", "ют", "ат", "ят", "ит", "а", "я", "у", "ю", "е", "о", "ы", "и"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 4:
+            return word[:-len(suffix)]
+    return word
+
+
+def _stem_word(word):
+    if re.fullmatch(r"[а-яё]+", word, re.I):
+        return _stem_ru(word)
+    return _stem_en(word)
+
+
 def _grounded_quote(quote, text):
     if not isinstance(quote, str):
         return False
@@ -429,10 +485,10 @@ def _grounded_quote(quote, text):
     heard = set(re.findall(tokens, text.casefold().replace("ё", "е")))
     if not words:
         return False
-    heard_stems = {_stem_en(h) for h in heard if h.isalpha()}
-    # Tolerate punctuation changes, a reordered fragment, and regular English inflections.
+    heard_stems = {_stem_word(h) for h in heard if h.isalpha()}
+    # Tolerate punctuation changes, a reordered fragment, and regular inflections.
     # Refuse unsupported names or numbers even if the rest of the supposed quote is present.
-    return all(w in heard or (w.isalpha() and len(w) >= 4 and _stem_en(w) in heard_stems) for w in words)
+    return all(w in heard or (w.isalpha() and len(w) >= 4 and _stem_word(w) in heard_stems) for w in words)
 
 
 _RELATIVES = (r"sisters?", r"brothers?", r"uncles?", r"aunts?", r"cousins?", r"daughters?", r"sons?",
@@ -836,11 +892,14 @@ def generate(text, *, language, style, history=None, question="", previous_answe
         if not line or line.startswith(("{", "[", "```")):
             return None
         evidence_ok = _grounded_quote(fields.get("evidence"), text)
-        if not evidence_ok:
+        edgy_spoken_fallback = style == "edgy" and (language == "ru" or is_hostile(text))
+        if not evidence_ok and not (edgy_spoken_fallback and not str(fields.get("evidence") or "").strip()):
             problem = "Your evidence contained words the learner did not say."
+        elif not evidence_ok and edgy_spoken_fallback:
+            problem = ""
         else:
-            problem = _reply_problem(line, text, previous) if spoken_en and not is_question(text) else ""
-            if not problem and spoken_en and not attempt and not is_question(text) and "?" not in line:
+            problem = _reply_problem(line, text, previous) if spoken_en and not is_question(text) and not (style == "edgy" and is_hostile(text)) else ""
+            if not problem and spoken_en and not attempt and not is_question(text) and "?" not in line and not (style == "edgy" and is_hostile(text)):
                 problem = "Your reply had no question. Ask one concrete open question naming what you mean."
         if spoken_en and not attempt and evidence_ok and not is_question(text):
             target = _fact_question(line)
@@ -872,6 +931,8 @@ def generate(text, *, language, style, history=None, question="", previous_answe
     line = re.sub(r"^\s*(?:Sam|Сэм)\s*:\s*", "", line, flags=re.I)
     if re.search(r"(?:^|\n)\s*(?:User|Learner|Student|Ученик|Пользователь)\s*:", line, re.I):
         return None
+    if style == "edgy":
+        line = _unmask_profanity(line)
     line = re.sub(r"\*{1,2}([^*\n]+)\*{1,2}", r"\1", line)
     line = " ".join(line.split())
     if task == "question" and re.match(r"^[`*\s]*" + _SCOPE_MARKER + r"\b", line, re.I):

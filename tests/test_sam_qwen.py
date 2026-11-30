@@ -367,6 +367,17 @@ class QwenClientTests(unittest.TestCase):
         self.assertEqual((tone1, tone2), ("angry", "angry"))
         self.assertNotEqual(second.split(" Ты вообще", 1)[0], opener)
 
+    def test_spoken_russian_edgy_accepts_inflected_evidence_and_hostile_empty_evidence(self):
+        self.answer(json.dumps({"evidence": "зарплата", "tone": "angry", "reply": "Блядь, вот мудак твой начальник!"}))
+        out = sam_qwen.generate("Начальник кинул на зарплату", language="ru", style="edgy", task="spoken")
+        self.assertEqual(out, "Блядь, вот мудак твой начальник!")
+        self.assertEqual(sam_qwen.take_tone(out, user_text="Начальник кинул на зарплату", style="edgy"), "angry")
+
+        self.answer(json.dumps({"evidence": "", "tone": "angry", "reply": "Сам иди на х*й, f*ck!"}))
+        snapped = sam_qwen.generate("Ты бесишь, иди нахуй", language="ru", style="edgy", task="spoken")
+        self.assertEqual(snapped, "Сам иди на хуй, fuck!")
+        self.assertEqual(sam_qwen.take_tone(snapped, user_text="Ты бесишь, иди нахуй", style="edgy"), "angry")
+
 
 if __name__ == "__main__":
     unittest.main()

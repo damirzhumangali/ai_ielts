@@ -180,7 +180,9 @@ def _decode(model, wav, language, *, bilingual):
             return None
         body = service.transcribe(wav, "auto" if bilingual else language)
         if bilingual and isinstance(body, dict) and body.get("segments") and body.get("language") not in _LANGUAGES:
-            body = service.transcribe(wav, language)
+            joined = " ".join(seg.get("text", "") for seg in body["segments"] if isinstance(seg, dict))
+            retry_lang = "ru" if re.search(r"[а-яё]", joined, re.I) else language
+            body = service.transcribe(wav, retry_lang)
         return _reading(body, SOURCE if model == MODEL else "local-whisper-turbo")
     except (OSError, ValueError, TypeError, KeyError, http.client.HTTPException):
         _close(model)

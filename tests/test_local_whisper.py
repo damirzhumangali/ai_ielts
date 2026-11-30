@@ -139,3 +139,15 @@ class WhisperTests(unittest.TestCase):
             self.assertIn(b'name="language"\r\n\r\nru\r\n', body)
             self.assertIn(packet, body)
             conn.close.assert_called_once()
+
+    def test_cyrillic_mislabel_retries_in_russian_when_bilingual(self):
+        service = Mock()
+        service.transcribe.side_effect = [
+            self.output("Ти вообще тупий.", language="uk", logprob=-.2),
+            self.output("Ты вообще тупой.", language="ru", logprob=-.12),
+        ]
+        with patch.object(whisper, "_get_service", return_value=service):
+            heard = whisper.recognize(b"wav_cyr", "en", bilingual=True)
+        self.assertEqual((heard["text"], heard["heardLanguage"]), ("Ты вообще тупой.", "ru"))
+        self.assertEqual([c.args for c in service.transcribe.call_args_list],
+                         [(b"wav_cyr", "auto"), (b"wav_cyr", "ru")])
