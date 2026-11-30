@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -12,6 +12,43 @@ def voice(seconds):
 
 
 class InterviewAudioTests(unittest.TestCase):
+    def test_language_preview_identifies_only_speech_and_cannot_submit_a_turn(self):
+        import server
+
+        handler = Mock(path="/api/coach/listen/language")
+        handler._body.return_value = mic.wave_bytes(np.concatenate((np.zeros(8000), voice(1), np.zeros(8000))))
+        with patch.object(server.local_whisper, "preview_language", return_value="en") as preview:
+            server.TutorHandler._dispatch(handler, True)
+            handler._json.assert_called_once_with({"language": "en"})
+            handler._body.return_value = mic.wave_bytes(np.zeros(32000))
+            server.TutorHandler._dispatch(handler, True)
+            handler._json.assert_called_with({"language": None})
+            self.assertEqual(preview.call_count, 1)
+
+    def test_language_hint_goes_only_to_the_decoder_for_that_recording(self):
+        import server
+
+        handler = Mock(path="/api/coach/listen?language=ru&bilingual=yes&languageHint=en")
+        handler._body.return_value = mic.wave_bytes(voice(1))
+        with patch.object(server.local_whisper, "recognize") as decode, patch.object(mic, "listen") as listen:
+            server.TutorHandler._dispatch(handler, True)
+            listen.call_args.kwargs["recognizer"](b"full take", "ru", bilingual=True)
+            decode.assert_called_once_with(b"full take", "ru", bilingual=True, language_hint="en")
+
+    def test_bilingual_microphone_with_a_goal_reaches_the_recognizer(self):
+        import server
+
+        handler = Mock(path="/api/coach/listen?language=en&bilingual=yes&phase=interview&check=no"
+                            "&topic=work&move=reason&goal_type=career&goal_move=plan")
+        wav = mic.wave_bytes(voice(1))
+        handler._body.return_value = wav
+        with patch.object(mic, "listen", return_value={"text": "Tomorrow morning."}) as listen:
+            server.TutorHandler._dispatch(handler, True)
+        listen.assert_called_once_with(wav, "en", {"topic": "work", "move": "reason", "goal_type": "career",
+                                                    "goal_move": "plan", "phase": "interview"},
+                                       checking=False, bilingual=True, recognizer=server.local_whisper.recognize)
+        handler._json.assert_called_once_with({"text": "Tomorrow morning."})
+
     def test_two_full_english_readings_can_verify_an_uncertain_answer(self):
         draft = {"source": "english-word-lattice", "heardLanguage": "en", "text": "I couldn't finish before dinner.",
                  "confirm": True, "firstPass": False, "confidence": .57}
@@ -115,6 +152,16 @@ class InterviewAudioTests(unittest.TestCase):
 
     def test_language_identifier_abstains_on_silence(self):
         self.assertIsNone(mic.coach_language_id.language(np.zeros(mic.RATE, dtype='f')))
+
+    def test_english_retry_after_russian_turn_uses_recognized_language(self):
+        sound = np.zeros(2 * mic.RATE, dtype="f")
+        short = {"text": "", "confidence": 0., "heardLanguage": "en"}
+        full = {"text": "I helped my aunt.", "firstPass": True, "heardLanguage": "en"}
+        with patch.object(mic, "_continuous_answer", side_effect=[None, full]) as decode, \
+             patch.object(mic, "_one", return_value=short):
+            result = mic._listen(b"", sound, "ru", {"phase": "interview"}, False, True)
+        self.assertEqual(result["text"], full["text"])
+        self.assertEqual(decode.call_args.args[1], "en")
 
     def test_sustained_english_uses_a_single_tentative_reading(self):
         sound = np.zeros(8 * mic.RATE, dtype="f")

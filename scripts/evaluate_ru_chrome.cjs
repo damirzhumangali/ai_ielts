@@ -201,7 +201,7 @@ async function replay(input, url, output, continuous, nextInput) {
     await api("Page.navigate", {url});
     await api("Page.bringToFront");
     const start = Date.now();
-    while (!await evaluate("!!document.querySelector('#talk-live')?.onclick && !document.querySelector('#talk-live').disabled && !!document.querySelector('#coach-caption').textContent.trim() && !document.querySelector('#coach-stage').hidden")) {
+    while (!await evaluate("!!document.querySelector('#talk-live')?.onclick && !document.querySelector('#talk-live').disabled && !!document.querySelector('#talk-messages .teacher .utterance') && !document.querySelector('#coach-stage').hidden")) {
       if (Date.now() - start > 30000) {
         const page = await evaluate("({url: location.href, ready: document.readyState, stage: document.querySelector('#coach-stage')?.hidden, status: document.querySelector('#talk-status')?.innerText})");
         throw new Error("Trainer did not initialize before capture: " + JSON.stringify({page, exceptions}));
@@ -223,7 +223,7 @@ async function replay(input, url, output, continuous, nextInput) {
       while (Date.now() < deadline && !await evaluate(ready)) await wait(75);
       if (!await evaluate(ready)) throw new Error("The tutor did not accept the setup command");
     }
-    const prompt = await evaluate("document.querySelector('#coach-caption').textContent");
+    const prompt = await evaluate("Array.from(document.querySelectorAll('#talk-messages .teacher .utterance')).at(-1).textContent");
     await evaluate("window.micAudit.replies=[];window.micAudit.voice=[]");
     captureStarted = true;
     await evaluate("document.querySelector('#talk-live').click()", true);

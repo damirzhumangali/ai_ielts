@@ -1,0 +1,206 @@
+split	topic	kind	setup	payoff
+train	printer	reversal	I printed the map so I could leave my phone at home	The map said to scan the code for directions
+train	printer	misplaced_role	Я заменила табличку над принтером на «касса»	Коллега положил перед ним мелочь
+train	printer	disproportion	It took the office five meetings to choose a font	We only needed to print the word No
+train	printer	unintended_result	Коллега положил на сканер бутерброд	Теперь у всего отдела есть его портрет в натуральную величину
+train	printer	none	I printed the document twice	My sister needed the second copy
+train	printer	none	Я боялся смотреть результаты обследования	Врач помог мне прочитать заключение
+train	choir	reversal	I learnt the solo so that nobody would need to prompt me	When my turn came I sang the word prompt
+train	choir	misplaced_role	Мой дядя махнул соседу рукой из первого ряда	Хор решил что он дирижирует и запел
+train	choir	disproportion	Все сорок участников хора пришли на репетицию	Пели только два слова
+train	choir	unintended_result	My alarm went off in the middle of our song	The audience started clapping to its beat
+train	choir	none	The conductor put down his baton	The singers finished the last note together
+train	choir	none	Я перепутал два куплета	Руководитель спокойно показал нужную страницу
+train	bakery	reversal	Я поставил таймер чтобы не отвлекаться от круассанов	Таймер стоял в другом конце дома и пока я его искал круассаны сгорели
+train	bakery	misplaced_role	The rolls came out hard as rocks	My dad uses one to hold his office door open
+train	bakery	disproportion	I paid for an entire baking class to learn one family secret	The secret was to buy the dough
+train	bakery	unintended_result	Я перепутала баночки с какао и корицей	Мои гости придумали десерту новое название
+train	bakery	none	Я купил готовое тесто потому что опаздывал	Рулетики испеклись к приходу гостей
+train	bakery	none	I dropped a tray on the oven door	I burned my hand and went for help
+train	swimming	reversal	I bought the waterproof watch to time my swim	I forgot it on the poolside so it timed my towel instead
+train	swimming	misplaced_role	Я спал на надувном матрасе во дворе	Собака приняла его за личный бассейн
+train	swimming	disproportion	Я целый день надувал огромный бассейн	В него влезли ровно две ступни
+train	swimming	unintended_result	I had a whistle round my neck for the relay	Everyone kept asking me if the pool had closed
+train	swimming	none	Our coach marked two lanes for beginners	The rest of us practised at the deep end
+train	swimming	none	Я очень боялась глубины	Инструктор остался возле меня
+train	wedding	reversal	We hid the rings so carefully before the wedding	When it was time for the ceremony not even we could find them
+train	wedding	misplaced_role	Я держал зонт над женихом	Гости приняли меня за сотрудника отеля и отдали свои чемоданы
+train	wedding	disproportion	У нас было семь страниц свадебного расписания	На поздравления осталось полминуты
+train	wedding	unintended_result	The invitation said to come in something bright	My uncle arrived in a reflective road vest
+train	wedding	none	They wanted the ceremony to be small	They invited just their parents and siblings
+train	wedding	none	Я был на свадьбе в синем костюме	После церемонии мы долго гуляли
+train	robot	reversal	I trained the vacuum to avoid the cat	Now it won't clean the one chair where the cat sleeps
+train	robot	misplaced_role	На робота наклеили бумажные погоны	Теперь даже заведующий уступает ему дорогу
+train	robot	disproportion	Я написал для робота восемьдесят строчек кода	Он научился проезжать ровно два сантиметра
+train	robot	unintended_result	I put a name tag on the vacuum	The receptionist started saving parcels for it
+train	robot	none	My vacuum stopped at the threshold	I raised it over the step and it finished the room
+train	robot	none	Я выключила робота потому что испугалась за щенка	Щенка увезли к ветеринару
+train	camping	reversal	I took a flashlight on the hike to find the path at night	I spent the whole night looking for the flashlight
+train	camping	misplaced_role	Мы растянули гамак между столбами	Ребята приняли его за волейбольную сетку
+train	camping	disproportion	We packed enough food for a week in the mountains	The campsite was across the road from our flat
+train	camping	unintended_result	Папа уснул под картой маршрута	Туристы сфотографировали его как местную достопримечательность
+train	camping	none	We set up the tent before sunset	We ate noodles while the water was still warm
+train	camping	none	Я хотел остаться в лагере	Но у меня начался сильный кашель
+train	knitting	reversal	Я связала перчатки чтобы руки больше не мёрзли	Я забыла оставить отверстия для пальцев
+train	knitting	misplaced_role	My aunt knitted a cover for the kettle	The cat moved into it as if it were a studio flat
+train	knitting	disproportion	На шарфик для игрушки ушло полгода	Игрушка уместилась бы на ладони
+train	knitting	unintended_result	My first sock stretched across the room	Now the family hangs cards on it at Christmas
+train	knitting	none	Я связала варежки для племянницы	Отправила их к первому снегу
+train	knitting	none	I learnt to knit from the woman next door	Her lessons helped me through a lonely winter
+train	lunch	reversal	I packed a salad to avoid going out for lunch	I had to go out anyway to buy a fork
+train	lunch	misplaced_role	В столовой я оказался в таком же фартуке как повар	Мне стали диктовать заказы
+train	lunch	disproportion	We queued for thirty minutes at the tasting booth	They served us one pea each
+train	lunch	unintended_result	Я написал на пакете «обед директора» чтобы его не перепутали	Директор и вправду забрал мой обед
+train	lunch	none	We queued for the café because the food was good	We all ordered lunch before returning to work
+train	lunch	none	Я не пообедала потому что забыла кошелёк	Мы договорились что завтра я верну деньги
+train	band	reversal	Мы выбрали название группы чтобы нас легко нашли	Теперь поисковик находит только инструкцию по ремонту
+train	band	misplaced_role	The singer handed me his empty water bottle	A stranger asked for my autograph as the percussionist
+train	band	disproportion	I carried the bass drum across town for our performance	They needed just one tap at the end
+train	band	unintended_result	Микрофон усилил мой шёпот между песнями	Весь зал узнал что я забыл слова
+train	band	none	Микрофон выключился во время концерта	Техник заменил провод
+train	band	none	The band finished the rehearsal early	Two of us stayed behind to put the instruments away
+train	hotel	reversal	I asked for a wake-up call so I wouldn't oversleep	The call woke me just as I fell asleep after breakfast
+train	hotel	misplaced_role	Я надел халат с эмблемой гостиницы в коридоре	Постоялец попросил у меня полотенца
+train	hotel	disproportion	Я поднялся на десятый этаж чтобы сменить номер	Меня переселили на первый
+train	hotel	unintended_result	I left a note about the slow lift	The manager pinned my note up as the new lift timetable
+train	hotel	none	The lift was slow this morning	I chose to use the stairs instead
+train	hotel	none	Я ждал в гостинице сообщения от сестры	Мне было страшно что с ней случилось несчастье
+train	office	reversal	Я подписал папку «точно не потеряется»	Только её я и не смог найти к встрече
+train	office	misplaced_role	I held up a numbered card at work	People started queuing in front of my desk
+train	office	disproportion	The committee spent three hours choosing a shorter agenda	The meeting to shorten it ran longer than the original one
+train	office	unintended_result	Я нечаянно оставил игрушечного гуся в переговорной	На следующем собрании ему тоже выделили стул
+train	office	none	I came to work at eight	Our planning meeting started at nine
+train	office	none	Я хотел встретиться с коллегами	Они тоже соскучились и мы собрались у метро
+train	cycling	reversal	I fitted a bell so other cyclists would notice me	I rang it and only my own lights switched off
+train	cycling	misplaced_role	Я прикрыл седло велосипеда шапкой	Прохожий решил что велосипедист ещё сидит на месте
+train	cycling	disproportion	Мы устроили настоящее голосование из двадцати пунктов	Надо было выбрать цвет звонка
+train	cycling	unintended_result	I parked my bike under the leaning tree	Someone used the handlebars as a coat rack
+train	cycling	none	We bought a new chain for the bicycle	I replaced it at home
+train	cycling	none	Я давно боюсь ездить рядом с машинами	Поэтому попросила подругу меня проводить
+dev	astronomy	reversal	Я унёс телескоп за город чтобы увидеть звёзды	Весь вечер я увидел только собственное отражение в крышке
+dev	astronomy	misplaced_role	A visitor saw our tripod by the auditorium	He asked if he could have a passport photo taken
+dev	astronomy	disproportion	I stayed up for six hours to watch the meteor	It lasted less than a second
+dev	astronomy	unintended_result	Мы оставили схему созвездий возле костра	Утром на ней кто-то отметил ближайшие туалеты
+dev	astronomy	none	It was too cloudy to see anything	We went home and tried again on Friday
+dev	astronomy	none	Я отдал телескоп брату	Он давно интересуется астрономией
+dev	theatre	reversal	We brought a cardboard moon to make the sky look realistic	Everyone noticed the price sticker on the moon
+dev	theatre	misplaced_role	Я не успела снять форму проводника после спектакля	У выхода меня попросили проверить билет
+dev	theatre	disproportion	Сто человек делали крошечную декорацию	На сцене она пробыла всего секунду
+dev	theatre	unintended_result	I dropped my script in the wings	The audience applauded the noise as part of the play
+dev	theatre	none	The backdrop was too large for the room	The stagehands trimmed the bottom edge
+dev	theatre	none	Я сильно переживала перед премьерой	Режиссёр согласился немного со мной посидеть
+test	orchard	reversal	I put a net over the plum tree to keep the starlings away	The starlings built their nest on the net
+test	orchard	misplaced_role	Я стоял у яблони с пустой корзиной	Посетители стали просить у меня чек
+test	orchard	disproportion	Всю субботу я составляла расписание полива	Для одного ростка на подоконнике
+test	orchard	unintended_result	I painted the fallen pears gold for a display	My cousin wrapped one up as a prize for the quiz
+test	orchard	none	We only had two sacks left	We filled both with pears and drove home
+test	orchard	none	Я не собрал урожай вовремя потому что заболел	Соседи помогли мне занести яблоки
+test	stationery	reversal	Я положила запасной ластик в надёжное место	Когда он понадобился я нашла только пустую коробку
+test	stationery	misplaced_role	My cousin wore a pencil behind each ear	The children assumed he was the one taking orders
+test	stationery	disproportion	I tested twenty different highlighters before the exam	All I needed to mark was one date
+test	stationery	unintended_result	Я подписал коробку с мелками одним большим крестиком	Кто-то положил внутрь записку для клада
+test	stationery	none	I waited for the post to bring my pencils	They arrived later than expected
+test	stationery	none	Я весь день писала конспект	Вечером мы его вместе прочитали
+train	printer	none	We bought a larger printer for the office	Now it can fit our wide charts
+train	choir	none	Мы боялись что забудем слова	В итоге мы справились и концерт прошёл спокойно
+train	bakery	none	I spent three hours on the birthday cake but she couldn't come	She was ill so we took the cake to her house instead
+train	swimming	none	Я вышел раньше чтобы успеть в бассейн	В итоге у меня ещё осталось время на разминку
+train	wedding	none	I thought the wedding was on Friday	It was actually on Saturday so I changed my ticket
+train	robot	none	Мы готовили помещение три часа	За это время рабочие успели починить розетки
+train	camping	none	I almost left my rucksack behind	A friend brought it back to me
+train	knitting	none	Я всегда вязала для себя	Но теперь я дарю варежки родственникам
+train	lunch	none	I found another use for my travel mug	I use it for water on the train
+train	band	none	Играли не мы а другой оркестр	В объявлении перепутали даты
+train	hotel	none	It took one hour to get there	The return journey was only half an hour because of the traffic
+train	office	none	Начальник подошёл после встречи	Он попросил исправить расчёт в таблице
+train	cycling	none	I used to take the bus	Now I cycle whenever the weather is good
+train	upholstery	reversal	Я хотел починить кресло чтобы бабушка наконец села	Устал так что уснул в нём первым
+train	upholstery	misplaced_role	The cushion I made looked like a giant envelope	My neighbour tried to find the stamp
+train	upholstery	disproportion	We bought an industrial staple gun	The whole job took one staple
+train	upholstery	unintended_result	Я обтянула кресло тканью от старого платья	Теперь на семейных фото оно одето лучше меня
+train	upholstery	none	Я думал обтянуть стул кожей	Но ткань оказалось проще чистить
+train	upholstery	none	The chair is the last thing I have from my childhood home	I don't feel ready to give it away
+train	laundry	reversal	Я записал инструкцию как правильно стирать	Инструкция осталась в кармане и постиралась первой
+train	laundry	misplaced_role	Our kitten found the empty laundry basket	Now it has claimed it as a private lift between floors
+train	laundry	disproportion	I sorted the laundry into twelve different piles	Every pile contained one sock
+train	laundry	unintended_result	Сын случайно постирал лист с ответами	На майке остались подсказки к диктанту
+train	laundry	none	Мы повесили рубашки на улице	Через час они высохли на ветру
+train	laundry	none	I had to replace a damaged belt	The machine is running normally again
+train	woodshop	reversal	We made a locked cupboard to keep the tools safe	The only key was inside it
+train	woodshop	reversal	Я пришёл пораньше чтобы всех встретить	Но вместо этого весь день сам искал вход
+train	woodshop	misplaced_role	Посетитель увидел деревянный образец пирога	Он спросил сколько стоит кусочек
+train	woodshop	disproportion	We spent the whole afternoon making an ornate chair	The client only wanted the cardboard box it came in
+train	woodshop	unintended_result	My brother signed his practice plank before wrapping it	The person who got it framed the wrapping paper
+train	woodshop	none	The wood was too soft to use	I got a harder piece from the shelf
+train	parade	reversal	I dressed in bright yellow to stand out in the crowd	Every person in the parade was wearing yellow
+train	parade	reversal	Мы весь вечер репетировали приветствие	В итоге зрители увидели только наши спины
+train	parade	misplaced_role	I stood all morning beside a wax figure on a float	Someone queried what I was made of
+train	parade	disproportion	На парад с деревни приехали тридцать барабанщиков	Всё шествие состояло из одной тележки
+train	parade	unintended_result	Я потянулся поправить шнурок во время поклона	Теперь кто-то учит остальных моему танцевальному движению
+train	parade	none	We lined the route with flowers	Our neighbours came outside to watch the parade
+train	cellar	reversal	I labelled each bottle so I wouldn't get them mixed up	The rain washed off every label
+train	cellar	misplaced_role	Дед покрасил погребную дверь в цвет стены	Гости приняли мой шкаф за выход
+train	cellar	disproportion	Я достроил погреб величиной с комнату	Итоговый урожай уместился в один стакан
+train	cellar	unintended_result	I left the torch beside the mushrooms	They got an entire evening in the spotlight
+train	cellar	none	Мы собрали овощи пораньше потому что ночью ожидался мороз	На следующий день перенесли их в погреб
+train	resume	reversal	Я составил резюме для вакансии корректора	У меня была опечатка в слове «корректор»
+train	resume	reversal	We booked fancy stationery to make our letters look original	The only reply we got was an advert for more paper
+train	resume	misplaced_role	I attached a photograph of my parrot to a job application by accident	The reply asked when the bird could start
+train	resume	disproportion	Я неделю придумывала заголовок письма	В ответ пришло одно слово
+train	resume	unintended_result	We printed the office number in huge type	Nobody called the office but everyone remembered its number
+train	resume	none	I sent a shorter CV this time	The recruiter replied to arrange an interview
+train	fireworks	reversal	I charged the batteries in my camera before going out	All I recorded was the empty street after the fireworks
+train	fireworks	reversal	Мы заказали диктора чтобы никто не пропустил начало	Диктор пришёл после всех
+train	fireworks	misplaced_role	Сосед стоял в ярком жилете возле площадки	К нему подходили за разрешением на запуск
+train	fireworks	disproportion	We hauled the equipment up the hill for a whole day	The display lasted a single blink
+train	fireworks	unintended_result	I recorded the sky from my flat	The loudest part of the recording was my own hiccup
+train	fireworks	none	Меня пугал шум от салюта	Близкие помогли мне уйти туда где тише
+train	rehearsal	reversal	Я хотел записать звук скрипки чтобы потом послушать себя	На записи слышно только как я нажимаю на кнопку
+train	rehearsal	misplaced_role	The photographer brought a shiny silver reflector	A toddler admired himself in it as if it were his dressing-room mirror
+train	rehearsal	disproportion	I had one question for the rehearsal crew	The answer took the whole rehearsal
+train	rehearsal	unintended_result	Я бесшумно прошёл за сцену чтобы никого не отвлечь	Мне стали громко аплодировать за пантомиму
+train	rehearsal	none	Мы подготовили программу для выступления	Затем показали её руководителю
+train	tailoring	reversal	I spent all morning choosing the perfect buttons	The customer bought the shirt and cut off every button
+train	tailoring	reversal	Я хотела сэкономить на ремонте куртки	Но в итоге пришлось покупать новую машинку
+train	tailoring	misplaced_role	The thread spool rolled under a doll's table	The children instantly called it the fifth chair
+train	tailoring	disproportion	I waited a month to try the new fabric	All they sent was a square the size of a stamp
+train	tailoring	unintended_result	Я надел килт чтобы проверить его длину	Сосед попросил меня сыграть на волынке
+train	tailoring	none	The customer requested a faster repair	I offered to finish the stitching on Friday
+train	lanterns	reversal	We made beautiful lanterns for the guests	They praised the string more than the lanterns
+train	lanterns	reversal	Я сделала фонари для детского праздника	На фотографиях остались только удлинители
+train	lanterns	unintended_result	I asked my father to photograph us switching on the lights	I got a splendid close-up of his thumb
+train	lanterns	misplaced_role	The guests saw our lantern boxes by the fence	They all started putting their votes into the boxes
+train	lanterns	none	I asked my father to record the lanterns	He filmed the lanterns for us and sent the video
+train	lanterns	none	Мы включили фонари около крыльца	У дверей было светлее чем возле дома
+train	recital	reversal	I practised a difficult dance to impress my teacher	The only thing she complimented was my shoelaces
+train	recital	reversal	Мы сочинили песню специально для бабушки	Ей понравилась обложка больше самой песни
+train	recital	unintended_result	Я попросил друга записать мой выход на сцену	В кадр попал один его локоть
+train	recital	misplaced_role	I was holding the velvet curtain back for the others	The guests lined up to leave their coats with me
+train	recital	none	I filmed the dance to practise the final turn	The camera clearly showed how my feet moved
+train	recital	none	Мы попросили сфотографировать конец концерта	У нас осталось много красивых снимков
+train	modelmaking	reversal	I made a miniature windmill for the judges	They gave an award to the packing crate
+train	modelmaking	reversal	Я старался нарисовать огромный корабль	Все обсуждали крошечную помарку в углу листа
+train	modelmaking	unintended_result	I showed the model village to a group of kids	They started moving their toy dinosaurs into the houses
+train	modelmaking	disproportion	Я месяц вырезала мачту из дерева	В готовом макете её почти не было видно
+train	modelmaking	none	The blue tower looked taller than the green one	The architect said the green one was built on lower ground
+train	modelmaking	none	Я попросил детей выбрать интересную деталь	Им понравились и дома и машины
+train	quiet	reversal	I tested the silent alarm	by waking up the whole floor with the alarm
+train	quiet	reversal	Чтобы проверить режим тишины	я громко включил проверку звука
+train	quiet	reversal	Я написал всем напоминание выключить уведомления	Уведомление о напоминании разбудило даже меня
+train	quiet	none	Чтобы в комнате было тихо	я закрыл окно и убавил звук
+train	quiet	none	I tested the silent alarm	by watching the light on its panel
+train	rubbish	reversal	I bought a packet of disposable signs	to ask people to stop buying disposable plastic
+train	rubbish	reversal	Я написал очень длинную жалобу	на слишком длинные письма
+train	rubbish	reversal	Я убрал лишнюю упаковку	Упаковку пришлось положить в другую упаковку
+train	rubbish	none	Я купил прочную сумку	чтобы не покупать каждый раз новый пакет
+train	rubbish	none	We put the reusable cups by the tap	so people would stop throwing cups away
+train	subscriptions	reversal	I had to subscribe to the mailing list	in order to read the instructions for unsubscribing
+train	subscriptions	reversal	Чтобы отменить последнее напоминание	пришлось создать ещё одно напоминание
+train	subscriptions	reversal	The form told me to call for a new password	The call required the very password I was trying to replace
+train	subscriptions	none	We logged into the mailing list	to update the address on our account
+train	subscriptions	none	Я отменил встречу	чтобы отправить коллегам обновлённый план
+train	queues	reversal	Мне пришлось встать в отдельную очередь	чтобы получить талон на обход очереди
+train	queues	reversal	To avoid the long introduction	we held an introductory session about skipping introductions
+train	queues	disproportion	We needed three separate tickets	for just one entry to the ticket office
+train	queues	none	Чтобы не опоздать на встречу	я заранее купил билет
+train	queues	none	We joined the queue early	to get seats in the first row

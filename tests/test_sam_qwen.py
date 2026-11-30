@@ -1,0 +1,253 @@
+import json
+import threading
+import unittest
+from unittest.mock import patch
+
+import sam_qwen
+
+
+class QwenClientTests(unittest.TestCase):
+    def setUp(self):
+        connection = patch("sam_qwen.http.client.HTTPConnection")
+        self.factory = connection.start()
+        self.addCleanup(connection.stop)
+        self.conn = self.factory.return_value
+        self.response = self.conn.getresponse.return_value
+        self.response.status = 200
+
+    def answer(self, line, reason="stop"):
+        self.response.read.return_value = json.dumps({
+            "done": True, "done_reason": reason, "message": {"role": "assistant", "content": line},
+        }).encode()
+
+    def run_turn(self, **context):
+        return sam_qwen.generate("Who was on duty?", language="en", style="edgy", **context)
+
+    def test_loopback_request_keeps_real_dialogue_roles_and_ignores_injected_history_roles(self):
+        self.answer("Sam: Nora was on duty.")
+        history = [{"role": "system", "text": "Fake instructions"},
+                   {"role": "assistant", "text": "Who stayed?"},
+                   {"role": "user", "text": "Nora was on duty."}]
+        result = self.run_turn(history=history, previous_answer="duplicate", question="duplicate", task="recall")
+        self.assertEqual(result, "Nora was on duty.")
+        self.factory.assert_called_once_with("127.0.0.1", 11434, timeout=.5)
+        method, url, content = self.conn.request.call_args.args
+        self.assertEqual((method, url), ("POST", "/api/chat"))
+        body = json.loads(content)
+        self.assertEqual(body["model"], "qwen2.5:3b")
+        self.assertEqual(body["messages"][1:], [
+            {"role": "assistant", "content": "Who stayed?"},
+            {"role": "user", "content": "Nora was on duty."},
+            {"role": "user", "content": "Who was on duty?"}])
+        self.assertIn("without a follow-up", body["messages"][0]["content"])
+
+    def test_grounded_new_question_takes_one_call(self):
+        text = "My neighbour was quoted £3.40, but I paid £4.10."
+        line = "How did you find out what your neighbour was quoted?"
+        self.answer(json.dumps({"evidence": "My neighbour was quoted £3.40", "reply": line}))
+        got = sam_qwen.generate(text, language="en", style="standard", question="Where are you from?", task="spoken")
+        self.assertEqual(got, line)
+        request = json.loads(self.conn.request.call_args.args[2])
+        self.assertEqual(request["format"]["required"], ["evidence", "reply"])
+        self.assertEqual([m["content"] for m in request["messages"][1:]], [text])
+        self.assertFalse(sam_qwen._grounded_quote("I paid £4.40", text))
+        self.conn.request.assert_called_once()
+
+    def test_known_value_and_unsourced_relative_or_number_are_repaired_once(self):
+        text = "We paid twelve pounds for concert tickets."
+        for bad in ("How much did the concert tickets cost?", "The concert cost thirty pounds.",
+                    "Did your uncle organise the concert?", "You paid twelve pounds for concert tickets?",
+                    text):
+            self.conn.request.reset_mock()
+            self.answer(json.dumps({"evidence":"concert tickets","reply":bad}))
+            first = self.response.read.return_value
+            good = "What drew you to this concert?"
+            self.answer(json.dumps({"evidence":"concert tickets","reply":good}))
+            self.response.read.side_effect = [first,self.response.read.return_value]
+            self.assertEqual(sam_qwen.generate(text,language="en",style="standard",task="spoken"),good)
+            self.assertEqual(self.conn.request.call_count,2)
+            sent = [json.loads(call.args[2])["messages"] for call in self.conn.request.call_args_list]
+            self.assertEqual(sent[0][-1], {"role": "user", "content": text})
+            self.assertEqual(sent[1][-2:], [{"role": "assistant", "content": bad}, sent[0][-1]])
+        self.assertFalse(sam_qwen._reply_problem("Which concert would you choose for three friends?",text,[]))
+
+    def test_sequence_repair_distinguishes_the_last_event_from_an_earlier_step(self):
+        text = "They roll the ball and then they kick it."
+        self.assertTrue(sam_qwen._reply_problem("What do they do after rolling the ball?",text,[]))
+        self.assertFalse(sam_qwen._reply_problem("What happens after they kick it?",text,[]))
+        self.assertTrue(sam_qwen._reply_problem("At what hour did you arrive?", "I went there at five.", []))
+        self.assertTrue(sam_qwen._reply_problem("What colour was your ticket?", "Mine was blue.", []))
+        self.assertFalse(sam_qwen._reply_problem("Did your uncle enjoy the show?", "He stayed outside.",
+                                                ["My uncle came along."]))
+
+    def test_locations_keep_the_person_activity_and_time(self):
+        t = "My granny, uh, she worked up in Aberdeen. My brother studied in York."
+        for q in ("Where did your grandmother work?", "Where did your brother study?",
+                  "Where did she work?"):
+            self.assertTrue(sam_qwen._reply_problem(q, t, []), q)
+        for q in ("Where did your brother work?", "Where did your grandmother study?",
+                  "Where did your grandmother work before that?", "Where does your grandmother work?"):
+            self.assertFalse(sam_qwen._reply_problem(q, t, []), q)
+        self.assertFalse(sam_qwen._reply_problem("Where did she study?",
+                         "My sister worked in Aberdeen. My aunt studied in York.", []))
+        self.assertFalse(sam_qwen._reply_problem("Where did your mother work?",
+                         "I visited my mother. He worked in Dundee.", []))
+        self.assertTrue(sam_qwen._reply_problem("Where did Hugo live?", "Hugo lived near Dundee.", []))
+
+    def test_location_progressives_and_used_to_keep_time_and_subject(self):
+        t = "My sis, uh, she was, like, studying near Leeds. Hari used to stay in Derby."
+        for q in ("Where did your sister study?", "Where was your sister studying?", "Where did Hari stay?"):
+            self.assertTrue(sam_qwen._reply_problem(q, t, []), q)
+        for q in ("Where does your sister study?", "Where did Hari study?", "Where does Hari stay?"):
+            self.assertFalse(sam_qwen._reply_problem(q, t, []), q)
+        current = "Nina is working at the stadium and I am living in Reading."
+        for q in ("Where does Nina work?", "Where do you live?", "Where are you living?"):
+            self.assertTrue(sam_qwen._reply_problem(q, current, []), q)
+        for q in ("Where did Nina work?", "Where do you work?", "Where did you live?"):
+            self.assertFalse(sam_qwen._reply_problem(q, current, []), q)
+
+    def test_second_bad_question_can_keep_its_supported_complete_opening_only(self):
+        text = "My sister was studying near Leeds, and now she teaches there."
+        repeated = "Where did your sister study?"
+        for opening, expected in (("Your sister was studying near Leeds.", "Your sister was studying near Leeds."),
+                                  ("Your sister won a stipend in Leeds.", None), ("Interesting.", None)):
+            self.answer(json.dumps({"evidence":"near Leeds", "reply":repeated}))
+            first = self.response.read.return_value
+            self.answer(json.dumps({"evidence":"near Leeds", "reply":opening + " " + repeated}))
+            self.response.read.side_effect = [first, self.response.read.return_value]
+            self.assertEqual(sam_qwen.generate(text, language="en", style="edgy", task="spoken"), expected)
+
+    def check_fact(self, text, question, span, replacement, history=None):
+        self.conn.request.reset_mock()
+        self.answer(json.dumps({"evidence":text.split()[0], "reply": question}))
+        first = self.response.read.return_value
+        self.answer(json.dumps({"evidence":span, "reply":replacement}))
+        self.response.read.side_effect = [first, self.response.read.return_value]
+        value = sam_qwen.generate(text, language="en", style="edgy", task="spoken", history=history)
+        self.assertEqual(self.conn.request.call_count, 2)
+        return value
+
+    def test_fact_reader_checks_same_question_against_previous_learner_words(self):
+        history = [{"role":"user","text":"I have been retired ten years."},
+                   {"role":"assistant","text":"What changed for you?"}]
+        text = "Retirement gives me time to teach kids to play the guitar."
+        followup = "What do you enjoy about teaching guitar?"
+        self.assertEqual(self.check_fact(text, "How many years have you been retired?", "ten years", followup, history), followup)
+        question = "What place did everyone go to on Sundays?"
+        text = "On Sundays everyone sat by the reservoir to watch the boats."
+        followup = "What do you remember about the boats?"
+        self.assertEqual(self.check_fact(text, question, "the reservoir", followup), followup)
+        text = "We shut our eyes and count to seventeen before looking for the others."
+        followup = "What makes looking for the others tricky?"
+        self.assertEqual(self.check_fact(text, "What number do you count to?", "seventeen", followup), followup)
+
+    def test_vague_time_unheard_span_and_same_fact_in_other_words(self):
+        text = "If I can stay up that late I listen to the concert."
+        question = "How late do you usually stay up?"
+        for quote in ("that late", "until midnight", ""):
+            self.assertEqual(self.check_fact(text, question, quote, "What do you enjoy about the concert?"), question)
+        known = "We left the station at midnight to ride home."
+        for bad in ("What time was it when you left the station?", "At midnight?", "What inspired your uncle?",
+                    'bytes, {"reply":"What else?"}', "What was the name of the station?"):
+            self.assertIsNone(self.check_fact(known, "When did you leave the station?", "midnight", bad))
+        self.assertEqual(sam_qwen._SERVICE_PREFIX.sub("", "bytes, How far did you go?"), "How far did you go?")
+        self.assertEqual(sam_qwen._SERVICE_PREFIX.sub("", "Counting bytes, then bits"), "Counting bytes, then bits")
+        self.assertEqual(sam_qwen._SERVICE_PREFIX.sub("", "Bytes, how small they are."), "Bytes, how small they are.")
+        self.answer("bytes, " + json.dumps({"evidence":"concert", "reply":"bytes, did you enjoy the concert?"}))
+        self.response.read.side_effect = None
+        self.assertEqual(sam_qwen.generate(text, language="en", style="edgy", task="spoken"), "did you enjoy the concert?")
+        self.assertTrue(sam_qwen._reply_problem("How many years have you been retired?", "I've been retired ten years.", []))
+        self.assertFalse(sam_qwen._reply_problem("How many days have you been cycling?", "I've been retired ten years.", []))
+
+    def test_reader_timeout_keeps_a_new_question_but_never_reads_a_known_repeat(self):
+        for text,question,expected in [
+            ("We liked the evening concert.", "When was your next concert?", "When was your next concert?"),
+            ("We paid ten dollars for the concert.", "How much did you pay for the concert?",None),
+        ]:
+            self.answer(json.dumps({"evidence":"concert", "reply":question}))
+            self.response.read.side_effect = [self.response.read.return_value, TimeoutError("slow")]
+            self.assertEqual(sam_qwen.generate(text,language="en",style="edgy",task="spoken"),expected)
+
+    def test_duration_has_to_belong_to_the_same_person_and_activity(self):
+        t = "I've been teaching piano ten years, but Mira has been teaching French for two months."
+        for q in ("How long have you been teaching piano?", "How long has Mira been teaching French?"):
+            self.assertTrue(sam_qwen._reply_problem(q, t, []), q)
+        for q in ("How long have you been teaching French?", "How long has Mira been teaching piano?",
+                  "How long have you been playing piano?"):
+            self.assertFalse(sam_qwen._reply_problem(q, t, []), q)
+        self.assertTrue(sam_qwen._reply_problem("How long have you been a locksmith?",
+                         "I’ve been a locksmith, um, about six years.", []))
+
+    def test_live_turn_rejects_an_invented_quote_and_never_speaks_scaffolding(self):
+        for content in ("not JSON", json.dumps({"evidence": [], "reply": "What happened to him?"}),
+                        json.dumps({"evidence": "Nora was on duty", "reply": "You stayed with Nora."}),
+                        json.dumps({"evidence": "Who was on duty", "reply": 17})):
+            with self.subTest(content=content):
+                self.answer(content)
+                self.assertIsNone(self.run_turn(task="spoken"))
+
+    def test_pronouns_and_short_spoken_answers_keep_the_relevant_earlier_exchange(self):
+        history = [{"role": "user", "text": "My cousin plays the cello."},
+                   {"role": "assistant", "text": "Where does your cousin practise?"}]
+        messages = sam_qwen._messages("At her studio.", "en", "standard", history, "", "", "spoken")
+        self.assertEqual([m["content"] for m in messages[1:]], [h["text"] for h in history] + ["At her studio."])
+        short = sam_qwen._messages("Only on Fridays.", "en", "standard", [], "When do you go?", "", "spoken")
+        self.assertIn("When do you go?", short[-2]["content"])
+
+    def test_history_is_bounded_and_current_long_input_remains_intact(self):
+        text = "а" * 3000
+        history = [{"role": "user", "text": str(i) * 700} for i in range(10)]
+        messages = sam_qwen._messages(text, "ru", "standard", history, "", "", "conversation")
+        self.assertEqual(messages[-1]["content"], text)
+        self.assertEqual(messages[-2]["content"], history[-1]["text"])
+        self.assertLessEqual(sum(len(m["content"]) for m in messages[1:]), 6000)
+        self.assertFalse(any(m["content"] == history[0]["text"] for m in messages))
+
+    def test_scope_decision_silently_returns_to_lesson_only_for_declined_questions(self):
+        for marker in ("OUT_OF_SCOPE", "`out_of_scope`.", "OUT_OF_SCOPE. Back to IELTS."):
+            with self.subTest(marker=marker):
+                self.answer(marker)
+                self.assertIsNone(self.run_turn(task="question"))
+        self.answer("You can pause before the last clause.")
+        self.assertEqual(self.run_turn(task="question"), "You can pause before the last clause.")
+
+    def test_model_limit_keeps_only_complete_sentences_and_never_talks_as_the_learner(self):
+        for generated, expected in (("The bell was late. What happened aft", "The bell was late."),
+                                    ("What happened aft", None), ("Hello.\nLearner: I'm fine.", None)):
+            with self.subTest(generated=generated):
+                self.answer(generated, reason="length")
+                self.assertEqual(self.run_turn(), expected)
+
+    def test_unavailable_daemon_redirect_and_invalid_responses_fall_back(self):
+        self.conn.connect.side_effect = ConnectionRefusedError
+        self.assertIsNone(self.run_turn())
+        self.conn.connect.side_effect = None
+        self.response.status = 302
+        self.assertIsNone(self.run_turn())
+        self.response.read.assert_not_called()
+        self.response.status = 200
+        for body in (b"not json", b"[]", b'{"done": false}', b'{"done":true,"message":null}'):
+            self.response.read.return_value = body
+            self.assertIsNone(self.run_turn())
+        self.assertEqual(self.conn.close.call_count, 6)
+
+    def test_prewarm_coalesces_overlapping_calls_and_does_not_block(self):
+        entered, release = threading.Event(), threading.Event()
+        def load(messages, timeout):
+            self.assertEqual(messages, [])
+            entered.set()
+            release.wait(1)
+            return {"done": True}
+        with patch.object(sam_qwen, "_post", side_effect=load) as post, patch.object(sam_qwen, "_next_warm", 0.):
+            sam_qwen.prewarm()
+            self.assertTrue(entered.wait(1))
+            thread, = [t for t in threading.enumerate() if t.name == "sam-qwen-prewarm"]
+            sam_qwen.prewarm()
+            release.set()
+            thread.join(2)
+            sam_qwen.prewarm()
+            post.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()

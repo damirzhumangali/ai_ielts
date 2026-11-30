@@ -9,8 +9,10 @@ import multiprocessing
 import os
 from pathlib import Path
 import re
+import struct
 import threading
 import textwrap
+from typing import NamedTuple
 import wave
 
 import numpy as np
@@ -19,13 +21,21 @@ import reference_pronunciation
 
 ROOT = Path(__file__).resolve().parent
 MODEL = ROOT / "models" / "f5_russian" / "F5TTS_v1_Base"
-REF_AUDIO = ROOT / "nurlan_ref.wav"
+VIDEO_VOICE = ROOT / "data" / "sam-video-voice"
+EXTRA_REFERENCE = ROOT / "data" / "sam-extra-voice" / "neutral.wav"
+_using_video = (VIDEO_VOICE / "neutral.wav").is_file()
+REF_AUDIO = VIDEO_VOICE / "neutral.wav" if _using_video else ROOT / "nurlan_ref.wav"
 REF_TEXT = "Мы год в Москве живём, и вот она весь этот год сидела дома с ребёнком."
-ANGRY_REFERENCE = ROOT / "data" / "sam-angry-reference.wav"
-# The same speaker at 64.24–69.70 seconds of the supplied recording.
-ANGRY_REF_TEXT = "Ничего. Сука, ненавижу вот это «ничего», потому что это ни хрена не ничего, это всё!"
+ANGRY_REFERENCE = VIDEO_VOICE / "angry.wav" if _using_video else ROOT / "data" / "sam-angry-reference.wav"
+EMPHATIC_REFERENCE = VIDEO_VOICE / "angry-emphasis.wav"
+# The first complete thought ends before the speaker raises his voice to a shout.
+ANGRY_REF_SECONDS = 2.58
+ANGRY_REF_TEXT = "Ничего. Сука, ненавижу вот это «ничего»."
 GREETINGS = ROOT / "data" / "reference-greetings"
+TONY_QUESTION = "А ты никогда не подумал насчёт… Ну, ты понял."
 _ALMATY_RU = re.compile(r"\bалматы\b", re.IGNORECASE)
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?…])\s+|(?<=[.!?…][\"'’”»)])\s+")
+_SHORT_FOLLOWUP = re.compile(r"(?:[^\W\d_]+(?:['’-][^\W\d_]+)*\s+)?[^\W\d_]+(?:['’-][^\W\d_]+)*[.!?…]+[\"'’”»)]*")
 _LOCK = threading.Lock()
 _worker = None
 _warmup = None
@@ -33,6 +43,11 @@ _warmup = None
 
 class VoiceUnavailable(RuntimeError):
     pass
+
+
+def _tony_question(text):
+    words = re.findall(r"\w+", text.casefold().replace("ё", "е"))
+    return words == ["а", "ты", "никогда", "не", "подумал", "насчет", "ну", "ты", "понял"]
 
 
 def _vocoder_path():
@@ -46,40 +61,158 @@ def _vocoder_path():
     raise VoiceUnavailable("Для голоса из записи нужен локальный вокодер Vocos.")
 
 
-@lru_cache(maxsize=1)
-def _reference_id():
-    return sha256(REF_AUDIO.read_bytes()).digest()
+@lru_cache(maxsize=5)
+def _reference_text(path):
+    if path.parent not in (VIDEO_VOICE, EXTRA_REFERENCE.parent):
+        return ANGRY_REF_TEXT if path == ANGRY_REFERENCE else REF_TEXT
+    try:
+        text = path.with_suffix(".txt").read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError):
+        text = ""
+    if not text:
+        raise VoiceUnavailable(f"Для образца {path.name} нужна точная расшифровка в {path.stem}.txt.")
+    return text
 
 
-def greeting_path(text):
-    key = sha256(_reference_id() + text.strip().encode()).hexdigest()
+@lru_cache(maxsize=5)
+def _reference_id(path):
+    digest = sha256(path.read_bytes())
+    if path.parent in (VIDEO_VOICE, EXTRA_REFERENCE.parent):
+        digest.update(_reference_text(path).encode("utf-8"))
+    return digest.digest()
+
+
+def _angry_reference_for(chunk):
+    # This sample has a sharp attack. Longer thoughts and their echoes use
+    # the steadier take, which reliably finishes the repeated word.
+    if ANGRY_REFERENCE.parent == VIDEO_VOICE and chunk.rstrip('"»”’\')').endswith(("!", "?")):
+        words = re.findall(r"[^\W\d_]+", chunk)
+        if (2 <= len(words) <= 4 and all(re.fullmatch(r"[а-яё]+", w, re.I) for w in words)
+                and not _SENTENCE_BREAK.search(chunk) and EMPHATIC_REFERENCE.is_file()
+                and EMPHATIC_REFERENCE.with_suffix(".txt").is_file()):
+            return EMPHATIC_REFERENCE
+    return ANGRY_REFERENCE
+
+
+class _ActedReading(NamedTuple):
+    model_text: str
+    timing_text: str  # Also selects the deterministic F5 seed.
+    min_steps: int = 16
+    extra_seconds: float = 0.
+    ending_drop: float = 0.  # Semitones
+
+    @property
+    def hold_o(self):
+        return " тысяч кусочков," in self.model_text and self.ending_drop > 0
+
+
+def _acted_reading(text, tone):
+    if tone != "angry" or not _using_video:
+        return None
+    # Keep the short line's emphatic reference, timing and seed. Only the
+    # model sees the written stress on е, with room to finish the last vowel.
+    if text.strip('"«»') == "Слышь, ты, сука охуевшая!":
+        return _ActedReading(text.replace("охуевшая", "охуе́вшая"), text, min_steps=20, extra_seconds=.12)
+    if text.startswith("Тебе повезёт, если я расхурячу "):
+        articulated = text.replace("расхурячу", "рас-ху-ря-чу", 1)
+        return _ActedReading(articulated, articulated, ending_drop=3.8)
+    return None
+
+
+def greeting_path(text, tone="neutral", *, preset="nurlan"):
+    if preset == "video2":
+        sample = _extra_sample(tone)
+        reference = b"sam-video2-v1\0" + sample.name.encode() + b"\0" + _reference_id(sample) + b"\0" + tone.encode() + b"\0"
+        if tone == "neutral" and _tony_question(text):
+            reference += b"acted-question-v1\0"
+            text = TONY_QUESTION
+        return GREETINGS / (sha256(reference + text.strip().encode()).hexdigest() + ".wav")
+    reference = _reference_id(REF_AUDIO)
+    if tone == "angry":
+        reference += b"\0angry-firm-v2\0" + _reference_id(ANGRY_REFERENCE)
+        chunks = list(_voice_chunks(_spoken_form(text), tone))
+        if any(_SENTENCE_BREAK.search(chunk) for chunk in chunks):
+            reference += b"\0connected-followup-v1"
+        if any(_angry_reference_for(chunk) == EMPHATIC_REFERENCE for chunk in chunks):
+            reference += b"\0short-emphasis-v1\0" + _reference_id(EMPHATIC_REFERENCE)
+        for chunk in chunks:
+            reading = _acted_reading(chunk, tone)
+            if reading:
+                reference += b"\0acted-reading\0" + repr(tuple(reading)).encode()
+                if reading.hold_o:
+                    reference += b"\0stressed-o-hold-v1"
+    key = sha256(reference + text.strip().encode()).hexdigest()
     return GREETINGS / (key + ".wav")
 
 
-@lru_cache(maxsize=2)
+def _clean_stage_reference(samples):
+    """Remove the room bed from the acted 24 kHz reference before F5 learns its sound."""
+    from scipy.ndimage import gaussian_filter, gaussian_filter1d, maximum_filter1d
+    from scipy.signal import istft, stft
+
+    rate = 24000
+    if len(samples) < rate // 2:
+        return samples
+    _, times, spectrum = stft(samples, fs=rate, nperseg=768, noverlap=576)
+    power = np.abs(spectrum) ** 2
+    level = np.sqrt(power.sum(axis=0))
+    # The fades at the edges are digital silence, not examples of the room.
+    interior = (times > .11) & (times < len(samples) / rate - .11)
+    quiet_level, speech_level = np.percentile(level[interior], [22, 90])
+    if quiet_level <= max(1.e-5, .08 * speech_level):
+        return samples
+    quiet = interior & (level <= quiet_level)
+    noise = gaussian_filter1d(np.median(power[:, quiet], axis=1) / np.log(2.), 1.1)
+    local_power = gaussian_filter(power, (.7, 1.))
+    mask = np.maximum(.065, 1 - 3 * noise[:, None] / np.maximum(local_power, 1.e-12))
+    _, clean = istft(spectrum * gaussian_filter(mask, (.9, .7)), fs=rate, nperseg=768, noverlap=576)
+    clean = clean[:len(samples)]
+
+    # Ease down lingering audience sound between words. Surrounding speech
+    # holds the gain open across consonant attacks and short closures.
+    hop = 120
+    windows = np.lib.stride_tricks.sliding_window_view(np.pad(clean, 240), 480)[::hop]
+    rms = np.sqrt(np.mean(windows ** 2, axis=1))
+    open_level = max(.39 * np.percentile(rms, 90), 1.e-6)
+    gain = np.clip((maximum_filter1d(rms, 9, mode='nearest') / open_level) ** 1.3, .095, 1.)
+    envelope = np.interp(np.arange(len(clean)), np.arange(len(gain)) * hop, gaussian_filter1d(gain, 2))
+    return (clean * envelope).astype(np.float32)
+
+
+@lru_cache(maxsize=5)
 def _conditioning(path, device, start=0., seconds=None):
     import torch
 
+    if not path.is_file():
+        raise VoiceUnavailable("Не найден образец выбранного голоса Сэма.")
     with wave.open(str(path), "rb") as src:
         if (src.getnchannels(), src.getsampwidth(), src.getframerate()) != (1, 2, 24000):
             raise VoiceUnavailable("Образец голоса должен быть моно WAV PCM16 с частотой 24 кГц.")
         src.setpos(round(start * 24000))
         raw = src.readframes(src.getnframes() if seconds is None else round(seconds * 24000))
-    reference = torch.from_numpy(np.frombuffer(raw, "<i2").astype("float32") / 32768).unsqueeze(0)
+    samples = np.frombuffer(raw, "<i2").astype("float32") / 32768
+    if path == ANGRY_REFERENCE and path.parent != VIDEO_VOICE:
+        samples = _clean_stage_reference(samples)
+    reference = torch.from_numpy(samples).unsqueeze(0)
     rms = reference.square().mean().sqrt()
     if not len(raw) or not 0 < rms:
         raise VoiceUnavailable("В образце Сэма отсутствует звук.")
     if rms < .1:
         reference = reference * .1 / rms
-    return reference.to(device), rms
+    # Every utterance with this reference has identical conditioning. F5
+    # accepts these mel frames directly, so compute the STFT once per sample.
+    model = _load()[0]
+    with torch.inference_mode():
+        mel = model.mel_spec(reference.to(device)).transpose(1, 2)
+    return mel, reference.shape[-1], rms
 
 
 @lru_cache(maxsize=1)
 def _load():
     checkpoint = MODEL / "model_240000_inference.safetensors"
     vocab = MODEL / "vocab.txt"
-    if not all(path.is_file() for path in (checkpoint, vocab, REF_AUDIO)):
-        raise VoiceUnavailable("Не найдены файлы F5 или образец голоса из MP3.")
+    if not all(path.is_file() for path in (checkpoint, vocab)):
+        raise VoiceUnavailable("Не найдены локальные веса F5 или словарь синтезатора.")
     vocoder_path = _vocoder_path()
     try:
         os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
@@ -91,10 +224,11 @@ def _load():
         from safetensors.torch import load_file
         from vocos import Vocos
     except ImportError as error:
-        raise VoiceUnavailable("Запусти Сэма через «Открыть урок.command», чтобы использовать окружение F5.") from error
+        component = error.name or "f5_tts"
+        raise VoiceUnavailable(f"Не удалось загрузить компонент «{component}» для голоса из записи. "
+                               "Проверь установку F5 и зависимостей в окружении .venv311.") from error
 
     device = "mps" if torch.backends.mps.is_available() else "cpu"
-    reference, rms = _conditioning(REF_AUDIO, device, .15, 4.32 - .15)
     config = yaml.safe_load(files("f5_tts").joinpath("configs/F5TTS_v1_Base.yaml").read_text())["model"]
     mel = config["mel_spec"]
     tokens, size = get_tokenizer(str(vocab), "custom")
@@ -113,11 +247,15 @@ def _load():
     vocoder = Vocos.from_hparams(str(vocoder_path / "config.yaml"))
     vocoder.load_state_dict(torch.load(vocoder_path / "pytorch_model.bin", map_location="cpu", weights_only=True))
     vocoder.eval().to(device)
-    return model, vocoder, reference, rms, mel["target_sample_rate"], mel["hop_length"]
+    return model, vocoder, device, mel["target_sample_rate"], mel["hop_length"]
 
 
 def _prepare_worker():
-    _load()  # Only retain the large objects in this process.
+    _, _, device, _, _ = _load()
+    for preset in ("nurlan", "video2"):
+        sample, start, seconds = _sample_for("", "neutral", preset)
+        if sample.is_file():
+            _conditioning(sample, device, start, seconds)
 
 
 def _pool():
@@ -153,6 +291,69 @@ def _spoken_seconds(text, ref_seconds, reference_text=REF_TEXT):
     return spoken_seconds
 
 
+def _render_timing(text, ref_seconds, reference_text, tone):
+    seconds = _spoken_seconds(text, ref_seconds, reference_text)
+    boundary = None
+    if tone == "angry":
+        sentences = _SENTENCE_BREAK.split(text, maxsplit=1)
+        if len(sentences) == 2:
+            # An emphatic echo still needs its own vowel and final consonant.
+            # A shared pass with only a character-based budget can omit the echo.
+            first, last = (_spoken_seconds(part, ref_seconds, reference_text) for part in sentences)
+            seconds = max(seconds, .97 * (first + last))
+            if all(re.search(r"[а-яё]", part, re.I) for part in sentences):
+                boundary = first / (first + last)
+        seconds = seconds * 1.08 + .23
+        if re.search(r"[а-яё]", text, re.I) and len(re.findall(r"[^\W\d_]+", text)) <= 4:
+            seconds += .12
+    return seconds, boundary
+
+
+def _shorten_echo_pause(audio, rate, boundary):
+    """Shorten an identifiable pause between two thoughts in a single F5 render."""
+    hop = round(rate * .01)
+    if len(audio) < 70 * hop:
+        return audio
+    frames = audio[:len(audio) // hop * hop].reshape(-1, hop)
+    rms = np.sqrt(np.mean(frames ** 2, axis=1))
+    speech = np.percentile(rms, 90)
+    threshold = min(.0012, .015 * speech)
+    quiet = (rms < threshold) & (np.max(np.abs(frames), axis=1) < 4 * threshold)
+    intervals = np.flatnonzero(np.diff(np.r_[False, quiet, False])).reshape(-1, 2)
+    candidates = []
+    for start, end in intervals:
+        if start == 0 or end == len(rms) or end - start < 32:
+            continue
+        if abs((start + end) / 2 - len(rms) * boundary) > 42:
+            continue
+        if min(max(rms[max(0, start - 36):start]), max(rms[end:end + 36])) > .16 * speech:
+            candidates.append((start, end))
+    if len(candidates) != 1:
+        return audio
+    start, end = candidates[0]
+    remove = min(20, end - start - 18) * hop
+    left = ((start + end) * hop - remove) // 2
+    right = left + remove
+    # A faint sustained vowel or fricative is speech even below the noise threshold.
+    width = 4 * hop
+    lags = np.arange(round(rate / 420), round(rate / 65))
+    taper = np.hanning(width)
+    high = np.fft.rfftfreq(width, 1 / rate) > 2500
+    region = audio[left - 2 * hop:right + 2 * hop]
+    for window in np.lib.stride_tricks.sliding_window_view(region, width)[::2 * hop]:
+        frame = window.astype(float) - np.mean(window)
+        energy = np.r_[0., np.cumsum(frame * frame)]
+        overlap = np.sqrt(np.maximum(0., energy[-1 - lags] * (energy[-1] - energy[lags])))
+        correlation = np.correlate(frame, frame, "full")[width - 1:]
+        power = np.abs(np.fft.rfft(frame * taper)) ** 2
+        if np.any(correlation[lags] > .65 * np.maximum(overlap, 1.e-15)) or power[high].sum() > .22 * power.sum():
+            return audio
+    fade = round(rate * .005)
+    mix = np.linspace(0., 1., fade, endpoint=False, dtype=audio.dtype)
+    join = audio[left:left + fade] * (1 - mix) + audio[right:right + fade] * mix
+    return np.concatenate((audio[:left], join, audio[right + fade:]))
+
+
 def _sampling_inputs(text, steps):
     seed_text = text
     if _ALMATY_RU.search(text):
@@ -166,19 +367,88 @@ def _sampling_inputs(text, steps):
     return text, steps, int.from_bytes(sha256(seed_text.encode()).digest()[:4], "big")
 
 
+def _hold_stressed_o(audio, rate):
+    """Locate the о before чк in кусочков, and sustain only the voiced middle."""
+    from math import gcd
+    from scipy.signal import resample_poly
+    import ru_ctc
+    import ru_word_acoustic
+
+    divisor = gcd(16000, rate)
+    mono = resample_poly(audio, 16000 // divisor, rate // divisor).astype("float32")
+    try:
+        frames, _ = ru_word_acoustic.observations(mono)
+        labels = ru_ctc.scores(frames).argmax(axis=1)
+    except FileNotFoundError:
+        return audio
+    starts = np.flatnonzero(np.r_[True, labels[1:] != labels[:-1]] & (labels != 0))
+    phones = "".join(ru_word_acoustic.LABELS[labels[start]] for start in starts)
+    # The broad phone reader can hear the stop of ч as т. Require the whole
+    # consonant context so the final unstressed vowel is never stretched.
+    matches = list(re.finditer("кусо[чт]к", phones))
+    if len(matches) != 1:
+        return audio
+    index = matches[0].start() + 3
+    onset, consonant = starts[index:index + 2] * .020
+    if not .085 <= consonant - onset <= .22:
+        return audio
+    left = round((onset + .026) * rate)
+    width = round(.014 * rate)
+    lo, hi = left + round(.040 * rate), left + round(.050 * rate)
+    if hi + width > len(audio):
+        return audio
+    template = audio[left:left + width]
+    windows = np.lib.stride_tricks.sliding_window_view(audio[lo:hi + width], width)
+    norm = np.linalg.norm(windows, axis=1) * np.linalg.norm(template)
+    correlation = (windows @ template) / np.maximum(norm, 1.e-12)
+    offset = int(correlation.argmax())
+    if correlation[offset] < .85:
+        return audio
+    right = lo + offset
+    fade = .5 - .5 * np.cos(np.linspace(0., np.pi, width, dtype=audio.dtype))
+    blended = audio[right:right + width] * (1 - fade) + template * fade
+    return np.concatenate((audio[:right], blended, audio[left + width:]))
+
+
+def _extra_sample(tone):
+    expressive = EXTRA_REFERENCE.with_name("expressive.wav")
+    if tone == "angry" and expressive.is_file() and expressive.with_suffix(".txt").is_file():
+        return expressive
+    return EXTRA_REFERENCE
+
+
+def _sample_for(text, tone, preset):
+    if preset == "video2":
+        return _extra_sample(tone), 0., None
+    if preset != "nurlan":
+        raise ValueError("Неизвестный голос Сэма.")
+    if tone == "angry":
+        return _angry_reference_for(text), 0., None if _using_video else ANGRY_REF_SECONDS
+    if not _using_video:
+        return REF_AUDIO, .15, 4.32 - .15
+    return REF_AUDIO, 0., None
+
+
 @lru_cache(maxsize=32)
-def _render_chunk(text, steps, tone="neutral"):
-    model, vocoder, reference, rms, rate, hop = _load()
+def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
+    model, vocoder, device, rate, hop = _load()
     import torch
     from f5_tts.model.utils import convert_char_to_pinyin
 
-    text, steps, seed = _sampling_inputs(text, steps)
-    reference_text = REF_TEXT
+    sample, start, seconds = _sample_for(text, tone, preset)
+    reference, ref_samples, rms = _conditioning(sample, device, start, seconds)
+    reference_text = _reference_text(sample)
+    reading = _acted_reading(text, tone) if preset == "nurlan" else None
+    timing_text, steps, seed = _sampling_inputs(reading.timing_text if reading else text, steps)
     if tone == "angry":
-        reference, rms = _conditioning(ANGRY_REFERENCE, str(reference.device))
-        reference_text = ANGRY_REF_TEXT
-    ref_seconds = reference.shape[-1] / rate
-    spoken_seconds = _spoken_seconds(text, ref_seconds, reference_text)
+        steps = max(steps, 16)
+    ref_seconds = ref_samples / rate
+    spoken_seconds, boundary = _render_timing(timing_text, ref_seconds, reference_text, tone)
+    text = timing_text
+    if reading:
+        text = reading.model_text
+        steps = max(steps, reading.min_steps)
+        spoken_seconds += reading.extra_seconds
     torch.manual_seed(seed)
     # The reference is a complete transcribed mono 24 kHz clip. Run F5's
     # sampler and Vocos directly without initializing audio transcription.
@@ -186,19 +456,26 @@ def _render_chunk(text, steps, tone="neutral"):
         generated, _ = model.sample(cond=reference, text=convert_char_to_pinyin([reference_text + " " + text]),
                                     duration=int((ref_seconds + spoken_seconds) * rate / hop), steps=steps,
                                     cfg_strength=2., sway_sampling_coef=-1.)
-        spectrogram = generated.float()[:, reference.shape[-1] // hop:, :].permute(0, 2, 1)
+        spectrogram = generated.float()[:, ref_samples // hop:, :].permute(0, 2, 1)
         waveform = vocoder.decode(spectrogram)
         if rms < .1:
             waveform = waveform * rms / .1
         audio = waveform.squeeze().cpu().numpy()
     if not len(audio) or not np.isfinite(audio).all() or np.max(np.abs(audio)) < .001:
         raise VoiceUnavailable("Локальный синтезатор вернул пустой звук.")
+    if boundary is not None:
+        audio = _shorten_echo_pause(audio, rate, boundary)
+    if reading and reading.ending_drop:
+        from voice_profile import settle_ending
+        audio = settle_ending(audio, rate, reading.ending_drop)
+    if reading and reading.hold_o:
+        audio = _hold_stressed_o(audio, rate)
     return (np.clip(audio, -1, 1) * 32767).round().astype("<i2").tobytes()
 
 
-def _render(text, steps=7):
+def _render(text, steps=7, tone="neutral", *, preset="nurlan"):
     """Build packaged lesson audio using the default pronunciation."""
-    return _render_spoken(_spoken_form(text), steps)
+    return _render_spoken(_spoken_form(text), steps, tone, preset)
 
 
 def _spoken_form(text, rules=None):
@@ -209,20 +486,104 @@ def _spoken_form(text, rules=None):
     return " ".join(filter(None, lines))
 
 
-def _render_spoken(cleaned, steps=7, tone="neutral"):
+def _voice_chunks(text, tone):
+    sentences = iter(_SENTENCE_BREAK.split(text) if tone == "angry" else re.split(r"(?<=[.!?])\s+", text))
+    sentence = next(sentences, None)
+    while sentence is not None:
+        following = next(sentences, None)
+        if (tone == "angry" and len(sentence) <= 72 and following and
+                len(following) <= 16 and _SHORT_FOLLOWUP.fullmatch(following)):
+            yield sentence + " " + following
+            sentence = next(sentences, None)
+        else:
+            yield from textwrap.wrap(sentence, width=150, break_on_hyphens=False)
+            sentence = following
+
+
+def _tony_phrasing():
+    """Render the two breath groups independently. Both waveforms come from F5."""
+    from voice_profile import _preserve_formants, _stretch
+
+    rate = 24000
+
+    def take(text, fingerprint, start, end):
+        # These edit points belong to the measured takes. A different device
+        # or replacement reference may generate different phoneme boundaries.
+        raw = _render_chunk(text, 7, "neutral", "video2")
+        pcm = np.frombuffer(raw, "<i2").astype(np.float32) / 32768.
+        measured = sha256(raw).hexdigest() == fingerprint
+        if measured:
+            pcm = pcm[round(start * rate):round(end * rate)]
+        else:
+            audible = np.flatnonzero(abs(pcm) > .001)
+            if len(audible):
+                margin = round(.025 * rate)
+                pcm = pcm[max(0, audible[0] - margin):audible[-1] + 1 + margin]
+        fade = min(round(.010 * rate), len(pcm) // 2)
+        if fade:
+            ramp = np.linspace(0., 1., fade)
+            pcm[:fade] *= ramp
+            pcm[-fade:] *= ramp[::-1]
+        return pcm, measured
+
+    lead, _ = take("А ты никогда не подумал насчёт.",
+                   "2913c4f2dfdda8950d4b6d9020137efbc91430c30b0f25ce82ddc96f6ab9c4e0", .555, 2.50)
+    tail, measured = take("Ну, ты понял.",
+                          "0c63e230cd7a1b417a24d4f4413048f83fad5b56f94fb4bc6290ef91d936d4ea", .86, 1.6105)
+    if measured:
+        # Ease the first vowel, lift «ты», then let the pitch fall on «понял».
+        times = [0., .07, .13, .165, .20, .24, .29, .35, .41, .51, .61, .66, .73]
+        semitones = [0., 0., -.8, -1.4, -1.4, .7, 1., 0., -2.7, -3.7, -3.4, -2., 0.]
+        positions = np.arange(len(tail))
+        ratios = 2 ** (np.interp(positions / rate, times, semitones) / 12)
+        shaped = _preserve_formants(tail, rate, positions, ratios)
+        edges = np.r_[0., np.cumsum(1 / ratios)]
+        tail = np.interp(np.arange(round(edges[-1])), edges[:-1], shaped)
+        first_vowel = round(.218 * rate)
+        tail = np.r_[_stretch(tail[:first_vowel], first_vowel - round(.046 * rate), rate), tail[first_vowel:]]
+        # The word has already decayed here. Fade out the residual room sound.
+        tail = tail[:round(.73 * rate)]
+        fade = round(.018 * rate)
+        tail[-fade:] *= np.linspace(1., 0., fade)
+    pause = round(1.29 * rate)
+    audio = np.r_[lead, np.zeros(pause), tail]
+    pcm = (audio * 32768).round().clip(-32768, 32767).astype("<i2")
+    return pcm.tobytes(), (len(lead), len(lead) + pause)
+
+
+# Two standard RIFF cue points mark the beginning and end of the acted pause.
+_PAUSE_CUES = struct.pack("<4sII", b"cue ", 52, 2)
+
+
+def has_reference_timing(wav):
+    return wav[-60:-48] == _PAUSE_CUES
+
+
+def _render_spoken(cleaned, steps=7, tone="neutral", preset="nurlan"):
     if not cleaned or not re.search(r"\w", cleaned):
         raise ValueError("Для озвучки нужны слова.")
-    chunks = [chunk for sentence in re.split(r"(?<=[.!?])\s+", cleaned)
-              for chunk in textwrap.wrap(sentence, width=150, break_on_hyphens=False)]
-    frames = [_render_chunk(chunk, steps, tone) for chunk in chunks]
+    pause = None
+    if preset == "video2" and tone == "neutral" and _tony_question(cleaned):
+        pcm, pause = _tony_phrasing()
+    else:
+        frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _voice_chunks(cleaned, tone)]
+        pcm = bytes(2 * 2400).join(frames)
     out = io.BytesIO()
     with wave.open(out, "wb") as dest:
         dest.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
-        dest.writeframes(bytes(2 * 2400).join(frames))
+        dest.writeframes(pcm)
+    if pause:
+        out.seek(0, io.SEEK_END)
+        out.write(_PAUSE_CUES)
+        for cue_id, offset in enumerate(pause, 1):
+            out.write(struct.pack("<II4sIII", cue_id, offset, b"data", 0, 0, offset))
+        size = out.tell()
+        out.seek(4)
+        out.write(struct.pack("<I", size - 8))
     return out.getvalue()
 
 
-def _render_in_worker(text, tone="neutral"):
+def _render_in_worker(text, tone="neutral", preset="nurlan", steps=7):
     # Torch and F5 import and configure process-wide dependencies (including
     # unittest). Keep them out of the dialogue/recognition server and retain
     # the loaded weights between turns in a single inference process.
@@ -230,7 +591,7 @@ def _render_in_worker(text, tone="neutral"):
     with _LOCK:
         worker = _pool()
     try:
-        return worker.submit(_render_spoken, text, 7, tone).result()
+        return worker.submit(_render_spoken, text, steps, tone, preset).result()
     except BrokenProcessPool as error:
         with _LOCK:
             if _worker is worker:
@@ -243,20 +604,28 @@ def _render_in_worker(text, tone="neutral"):
 _recent_clip = lru_cache(maxsize=24)(_render_in_worker)
 
 
-def synthesize(text, *, tone="neutral"):
+def synthesize(text, *, tone="neutral", preset="nurlan", fast_dialogue=False):
+    sample, _, _ = _sample_for(text, tone, preset)
+    if preset == "video2" and not sample.is_file():
+        raise VoiceUnavailable("Не найден образец второго голоса Сэма из ролика.")
     defaults = _spoken_form(text)
     rules = reference_pronunciation.entries()
     spoken = _spoken_form(text, rules) if rules else defaults
     # Packaged lines keep working when an unrelated word is edited. Dynamic
     # renders are keyed on what F5 will actually say, including any corrections.
     render = _recent_clip if len(spoken) <= 240 else _render_in_worker
-    if tone == "angry":
-        if ANGRY_REFERENCE.is_file():
-            return render(spoken, "angry")
+    if tone == "angry" and (preset == "nurlan" and not ANGRY_REFERENCE.is_file()
+                            or preset == "video2" and sample == EXTRA_REFERENCE):
         from voice_profile import change_tempo
-        return change_tempo(synthesize(text), tone="angry")
-    if spoken == defaults and REF_AUDIO.is_file():
-        greeting = greeting_path(text)
+        return change_tempo(synthesize(text, preset=preset), tone="angry")
+    neutral = EXTRA_REFERENCE if preset == "video2" else REF_AUDIO
+    if spoken == defaults and neutral.is_file():
+        greeting = greeting_path(text, tone, preset=preset)
         if greeting.is_file():
             return greeting.read_bytes()
-    return render(spoken)
+    if fast_dialogue and preset == "video2" and tone == "neutral" and spoken == defaults and not _tony_question(spoken):
+        # The English onset in rapid clusters needs the intermediate denoising
+        # step. F5 supplies pruned schedules for both budgets.
+        steps = 6 if re.search(r"[a-z]", spoken, re.I) else 5
+        return render(spoken, tone, preset, steps)
+    return render(spoken, tone, preset)

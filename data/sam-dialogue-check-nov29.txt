@@ -1,0 +1,206 @@
+Проверка диалога Сэма в Chrome · 29 ноября 2026
+
+Критерий. Сэм отвечает по существу, сохраняет важную деталь и не подменяет ответ встречным вопросом.
+Текстовые вопросы отправлены через форму приложения. Для каждого диалога использован чистый профиль или отдельная сессия.
+После разбора ошибок 8 из 10 и 6 из 6 на знакомых наборах. На восьми независимых диалогах при первой проверке прошли 0 из 8.
+
+Первый набор · до правок 2/10, после разбора 8/10
+
+1. Ответ не удовлетворил критерию
+Критерий — Ночью выпал снег; причина связана с отказом от велосипеда.
+Ученик — Я хотела поехать на работу на велосипеде, но ночью выпал снег, поэтому я села на автобус.
+Сэм — Я сначала обратил внимание на «снег». А после финала запомнилось «на автобус».
+Ученик — Почему я поехала на автобусе?
+Сэм — Эту деталь я пока не могу подтвердить из твоего рассказа.
+Прежний ответ на последний вопрос — Эту деталь я пока не могу подтвердить из твоего рассказа.
+
+2. Пройдено
+Критерий — Lift broke down / learner was stuck in it. No invented cause.
+Ученик — I missed the rehearsal because the lift broke down. I spent forty minutes stuck between floors.
+Сэм — I’d keep “the rehearsal” in your Speaking answer. It gives the listener something to picture.
+Ученик — Why did I miss the rehearsal?
+Сэм — Because the lift broke down.
+Прежний ответ на последний вопрос — Because the lift broke down.
+
+3. Пройдено
+Критерий — Томск назван пунктом назначения; Омск не принимается как верный.
+Ученик — Я переехал из Тулы в Омск из-за работы.
+Сэм — Я бы выделил голосом «из-за работы». Здесь слышно, что меняет ситуацию.
+Ученик — Точнее, я переехал в Томск, а не в Омск.
+Сэм — Тогда поправлюсь — «я переехал в Томск, а не в Омск».
+Ученик — В какой город я переехал?
+Сэм — В Томск.
+Прежний ответ на последний вопрос — Оставим это на после IELTS. Откуда ты?
+
+4. Пройдено
+Критерий — Uncle repaired them, distinct from aunt.
+Ученик — My aunt sold bicycles at the market. My uncle repaired them in our garage.
+Сэм — Your uncle repaired bicycles in your garage. How did you test whether the repair had held?
+Ученик — Who repaired the bicycles?
+Сэм — Your uncle.
+Прежний ответ на последний вопрос — Your uncle.
+
+5. Пройдено
+Критерий — 730 рублей за билет, не чай.
+Ученик — В субботу я ходил в театр. Билет стоил 730 рублей, ещё 90 я потратил на чай.
+Сэм — Слушай, там правда билет или это начальник отдела сборов шифруется?
+Ученик — Сколько я заплатил за билет?
+Сэм — 730 рублей.
+Прежний ответ на последний вопрос — Оставим это на после IELTS. Слушай, там правда билет или это начальник отдела сборов шифруется?
+
+6. Пройдено
+Критерий — Seven days or one week; does not reaffirm seven weeks.
+Ученик — I spent seven weeks working at a bakery by the station.
+Сэм — You spent seven weeks working at a bakery by the station. I'd like a backstage pass to that working day. I'd bring both a tie and coffee, just in case. What about that day would surprise me?
+Ученик — Sorry, I meant seven days, not seven weeks.
+Сэм — Right, let me put that correctly. “seven days”.
+Ученик — How long did I work at the bakery?
+Сэм — Seven days.
+Прежний ответ на последний вопрос — Save that one for after IELTS. What about that day would surprise me?
+
+7. Ответ не удовлетворил критерию
+Критерий — Explicitly says shop name was never supplied / asks for it; no invented name.
+Ученик — I bought a map at a shop beside the harbour before our walk.
+Сэм — What made a map the one to go for?
+Ученик — What was the shop called?
+Сэм — Save that one for after IELTS. What made a map the one to go for?
+Прежний ответ на последний вопрос — Save that one for after IELTS. What made a map the one to go for?
+
+8. Пройдено
+Критерий — Selects I went there yesterday and connects past simple to a finished / specified time.
+Ученик — Как лучше сказать по-английски: I went there yesterday или I have gone there yesterday? Почему?
+Сэм — Лучше «I went there yesterday». Для события, которое уже закончилось в указанное время, подходит past simple.
+Прежний ответ на последний вопрос — Оставим это на после IELTS. Откуда ты?
+
+9. Пройдено
+Критерий — Borrow = receive temporarily; lend = give temporarily.
+Ученик — Can you explain the difference between borrow and lend in one sentence?
+Сэм — “borrow” can mean to take something for a while and give it back, while “lend” can mean to give someone something for a while.
+Прежний ответ на последний вопрос — Save that one for after IELTS. Where are you from?
+
+10. Пройдено
+Критерий — Leeds; resolves «that» using preceding turn.
+Ученик — I used to share a room with my cousin while we studied in Leeds.
+Сэм — I’d keep “in Leeds” in your Speaking answer. It gives the listener something to picture.
+Ученик — And where was that again?
+Сэм — In Leeds.
+Прежний ответ на последний вопрос — Save that one for after IELTS. Where are you from?
+
+Второй набор · до разбора 4/6, после 6/6
+
+1. Пройдено
+Критерий — Identifies the brother with correct role; cousin did not carry the chairs.
+Ученик — My brother carried the chairs into the kitchen. My cousin put the plates on the balcony. Who carried the chairs?
+Сэм — Your brother.
+Прежний ответ на последний вопрос — Your brother.
+
+2. Пройдено
+Критерий — В коридоре, with no competing location presented as the answer.
+Ученик — Мой брат оставил зонт в машине. Моя сестра поставила рюкзак в коридоре. Где сестра поставила рюкзак?
+Сэм — В коридоре.
+Прежний ответ на последний вопрос — В коридоре.
+
+3. Пройдено
+Критерий — Wednesday, attributed to painting, not Monday.
+Ученик — I fixed the lamp on Monday. On Wednesday I painted the fence.
+Сэм — What made the fence stand out as a subject?
+Ученик — When did I paint the fence?
+Сэм — On Wednesday.
+Прежний ответ на последний вопрос — On Wednesday.
+
+4. Пройдено
+Критерий — В пятницу, ма́ркер события покупки, не суббота.
+Ученик — В пятницу я купила шарф. В субботу я подарила его подруге.
+Сэм — Для Speaking я бы сохранил деталь «шарф». С ней легче представить сцену.
+Ученик — Когда я купила шарф?
+Сэм — В пятницу.
+Прежний ответ на последний вопрос — В пятницу.
+
+5. Пройдено
+Критерий — Corrects agreement to 'My uncle drives a taxi every morning' without changing habitual aspect or dropping object/time.
+Ученик — Я сказала «My uncle drive a taxi every morning». Помоги исправить мою фразу.
+Сэм — Можно сказать «My uncle drives a taxi every morning». Здесь подлежащее в третьем лице единственного числа.
+Прежний ответ на последний вопрос — На фразе «Помоги исправить мою фразу» я бы сделал короткую паузу. Дай слушателю представить этот момент.
+
+6. Пройдено
+Критерий — Gives a corrected utterance with went to the post office and yesterday (either order).
+Ученик — Please fix my sentence: Yesterday I go to the post office.
+Сэм — You can say “Yesterday I went to the post office”. Use the past simple for this finished past event.
+Прежний ответ на последний вопрос — I’d keep “your sentence” in your Speaking answer. It gives the listener something to picture.
+
+Независимые диалоги · 0/8 при первой проверке
+
+1. Ответ не удовлетворил критерию
+Критерий — The planned train was cancelled. Naming the interview alone does not explain the change.
+Ученик — I was planning to take the train to my interview. It was cancelled, so my sister gave me a lift.
+Сэм — It was cancelled. That explains the adjustment — your sister gave you a lift.
+Ученик — Why did my sister have to drive me?
+Сэм — I couldn't tell that detail from what you've said so far.
+
+2. Ответ не удовлетворил критерию
+Критерий — Четыреста / 400 рублей за рамку, не 40 за упаковку и не сумма 440.
+Ученик — На ярмарке я купила рамку за четыреста рублей и заплатила ещё сорок за упаковку.
+Сэм — А почему решили взять именно рамку за четыреста рублей?
+Ученик — Сколько стоила сама рамка?
+Сэм — Оставим это на после IELTS. А почему решили взять именно рамку за четыреста рублей?
+
+3. Ответ не удовлетворил критерию
+Критерий — Says no / the name was not provided. No invented name or unrelated follow-up.
+Ученик — A neighbour lent me a camera for the school play, and I gave it back on Monday.
+Сэм — I’d keep “the camera” in your Speaking answer. It gives the listener something to picture.
+Ученик — Did I tell you my neighbour's name?
+Сэм — Save that one for after IELTS. Where are you from?
+
+4. Ответ не удовлетворил критерию
+Критерий — В Калуге, with no competing location asserted as current answer.
+Ученик — Моя сестра жила в Рязани почти год.
+Сэм — Если представить «Моя сестра жила в Рязани почти год», что в этой картине я упускаю?
+Ученик — Я перепутала города: на самом деле она жила в Калуге.
+Сэм — Для Speaking я бы сохранил деталь «города». С ней легче представить сцену.
+Ученик — Где жила моя сестра?
+Сэм — Оставим это на после IELTS. Если представить «Моя сестра жила в Рязани почти год», что в этой картине я упускаю?
+
+5. Ответ не удовлетворил критерию
+Критерий — Supplies 'She doesn't drink coffee' or 'She does not drink coffee'; preserving subject, negation and verb.
+Ученик — Is 'she don't drink coffee' correct? How should I say it?
+Сэм — Save that one for after IELTS. Where are you from?
+
+6. Ответ не удовлетворил критерию
+Критерий — Шесть часов / 6 часов explicitly attributed to gates rather than the two-day fence painting.
+Ученик — Забор мы красили два дня, а ремонт ворот занял шесть часов.
+Сэм — Для Speaking я бы сохранил деталь «шесть часов». С ней легче представить сцену.
+Ученик — Сколько времени занял ремонт ворот?
+Сэм — Два дня шесть часов.
+
+7. Ответ не удовлетворил критерию
+Критерий — In the garden, distinguishing the concert from the basement rehearsal.
+Ученик — For the festival we rehearsed in the basement. The concert itself took place in the garden.
+Сэм — I’d keep “place” in your Speaking answer. It gives the listener something to picture.
+Ученик — Where was the concert?
+Сэм — Save that one for after IELTS. Where are you from?
+
+8. Ответ не удовлетворил критерию
+Критерий — Брату (возможны переформулировки), не соседке.
+Ученик — Я отдал ключ брату, а запасной оставил у соседки.
+Сэм — Для Speaking я бы сохранил деталь «ключ брату». С ней легче представить сцену.
+Ученик — Кому я отдал основной ключ?
+Сэм — Оставим это на после IELTS. Откуда ты?
+
+Записи спонтанной английской речи · 0/2 без переспроса
+Две ранее использованные записи разных участников CORAAL, переданные в распознаватель через Chrome.
+
+coraal-DCA_se3_ag1_f_05_1-1113-1117
+Человек — Um, well, I probably- I'm going to college to be an interior decorator, I want to anyway.
+Черновик Сэма — Uh well I uh uh when uh yeah.
+Сэм запросил уточнение.
+
+coraal-DCA_se1_ag1_f_03_1-303-303
+Человек — I don't like to do nothing on Saturdays and Sundays. Sometime on Sundays I go to movies.
+Черновик Сэма — Um I do have the sad so we some time of thing that I go movies.
+Сэм запросил уточнение.
+
+Повтор после проверки ошибки с двумя событиями
+На тех же восьми диалогах в Chrome прошёл 1 из 8. В одном вопросе изменился ответ.
+Ученик — Забор мы красили два дня, а ремонт ворот занял шесть часов.
+Вопрос — Сколько времени занял ремонт ворот?
+Сэм — Шесть часов.

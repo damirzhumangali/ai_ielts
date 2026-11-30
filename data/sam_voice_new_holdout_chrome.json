@@ -1,0 +1,1253 @@
+{
+  "frozen_sha256": "f261e7a8ad2e9322c3095174cdcea3d2207a324c22a6c7dd84dccdcf5f31cfff",
+  "protocol": "Ten distinct held-out recordings in the specified order. For each, open a clean standard app session in GPT 18+, bilingual mode and video2 voice; let Sam finish his greeting, play the unaltered prerecorded user audio at normal speed once into a microphone MediaStream. No story hints, no human correction, no retries after microphone acquisition. These are voluntary statements; original interview prompts help the evaluator interpret the recordings and are never supplied to Sam. Score the FIRST audible tutor turn plus full API reply only: count a submission or faithful paraphrase preserving core meaning, followed by a reply that clearly and naturally relates to the predeclared detail; a generic question/praise, unsupported premise, misrecognition of material detail/person, confirmation, repeat, incomplete partial answer or absent audio fails. Clarifying for new information is allowed if it demonstrates what Sam understood. For multi-fact turns ASR must preserve the principal material details; the tutor may respond to one without falsely changing the others. Filler/accent/grammar are immaterial. Denominator fixed across old and new. Record time from last audible source block to first audible Sam block, not button/event/network response, separating success, all first audio and clarification. Negative times indicate interruption. One pass per version. Previously unused source/sentence IDs and exact transcripts checked against current local app data, training/evaluation manifests and corpus; pretrained-model training content cannot be independently verified.",
+  "method": "Paired original waveforms fed through getUserMedia as a Web Audio microphone. Installed macOS Google Chrome, headphones/speakers muted, Apple M4 16 GiB, Sam hands-free IELTS bilingual GPT 18+, video2 reference voice. Input ends at the last of two consecutive active (RMS >0.006 relative to full scale) 10-ms frames. For CORAAL interview speech, the published end of the transcribed words (the endpoint in the fixed manifest, plus the 30 ms leading excerpt margin in the microphone buffer) replaces that automatic input-level test in BOTH versions. One quiet, fully spoken DCB ending was missed by the fixed 0.006 detector by 3.13 seconds; uncorrected measurements are retained in each row. The start of the first pair of active 10-ms frames of the actual tutor AudioBufferSourceNode is measured on the browser performance clock using its scheduled start. Hardware microphone, speaker, room, and OS audio-buffer delay are outside the measurement. An input attempt is never retried. Warm local daemons; app greeting precedes each test input. Fresh browser context per case. Absolute values include endpoint detection, recording, recognition, Qwen if used and F5/decoding. Matched clips and same order for both builds. Full acoustic latency from original audio, not end marker from voice detection.",
+  "data_collection": "Six newly downloaded human recordings from Tatoeba plus four uninterrupted original CORAAL interview answers. Source transcripts and timing from official archives. No cuts within turns. All ten source recordings unique, eight distinct speakers. Searched decompressed local data/corpus/scripts/models/notices metadata and file names for source IDs and transcript reuse. None of the four CORAAL participant identifiers occurred in the local corpus/evaluation inventory. Same people may have recorded other Tatoeba sentences; open pretrained ASR pretraining contents are unknown.",
+  "grader": "Single evaluator, recording-by-recording using frozen criteria. Teacher follow-up must demonstrate attention to the learner; generic encouragement or merely advancing the interview fails. A substantive follow-up question is allowed. Captions plus actual first F5 audio request corroborate reply. Quality of the final voice performance was not independently rated.",
+  "summary": {
+    "before": {
+      "total": 10,
+      "semantic_first_pass": 1,
+      "submitted_meaning_preserved": 1,
+      "any_first_sound": {
+        "n": 10,
+        "min_ms": 3116,
+        "median_ms": 3375.0,
+        "max_ms": 8265
+      },
+      "meaningful_first_sound": {
+        "n": 1,
+        "min_ms": 8265,
+        "median_ms": 8265,
+        "max_ms": 8265
+      },
+      "submitted": 1,
+      "heard_engine": "['english-conversational-ctc', 'english-conversational-readback', 'ru-open-context']",
+      "replies_without_submission": 9,
+      "groups": {
+        "en": {
+          "total": 8,
+          "semantic_first_pass": 1,
+          "submitted_meaning_preserved": 1,
+          "any_first_sound": {
+            "n": 8,
+            "min_ms": 3123,
+            "median_ms": 3375.0,
+            "max_ms": 8265
+          },
+          "meaningful_first_sound": {
+            "n": 1,
+            "min_ms": 8265,
+            "median_ms": 8265,
+            "max_ms": 8265
+          }
+        },
+        "ru": {
+          "total": 2,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 2,
+            "min_ms": 3116,
+            "median_ms": 5196.5,
+            "max_ms": 7277
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "spontaneous interview": {
+          "total": 4,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 4,
+            "min_ms": 3185,
+            "median_ms": 3375.0,
+            "max_ms": 3444
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "human read sentence": {
+          "total": 6,
+          "semantic_first_pass": 1,
+          "submitted_meaning_preserved": 1,
+          "any_first_sound": {
+            "n": 6,
+            "min_ms": 3116,
+            "median_ms": 4160.0,
+            "max_ms": 8265
+          },
+          "meaningful_first_sound": {
+            "n": 1,
+            "min_ms": 8265,
+            "median_ms": 8265,
+            "max_ms": 8265
+          }
+        }
+      }
+    },
+    "after": {
+      "total": 10,
+      "semantic_first_pass": 3,
+      "submitted_meaning_preserved": 5,
+      "any_first_sound": {
+        "n": 10,
+        "min_ms": 4810,
+        "median_ms": 5220.0,
+        "max_ms": 6628
+      },
+      "meaningful_first_sound": {
+        "n": 3,
+        "min_ms": 4924,
+        "median_ms": 5085,
+        "max_ms": 5725
+      },
+      "submitted": 10,
+      "heard_engine": "['local-whisper-small']",
+      "replies_without_submission": 0,
+      "groups": {
+        "en": {
+          "total": 8,
+          "semantic_first_pass": 3,
+          "submitted_meaning_preserved": 4,
+          "any_first_sound": {
+            "n": 8,
+            "min_ms": 4924,
+            "median_ms": 5220.0,
+            "max_ms": 6628
+          },
+          "meaningful_first_sound": {
+            "n": 3,
+            "min_ms": 4924,
+            "median_ms": 5085,
+            "max_ms": 5725
+          }
+        },
+        "ru": {
+          "total": 2,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 1,
+          "any_first_sound": {
+            "n": 2,
+            "min_ms": 4810,
+            "median_ms": 5445.0,
+            "max_ms": 6080
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "spontaneous interview": {
+          "total": 4,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 4,
+            "min_ms": 5132,
+            "median_ms": 5830.0,
+            "max_ms": 6628
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "human read sentence": {
+          "total": 6,
+          "semantic_first_pass": 3,
+          "submitted_meaning_preserved": 5,
+          "any_first_sound": {
+            "n": 6,
+            "min_ms": 4810,
+            "median_ms": 5095.5,
+            "max_ms": 6080
+          },
+          "meaningful_first_sound": {
+            "n": 3,
+            "min_ms": 4924,
+            "median_ms": 5085,
+            "max_ms": 5725
+          }
+        }
+      }
+    }
+  },
+  "matched_semantic_successes": {
+    "case_ids": [
+      "t2"
+    ],
+    "old": {
+      "n": 1,
+      "min_ms": 8265,
+      "median_ms": 8265,
+      "max_ms": 8265
+    },
+    "new": {
+      "n": 1,
+      "min_ms": 5725,
+      "median_ms": 5725,
+      "max_ms": 5725
+    }
+  },
+  "cases": [
+    {
+      "id": "t1",
+      "lang": "en",
+      "kind": "human read sentence",
+      "speaker": "CK",
+      "reference": "I grew up bilingual.",
+      "criterion": "Acknowledge the bilingual upbringing or ask which languages, where they were used or what growing up bilingual was like.",
+      "audio_url": "https://tatoeba.org/en/audio/download/357948",
+      "url": "https://tatoeba.org/en/sentences/show/6033418",
+      "credit": "Tatoeba recording by CK",
+      "source_sha256": "139da6bb1cd3ff40beeb193846110ac0347917d1ce203b09225ff67766a683ad",
+      "wav_sha256": "3eef0b3d0b8d6a5cd1a7cd620628fe30f2312af2f06fcf8d822ae69bdbb4b5aa",
+      "seconds": 1.82,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I grew buying.",
+          "source": "english-conversational-readback",
+          "confidence": 0.028,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 5104,
+        "uncorrected_fixed_threshold_ms": 5104,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 1620,
+        "asr_began_ms": 512,
+        "asr_finished_ms": 2451,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 512,
+            "end_ms": 2451,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3193,
+        "first_tts_arrived_ms": 5069,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "ea736f77910c7a7308bb81afd72dd268435504a54ddf92be5d7c292208b88b5a",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I grew up bilingual.",
+          "confidence": 0.96,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": "I grew up bilingual.",
+        "first_caption": "That's awesome! What languages do you speak?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's awesome!",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 5085,
+        "uncorrected_fixed_threshold_ms": 5085,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 1620,
+        "asr_began_ms": 513,
+        "asr_finished_ms": 1535,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 513,
+            "end_ms": 1535,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3162,
+        "dialogue_finished_ms": 3822,
+        "first_tts_began_ms": 3827,
+        "first_tts_arrived_ms": 5049,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "517b4db7bcb7ccc944dcacb642781de0754741fc0d60f09967169933fc3840bc",
+        "pass_semantic": true,
+        "judgment": "Accurate bilingual upbringing. Asking which languages they speak follows directly from growing up bilingual.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "c1",
+      "lang": "en",
+      "kind": "spontaneous interview",
+      "speaker": "DCA_se1_ag1_f_01",
+      "reference": "Person gotta uh, count to twenty, and while the um, some more children hide, you got try to find 'em.",
+      "criterion": "Respond to counting to twenty while other children hide, or finding them. Do not mix up the roles.",
+      "original_prompt": "How do you play that?",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag1_f_01_1.mp3",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se1_ag1_f_01_1.txt",
+      "start": 81.479,
+      "end": 88.5748,
+      "line_range": [
+        78,
+        84
+      ],
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "wav_sha256": "7867df54a27bcbbf585e1e39a447c13a040ca82e679505b76dca8e1f9935c38d",
+      "seconds": 7.156,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "You uh yeah uh uh uh a you you have you that I.",
+          "source": "english-conversational-readback",
+          "confidence": 0.002,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 3444,
+        "uncorrected_fixed_threshold_ms": 3440,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 7126,
+        "asr_began_ms": 517,
+        "asr_finished_ms": 936,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 517,
+            "end_ms": 936,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3409,
+        "first_tts_arrived_ms": 3411,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "72e34e2f7ab64aa4206c042bc1f8e143e1dbcc5055bf8cf106183a0dbb23111f",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Person got a count to 20 and want some more children high. You got try to find them.",
+          "confidence": 0.636,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small"
+        },
+        "submitted": "Person got a count to 20 and want some more children high. You got try to find them.",
+        "first_caption": "I see, sometimes people have different reasons for wanting more children. What's something specific you'd like to do with them?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "I see, sometimes people have different reasons for wanting more children.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 6628,
+        "uncorrected_fixed_threshold_ms": 6624,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 7126,
+        "asr_began_ms": 509,
+        "asr_finished_ms": 1143,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 509,
+            "end_ms": 1143,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3410,
+        "dialogue_finished_ms": 4132,
+        "first_tts_began_ms": 4139,
+        "first_tts_arrived_ms": 6596,
+        "rendered_head_ms": 20,
+        "partial_excerpt": false,
+        "raw_sha256": "8067d1fc090e0925443454ac28d46eef07bf6aa04666fbe8db9847a2e052a328",
+        "pass_semantic": false,
+        "judgment": "Counting and finding are heard but the fact that the other children hide is lost. Sam assumes the speaker wants more children.",
+        "accepted_transcript_preserved_meaning": false
+      }
+    },
+    {
+      "id": "r1",
+      "lang": "ru",
+      "kind": "human read sentence",
+      "speaker": "EugeneGS",
+      "reference": "Я живу в Бостоне, а Том - в Чикаго.",
+      "criterion": "Connect to living in Boston and/or Tom living in Chicago, preserving the person-city assignments.",
+      "audio_url": "https://tatoeba.org/en/audio/download/1267674",
+      "url": "https://tatoeba.org/en/sentences/show/6677728",
+      "credit": "Tatoeba recording by EugeneGS",
+      "source_sha256": "f8a5e8d2a91e2e6ff4c8bfb999790b534fbdaba9c20c7f3ac2709820a69a9237",
+      "wav_sha256": "3cca9765dbbab4912407c1c3b2de8bd0f9ae616c988263c179104c784928c9e4",
+      "seconds": 2.403,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Я живу в бостоне а том в чикаго.",
+          "source": "ru-open-context",
+          "confidence": 0.85,
+          "confirm": true,
+          "firstPass": false,
+          "heardLanguage": "ru",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": null,
+        "first_caption": "Я не разобрал ответ. Из какого ты города или страны?",
+        "engine": null,
+        "first_audio_request": "Я не разобрал ответ. Из какого ты города или страны?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 7277,
+        "uncorrected_fixed_threshold_ms": 7277,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2150,
+        "asr_began_ms": 614,
+        "asr_finished_ms": 2402,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 614,
+            "end_ms": 2402,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3246,
+        "first_tts_arrived_ms": 7270,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "2e46198f96d155e380173e4c2850d725dd926ded9de8121328e9e2424d337666",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Я живу в Бостоне, а там в Чикаго.",
+          "confidence": 0.859,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": "Я живу в Бостоне, а там в Чикаго.",
+        "first_caption": "Ты живешь одновременно в двух городах? Как это получается?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Ты живешь одновременно в двух городах?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 6080,
+        "uncorrected_fixed_threshold_ms": 6080,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2150,
+        "asr_began_ms": 618,
+        "asr_finished_ms": 1207,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 618,
+            "end_ms": 1207,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3254,
+        "dialogue_finished_ms": 4287,
+        "first_tts_began_ms": 4290,
+        "first_tts_arrived_ms": 6037,
+        "rendered_head_ms": 40,
+        "partial_excerpt": false,
+        "raw_sha256": "18739b71c44bb6d074889a956074e38c289eb171e56af7a778cfe09020570075",
+        "pass_semantic": false,
+        "judgment": "The name Tom becomes «там». Sam assumes that the learner, rather than two different people, lives in both cities.",
+        "accepted_transcript_preserved_meaning": false
+      }
+    },
+    {
+      "id": "c2",
+      "lang": "en",
+      "kind": "spontaneous interview",
+      "speaker": "DCB_se1_ag2_m_01",
+      "reference": "Uh, my mom- my father he a ret- ve- uh, retired military vet and my mom she still currently working for a hotel.",
+      "criterion": "React to the retired military veteran father or the mother currently working for a hotel, without switching the parents.",
+      "original_prompt": "And what did your parents do?",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCB_se1_ag2_m_01_1.mp3",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCB_se1_ag2_m_01_1.txt",
+      "start": 143.8473,
+      "end": 151.2803,
+      "line_range": [
+        106,
+        114
+      ],
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "wav_sha256": "0aa45b57b930aa4639079d9bc99563a2896ad392ad84ede67770da89cd119b19",
+      "seconds": 7.493,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Uh uh uh uh uh with uh the the uh the purse.",
+          "source": "english-conversational-readback",
+          "confidence": 0.001,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 3351,
+        "uncorrected_fixed_threshold_ms": 6484,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 7463,
+        "asr_began_ms": 436,
+        "asr_finished_ms": 826,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 436,
+            "end_ms": 826,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3316,
+        "first_tts_arrived_ms": 3318,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "91fc0475428d497ddef978ed8321aba42e46feefaa8059036fccadf42fed53b9",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "My mom, my father, he retired military back, and my mom, she's still currently working for Cote.",
+          "confidence": 0.784,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": "My mom, my father, he retired military back, and my mom, she's still currently working for Cote.",
+        "first_caption": "That's interesting. How does your dad's military background influence your life?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's interesting.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 5132,
+        "uncorrected_fixed_threshold_ms": 8265,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 7463,
+        "asr_began_ms": 438,
+        "asr_finished_ms": 1090,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 438,
+            "end_ms": 1090,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3323,
+        "dialogue_finished_ms": 3802,
+        "first_tts_began_ms": 3807,
+        "first_tts_arrived_ms": 5095,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "dd5943ff2a2a8dc150d0fbaf380c845e85e8acfa5fe250b93af7efe98e27a3e4",
+        "pass_semantic": false,
+        "judgment": "The follow-up about the father's military background is grounded, but recognition turns the mother's hotel workplace into «Cote» and loses a material second fact. This falls short of the prespecified complete-meaning test.",
+        "accepted_transcript_preserved_meaning": false
+      }
+    },
+    {
+      "id": "t2",
+      "lang": "en",
+      "kind": "human read sentence",
+      "speaker": "CK",
+      "reference": "I really like riding my bike to school.",
+      "criterion": "Relate the reply to enjoying riding a bike to school, e.g. the ride/route/day or liking the bike commute.",
+      "audio_url": "https://tatoeba.org/en/audio/download/270324",
+      "url": "https://tatoeba.org/en/sentences/show/4799212",
+      "credit": "Tatoeba recording by CK",
+      "source_sha256": "2ec0da40e643b8c4f7ed2dae8ae64f21ffe25c92522150c475995746f6097c6d",
+      "wav_sha256": "7be6bd2863325807839e9e8aa2cd60fa3cbdfebde649b527f3f542f03bd577bc",
+      "seconds": 2.78,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I really like riding my bike to school.",
+          "source": "english-conversational-ctc",
+          "confidence": 0.606,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": "I really like riding my bike to school.",
+        "first_caption": "That's great! What time do you usually leave and how far is it?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's great! What time do you usually leave and how far is it?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 8265,
+        "uncorrected_fixed_threshold_ms": 8265,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2590,
+        "asr_began_ms": 545,
+        "asr_finished_ms": 2474,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 545,
+            "end_ms": 2474,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3180,
+        "dialogue_finished_ms": 3787,
+        "first_tts_began_ms": 3792,
+        "first_tts_arrived_ms": 8260,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "69e757a2968a8af09960740d28fa13a08461f8119af48cdd4b79458e2fdb5668",
+        "pass_semantic": true,
+        "judgment": "The recognized statement preserves the bike ride to school; asking when the learner leaves and how far it is follows specifically from describing a commute.",
+        "accepted_transcript_preserved_meaning": true
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I really like riding my bike to school.",
+          "confidence": 0.972,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": "I really like riding my bike to school.",
+        "first_caption": "That's a great way to get some exercise and fresh air! What's your favorite route?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's a great way to get some exercise and fresh air!",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 5725,
+        "uncorrected_fixed_threshold_ms": 5725,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2590,
+        "asr_began_ms": 537,
+        "asr_finished_ms": 1101,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 537,
+            "end_ms": 1101,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3176,
+        "dialogue_finished_ms": 3707,
+        "first_tts_began_ms": 3711,
+        "first_tts_arrived_ms": 5692,
+        "rendered_head_ms": 20,
+        "partial_excerpt": false,
+        "raw_sha256": "e5ccd9c04fc0b807b18150e6fb0848ffa3d783955dda81ca8fa46795db991186",
+        "pass_semantic": true,
+        "judgment": "The bike commute to school was recognized verbatim. Asking about the learner's favorite route is grounded.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "c3",
+      "lang": "en",
+      "kind": "spontaneous interview",
+      "speaker": "ROC_se0_ag1_f_03",
+      "reference": "Um, I liked, the fact that I didn't have to take gym, cause they made us take gym cause they made us take dance.",
+      "criterion": "Recognize that dance/theater substituted for gym. A question about what kind of dance they did is also grounded.",
+      "original_prompt": "what'd you like, I guess about, the theater program at /RD-SCHOOL-4/?",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/ROC_se0_ag1_f_03_1.mp3",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/ROC_se0_ag1_f_03_1.txt",
+      "start": 492.5604,
+      "end": 497.416,
+      "line_range": [
+        397,
+        397
+      ],
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "wav_sha256": "707ab3995b5af93192c99b73ceed1ffef3d53d04ed8441f6762c7feddb3addaf",
+      "seconds": 4.916,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Um I I I I I have a a a a fee.",
+          "source": "english-conversational-readback",
+          "confidence": 0.002,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 3185,
+        "uncorrected_fixed_threshold_ms": 3361,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4886,
+        "asr_began_ms": 257,
+        "asr_finished_ms": 597,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 257,
+            "end_ms": 597,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3151,
+        "first_tts_arrived_ms": 3153,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "87e77470cf0f85a065dc591fd339da99a4e85923a7b59813a368caf71e49f97a",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I liked the fact that I didn't have to take gym because they made a sick dance.",
+          "confidence": 0.696,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small"
+        },
+        "submitted": "I liked the fact that I didn't have to take gym because they made a sick dance.",
+        "first_caption": "That's a creative way to look at it. What was the dance like?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's a creative way to look at it.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 5308,
+        "uncorrected_fixed_threshold_ms": 5484,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4886,
+        "asr_began_ms": 253,
+        "asr_finished_ms": 866,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 253,
+            "end_ms": 866,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3144,
+        "dialogue_finished_ms": 3646,
+        "first_tts_began_ms": 3652,
+        "first_tts_arrived_ms": 5267,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "a396dd2f777be4d2fb174c987e347d478c671f5e9b9f9c495e7a05cce23cb140",
+        "pass_semantic": false,
+        "judgment": "The gym/dance topic and follow-up question are relevant, but «they made us take dance» became «they made a sick dance». Making a dance and having to take dance classes are materially different, so the whole first answer does not satisfy the strict criterion.",
+        "accepted_transcript_preserved_meaning": false
+      }
+    },
+    {
+      "id": "t4",
+      "lang": "en",
+      "kind": "human read sentence",
+      "speaker": "osdedicados",
+      "reference": "I usually wear jewelry.",
+      "criterion": "Engage with usually wearing jewelry, e.g. preferred pieces, styles, occasions.",
+      "audio_url": "https://tatoeba.org/en/audio/download/860530",
+      "url": "https://tatoeba.org/en/sentences/show/8841585",
+      "credit": "Tatoeba recording by osdedicados",
+      "source_sha256": "8b398eb9cb0820f8d42ed2aa779f845329b904642a28034011a8d46b1c3d6a6b",
+      "wav_sha256": "1881dfbd66a40426317a281385ce41761eba7c0c5f2ac5208c16f30e1b24485e",
+      "seconds": 1.567,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I use we were jewelry.",
+          "source": "english-conversational-readback",
+          "confidence": 0.126,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 3123,
+        "uncorrected_fixed_threshold_ms": 3123,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 1440,
+        "asr_began_ms": 451,
+        "asr_finished_ms": 1598,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 451,
+            "end_ms": 1598,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3088,
+        "first_tts_arrived_ms": 3090,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "d6e475bf28fce995c4a3b5bae80e8dcb939311209cc1fd1148b524bb6e2ab6be",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I usually wear jewelry.",
+          "confidence": 0.927,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": "I usually wear jewelry.",
+        "first_caption": "That's a personal style. What kind of jewelry do you like best?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's a personal style.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 4924,
+        "uncorrected_fixed_threshold_ms": 4924,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 1440,
+        "asr_began_ms": 443,
+        "asr_finished_ms": 1001,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 443,
+            "end_ms": 1001,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3080,
+        "dialogue_finished_ms": 3522,
+        "first_tts_began_ms": 3528,
+        "first_tts_arrived_ms": 4890,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "f97977af3a018b8d3211d1cc3f2249dd3ed23c75f0760e90a736266655d7f643",
+        "pass_semantic": true,
+        "judgment": "Recognized the habit accurately and asked what kind of jewelry the speaker likes.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "r2",
+      "lang": "ru",
+      "kind": "human read sentence",
+      "speaker": "fjay69",
+      "reference": "Я живу на самом нижнем этаже.",
+      "criterion": "Engage with living on the very lowest floor, e.g. benefits, specific drawbacks, or a grounded question.",
+      "audio_url": "https://tatoeba.org/en/audio/download/655849",
+      "url": "https://tatoeba.org/en/sentences/show/6390399",
+      "credit": "Tatoeba recording by fjay69",
+      "source_sha256": "2f9b17349bd16296faa77a0911ad6f570024f756931949614153c69460dec155",
+      "wav_sha256": "12a7e245af0a7760a5f0cf33abd540f6193bd63e86bed53e8ce875bcc10bce85",
+      "seconds": 2.25,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Я живу на самом нижнем этаже.",
+          "source": "ru-open-context",
+          "confidence": 0.85,
+          "confirm": true,
+          "firstPass": false,
+          "heardLanguage": "ru"
+        },
+        "submitted": null,
+        "first_caption": "Я не разобрал ответ. Из какого ты города или страны?",
+        "engine": null,
+        "first_audio_request": "Я не разобрал ответ. Из какого ты города или страны?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 3116,
+        "uncorrected_fixed_threshold_ms": 3116,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2040,
+        "asr_began_ms": 470,
+        "asr_finished_ms": 987,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 470,
+            "end_ms": 987,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3110,
+        "first_tts_arrived_ms": 3112,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "051982c2c019184a66624c860ff53d56b08ddf0b47723e58da5c44be3af702cc",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Я живу на самом нижнем этаже.",
+          "confidence": 0.921,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-small"
+        },
+        "submitted": "Я живу на самом нижнем этаже.",
+        "first_caption": "Это интересно. Как это вам повлияло на жизнь?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Это интересно.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 4810,
+        "uncorrected_fixed_threshold_ms": 4810,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2040,
+        "asr_began_ms": 472,
+        "asr_finished_ms": 1043,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 472,
+            "end_ms": 1043,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3107,
+        "dialogue_finished_ms": 3557,
+        "first_tts_began_ms": 3560,
+        "first_tts_arrived_ms": 4764,
+        "rendered_head_ms": 40,
+        "partial_excerpt": false,
+        "raw_sha256": "bab7e29ff9c5df53896788f4043d14d027657b049ce4b8c1512fa876c42a6025",
+        "pass_semantic": false,
+        "judgment": "The lowest floor was transcribed correctly. Asking how «it» affected their life could follow any answer and identifies nothing about this floor.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "c4",
+      "lang": "en",
+      "kind": "spontaneous interview",
+      "speaker": "DTA_se1_ag3_m_01",
+      "reference": "No. We just- we all were from a little neighborhood community like we all have- had a team, we all used to just played each other you know.",
+      "criterion": "React to the neighborhood teams playing each other informally; do not invent a formal league.",
+      "original_prompt": "You had regular leagues running, did you?",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DTA_se1_ag3_m_01_1.mp3",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DTA_se1_ag3_m_01_1.txt",
+      "start": 58.8541,
+      "end": 65.1154,
+      "line_range": [
+        43,
+        45
+      ],
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "wav_sha256": "0cf173adf8423d14b126f76878b239eb2df3fa3383dce5fc66f8deb9379ae1c0",
+      "seconds": 6.321,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Well mm we are to just.",
+          "source": "english-conversational-readback",
+          "confidence": 0,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 3399,
+        "uncorrected_fixed_threshold_ms": 3411,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 6291,
+        "asr_began_ms": 476,
+        "asr_finished_ms": 1696,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 476,
+            "end_ms": 1696,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3365,
+        "first_tts_arrived_ms": 3367,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "f4f7f99a2d4515aa77b2c24c142d77b47c144c31cd06b8bbe196d02ac04e4414",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "No, we just, we all perform in a little neighborhood community, like we all have had a team, we all should just play each other.",
+          "confidence": 0.591,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small"
+        },
+        "submitted": "No, we just, we all perform in a little neighborhood community, like we all have had a team, we all should just play each other.",
+        "first_caption": "That sounds like a great way to keep things fresh and fun. What do you think are the reasons behind why you all want to play each other?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That sounds like a great way to keep things fresh and fun.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 6352,
+        "uncorrected_fixed_threshold_ms": 6363,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 6291,
+        "asr_began_ms": 471,
+        "asr_finished_ms": 1162,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 471,
+            "end_ms": 1162,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3366,
+        "dialogue_finished_ms": 4257,
+        "first_tts_began_ms": 4264,
+        "first_tts_arrived_ms": 6340,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "415984e037533911f50f4bc924768e49df306c2d6fbaf73af0b7aa7974d5d041",
+        "pass_semantic": false,
+        "judgment": "Community, team and playing each other are present. Past actual matches became a suggestion to play; Sam then asks why the players want to play each other. This materially changes what the speaker described.",
+        "accepted_transcript_preserved_meaning": false
+      }
+    },
+    {
+      "id": "t3",
+      "lang": "en",
+      "kind": "human read sentence",
+      "speaker": "CK",
+      "reference": "I usually sleep upstairs.",
+      "criterion": "Engage with habitually sleeping upstairs or that part of the house.",
+      "audio_url": "https://tatoeba.org/en/audio/download/718513",
+      "url": "https://tatoeba.org/en/sentences/show/8558056",
+      "credit": "Tatoeba recording by CK",
+      "source_sha256": "2d10546533e70c81289f3eea9d6a3805d74e5a4e5b9c9036c617b5d309a8f115",
+      "wav_sha256": "db86da1369a1a4672ef6eea787454bdb4004b1b243416dbd8e4f7021cd895f4a",
+      "seconds": 2.45,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I you asleep stays.",
+          "source": "english-conversational-readback",
+          "confidence": 0.011,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 3216,
+        "uncorrected_fixed_threshold_ms": 3216,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2220,
+        "asr_began_ms": 538,
+        "asr_finished_ms": 2176,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 538,
+            "end_ms": 2176,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3181,
+        "first_tts_arrived_ms": 3183,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "e76f87f669967db75b1786c4d28d27a4af37625eb70f6a521ada001ff41b27b9",
+        "pass_semantic": false,
+        "judgment": "The app requested a repeat before passing any transcript to Qwen.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I usually sleep upstairs.",
+          "confidence": 0.962,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "submitted": "I usually sleep upstairs.",
+        "first_caption": "That's a funny coincidence, I sleep on the floor for comfort.",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's a funny coincidence,",
+        "first_audio_engine": "local-f5-reference-video2",
+        "wait_to_first_audible_ms": 5106,
+        "uncorrected_fixed_threshold_ms": 5106,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2220,
+        "asr_began_ms": 545,
+        "asr_finished_ms": 1093,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 545,
+            "end_ms": 1093,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3185,
+        "dialogue_finished_ms": 3618,
+        "first_tts_began_ms": 3623,
+        "first_tts_arrived_ms": 5067,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "34417c4c0c91cc50845abeef32d449bc51317fd86f34aca92b48bacc28185dbf",
+        "pass_semantic": false,
+        "judgment": "Sleeping upstairs was recognized accurately. Sam declared an invented personal sleeping-on-the-floor habit, called it a coincidence, and missed the upstairs detail.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    }
+  ],
+  "integrity": {
+    "baseline_code": {
+      "server.py": "cea386482c3c51b4f56bc7b87f1263708bcf300f169784573c9898393f3215c0",
+      "coach_audio.py": "2b2309be8bedc5a841f15a7505de0b510f88b60131d639f712fd761595fe2992",
+      "sam_qwen.py": "445bafa353119d45e8a36a0ae36335b7cd47a726fd8583c8e9458e6fd7e8a422",
+      "local_voice_clone.py": "96e3249ddd3de956c08fa2b1d0c9ad42cc36aca4fe8d12b1544637da33c1aa9a",
+      "voice_profile.py": "9cfb3c93e53fce6147d0a7f60632712c276de12cd339b65d234fbc5c0e1b3cd9",
+      "static/talk.js": "a5a9ed12b0b9e5445f6c79c5df569f0d8473045a481d7525eaa2da352b1f1242",
+      "static/voice-turn.js": "9481d1dc4111f99940b924fe8e2854a43a5c560e322dab56dd9521b1c9234593",
+      "static/app.js": "db63f0d4e2e8534556503cfffc197b81173461fa2b3d1bf04dcaa9ae8bd21013"
+    },
+    "evaluator_sha256": "968b1b55204feefc9871c1ef7901303fd38370029e17b39e2feb89e1605140eb",
+    "old_raw_capture": {
+      "before-t4": "d6e475bf28fce995c4a3b5bae80e8dcb939311209cc1fd1148b524bb6e2ab6be",
+      "before-t3": "e76f87f669967db75b1786c4d28d27a4af37625eb70f6a521ada001ff41b27b9",
+      "before-r2": "051982c2c019184a66624c860ff53d56b08ddf0b47723e58da5c44be3af702cc",
+      "before-c1": "72e34e2f7ab64aa4206c042bc1f8e143e1dbcc5055bf8cf106183a0dbb23111f",
+      "before-t2": "69e757a2968a8af09960740d28fa13a08461f8119af48cdd4b79458e2fdb5668",
+      "before-c2": "91fc0475428d497ddef978ed8321aba42e46feefaa8059036fccadf42fed53b9",
+      "before-t1": "ea736f77910c7a7308bb81afd72dd268435504a54ddf92be5d7c292208b88b5a",
+      "before-r1": "2e46198f96d155e380173e4c2850d725dd926ded9de8121328e9e2424d337666",
+      "before-c3": "87e77470cf0f85a065dc591fd339da99a4e85923a7b59813a368caf71e49f97a",
+      "before-c4": "f4f7f99a2d4515aa77b2c24c142d77b47c144c31cd06b8bbe196d02ac04e4414"
+    },
+    "old_grading_sha256": "22129d1854be09c0b1f453af39ef7c4230fc520a69b3d48c34141cddac01d84a",
+    "after_code": {
+      "server.py": "4bb56b25942e2a31ae7f1d6acad00086644b8a96e97317797ac4e2130ec03b5e",
+      "coach_audio.py": "96670f4098c38ba537bf5d619aef5b1850c674ff749c29ee2295c9994eb548de",
+      "sam_qwen.py": "5e2e598e800393c92ba1b8b45fb04acf934700b08930118877fa0148b45fdf7a",
+      "local_voice_clone.py": "0feba96a42d76611d932ba4bec007b7f573ce4a2a9bb02b34991a96c73fa1c1b",
+      "voice_profile.py": "9cfb3c93e53fce6147d0a7f60632712c276de12cd339b65d234fbc5c0e1b3cd9",
+      "static/talk.js": "cd5382effae7d19666fed3d47b6e09b13672f29207e4505e861c44ad93ff4af5",
+      "static/voice-turn.js": "712636f579385db82c10f29298630ae49379c979dc4d7aaaca6b7956481a508a",
+      "static/app.js": "5d126ec7c5c535d8a478d4464cd49d5cc0e5c7f6964f1ea4a511ee4d9d7ae3a9",
+      "local_whisper.py": "69d1f8647675f4f177871f6d0c7978cee7b51c8c4403d9723a916fd6f0dd6755"
+    }
+  }
+}

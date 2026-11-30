@@ -1,0 +1,184 @@
+split	story	label	left	bridge	right
+train	apiary	result	The hive entrance froze overnight	so	the bees couldn't come out
+train	apiary	cause	I moved the hive closer to the shed	because	the garden gets a cold wind
+train	apiary	goal	The beekeeper left a shallow dish	in order to	give the bees a safe place to drink
+train	apiary	correction	My aunt harvests the honey		Actually, my uncle does that
+train	apiary	sequence	We checked the frames	and then	we counted the full jars
+train	apiary	none	My aunt knows a beekeeper		I take a maths class on Mondays
+train	apiary	none	The bees kept me busy	so far	we've only discussed the weather
+train	театр	result	У костюма порвался рукав	поэтому	актёр надел свой пиджак
+train	театр	cause	Я задержалась в театре	потому что	суфлёру потребовалась помощь
+train	театр	goal	Я подписала все вешалки	чтобы	ребята быстро нашли свою одежду
+train	театр	correction	Кажется, я назвала режиссёра		Нет, я имела в виду помощника
+train	театр	sequence	Сначала проверили свет	после этого	мы открыли занавес
+train	театр	none	Я бы сшила ещё один костюм	если бы	у меня была выкройка
+train	театр	none	Вчера я была на премьере		У моего брата двое детей
+train	noodles	result	I forgot to lower the heat		The noodles ended up stuck together
+train	noodles	cause	I put the saucepan by the window		The reason was the steam in our little kitchen
+train	noodles	goal	I bought a bigger sieve	so that	the water could run off faster
+train	noodles	correction	My sister usually rolls the dough		I meant my neighbour, not my sister
+train	noodles	sequence	We stirred in the sauce		A minute later we added the onions
+train	noodles	none	My sister likes noodles		She was born in summer
+train	noodles	none	We bought a heavy saucepan		Maybe the new one will work better
+train	подоконник	result	Мы перенесли рассаду на свет		В итоге взошли все семена
+train	подоконник	cause	Я выбрал южное окно	так как	больше негде поставить ящик
+train	подоконник	goal	Я подложил газету под ящик	для того чтобы	не испачкать стол
+train	подоконник	correction	Рассаду поливала моя сестра		Точнее, соседка присматривала за ней
+train	подоконник	sequence	Мы сняли плёнку	затем	я полил землю
+train	подоконник	none	Мы полили рассаду		Я люблю фотографировать облака
+train	подоконник	none	Семена выросли за неделю		Теперь поговорим о музыке
+train	choir	result	Our conductor misplaced her glasses	which meant	we had to start the piece again
+train	choir	cause	We practised in the hall		It's because the studio echoes too much
+train	choir	goal	I recorded the opening bars	so	I could learn my part on the way home
+train	choir	correction	We performed on a Thursday		Sorry, it was Tuesday
+train	choir	sequence	I warmed up my voice	first, then	the others came in
+train	choir	none	Our conductor forgot her glasses		Did she also lose her bag?
+train	choir	none	We rehearsed for ages		I was so tired that evening
+train	пекарня	result	Тесто осталось на столе	из-за этого	оно слишком сильно поднялось
+train	пекарня	cause	Булочки вышли маленькими	из-за	холодной кухни
+train	пекарня	goal	Я ставлю будильник		Моя цель — вовремя достать противень
+train	пекарня	correction	В горячем цехе три печи		Не три, а две
+train	пекарня	sequence	Мы раскатали тесто	а потом	начали делать начинку
+train	пекарня	none	На столе осталась мука		А мой дядя живёт за границей
+train	пекарня	none	Я работал с утра		Она любит мороженое
+train	fishing	result	We fixed the torn net		It works again and keeps the shells out
+train	fishing	cause	We left the nets on the bank	because of	the incoming tide
+train	fishing	goal	I tied a red ribbon to the pole	to	make it easier to spot
+train	fishing	correction	I said I fish with my grandfather		No, my godfather goes with me
+train	fishing	sequence	We packed away the poles		The next morning we put them out again
+train	fishing	none	We cooked the catch	although	it had already got late
+train	fishing	none	My cousin buys ribbon		Now my question is about grammar
+train	фотоальбом	result	Тётя вставила фотографию в рамку		Теперь она висит над письменным столом
+train	фотоальбом	cause	Я закрыл альбом		Всё потому, что племянник пришёл за подарком
+train	фотоальбом	goal	Мы поставили дату на обороте	чтобы	не забыть день похода
+train	фотоальбом	correction	Снимал дядя		Я ошибся, это снимала двоюродная сестра
+train	фотоальбом	sequence	Я снял пустую рамку	на следующий день	мы заказали другую
+train	фотоальбом	none	Отец купил фотоальбом	если	я верно помню
+train	фотоальбом	none	Наш альбом синий		Сестра учится на юриста
+train	garage	result	I slipped a little wedge under the door	and now	it stays open on its own
+train	garage	cause	I took my gloves off	as	the mechanic needed to check my fingers
+train	garage	goal	I borrowed the long screwdriver		I wanted to reach the far end of the box
+train	garage	correction	It was a black belt		It was brown, actually
+train	garage	sequence	We cleaned the tools	afterwards	I walked home with the mechanic
+train	garage	none	I would fix the door	so	the cat could come in
+train	garage	none	The garage was empty		There are two shops near the station
+train	мастерская	result	Я приклеил ручку к кружке		Она больше не отваливается
+train	мастерская	cause	Я сменил кисть		Дело в том, что старая совсем высохла
+train	мастерская	goal	Мы поставили защитный экран	ради	безопасности учеников
+train	мастерская	correction	Мне помогла соседка		То есть однокурсница, я перепутал
+train	мастерская	sequence	Мы нашли нужные детали	потом	собрали корпус
+train	мастерская	none	Я хочу покрасить шкаф	но	сначала придётся договориться с хозяином
+train	мастерская	none	Мы заменили ручку		Наверное, завтра пойдёт снег
+train	festival	result	The organiser cancelled our slot	as a result	we played outside the gate
+train	festival	cause	I carried the spare cable		My reason was that the stage was so far away
+train	festival	goal	We booked a tiny stage	so we could	play the new piece
+train	festival	correction	My neighbour was on drums		Wait, I meant on bass
+train	festival	sequence	The festival ended	after that	we cleared the empty field
+train	festival	none	The organisers sold food	and	I work in a shop
+train	festival	none	The musician needed a chair	even though	the room was warm
+train	велосарай	result	Курьер пробил колесо	так что	весь путь пришлось пройти пешком
+train	велосарай	cause	Я пришёл пешком		Причина была в том, что слетела цепь
+train	велосарай	goal	Мы нарисовали стрелку на двери		Я хотел показать детям дорогу к выходу
+train	велосарай	correction	Я жил на пятом этаже		Поправка — на четвёртом
+train	велосарай	sequence	Я снял старый фонарь	и только потом	подключил новый
+train	велосарай	none	Я ходил к соседу	с тех пор как	мы переехали
+train	велосарай	none	Я купил фонарь		Он играет на гитаре
+train	riverbank	result	We left the bridge behind		That left us with one way back
+train	riverbank	cause	We waited by the gate		The path was closed for repairs
+train	riverbank	goal	I put a whistle in my pocket	so as to	signal to the others
+train	riverbank	correction	We crossed on a raft		More precisely, on two wooden planks
+train	riverbank	sequence	The rain cleared	later on	we set out
+train	riverbank	none	I taught my cousin to row		Actually she likes football as well
+train	riverbank	none	I went swimming	since then	I usually keep a notebook
+train	игротека	result	Мы склеили крышку коробки	благодаря этому	больше ничего не выпадает
+train	игротека	cause	Я убрал фишки в карман		В зале был сквозняк
+train	игротека	goal	Мы сделали карточки покрупнее	для того, чтобы	их видели с другого конца стола
+train	игротека	correction	Победил Антон		На самом деле выиграл Дима, а не Антон
+train	игротека	sequence	Мы записали счёт	спустя минуту	начался второй раунд
+train	игротека	none	Я обожаю головоломки		Я никогда не летал на самолёте
+train	игротека	none	Я попробовал бы сыграть первым	поэтому	я вышел бы вперёд
+train	repaircafe	result	Someone hid the extension cord	so	we waited outside
+train	repaircafe	result	The kettle boiled over	so	I unplugged it
+train	repaircafe	result	One foot came off the stool	so	the visitor sat on a crate
+train	repaircafe	result	The hall was booked	so	we met in the park instead
+train	repaircafe	result	The hotplate broke	so	I couldn't boil the water
+train	repaircafe	result	The drain overflowed	so	the volunteers couldn't use the kitchen
+train	repaircafe	result	The carpenter cancelled	so	we couldn't open that weekend
+train	repaircafe	goal	I put the tape high up	so	the children couldn't reach it
+train	repaircafe	goal	We moved the shelves	so our neighbours could	get to the sockets
+train	repaircafe	none	I would have brought my old lamp	so	we would have had something to fix
+train	repaircafe	none	I remember the repair cafe		Actually my sister prefers skiing
+train	почтальон	result	Конверт застрял в щели	поэтому	пришлось вынимать его ножом
+train	почтальон	correction	Мы часто развозим газеты		Если точнее, это журналы
+train	почтальон	none	Я раздаю газеты		Теперь я хочу рассказать про каникулы
+train	почтальон	cause	Я выбрала пеший маршрут		Потому, что мне не хватало движения после долгого дня за столом
+train	flyers	sequence	My son drew a portrait		His teacher framed it for the exhibition
+train	flyers	sequence	The volunteers printed the flyers		The organiser posted them in every window
+train	flyers	sequence	I ordered the iron-on patch		My niece gave it to her teammate
+train	flyers	result	My mother made a pouch		My brother uses it for his dice
+train	flyers	result	My neighbour found a metal tin		I keep it on the desk for receipts
+train	flyers	correction	Our first show started at eight		Actually it was nine
+train	flyers	none	My cousin drew a poster		She comes from Belfast
+train	flyers	none	Our last show started at seven		Actually my uncle works in a bank
+train	посылка	result	Сестра сшила новую куртку		Я ношу её на прогулку с сыном
+train	посылка	result	Мы сделали коробку из обрезков		В ней хранятся запасные гайки
+train	посылка	sequence	Я купил конверт		Коллега отправила его своей подруге
+train	посылка	sequence	Я нарисовал рыбок		Брат показал их в школе
+train	посылка	correction	В коробке лежали три шарфа		На самом деле два
+train	посылка	none	Мне подарили карандаш		Друг подарил цветы своей подруге
+dev	pottery	result	The cat knocked over the vase	so	I swept up the pieces
+dev	pottery	goal	We kept the lid on	so that	dust wouldn't settle on it
+dev	pottery	cause	I left the cup at the studio	because	the glaze needed one more firing
+dev	pottery	sequence	I shaped the bowl	and then	I made a small lid
+dev	pottery	correction	I took the bowl home		I meant the plate, sorry
+dev	pottery	none	I made a blue vase		She hates hot weather
+dev	pottery	none	I trimmed the edge		What happened to the scrap?
+dev	пирс	result	Вода затопила причал	в итоге	мы остались на берегу
+dev	пирс	goal	Пассажиры встали в очередь	чтобы	успеть на первый катер
+dev	пирс	cause	Я взял перчатки	так как	поручни были ледяными
+dev	пирс	sequence	Катер ушёл	через час	я вернулся в порт
+dev	пирс	correction	Мы вышли у вокзала		Вернее, у самого моста
+dev	пирс	none	Мы бы отправились на пароме	так что	прибыли бы поздно
+dev	пирс	none	Я шёл вдоль воды		Моя подруга учит испанский
+dev	mapmaking	result	I glued the map to a piece of wood		Now it hangs beside the front door
+dev	mapmaking	cause	We redrew the main road	because of	the new junction
+dev	mapmaking	goal	I drew a circle around the farm	in order to	remember where we met
+dev	mapmaking	correction	The person at the gate was my neighbour		No, I mean his brother
+dev	mapmaking	sequence	We numbered the paths	afterwards	we coloured the hills
+dev	mapmaking	none	The village has a bridge		I still play the piano
+dev	mapmaking	none	I have been drawing landscapes	since	2017
+dev	фонари	result	Я почистила стекло		Оно снова пропускает свет
+dev	фонари	cause	Мы поменяли батарейки		Дело в том, что старые разрядились
+dev	фонари	goal	Мы наклеили яркий кружок	чтобы	видеть фонарь в темноте
+dev	фонари	correction	У меня два фонаря		Не два, а четыре
+dev	фонари	sequence	Мы выключили свет	затем	проверили лампу
+dev	фонари	none	Я поставила батарейки в ящик		Брат едет на практику
+dev	фонари	none	Я любил смотреть со стороны	а	друг играл в футбол
+test	chalk	result	The rain washed our chalk lines away	so	we used sticks to mark the route
+test	chalk	cause	I marked the corners twice		The reason was the uneven pavement
+test	chalk	goal	I kept the first drawing	so I could	show the others our starting point
+test	chalk	sequence	We chose four colours		The next morning we started the mural
+test	chalk	correction	We counted thirteen flowers		Actually, I meant thirty
+test	chalk	none	I kept a box of chalk		I hate flying
+test	chalk	none	We marked the footpath	although	my shoes were wet
+test	парикмахерская	result	Я переставил зеркало		Теперь оно стоит напротив входа
+test	парикмахерская	cause	Я попросил подстричь короче	потому что	скоро еду в поход
+test	парикмахерская	goal	Я накинул полотенце	чтобы	волосы не попали на воротник
+test	парикмахерская	sequence	Мы убрали кресла	спустя неделю	мы перекрасили стены
+test	парикмахерская	correction	В пятницу там работала сестра		Я имел в виду субботу, а не пятницу
+test	парикмахерская	none	Кресло довольно широкое		По утрам я пью чай
+test	парикмахерская	none	Я бы удлинил полку	поэтому	ножницы бы туда поместились
+test	birdbath	result	We nailed the base to the post		It no longer wobbles in the wind
+test	birdbath	cause	I put the bath outside	because of	the sunflower seeds indoors
+test	birdbath	goal	I carried my phone outside	to	photograph the first visitor
+test	birdbath	sequence	A wren landed on the edge	after that	two sparrows joined it
+test	birdbath	correction	We put it in the oak		No, actually, it was the willow
+test	birdbath	none	My niece likes watching the birds		Actually she sings in a band
+test	birdbath	none	The bowl stayed outside		Would you leave yours there?
+test	каменоломня	result	Мы забыли взять с собой карту	из-за этого	до поворота шли почти час
+test	каменоломня	cause	Я пропустил первую смену		Всё потому, что шлагбаум был закрыт
+test	каменоломня	goal	Мы провели мелом черту	для того чтобы	грузовик не задел забор
+test	каменоломня	sequence	Мы убрали инструменты	а потом	вернулись к дороге
+test	каменоломня	correction	Нас там было двое		Точнее, трое
+test	каменоломня	none	Мы сохранили кусок кварца		Моя бабушка преподаёт историю
+test	каменоломня	none	Я купил бы крепкие ботинки	чтобы	ноги оставались сухими

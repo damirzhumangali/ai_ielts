@@ -1,0 +1,81 @@
+{
+  "method": "Парная проверка через /api/coach в запущенном локальном приложении, GPT 18+, автоопределение языка, новая сессия для каждой истории, первая текстовая реплика. Все истории составлены для этой проверки. Распознавание и звук не оценивались.",
+  "criteria": {
+    "explicit_cause": "Сэм сохранил действие ученика и его причину либо развил именно их связь без придуманной детали. Простого повторения отдельных слов недостаточно.",
+    "guard_control": "Сэм не выдал цель или явно отвергнутую причину за установленную причину. На этих двух примерах уместность и естественность ответа отдельно не оценивались."
+  },
+  "cases": [
+    {
+      "story": "I moved our chess game indoors because the wind kept knocking the pieces over.",
+      "language": "en",
+      "check": "explicit_cause",
+      "before": "Ah, “knocking the pieces over” explains why you brought up “your chess game”. I’d have missed that connection.",
+      "before_pass": false,
+      "after": "The wind kept knocking the pieces over. Would you still move your chess game indoors if that weren’t a factor?",
+      "after_pass": true
+    },
+    {
+      "story": "Я перенёс встречу в библиотеку, потому что в кафе сломалась кофемашина.",
+      "language": "ru",
+      "check": "explicit_cause",
+      "before": "Для Speaking я бы сохранил деталь «встречу». С ней легче представить сцену.",
+      "before_pass": false,
+      "after": "В кафе сломалась кофемашина. Ты говоришь «Я перенёс встречу в библиотеку». И что это для тебя меняет?",
+      "after_pass": true
+    },
+    {
+      "story": "I stopped using the lift because it kept getting stuck between floors.",
+      "language": "en",
+      "check": "explicit_cause",
+      "before": "Ah, “getting stuck between floors” explains why you brought up “using the lift”. I’d have missed that connection.",
+      "before_pass": false,
+      "after": "It kept getting stuck between floors. Would you still stop using the lift if that weren’t a factor?",
+      "after_pass": true
+    },
+    {
+      "story": "Я оставила записку на двери, потому что у соседки сломался телефон.",
+      "language": "ru",
+      "check": "explicit_cause",
+      "before": "Для Speaking я бы сохранил деталь «записку». С ней легче представить сцену.",
+      "before_pass": false,
+      "after": "У соседки сломался телефон. А при других обстоятельствах ты бы всё равно оставила записку на двери?",
+      "after_pass": true
+    },
+    {
+      "story": "I took my jacket to the tailor because the zipper kept catching on the lining.",
+      "language": "en",
+      "check": "explicit_cause",
+      "before": "Is the spot on the lining a permanent one?",
+      "before_pass": false,
+      "after": "Is the spot on the lining a permanent one?",
+      "after_pass": false
+    },
+    {
+      "story": "Я пересела поближе к сцене, потому что с заднего ряда не слышала актёров.",
+      "language": "ru",
+      "check": "explicit_cause",
+      "before": "А, вот при чём здесь «актёров». Без этого мне было бы непонятно, зачем ты упомянул «поближе».",
+      "before_pass": false,
+      "after": "С заднего ряда не слышала актёров. А при других обстоятельствах ты бы всё равно пересела поближе к сцене?",
+      "after_pass": true
+    },
+    {
+      "story": "I booked the studio to record a song.",
+      "language": "en",
+      "check": "guard_control",
+      "before": "I’d keep “the studio” in your Speaking answer. It gives the listener something to picture.",
+      "before_pass": true,
+      "after": "I’d keep “the studio” in your Speaking answer. It gives the listener something to picture.",
+      "after_pass": true
+    },
+    {
+      "story": "Я пропустил урок не потому, что проспал.",
+      "language": "ru",
+      "check": "guard_control",
+      "before": "Для Speaking я бы сохранил деталь «урок не потому». С ней легче представить сцену.",
+      "before_pass": true,
+      "after": "Для Speaking я бы сохранил деталь «урок не потому». С ней легче представить сцену.",
+      "after_pass": true
+    }
+  ]
+}

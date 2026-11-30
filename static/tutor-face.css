@@ -1,195 +1,253 @@
 tutor-face {
-  --face-line: #444758;
-  --face-halo: rgba(96, 103, 139, .15);
-  --face-fill: #f6f7fb;
-  --face-ink: #313445;
-  --face-angle: -2deg;
-  --face-gaze: 0em;
-  display: grid;
+  --ink: #203b38;
+  --rim: #397267;
+  --shell: #b3d6b6;
+  --bloom: #acd9b8;
+  --lean: -2deg;
+  --gaze-x: 0%;
+  --gaze-y: 0%;
   position: relative;
+  display: block;
   isolation: isolate;
-  place-items: center;
-  width: min(100%, 16em);
-  aspect-ratio: 1.55;
-  font-size: clamp(12px, 2.8vw, 18px);
-  pointer-events: none;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
   user-select: none;
+  pointer-events: none;
 }
 
-.tutor-face-halo {
+.sam-glow, .sam-shadow, .sam-actor, .sam-shell, .sam-screen,
+.sam-features, .sam-eye, .sam-brow, .sam-mouth, .sam-fire, .sam-fire i {
   position: absolute;
-  z-index: -1;
-  inset: -14% -8%;
+}
+.sam-glow {
+  inset: 8% -8% -3%;
+  background: radial-gradient(ellipse at 50% 58%, var(--bloom), transparent 65%);
+  opacity: .48;
+}
+.sam-shadow {
+  inset: auto 27% 5%;
+  height: 5%;
+  background: #254b45;
+  opacity: .19;
   border-radius: 50%;
-  background: radial-gradient(ellipse, var(--face-halo) 0%,
-    transparent 68%);
+  filter: blur(1.4cqw);
 }
-
-.tutor-face-head {
+.sam-actor {
+  inset: 0;
+  transform: rotate(var(--lean));
+  transform-origin: 50% 66%;
+  transition: transform .32s cubic-bezier(.2,.85,.35,1.15);
+  animation: sam-hover 3.8s ease-in-out infinite;
+}
+.sam-shell {
+  left: 12%;
+  top: 31%;
+  width: 76%;
+  height: 50%;
+  box-sizing: border-box;
+  padding: 1.35cqw 1.55cqw 2.5cqw;
+  border: 1.45cqw solid var(--rim);
+  border-radius: 28% 27% 24% 25% / 57% 59% 43% 45%;
+  background: linear-gradient(180deg, #fffdf0, var(--shell) 86%);
+  box-shadow: 0 1.1cqw 0 var(--rim), 0 2cqw 2.3cqw #254b451b;
+}
+.sam-screen {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 71%;
-  height: 57%;
-  border: .17em solid var(--face-line);
-  border-radius: 2.5em 2.6em 2.22em 2.25em / 2.8em 2.75em 2.34em 2.45em;
-  background: linear-gradient(165deg, #fff 28%, var(--face-fill));
-  box-shadow: inset 0 -.15em .05em var(--face-halo),
-    0 .22em .45em var(--face-halo);
-  transform: rotate(var(--face-angle));
-  transition: width .24s, height .24s, border-color .25s, border-radius .24s,
-    transform .24s;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: .45cqw solid #254d4526;
+  border-radius: 26% 26% 23% 24% / 54% 55% 44% 43%;
+  background: linear-gradient(155deg, #fffef7 22%, #f9fbef 74%, #edf2df);
 }
-
-.tutor-face-features {
-  display: flex;
-  width: 62%;
-  align-items: center;
-  justify-content: space-between;
-  transform: translate(var(--face-gaze), .08em);
-  transition: transform .24s;
-}
-
-.tutor-face-eye {
-  position: relative;
-  width: 1.02em;
-  height: 1.32em;
-  border-radius: 60% 55% 52% 55%;
-  background: var(--face-ink);
-  animation: tutor-face-blink 5.8s infinite;
-}
-
-.tutor-face-eye::after {
+.sam-screen::before, .sam-screen::after {
   content: "";
   position: absolute;
-  width: .24em;
-  height: .28em;
-  top: .2em;
-  left: .19em;
+  bottom: 27%;
+  width: 8%;
+  height: 8%;
+  background: #edaa82;
   border-radius: 50%;
-  background: white;
+  opacity: .47;
 }
-
-.tutor-face-mouth {
-  align-self: flex-end;
-  width: 1.25em;
-  height: .46em;
-  margin-bottom: -.14em;
-  border: .15em solid var(--face-ink);
-  border-top: 0;
-  border-radius: 0 0 1em 1em;
+.sam-screen::before { left: 10%; transform: rotate(12deg); }
+.sam-screen::after { right: 10%; transform: rotate(-12deg); }
+.sam-features {
+  inset: 0;
+  transform: translate(var(--gaze-x), var(--gaze-y));
+  transition: transform .22s;
 }
-
-.tutor-face-shadow {
+.sam-eye {
+  top: 33%;
+  width: 11%;
+  height: 28%;
+  border-radius: 50% 50% 48% 48%;
+  background: var(--ink);
+  transform-origin: 50% 68%;
+  animation: sam-blink 5.1s infinite;
+}
+.sam-eye.left { left: 23%; }
+.sam-eye.right { right: 23%; }
+.sam-eye::after {
+  content: "";
   position: absolute;
-  bottom: 9%;
-  width: 42%;
-  height: 6%;
+  left: 24%;
+  top: 12%;
+  width: 26%;
+  height: 23%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(37, 40, 63, .14), transparent 70%);
+  background: #ffffed;
 }
+.sam-brow {
+  top: 19%;
+  width: 15%;
+  height: 7%;
+  background: var(--ink);
+  border-radius: 90% 70% 55% 54%;
+  transition: rotate .2s, top .2s;
+}
+.sam-brow.left { left: 19%; rotate: -8deg; }
+.sam-brow.right { right: 19%; rotate: 8deg; }
+.sam-mouth {
+  left: 43%;
+  top: 58%;
+  width: 14%;
+  height: 15%;
+  border: .85cqw solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 53% 55% / 0 0 90% 95%;
+  box-sizing: border-box;
+  transform-origin: 50% 30%;
+}
+.sam-fire {
+  left: 22%;
+  right: 21%;
+  top: 2%;
+  height: 49%;
+  opacity: 0;
+  transform: scale(.7, .22);
+  transform-origin: 50% 98%;
+  transition: transform .25s ease-out, opacity .18s;
+}
+.sam-fire i {
+  --flame-lean: 20deg;
+  --tip: 13%;
+  bottom: 2%;
+  left: 34%;
+  width: 35%;
+  height: 93%;
+  background: linear-gradient(25deg, #ef4831 15%, #ff6c28 68%, #ff9a37);
+  clip-path: polygon(54% 0, 59% 21%, 77% 40%, 96% 59%, 99% 78%, 86% 94%, 54% 100%, 18% 94%, 3% 77%, 5% 58%, 19% 41%, 41% 22%);
+  clip-path: shape(from 54% 0, curve to 76% 40% with 51% 17% / 64% 28%,
+    curve to 99% 75% with 90% 52% / 99% 60%, curve to 55% 100% with 98% 91% / 81% 100%,
+    curve to 2% 74% with 24% 100% / 2% 92%, curve to 23% 38% with 2% 57% / 11% 49%,
+    curve to 54% 0 with 41% 24% / 48% 15%, close);
+  transform-origin: 48% 99%;
+  transform: skewX(-8deg) rotate(var(--flame-lean));
+}
+.sam-fire i::after {
+  content: "";
+  position: absolute;
+  inset: 30% var(--tip) 3% 36%;
+  clip-path: inherit;
+  background: linear-gradient(35deg, #ffb02e, #ffe987);
+}
+.sam-fire i:nth-child(1) { left: 2%; height: 54%; --flame-lean: -22deg; }
+.sam-fire i:nth-child(2) { left: 15%; height: 83%; --flame-lean: 0deg; }
+.sam-fire i:nth-child(3) { height: 96%; --flame-lean: 12deg; }
+.sam-fire i:nth-child(4) { left: 54%; height: 68%; --flame-lean: 17deg; }
+.sam-fire i:nth-child(5) { left: 70%; height: 76%; --flame-lean: 18deg; }
+.sam-fire::before, .sam-fire::after {
+  content: "";
+  position: absolute;
+  top: 18%;
+  left: 0;
+  width: 4.5%;
+  height: 11%;
+  border-radius: 100% 0 90% 45%;
+  background: #f48430;
+  transform: rotate(-18deg);
+}
+.sam-fire::after { left: 93%; top: 8%; transform: rotate(32deg); }
 
-tutor-face:is([data-phase="listening"], [data-phase="hearing"]) {
-  --face-line: #4b53ca;
-  --face-halo: rgba(95, 108, 231, .19);
-  --face-fill: #edf0ff;
-  --face-ink: #33385a;
-  --face-angle: -4deg;
-  --face-gaze: -.12em;
-}
-tutor-face[data-phase="listening"] .tutor-face-halo {
-  animation: tutor-face-breathe 3s ease-in-out infinite;
+tutor-face:is([data-phase="opening"],[data-phase="listening"],[data-phase="hearing"]) {
+  --rim: #33748a;
+  --shell: #abd7dc;
+  --bloom: #9bd4db;
+  --lean: -5deg;
+  --gaze-x: -2%;
 }
 tutor-face[data-phase="hearing"] {
-  --face-angle: -7deg;
-  --face-gaze: -.25em;
+  --lean: -9deg;
+  --gaze-x: -4%;
+  --gaze-y: -2%;
 }
-tutor-face[data-phase="hearing"] .tutor-face-head {
-  width: 69%;
-  height: 61%;
-}
-tutor-face[data-phase="hearing"] .tutor-face-eye {
-  height: 1.48em;
-}
-tutor-face[data-phase="thinking"] {
-  --face-angle: 4deg;
-  --face-gaze: .32em;
-}
-tutor-face[data-phase="thinking"] .tutor-face-eye {
-  height: 1em;
-  animation: tutor-face-think 2.5s ease-in-out infinite;
-}
-tutor-face[data-phase="thinking"] .tutor-face-mouth,
-tutor-face[data-phase="error"] .tutor-face-mouth {
-  width: .92em;
-  height: .16em;
-  background: var(--face-ink);
-  border-radius: .3em;
-  border: none;
-}
-tutor-face[data-phase="speaking"] {
-  --face-line: #ce6656;
-  --face-halo: rgba(229, 127, 105, .22);
-  --face-fill: #fff2ec;
-  --face-angle: 1deg;
-}
-tutor-face[data-phase="speaking"] .tutor-face-mouth {
-  width: 1.16em;
-  height: .76em;
-  border-radius: 35% 38% 62% 61%;
-  background: var(--face-ink);
-  border: none;
-  animation: tutor-face-talk .62s ease-in-out infinite;
-}
-tutor-face[data-phase="error"] {
-  --face-line: #9f695b;
-  --face-angle: 5deg;
-}
-tutor-face[data-phase="error"] .tutor-face-eye-left,
-tutor-face[data-tone="playful"] .tutor-face-eye-left {
-  height: .85em;
-  transform: rotate(-8deg);
-}
-tutor-face[data-tone="encouraging"] .tutor-face-eye {
-  height: .72em;
-  border-radius: .8em .8em .3em .3em;
-}
-tutor-face[data-phase="speaking"][data-tone="angry"] .tutor-face-eye::before {
-  content: "";
-  position: absolute;
-  top: -.22em;
-  left: -.1em;
-  width: 1.23em;
-  height: .18em;
-  border-radius: .15em;
-  background: var(--face-ink);
-  transform: rotate(17deg);
-}
-tutor-face[data-phase="speaking"][data-tone="angry"] .tutor-face-eye-right::before {
-  transform: rotate(-17deg);
+tutor-face:is([data-phase="listening"],[data-phase="hearing"]) .sam-eye { height: 33%; }
+tutor-face[data-phase="hearing"] .sam-brow.left { top: 10%; rotate: -18deg; }
+tutor-face[data-phase="hearing"] .sam-mouth { left: 46%; width: 9%; }
+tutor-face[data-phase="thinking"] { --lean: 6deg; --gaze-x: 6%; --gaze-y: -4%; }
+tutor-face[data-phase="thinking"] .sam-brow.right { top: 12%; }
+tutor-face:is([data-phase="thinking"],[data-phase="error"]) .sam-mouth {
+  top: 66%; height: 5%; width: 12%; border: 0; border-radius: 1cqw; background: var(--ink); rotate: -6deg;
 }
 
-@keyframes tutor-face-blink {
-  0%, 42%, 45%, 100% { scale: 1 1; }
-  43.5% { scale: 1 .13; }
+tutor-face[data-phase="speaking"] .sam-mouth {
+  top: 56%; left: 41%; width: 18%; height: 23%;
+  border: 0; border-radius: 38% 38% 48% 48%; background: var(--ink);
+  animation: sam-talk .47s ease-in-out infinite;
 }
-@keyframes tutor-face-breathe {
-  0%, 100% { transform: scale(.94); opacity: .7; }
-  50% { transform: scale(1.04); opacity: 1; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="playful"] {
+  --rim: #a05237;
+  --shell: #f2b278;
+  --bloom: #f1bc7c;
+  --lean: -6deg;
+  --gaze-x: 2%;
 }
-@keyframes tutor-face-think {
-  0%, 100% { translate: 0 -.08em; }
-  50% { translate: .16em -.2em; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="playful"] .sam-eye.left {
+  top: 42%; height: 16%; width: 13%; left: 21%; rotate: -9deg;
+  border: 1.35cqw solid var(--ink); border-bottom: 0; background: none;
+  border-radius: 80% 80% 0 0; animation: none;
 }
-@keyframes tutor-face-talk {
-  0%, 100% { transform: scale(1, .46); }
-  31% { transform: scale(.86, 1.12); }
-  65% { transform: scale(1.04, .4); }
-  84% { transform: scale(.95, .78); }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="playful"] .sam-eye.left::after { display: none; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="playful"] .sam-brow.right { top: 13%; rotate: 13deg; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="playful"] .sam-mouth {
+  top: 58%; left: 39%; width: 23%; height: 20%;
+  border: 1cqw solid var(--ink); border-radius: 12% 15% 48% 50% / 15% 20% 85% 88%;
+  rotate: -7deg; background: linear-gradient(#fffceb 28%, var(--ink) 30%);
+}
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="angry"] {
+  --rim: #ab4d36; --shell: #f29e64; --bloom: #ffad69; --lean: 2deg;
+}
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="angry"] .sam-fire { opacity: 1; transform: scale(1); }
+tutor-face[data-phase="speaking"][data-tone="angry"] .sam-fire i {
+  animation: sam-flame .62s ease-in-out infinite alternate;
+}
+tutor-face[data-phase="speaking"][data-tone="angry"] .sam-fire i:nth-child(even) { animation-delay: -.32s; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="angry"] .sam-brow { top: 27%; height: 10%; width: 20%; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="angry"] .sam-brow.left { rotate: 26deg; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="angry"] .sam-brow.right { rotate: -26deg; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="angry"] .sam-eye { top: 41%; height: 20%; }
+tutor-face:is([data-phase="idle"],[data-phase="speaking"])[data-tone="angry"] .sam-mouth {
+  left: 42%; width: 16%; height: 10%; top: 67%;
+  border: 0; border-radius: 80% 70% 15% 20%; background: var(--ink);
+}
+tutor-face[data-phase="speaking"][data-tone="encouraging"] .sam-brow { top: 16%; }
+tutor-face[data-phase="speaking"][data-tone="encouraging"] .sam-actor { animation-duration: 4.6s; }
+tutor-face[data-phase="speaking"][data-lipsync] .sam-mouth {
+  animation: none;
+  scale: 1 var(--sam-mouth-open, 1);
+  transition: scale 45ms linear;
+}
+
+@keyframes sam-hover { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2%; } }
+@keyframes sam-blink { 0%, 45%, 48%, 100% { scale: 1 1; } 46.5% { scale: 1 .13; } }
+@keyframes sam-talk { 0%, 100% { scale: 1 .65; } 35% { scale: .93 1; } 70% { scale: 1.05 .48; } }
+@keyframes sam-flame {
+  from { transform: skewX(-8deg) rotate(var(--flame-lean)) scale(1, .92); }
+  to { transform: skewX(-4deg) rotate(calc(var(--flame-lean) + 4deg)) scale(.95, 1.04); }
 }
 @media (prefers-reduced-motion: reduce) {
-  tutor-face *, tutor-face *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+  tutor-face *, tutor-face *::before, tutor-face *::after { animation: none !important; transition: none !important; }
+  tutor-face[data-phase="speaking"][data-lipsync] .sam-mouth { scale: none; }
 }

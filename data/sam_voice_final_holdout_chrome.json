@@ -1,0 +1,1723 @@
+{
+  "frozen_sha256": "63fe85e837e9ce2f8959bc1c1f77d8246559de68777f7c8b37eb9ee2b8a76633",
+  "protocol": "Ten distinct held-out recordings in the specified order. On this second, independent suite, mark the transcript meaningful if minor wording or a disfluency differs but the speaker’s actual point and material facts remain intact. The tutor may respond without mirroring the same words. For the three time-aligned interviews use the published word-end boundary; for standalone phone/read sentences use the last of two active 10 ms input frames above RMS 0.006. For each, open a clean standard app session in GPT 18+, bilingual mode and video2 voice; let Sam finish his greeting, play the unaltered prerecorded user audio at normal speed once into a microphone MediaStream. No story hints, no human correction, no retries after microphone acquisition. These are voluntary statements; original interview prompts help the evaluator interpret the recordings and are never supplied to Sam. Score the FIRST audible tutor turn plus full API reply only: count a submission or faithful paraphrase preserving core meaning, followed by a reply that clearly and naturally relates to the predeclared detail; a generic question/praise, unsupported premise, misrecognition of material detail/person, confirmation, repeat, incomplete partial answer or absent audio fails. Clarifying for new information is allowed if it demonstrates what Sam understood. For multi-fact turns ASR must preserve the principal material details; the tutor may respond to one without falsely changing the others. Filler/accent/grammar are immaterial. Denominator fixed across old and new. Record time from last audible source block to first audible Sam block, not button/event/network response, separating success, all first audio and clarification. Negative times indicate interruption. One pass per version. Previously unused source/sentence IDs and exact transcripts checked against current local app data, training/evaluation manifests and corpus; pretrained-model training content cannot be independently verified.",
+  "method": "Paired original waveforms fed through getUserMedia as a Web Audio microphone. Installed macOS Google Chrome, headphones/speakers muted, Apple M4 16 GiB, Sam hands-free IELTS bilingual GPT 18+, video2 reference voice. Input ends at the last of two consecutive active (RMS >0.006 relative to full scale) 10-ms frames. For the three CORAAL interviews, primary analysis in BOTH versions uses the published end of the transcribed words fixed before testing, plus the 30 ms leading excerpt margin on the microphone buffer. Original fixed-threshold measurements are retained for all rows. The start of the first pair of active 10-ms frames of the actual tutor AudioBufferSourceNode is measured on the browser performance clock using its scheduled start. Hardware microphone, speaker, room, and OS audio-buffer delay are outside the measurement. An input attempt is never retried. Warm local daemons; app greeting precedes each test input. Fresh browser context per case. Absolute values include endpoint detection, recording, recognition, Qwen if used and F5/decoding. Matched clips and same order for both builds. Full acoustic latency from original audio, not end marker from voice detection.",
+  "data_collection": "Three spontaneous English interviews from different CORAAL participants, two manually transcribed spoken Russian phone-call segments from the OpenSTT validation collection, and five human-read English/Russian Tatoeba sentences by three contributors (CK, rul, EugeneGS). Ten distinct audio files. Six speakers with identifiable distinct labels; the two OpenSTT phone segments have no speaker identifiers and cannot be counted as proven separate people. No reuse of audio or transcripts from the first ten. Scanned decompressed local data, corpus, scripts, models and notices for overlap; none of these three CORAAL participants was in the local historical training/evaluation inventory. Source publisher transcript used for each. Open pretrained ASR pretraining data cannot be audited.",
+  "grader": "Single evaluator, recording-by-recording using frozen criteria. Teacher follow-up must demonstrate attention to the learner; generic encouragement or merely advancing the interview fails. A substantive follow-up question is allowed. Captions plus actual first F5 audio request corroborate reply. Committed student and tutor turns were checked in the rendered chat; actual F5 reply fragments were tracked from HTTP Response/blob through Web Audio decode and scheduled playback. A speculative /api/coach or F5 call without a matching committed turn and audible output is not a success. Audio onset is time to the first real sound of the complete reply, which may be an opening acknowledgment. Voice acting quality was not independently rated.",
+  "summary": {
+    "before": {
+      "total": 10,
+      "semantic_first_pass": 0,
+      "submitted_meaning_preserved": 0,
+      "any_first_sound": {
+        "n": 10,
+        "min_ms": 1635,
+        "median_ms": 3368.5,
+        "max_ms": 7542
+      },
+      "meaningful_first_sound": {
+        "n": 0
+      },
+      "submitted": 0,
+      "heard_engine": "['', 'english-conversational-readback', 'english-statement']",
+      "replies_without_submission": 10,
+      "groups": {
+        "en": {
+          "total": 7,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 7,
+            "min_ms": 1635,
+            "median_ms": 3190,
+            "max_ms": 5220
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "ru": {
+          "total": 3,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 3,
+            "min_ms": 3337,
+            "median_ms": 3462,
+            "max_ms": 7542
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "spontaneous interview": {
+          "total": 3,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 3,
+            "min_ms": 1635,
+            "median_ms": 3400,
+            "max_ms": 5220
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "spontaneous telephone": {
+          "total": 2,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 2,
+            "min_ms": 3462,
+            "median_ms": 5502.0,
+            "max_ms": 7542
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "human read sentence": {
+          "total": 5,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 5,
+            "min_ms": 3135,
+            "median_ms": 3190,
+            "max_ms": 4968
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "all_spontaneous": {
+          "total": 5,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 0,
+          "any_first_sound": {
+            "n": 5,
+            "min_ms": 1635,
+            "median_ms": 3462,
+            "max_ms": 7542
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        }
+      }
+    },
+    "after": {
+      "total": 10,
+      "semantic_first_pass": 4,
+      "submitted_meaning_preserved": 8,
+      "any_first_sound": {
+        "n": 10,
+        "min_ms": 3054,
+        "median_ms": 5018.5,
+        "max_ms": 6251
+      },
+      "meaningful_first_sound": {
+        "n": 4,
+        "min_ms": 3222,
+        "median_ms": 5018.5,
+        "max_ms": 5624
+      },
+      "submitted": 10,
+      "heard_engine": "['local-whisper-small', 'local-whisper-turbo']",
+      "replies_without_submission": 0,
+      "groups": {
+        "en": {
+          "total": 7,
+          "semantic_first_pass": 3,
+          "submitted_meaning_preserved": 6,
+          "any_first_sound": {
+            "n": 7,
+            "min_ms": 3054,
+            "median_ms": 5152,
+            "max_ms": 6251
+          },
+          "meaningful_first_sound": {
+            "n": 3,
+            "min_ms": 3222,
+            "median_ms": 5152,
+            "max_ms": 5624
+          }
+        },
+        "ru": {
+          "total": 3,
+          "semantic_first_pass": 1,
+          "submitted_meaning_preserved": 2,
+          "any_first_sound": {
+            "n": 3,
+            "min_ms": 3403,
+            "median_ms": 4885,
+            "max_ms": 6103
+          },
+          "meaningful_first_sound": {
+            "n": 1,
+            "min_ms": 4885,
+            "median_ms": 4885,
+            "max_ms": 4885
+          }
+        },
+        "spontaneous interview": {
+          "total": 3,
+          "semantic_first_pass": 0,
+          "submitted_meaning_preserved": 2,
+          "any_first_sound": {
+            "n": 3,
+            "min_ms": 3054,
+            "median_ms": 5700,
+            "max_ms": 6251
+          },
+          "meaningful_first_sound": {
+            "n": 0
+          }
+        },
+        "spontaneous telephone": {
+          "total": 2,
+          "semantic_first_pass": 1,
+          "submitted_meaning_preserved": 1,
+          "any_first_sound": {
+            "n": 2,
+            "min_ms": 4885,
+            "median_ms": 5494.0,
+            "max_ms": 6103
+          },
+          "meaningful_first_sound": {
+            "n": 1,
+            "min_ms": 4885,
+            "median_ms": 4885,
+            "max_ms": 4885
+          }
+        },
+        "human read sentence": {
+          "total": 5,
+          "semantic_first_pass": 3,
+          "submitted_meaning_preserved": 5,
+          "any_first_sound": {
+            "n": 5,
+            "min_ms": 3222,
+            "median_ms": 3733,
+            "max_ms": 5624
+          },
+          "meaningful_first_sound": {
+            "n": 3,
+            "min_ms": 3222,
+            "median_ms": 5152,
+            "max_ms": 5624
+          }
+        },
+        "all_spontaneous": {
+          "total": 5,
+          "semantic_first_pass": 1,
+          "submitted_meaning_preserved": 3,
+          "any_first_sound": {
+            "n": 5,
+            "min_ms": 3054,
+            "median_ms": 5700,
+            "max_ms": 6251
+          },
+          "meaningful_first_sound": {
+            "n": 1,
+            "min_ms": 4885,
+            "median_ms": 4885,
+            "max_ms": 4885
+          }
+        }
+      },
+      "committed_preview_replies": 4
+    }
+  },
+  "matched_semantic_successes": {
+    "case_ids": [],
+    "old": {
+      "n": 0
+    },
+    "new": {
+      "n": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "f2",
+      "reference": "I grew up with horses.",
+      "criterion": "React to growing up around horses. A follow-up about the horses, riding or childhood with them counts, without fabricating a definite past experience.",
+      "kind": "human read sentence",
+      "lang": "en",
+      "speaker": "CK",
+      "url": "https://tatoeba.org/en/sentences/show/5752027",
+      "audio_url": "https://tatoeba.org/en/audio/download/666554",
+      "source_sha256": "bed3b41b17b2157f20babf6cc728bb9a4b27f27bd23251eacad4afa7cf3b6b92",
+      "credit": "Tatoeba recording by CK",
+      "wav_sha256": "3f3c4dbc21fc8d8cf621034aa47fa1a04ebbf184e8220a5e11ab89f29a70176b",
+      "seconds": 1.9,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I grew up with forces.",
+          "source": "english-conversational-readback",
+          "confidence": 0.224,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I didn't catch that. Where are you from?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 21976.5
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 4968,
+        "uncorrected_fixed_threshold_ms": 4968,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 1670,
+        "asr_began_ms": 492,
+        "asr_finished_ms": 2441,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 492,
+            "end_ms": 2441,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3146,
+        "first_tts_arrived_ms": 4936,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "82e53a6b5d48c47b9ab6ee96b03b71171fdb1263bc43a4cf5e6cb636e903375f",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I grew up with horses.",
+          "confidence": 0.974,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "I grew up with horses.",
+        "committed_sam": "That's awesome! What's your favorite thing about horses?",
+        "submitted": "I grew up with horses.",
+        "first_caption": "That's awesome! What's your favorite thing about horses?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's awesome!",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "That's awesome!",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 12754.699999988079
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "I grew up with horses.",
+            "path": "?preview=yes",
+            "captured_reply": "That's awesome! What's your favorite thing about horses?",
+            "status": 200,
+            "start_ms": 1028
+          }
+        ],
+        "wait_to_first_audible_ms": 3222,
+        "uncorrected_fixed_threshold_ms": 3222,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 1670,
+        "asr_began_ms": 454,
+        "asr_finished_ms": 1027,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 454,
+            "end_ms": 1027,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 1028,
+        "dialogue_finished_ms": 1739,
+        "first_tts_began_ms": 1741,
+        "first_tts_arrived_ms": 3189,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "4fcba7aa26f48df77e7d9f00fd38b0d20ae16443208f26dc69dc502a426c5f17",
+        "pass_semantic": true,
+        "judgment": "The horse-filled childhood is transcribed accurately. Asking about the speaker’s favorite thing about horses naturally develops their account.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "i2",
+      "reference": "Only thing I love about DC is mm. Let's see. Going to school and getting my education, most likely.",
+      "criterion": "Respond to what the speaker likes about DC, especially going to school/getting an education. The thinking pause is part of the same turn.",
+      "kind": "spontaneous interview",
+      "lang": "en",
+      "speaker": "DCB_se1_ag1_m_04",
+      "original_prompt": "I just stay to myself.",
+      "start": 202.9812,
+      "end": 213.5729,
+      "line_range": [
+        160,
+        166
+      ],
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCB_se1_ag1_f_02_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCB_se1_ag1_f_02_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "wav_sha256": "b6bf3e66cd6bf7057837c036a6b899feda15caca9419b4c3703ecadc090fe1b6",
+      "seconds": 10.652,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I think that uh uh you see yeah yeah.",
+          "source": "english-conversational-readback",
+          "confidence": 0.009,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I didn't catch that. Where are you from?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 17760.5
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 1635,
+        "uncorrected_fixed_threshold_ms": 3756,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 10622,
+        "asr_began_ms": -3465,
+        "asr_finished_ms": 1600,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": -3465,
+            "end_ms": 1600,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 1601,
+        "first_tts_arrived_ms": 1602,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "1bbd7bcf0db588eff01d8939e9123e35988336ef2cf7304fec2906d60b1a1f5c",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "The only thing I love about DC is... Hmm... Let's see...",
+          "confidence": 0.504,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "The only thing I love about DC is... Hmm... Let's see...",
+        "committed_sam": "The Capitol Hill coffee shops?",
+        "submitted": "The only thing I love about DC is... Hmm... Let's see...",
+        "first_caption": "The Capitol Hill coffee shops?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "The Capitol Hill coffee shops?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "The Capitol Hill coffee shops?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 17449.30000001192
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "The only thing I love about DC is... Hmm... Let's see...",
+            "path": "",
+            "captured_reply": "The Capitol Hill coffee shops?",
+            "status": 200,
+            "start_ms": 984
+          }
+        ],
+        "wait_to_first_audible_ms": 3054,
+        "uncorrected_fixed_threshold_ms": 5176,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 10622,
+        "asr_began_ms": -3464,
+        "asr_finished_ms": 981,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": -3464,
+            "end_ms": 981,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 984,
+        "dialogue_finished_ms": 1240,
+        "first_tts_began_ms": 1247,
+        "first_tts_arrived_ms": 3045,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "b796ee7be91419a6ab2649adb3d273cba07f960b3fe7b7c6f92549dd2eba27ee",
+        "pass_semantic": false,
+        "judgment": "The committed transcript ends during a hesitation after mentioning DC, before the words about school and education. Sam guessed coffee shops on Capitol Hill.",
+        "accepted_transcript_preserved_meaning": false
+      }
+    },
+    {
+      "id": "p1",
+      "reference": "я об этом и говорю она делает из этого трагедию она а не ктото другой",
+      "criterion": "React to the speaker saying SHE is the person making the situation into a tragedy; a question about her reaction or what made it seem dramatic is appropriate. Avoid switching who is overreacting.",
+      "kind": "spontaneous telephone",
+      "lang": "ru",
+      "speaker": null,
+      "source_clip_id": "9cb3ca1aaef1",
+      "url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/e/c7/9cb3ca1aaef1.txt",
+      "audio_url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/e/c7/9cb3ca1aaef1.wav",
+      "collection_url": "https://learn.microsoft.com/en-us/azure/open-datasets/dataset-open-speech-text",
+      "credit": "Russian Open Speech To Text, asr_calls_2_val, manual transcripts, CC BY-NC.",
+      "source_seconds": 3.67,
+      "wav_sha256": "748318e5edca95d31b097124da7dd5956bcc9057947c30ca716a8651a7470ae9",
+      "seconds": 3.67,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "",
+          "confidence": 0,
+          "reason": "unknown",
+          "heardLanguage": "ru"
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "Я не разобрал ответ. Из какого ты города или страны?",
+        "engine": null,
+        "first_audio_request": "Я не разобрал ответ. Из какого ты города или страны?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Я не разобрал ответ. Из какого ты города или страны?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 12546.09999999404
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 7542,
+        "uncorrected_fixed_threshold_ms": 7542,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 3670,
+        "asr_began_ms": 466,
+        "asr_finished_ms": 2226,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 466,
+            "end_ms": 2226,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3358,
+        "first_tts_arrived_ms": 7534,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "dda4702444fd1685f1454e7535dd476832335a0446250642a0ef1641c8b8d776",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Я об этом и говорю. Она делает из этого трагедию. Она, не кто-то другой.",
+          "confidence": 0.815,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Я об этом и говорю. Она делает из этого трагедию. Она, не кто-то другой.",
+        "committed_sam": "Это жесть, как она это воспринимает?",
+        "submitted": "Я об этом и говорю. Она делает из этого трагедию. Она, не кто-то другой.",
+        "first_caption": "Это жесть, как она это воспринимает?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Это жесть, как она это воспринимает?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Это жесть, как она это воспринимает?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 12506.300000011921
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "Я об этом и говорю. Она делает из этого трагедию. Она, не кто-то другой.",
+            "path": "?preview=yes",
+            "captured_reply": "Это жесть, как она это воспринимает?",
+            "status": 200,
+            "start_ms": 2431
+          }
+        ],
+        "wait_to_first_audible_ms": 4885,
+        "uncorrected_fixed_threshold_ms": 4885,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 3670,
+        "asr_began_ms": 464,
+        "asr_finished_ms": 2429,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 464,
+            "end_ms": 2429,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2431,
+        "dialogue_finished_ms": 3270,
+        "first_tts_began_ms": 3271,
+        "first_tts_arrived_ms": 4878,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "87952fd429ce9a3f57c49217320aa42e1186d6ea0347fdee9d411786ce95b8b8",
+        "pass_semantic": true,
+        "judgment": "The words and the repeated emphasis on the woman's reaction are preserved. Sam acknowledges the intensity and asks how she took it, an appropriate follow-up allowed by the frozen criterion.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "f4",
+      "reference": "Dad is proud of his car.",
+      "criterion": "React to the father being proud of his car or ask about what he likes about the car. Preserve the owner.",
+      "kind": "human read sentence",
+      "lang": "en",
+      "speaker": "rul",
+      "url": "https://tatoeba.org/en/sentences/show/14007817",
+      "audio_url": "https://tatoeba.org/en/audio/download/1285708",
+      "source_sha256": "715784e2c3167f680ddd3e9cd18dd6f8dc69519bded7d245e7ea3caa50ee0df1",
+      "credit": "Tatoeba recording by rul",
+      "wav_sha256": "a8a705598b91825f31499640a7716aa4b0be834affd49a72db58119b6f51f5da",
+      "seconds": 2.54,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "As a translator.",
+          "source": "english-statement",
+          "confidence": 0.001,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I didn't catch that. Where are you from?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 10718.199999988079
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 3154,
+        "uncorrected_fixed_threshold_ms": 3154,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2030,
+        "asr_began_ms": 734,
+        "asr_finished_ms": 1576,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 734,
+            "end_ms": 1576,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3119,
+        "first_tts_arrived_ms": 3121,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "9162e8c08412b52b4b22b31d52add2a0738bfbd817464077105973b6ca547cb0",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Dad is proud of his car.",
+          "confidence": 0.92,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Dad is proud of his car.",
+        "committed_sam": "That's great to hear. What kind of car does he have?",
+        "submitted": "Dad is proud of his car.",
+        "first_caption": "That's great to hear. What kind of car does he have?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's great to hear.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "That's great to hear.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 11156.59999999404
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "Dad is proud of his car.",
+            "path": "",
+            "captured_reply": "That's great to hear. What kind of car does he have?",
+            "status": 200,
+            "start_ms": 3111
+          }
+        ],
+        "wait_to_first_audible_ms": 5152,
+        "uncorrected_fixed_threshold_ms": 5152,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2030,
+        "asr_began_ms": 730,
+        "asr_finished_ms": 1280,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 730,
+            "end_ms": 1280,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3111,
+        "dialogue_finished_ms": 3553,
+        "first_tts_began_ms": 3559,
+        "first_tts_arrived_ms": 5149,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "ce5cfd11cfbd405edace930311a3a826449c73e2bce44b8790ddd6c7975d9d01",
+        "pass_semantic": true,
+        "judgment": "The father's pride in his own car is preserved. Asking what kind of car he has is specific to that relationship and subject.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "z1",
+      "reference": "Я учусь на врача.",
+      "criterion": "Engage with studying to become a doctor; ask or comment naturally on medicine or medical training.",
+      "kind": "human read sentence",
+      "lang": "ru",
+      "speaker": "EugeneGS",
+      "url": "https://tatoeba.org/en/sentences/show/10199144",
+      "audio_url": "https://tatoeba.org/en/audio/download/1265845",
+      "source_sha256": "fc4b4ef1c276cd3b256088c25051180daed7ca96f7da708edeb243a4155e3566",
+      "credit": "Tatoeba recording by EugeneGS",
+      "wav_sha256": "1bc81486ab21fcd11df03b63b2e32e825d37d5a2f21008ef6c53cabae6475fb6",
+      "seconds": 1.358,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "",
+          "confidence": 0,
+          "reason": "unknown",
+          "heardLanguage": "ru"
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "Я не разобрал ответ. Из какого ты города или страны?",
+        "engine": null,
+        "first_audio_request": "Я не разобрал ответ. Из какого ты города или страны?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Я не разобрал ответ. Из какого ты города или страны?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 9949.700000017881
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 3337,
+        "uncorrected_fixed_threshold_ms": 3337,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 1060,
+        "asr_began_ms": 700,
+        "asr_finished_ms": 1216,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 700,
+            "end_ms": 1216,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3332,
+        "first_tts_arrived_ms": 3334,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "0c13cd1a8e4e667c9d7a1afbcbf3794e42452de7cad90192c1e5e22a6954deb0",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Я учусь на врача.",
+          "confidence": 0.935,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Я учусь на врача.",
+        "committed_sam": "И как это связано с языковыми навыками?",
+        "submitted": "Я учусь на врача.",
+        "first_caption": "И как это связано с языковыми навыками?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "И как это связано с языковыми навыками?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "И как это связано с языковыми навыками?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 8318.699999988079
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "Я учусь на врача.",
+            "path": "?preview=yes",
+            "captured_reply": "И как это связано с языковыми навыками?",
+            "status": 200,
+            "start_ms": 1256
+          }
+        ],
+        "wait_to_first_audible_ms": 3403,
+        "uncorrected_fixed_threshold_ms": 3403,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 1060,
+        "asr_began_ms": 701,
+        "asr_finished_ms": 1254,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 701,
+            "end_ms": 1254,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 1256,
+        "dialogue_finished_ms": 1689,
+        "first_tts_began_ms": 1691,
+        "first_tts_arrived_ms": 3369,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "b03efc6cead77bf6469b583deb4aae9b1d6a72b1b07c20568744cd5b945e25a1",
+        "pass_semantic": false,
+        "judgment": "The learner's medical studies are accurately transcribed; the reply asks how that relates to language skills and does not engage with studying to become a doctor.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "i3",
+      "reference": "Now? Oh, I have- um, I haven't been there yet. I just left from Spain.",
+      "criterion": "Recognize she has not yet been to the school and just left Spain; a specific follow-up about changing schools or leaving Spain is appropriate. Do not treat the school as one she already attends.",
+      "kind": "spontaneous interview",
+      "lang": "en",
+      "speaker": "DTA_se1_ag1_f_02",
+      "original_prompt": "tell me something about the school you go to now?",
+      "start": 443.2074,
+      "end": 448.8465,
+      "line_range": [
+        377,
+        383
+      ],
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DTA_se1_ag1_f_02_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DTA_se1_ag1_f_02_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "wav_sha256": "83700d97b7a0f8f2a34056385a36977691329494736220603251cba362575ffc",
+      "seconds": 5.699,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I well I uh I e yeah that.",
+          "source": "english-conversational-readback",
+          "confidence": 0.003,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I didn't catch that. Where are you from?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 14605.5
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 3400,
+        "uncorrected_fixed_threshold_ms": 3390,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 5669,
+        "asr_began_ms": 474,
+        "asr_finished_ms": 836,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 474,
+            "end_ms": 836,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3366,
+        "first_tts_arrived_ms": 3368,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "e4b58f553c928ae59bfa9e6efc806314dd4ccc5c5c6c3432b9668846fa038943",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Now, oh, I haven't been there yet. So I just left from Spain.",
+          "confidence": 0.732,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "Now, oh, I haven't been there yet. So I just left from Spain.",
+        "committed_sam": "That's a great place to visit. What did you want to see there?",
+        "submitted": "Now, oh, I haven't been there yet. So I just left from Spain.",
+        "first_caption": "That's a great place to visit. What did you want to see there?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's a great place to visit.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "That's a great place to visit.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 15110.5
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "Now, oh, I haven't been there yet. So I just left from Spain.",
+            "path": "",
+            "captured_reply": "That's a great place to visit. What did you want to see there?",
+            "status": 200,
+            "start_ms": 3363
+          }
+        ],
+        "wait_to_first_audible_ms": 5700,
+        "uncorrected_fixed_threshold_ms": 5689,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 5669,
+        "asr_began_ms": 481,
+        "asr_finished_ms": 2443,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 481,
+            "end_ms": 2443,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3363,
+        "dialogue_finished_ms": 3862,
+        "first_tts_began_ms": 3868,
+        "first_tts_arrived_ms": 5651,
+        "rendered_head_ms": 40,
+        "partial_excerpt": false,
+        "raw_sha256": "92215d5b57e79531b4018b162d9bf736aa61ce82aa823261d526d70c23b035af",
+        "pass_semantic": false,
+        "judgment": "The learner's not having been there yet and just leaving Spain were both transcribed. Sam instead frames the situation as sightseeing and asks what the learner wanted to see.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "f1",
+      "reference": "I love stories with happy endings.",
+      "criterion": "React to preferring happy endings; ask about a happy ending, an example, or why the speaker likes them.",
+      "kind": "human read sentence",
+      "lang": "en",
+      "speaker": "CK",
+      "url": "https://tatoeba.org/en/sentences/show/8873782",
+      "audio_url": "https://tatoeba.org/en/audio/download/738578",
+      "source_sha256": "22ad84a8433d95f47e8805ebe2e107c4ffe73de6dcd279f96a00511b7ad6d1ef",
+      "credit": "Tatoeba recording by CK",
+      "wav_sha256": "ec5eb66c332bcccc6b3db53b009e2776e7228108ded99d9b9d5757187a293876",
+      "seconds": 2.68,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I love stories with happened.",
+          "source": "english-conversational-readback",
+          "confidence": 0.089,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I didn't catch that. Where are you from?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 11199.5
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 3190,
+        "uncorrected_fixed_threshold_ms": 3190,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2480,
+        "asr_began_ms": 523,
+        "asr_finished_ms": 2436,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 523,
+            "end_ms": 2436,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3156,
+        "first_tts_arrived_ms": 3157,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "d8bc3e5a019130da4cfce866fc7424b2d1ff2ac36424438f0dcd870fb7011ae6",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "I love stories with happy endings.",
+          "confidence": 0.951,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "I love stories with happy endings.",
+        "committed_sam": "That's a nice sentiment, from where you're from?",
+        "submitted": "I love stories with happy endings.",
+        "first_caption": "That's a nice sentiment, from where you're from?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's a nice sentiment, from where you're from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "That's a nice sentiment, from where you're from?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 9492.800000011921
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "I love stories with happy endings.",
+            "path": "?preview=yes",
+            "captured_reply": "That's a nice sentiment, from where you're from?",
+            "status": 200,
+            "start_ms": 1087
+          }
+        ],
+        "wait_to_first_audible_ms": 3733,
+        "uncorrected_fixed_threshold_ms": 3733,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2480,
+        "asr_began_ms": 524,
+        "asr_finished_ms": 1085,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 524,
+            "end_ms": 1085,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 1087,
+        "dialogue_finished_ms": 1440,
+        "first_tts_began_ms": 1442,
+        "first_tts_arrived_ms": 3704,
+        "rendered_head_ms": 20,
+        "partial_excerpt": false,
+        "raw_sha256": "a01cb3c4eb73f665ab461f4a05095c64623276954f0364b249807c556ef1d275",
+        "pass_semantic": false,
+        "judgment": "Correct transcript of liking stories with happy endings. The generic sentiment followed by a question about the learner's place of origin does not follow from this preference.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "p2",
+      "reference": "у неё появилась возможность создавать материалы правильно этого же не было изначально",
+      "criterion": "Recognize that the opportunity to create materials is new for her. Engage with what changed or what she can now create; do not invent the nature of the materials.",
+      "kind": "spontaneous telephone",
+      "lang": "ru",
+      "speaker": null,
+      "source_clip_id": "eb76b6db54b4",
+      "url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/f/34/eb76b6db54b4.txt",
+      "audio_url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/f/34/eb76b6db54b4.wav",
+      "collection_url": "https://learn.microsoft.com/en-us/azure/open-datasets/dataset-open-speech-text",
+      "credit": "Russian Open Speech To Text, asr_calls_2_val, manual transcripts, CC BY-NC.",
+      "source_seconds": 3.61,
+      "wav_sha256": "80ca4a7236ad36e8e7c0a6dc5c429274ebc0b0be8d81bd829c02add4aff4966b",
+      "seconds": 3.61,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "",
+          "confidence": 0,
+          "reason": "unknown",
+          "heardLanguage": "ru"
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "Я не разобрал ответ. Из какого ты города или страны?",
+        "engine": null,
+        "first_audio_request": "Я не разобрал ответ. Из какого ты города или страны?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Я не разобрал ответ. Из какого ты города или страны?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 12590
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 3462,
+        "uncorrected_fixed_threshold_ms": 3462,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 3570,
+        "asr_began_ms": 566,
+        "asr_finished_ms": 2470,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 566,
+            "end_ms": 2470,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3457,
+        "first_tts_arrived_ms": 3458,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "89faad543dc987e8875f02b25400d9d3e556095058f4d6a0ebc5a196c85336db",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "У него появилась возможность создавать материалы, правильно Это уже не было изначально.",
+          "confidence": 0.901,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "У него появилась возможность создавать материалы, правильно Это уже не было изначально.",
+        "committed_sam": "Это здорово, что у тебя появилась такая возможность. Как это произошло?",
+        "submitted": "У него появилась возможность создавать материалы, правильно Это уже не было изначально.",
+        "first_caption": "Это здорово, что у тебя появилась такая возможность. Как это произошло?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Это здорово, что у тебя появилась такая возможность.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Это здорово, что у тебя появилась такая возможность.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13263.90000000596
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "У него появилась возможность создавать материалы, правильно Это уже не было изначально.",
+            "path": "",
+            "captured_reply": "Это здорово, что у тебя появилась такая возможность. Как это произошло?",
+            "status": 200,
+            "start_ms": 3457
+          }
+        ],
+        "wait_to_first_audible_ms": 6103,
+        "uncorrected_fixed_threshold_ms": 6103,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 3570,
+        "asr_began_ms": 573,
+        "asr_finished_ms": 2552,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 573,
+            "end_ms": 2552,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3457,
+        "dialogue_finished_ms": 4106,
+        "first_tts_began_ms": 4114,
+        "first_tts_arrived_ms": 6063,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "e2d010d63679fc127960be0eb4a93da616efa915584468b1b543b25656514ee6",
+        "pass_semantic": false,
+        "judgment": "The person identified as “she” in the phone call changes to “he” in the transcript and to “you” in the reply. The new ability is attached to the wrong person.",
+        "accepted_transcript_preserved_meaning": false
+      }
+    },
+    {
+      "id": "i1",
+      "reference": "Sometimes stay out on the playground and play. Some of 'em go home.",
+      "criterion": "Respond to staying out to play on the playground or some children going home. Follow-ups about the game or who stays are appropriate.",
+      "kind": "spontaneous interview",
+      "lang": "en",
+      "speaker": "DCA_se1_ag1_m_01",
+      "original_prompt": "what do the kids do after school's out?",
+      "start": 296.2738,
+      "end": 300.3119,
+      "line_range": [
+        269,
+        273
+      ],
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se1_ag1_m_01_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag1_m_01_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "wav_sha256": "9c5ee1ea984ce372f44c8d6293fe8e0cfd7e35338e45b26ecc258cdee0778184",
+      "seconds": 4.098,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Um and the one I so.",
+          "source": "english-conversational-readback",
+          "confidence": 0.001,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en"
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I didn't catch that. Where are you from?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 14816.300000011921
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 5220,
+        "uncorrected_fixed_threshold_ms": 5190,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4068,
+        "asr_began_ms": 449,
+        "asr_finished_ms": 5113,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 449,
+            "end_ms": 5113,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 5186,
+        "first_tts_arrived_ms": 5187,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "83563a5f9e8c2e2ecf5628f766da8daadc119faa6d57c69d9a003fa532b12f02",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Sometimes stay on the playground and play. Someone go home.",
+          "confidence": 0.81,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "Sometimes stay on the playground and play. Someone go home.",
+        "committed_sam": "Sounds like you need to be more organized with your time.",
+        "submitted": "Sometimes stay on the playground and play. Someone go home.",
+        "first_caption": "Sounds like you need to be more organized with your time.",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Sounds like you need to be more organized with your time.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Sounds like you need to be more organized with your time.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13378.799999982119
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "Sometimes stay on the playground and play. Someone go home.",
+            "path": "",
+            "captured_reply": "Sounds like you need to be more organized with your time.",
+            "status": 200,
+            "start_ms": 3319
+          }
+        ],
+        "wait_to_first_audible_ms": 6251,
+        "uncorrected_fixed_threshold_ms": 6221,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4068,
+        "asr_began_ms": 458,
+        "asr_finished_ms": 2364,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 458,
+            "end_ms": 2364,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3319,
+        "dialogue_finished_ms": 3735,
+        "first_tts_began_ms": 3741,
+        "first_tts_arrived_ms": 6208,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "b8141b647c30267da2a01323af239f791f36de753e228144cda98599886ef909",
+        "pass_semantic": false,
+        "judgment": "Although imperfect, the transcript preserves both playground play and someone going home. Sam makes up an issue with time management.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    },
+    {
+      "id": "f3",
+      "reference": "If it rains, we will stay home.",
+      "criterion": "Understand that staying home is a plan conditional on rain. A grounded follow-up about alternative plans or what they will do at home is appropriate.",
+      "kind": "human read sentence",
+      "lang": "en",
+      "speaker": "rul",
+      "url": "https://tatoeba.org/en/sentences/show/13971628",
+      "audio_url": "https://tatoeba.org/en/audio/download/1285705",
+      "source_sha256": "f8baffe3e03d97944f2f70b5a392592b0d52274edd4acc363a9c2ca00c72173a",
+      "credit": "Tatoeba recording by rul",
+      "wav_sha256": "ba27eae8ce81450583c7880e28cc3d770df0660fc4c13379e58a8db5effa1750",
+      "seconds": 2.76,
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "In a well a.",
+          "source": "english-conversational-readback",
+          "confidence": 0.003,
+          "firstPass": false,
+          "confirm": true,
+          "heardLanguage": "en",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "",
+        "committed_sam": "Skip the memorized bullshit. Where are you from?",
+        "submitted": null,
+        "first_caption": "I didn't catch that. Where are you from?",
+        "engine": null,
+        "first_audio_request": "I didn't catch that. Where are you from?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I didn't catch that. Where are you from?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 10959.200000017881
+        },
+        "committed_request_query": null,
+        "dialogue_requests": [],
+        "wait_to_first_audible_ms": 3135,
+        "uncorrected_fixed_threshold_ms": 3135,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2300,
+        "asr_began_ms": 692,
+        "asr_finished_ms": 1877,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 692,
+            "end_ms": 1877,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": null,
+        "dialogue_finished_ms": null,
+        "first_tts_began_ms": 3100,
+        "first_tts_arrived_ms": 3102,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "c3809b6510b2f1272c3f7d6c309694a56de4f9a2928a88abef3bc1e649e8e7be",
+        "pass_semantic": false,
+        "judgment": "The legacy recognizer requested repetition. No learner statement or content reply was committed to the chat.",
+        "accepted_transcript_preserved_meaning": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "If it rains, we will stay home.",
+          "confidence": 0.957,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "If it rains, we will stay home.",
+        "committed_sam": "That's a smart plan to stay dry and safe.",
+        "submitted": "If it rains, we will stay home.",
+        "first_caption": "That's a smart plan to stay dry and safe.",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's a smart plan to stay dry and safe.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "That's a smart plan to stay dry and safe.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 11336.40000000596
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "If it rains, we will stay home.",
+            "path": "",
+            "captured_reply": "That's a smart plan to stay dry and safe.",
+            "status": 200,
+            "start_ms": 3110
+          }
+        ],
+        "wait_to_first_audible_ms": 5624,
+        "uncorrected_fixed_threshold_ms": 5624,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 2300,
+        "asr_began_ms": 698,
+        "asr_finished_ms": 2556,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 698,
+            "end_ms": 2556,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3110,
+        "dialogue_finished_ms": 3458,
+        "first_tts_began_ms": 3463,
+        "first_tts_arrived_ms": 5572,
+        "rendered_head_ms": 40,
+        "partial_excerpt": false,
+        "raw_sha256": "e459bc5992f130e6a420f41c19fc0b54af81a34785dcc221c46a96750bac57f8",
+        "pass_semantic": true,
+        "judgment": "The conditional plan to stay home in rain is transcribed accurately and Sam responds to the intention of staying dry.",
+        "accepted_transcript_preserved_meaning": true
+      }
+    }
+  ],
+  "integrity": {
+    "harness_sha256": "b434e0b4397272fb1e60573721b40876ce3df3b2712f2e0f1a3686ed9a406b95",
+    "baseline_code": {
+      "server.py": "cea386482c3c51b4f56bc7b87f1263708bcf300f169784573c9898393f3215c0",
+      "coach_audio.py": "2b2309be8bedc5a841f15a7505de0b510f88b60131d639f712fd761595fe2992",
+      "sam_qwen.py": "445bafa353119d45e8a36a0ae36335b7cd47a726fd8583c8e9458e6fd7e8a422",
+      "local_voice_clone.py": "96e3249ddd3de956c08fa2b1d0c9ad42cc36aca4fe8d12b1544637da33c1aa9a",
+      "voice_profile.py": "9cfb3c93e53fce6147d0a7f60632712c276de12cd339b65d234fbc5c0e1b3cd9",
+      "static/talk.js": "a5a9ed12b0b9e5445f6c79c5df569f0d8473045a481d7525eaa2da352b1f1242",
+      "static/voice-turn.js": "9481d1dc4111f99940b924fe8e2854a43a5c560e322dab56dd9521b1c9234593",
+      "static/app.js": "db63f0d4e2e8534556503cfffc197b81173461fa2b3d1bf04dcaa9ae8bd21013"
+    },
+    "sealed_before_execution": "63fe85e837e9ce2f8959bc1c1f77d8246559de68777f7c8b37eb9ee2b8a76633",
+    "grading_before_sha256": "d39fdb820dd61ea82f9c4d4053658aafa363f61f52da91db8942d8b9d13d873b",
+    "raw_before": {
+      "before-f1": "d8bc3e5a019130da4cfce866fc7424b2d1ff2ac36424438f0dcd870fb7011ae6",
+      "before-p2": "89faad543dc987e8875f02b25400d9d3e556095058f4d6a0ebc5a196c85336db",
+      "before-i2": "1bbd7bcf0db588eff01d8939e9123e35988336ef2cf7304fec2906d60b1a1f5c",
+      "before-i3": "e4b58f553c928ae59bfa9e6efc806314dd4ccc5c5c6c3432b9668846fa038943",
+      "before-z1": "0c13cd1a8e4e667c9d7a1afbcbf3794e42452de7cad90192c1e5e22a6954deb0",
+      "before-i1": "83563a5f9e8c2e2ecf5628f766da8daadc119faa6d57c69d9a003fa532b12f02",
+      "before-p1": "dda4702444fd1685f1454e7535dd476832335a0446250642a0ef1641c8b8d776",
+      "before-f4": "9162e8c08412b52b4b22b31d52add2a0738bfbd817464077105973b6ca547cb0",
+      "before-f3": "c3809b6510b2f1272c3f7d6c309694a56de4f9a2928a88abef3bc1e649e8e7be",
+      "before-f2": "82e53a6b5d48c47b9ab6ee96b03b71171fdb1263bc43a4cf5e6cb636e903375f"
+    },
+    "final_code": {
+      "server.py": "ebcd7cb298ae4ffac58bc2e99017ec4a462c1c28db6f8c0c88cb94e378b1226f",
+      "coach_audio.py": "17ac2469b195f52ad0b85e5fc3b11efdf5d88c882c68f5e7bdb858ec6d45b402",
+      "sam_qwen.py": "1b83b68745df192e443c502d35ddfa17843000d24b8f771d7f131453a90e0175",
+      "local_voice_clone.py": "6daaf0371f6385ee3a47c865e3a8f83159d276c88ae3fb5c4919f903ac2395cc",
+      "voice_profile.py": "9cfb3c93e53fce6147d0a7f60632712c276de12cd339b65d234fbc5c0e1b3cd9",
+      "static/talk.js": "738fe1f64edf734dd7363e7e711cdea0c5f082d4fe1a2f93deca7052e1ba33c2",
+      "static/voice-turn.js": "f96481064a7348178707ba2b6c6c268b25d4309510accd9a14535665c65c6f92",
+      "static/app.js": "cda33aa3a6f1c9d08f0b267225fef8fbfa71b194793af029767647d1b0791556",
+      "local_whisper.py": "aa3178cb2dd8b4d40fe3929c01919593738919f9bdaa68c8f07fe1a9e239a81d"
+    }
+  },
+  "endpoint_observation": {
+    "id": "i2",
+    "seconds": "The one uploaded immutable /api/coach/listen WAV was sent 3.464 s before the published end of the full thought. No later upload contained the missing words about getting an education. This recording cannot separate an early endpoint from inappropriate reuse of tentative audio. Sam began speaking 3.054 s after the real source end."
+  },
+  "additional_known_recording": {
+    "source": {
+      "id": "t2",
+      "lang": "en",
+      "kind": "human read sentence",
+      "speaker": "CK",
+      "reference": "I really like riding my bike to school.",
+      "criterion": "Relate the reply to enjoying riding a bike to school, e.g. the ride/route/day or liking the bike commute.",
+      "audio_url": "https://tatoeba.org/en/audio/download/270324",
+      "url": "https://tatoeba.org/en/sentences/show/4799212",
+      "credit": "Tatoeba recording by CK",
+      "source_sha256": "2ec0da40e643b8c4f7ed2dae8ae64f21ffe25c92522150c475995746f6097c6d",
+      "wav_sha256": "7be6bd2863325807839e9e8aa2cd60fa3cbdfebde649b527f3f542f03bd577bc",
+      "seconds": 2.78
+    },
+    "in_primary_denominator": false,
+    "description": "Single separately reported matched control selected for having a meaningful first tutor reply in both previous builds; it is not a fresh confirmation of accuracy and does not establish a general speedup. Identical audio, voice and playback observer.",
+    "old": {
+      "measured": true,
+      "chrome": "Chrome/158.0.8127.37",
+      "hearing": {
+        "text": "I really like riding my bike to school.",
+        "source": "english-conversational-ctc",
+        "confidence": 0.606,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "en",
+        "voiceCues": {
+          "delivery": "animated"
+        }
+      },
+      "submitted": "I really like riding my bike to school.",
+      "first_caption": "That's great! What time do you usually leave and how far is it?",
+      "engine": "qwen2.5:3b",
+      "first_audio_request": "That's great! What time do you usually leave and how far is it?",
+      "first_audio_engine": "local-f5-reference-video2",
+      "wait_to_first_audible_ms": 8265,
+      "uncorrected_fixed_threshold_ms": 8265,
+      "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+      "input_endpoint_ms_after_scheduled_input": 2590,
+      "asr_began_ms": 545,
+      "asr_finished_ms": 2474,
+      "all_asr_requests": [
+        {
+          "path": "/api/coach/listen",
+          "start_ms": 545,
+          "end_ms": 2474,
+          "status": 200
+        }
+      ],
+      "dialogue_began_ms": 3180,
+      "dialogue_finished_ms": 3787,
+      "first_tts_began_ms": 3792,
+      "first_tts_arrived_ms": 8260,
+      "rendered_head_ms": 0,
+      "partial_excerpt": false,
+      "raw_sha256": "69e757a2968a8af09960740d28fa13a08461f8119af48cdd4b79458e2fdb5668",
+      "pass_semantic": true,
+      "judgment": "The recognized statement preserves the bike ride to school; asking when the learner leaves and how far it is follows specifically from describing a commute.",
+      "accepted_transcript_preserved_meaning": true
+    },
+    "intermediate": {
+      "measured": true,
+      "chrome": "Chrome/158.0.8127.37",
+      "hearing": {
+        "text": "I really like riding my bike to school.",
+        "confidence": 0.972,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "en",
+        "source": "local-whisper-small",
+        "voiceCues": {
+          "delivery": "animated"
+        }
+      },
+      "submitted": "I really like riding my bike to school.",
+      "first_caption": "That's a great way to get some exercise and fresh air! What's your favorite route?",
+      "engine": "qwen2.5:3b",
+      "first_audio_request": "That's a great way to get some exercise and fresh air!",
+      "first_audio_engine": "local-f5-reference-video2",
+      "wait_to_first_audible_ms": 5725,
+      "uncorrected_fixed_threshold_ms": 5725,
+      "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+      "input_endpoint_ms_after_scheduled_input": 2590,
+      "asr_began_ms": 537,
+      "asr_finished_ms": 1101,
+      "all_asr_requests": [
+        {
+          "path": "/api/coach/listen",
+          "start_ms": 537,
+          "end_ms": 1101,
+          "status": 200
+        }
+      ],
+      "dialogue_began_ms": 3176,
+      "dialogue_finished_ms": 3707,
+      "first_tts_began_ms": 3711,
+      "first_tts_arrived_ms": 5692,
+      "rendered_head_ms": 20,
+      "partial_excerpt": false,
+      "raw_sha256": "e5ccd9c04fc0b807b18150e6fb0848ffa3d783955dda81ca8fa46795db991186",
+      "pass_semantic": true,
+      "judgment": "The bike commute to school was recognized verbatim. Asking about the learner's favorite route is grounded.",
+      "accepted_transcript_preserved_meaning": true
+    },
+    "final": {
+      "measured": true,
+      "chrome": "Chrome/158.0.8127.37",
+      "hearing": {
+        "text": "I really like riding my bike to school.",
+        "confidence": 0.973,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "en",
+        "source": "local-whisper-small",
+        "voiceCues": {
+          "delivery": "animated"
+        }
+      },
+      "committed_user": "I really like riding my bike to school.",
+      "committed_sam": "That's great! What kind of route do you usually take?",
+      "submitted": "I really like riding my bike to school.",
+      "first_caption": "That's great! What kind of route do you usually take?",
+      "engine": "qwen2.5:3b",
+      "first_audio_request": "That's great!",
+      "first_audio_engine": "local-f5-reference-video2",
+      "first_rendered_audio": {
+        "text": "That's great!",
+        "engine": "local-f5-reference-video2",
+        "requestStarted": 9651.799999982119
+      },
+      "committed_request_query": "?preview=yes",
+      "dialogue_requests": [
+        {
+          "input": "I really like riding my bike to school.",
+          "path": "?preview=yes",
+          "captured_reply": "That's great! What kind of route do you usually take?",
+          "status": 200,
+          "start_ms": 1107
+        }
+      ],
+      "wait_to_first_audible_ms": 3191,
+      "uncorrected_fixed_threshold_ms": 3191,
+      "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+      "input_endpoint_ms_after_scheduled_input": 2590,
+      "asr_began_ms": 548,
+      "asr_finished_ms": 1105,
+      "all_asr_requests": [
+        {
+          "path": "/api/coach/listen",
+          "start_ms": 548,
+          "end_ms": 1105,
+          "status": 200
+        }
+      ],
+      "dialogue_began_ms": 1107,
+      "dialogue_finished_ms": 1491,
+      "first_tts_began_ms": 1493,
+      "first_tts_arrived_ms": 2866,
+      "rendered_head_ms": 0,
+      "partial_excerpt": false,
+      "raw_sha256": "c906c02468ff21d6d4785cdffe20c04ecd113a1fba3afcfd497dc27b436da6da",
+      "pass_semantic": true,
+      "accepted_transcript_preserved_meaning": true,
+      "judgment": "Correct commute-to-school transcript and a specific question about the learner’s route."
+    }
+  }
+}

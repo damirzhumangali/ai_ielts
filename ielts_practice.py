@@ -1,11 +1,12 @@
-"""A bilingual IELTS Speaking practice session that carries one topic through all three parts."""
+"""Bilingual IELTS Speaking Part 1 interviews and feedback on saved answers."""
 import re
 
+import coach_language
 import ielts_support
 import speaking_coach as coach
 
 
-# The task card and discussion stay on the same subject. These are original practice tasks.
+# Legacy exam prompts still used by the offline speech preparation and evaluation scripts.
 CARDS = {
     "home": (
         "Describe a place in your area that you enjoy visiting.",
@@ -88,8 +89,8 @@ EXPLAIN = re.compile(r"(?:what (?:does (?:this|that|the) question mean|(?:should
 REASON = re.compile(r"\b(?:because|since|so that|that's why|as a result|потому что|поэтому|так как)\b", re.I)
 EXAMPLE = re.compile(r"\b(?:for (?:example|instance)|last (?:week(?:end)?|month|year)|yesterday|one day|when i|например|однажды|вчера|в прошлом|на прошлой)\b", re.I)
 PART_REQUEST = re.compile(r"(?:(?:let's |can we |(?:how )?(?:can|could) i )?(?:(?:start|go to|skip to|try|practice|practise) )?(?:speaking )?part "
-                          r"(one|two|three|[123])|(?:начать |начни |давай |перейдем к |перейти к )?"
-                          r"(?:част[ьи] ([123])|(перв\w+|втор\w+|треть\w+) част[ьи]))")
+                          r"(one|two|three|[123])|(?:начать |начни |давай |перейдем ко? |перейти ко? )?"
+                          r"(?:(?:част[ьи]|парт) ([123])|(перв\w+|втор\w+|треть\w+) част[ьи]))")
 PART_NUMBERS = {"one": 1, "two": 2, "three": 3, "1": 1, "2": 2, "3": 3, "перв": 1, "втор": 2, "трет": 3}
 
 
@@ -137,7 +138,23 @@ def validate_state(state):
     if "practice" not in state:
         return True
     p = state["practice"]
-    if not isinstance(p, dict) or set(p) | {"playbackRate", "afterUnclear"} != set(_session()):
+    if not isinstance(p, dict) or (set(p) - {"lastWasLongAnswer", "pronunciationWord", "dialogue", "subject"}) | {"playbackRate", "afterUnclear"} != set(_session()):
+        return False
+    if "subject" in p and not ielts_support.subject_question(p["subject"], "en"):
+        return False
+    if "dialogue" in p:
+        saved = p["dialogue"]
+        if (not isinstance(saved, dict) or saved.keys() - {"earlier", "pacedExam"} != {"answer", "question", "language"}
+                or type(saved.get("pacedExam", False)) is not bool
+                or saved["language"] not in ("ru", "en")
+                or not isinstance(saved["answer"], str) or not 1 <= len(saved["answer"]) <= ANSWER_LIMIT
+                or not isinstance(saved["question"], str) or len(saved["question"]) > 400):
+            return False
+        earlier = saved.get("earlier", [])
+        if (not isinstance(earlier, list) or len(earlier) > 4 or
+                any(not isinstance(s, str) or not 1 <= len(s) <= ANSWER_LIMIT for s in earlier)):
+            return False
+    if "pronunciationWord" in p and p["pronunciationWord"] != "client":
         return False
     if type(p.get("afterUnclear", False)) is not bool:
         return False
@@ -153,6 +170,8 @@ def validate_state(state):
         return False
     if not isinstance(p["longAnswer"], str) or len(p["longAnswer"]) > 6000:
         return False
+    if "lastWasLongAnswer" in p and (p["lastWasLongAnswer"] is not True or not p["longAnswer"]):
+        return False
     if p["timing"] is None:
         return True
     try:
@@ -167,11 +186,7 @@ def _card(state, language):
 
 
 def view(state, language):
-    p = state.get("practice") or _session()
-    phase = p["phase"]
-    title, points, _ = _card(state, language)
-    return {"part": PARTS[phase], "phase": phase, "preparationSeconds": 60, "speakingSeconds": 120,
-            "cueCard": {"title": title, "points": list(points)} if phase in ("preparation", "longTurn") else None}
+    return {"part": 1, "phase": "interview", "cueCard": None}
 
 
 # These annotations belong to the learner's accepted transcript. A draft or
@@ -288,77 +303,47 @@ def _home_followup(answer, language):
 
 def _part1_prompt(state, language):
     p = state["practice"]
+    saved = p.get("dialogue")
+    if saved and saved["language"] == language and saved["question"]:
+        return saved["question"]
     if p.get("afterUnclear"):
         if state["topic"] == "home" and p["turn"] == 1:
             return "Какой у тебя район?" if language == "ru" else "What's your neighborhood like?"
         topic = (coach.RU_TOPICS if language == "ru" else coach.TOPICS)[state["topic"]]
-        return topic[4 if p["turn"] == 1 else 3]
-    if p["turn"] and not p["samples"]:
+        return topic[4 if p["turn"] == 1 else 2]
+    if not p["turn"]:
+        if question := ielts_support.subject_question(p.get("subject"), language):
+            return question
+        if state["topic"] == "home":
+            return "Откуда ты?" if language == "ru" else "Where are you from?"
         return coach._ask(state, language)
-    if not p["turn"] and state["topic"] == "home":
-        return "Откуда ты?" if language == "ru" else "Where are you from?"
-    if p["turn"] and p["samples"]:
-        follow = _grounded_followup(p["samples"][-1], language)
+    answer = feedback_answer(p)
+    if answer:
+        follow = _grounded_followup(answer, language)
         if follow:
             return follow
-    if state["topic"] == "home" and state["move"] == "reason":
-        return _home_followup(p["samples"][-1], language)
+        if state["topic"] == "home" and state["move"] == "reason":
+            return _home_followup(answer, language)
+    if state["move"] == "compare":
+        return (coach.RU_TOPICS if language == "ru" else coach.TOPICS)[state["topic"]][4]
     return coach._ask(state, language)
 
 
 def prompt(state, language):
-    p = state["practice"]
-    if state["goal"]:
-        return coach._goal_prompt(state, language)
-    phase = p["phase"]
-    if phase == "interview":
-        return _part1_prompt(state, language)
-    title, points, questions = _card(state, language)
-    if phase == "preparation":
-        if language == "ru":
-            return f"{title} Подумай, {', '.join(points[:-1])} и {points[-1]}. У тебя минута на заметки."
-        return f"{title} Think about {', '.join(points[:-1])}, and {points[-1]}. You have a minute to make notes."
-    if phase == "longTurn":
-        return ("Можешь начинать. Я послушаю. У тебя до двух минут." if language == "ru" else
-                "You can begin now. You have up to two minutes. I'm listening.")
-    if phase == "discussion":
-        follow = questions[min(p["turn"], len(questions) - 1)]
-        if p.get("afterUnclear"):
-            return follow
-        if p["turn"] in (1, 2) and p["samples"]:
-            followup = _grounded_followup(p["samples"][-1], language)
-            if followup:
-                return followup
-        if p["turn"] == 1 and p["samples"]:
-            last = p["samples"][-1]
-            reason = re.search(r"\b(?:because|потому что|так как)\s+([^.,!?;]+)", last, re.I)
-            if reason and 2 <= len(reason[1].split()) <= 12:
-                quoted_reason = reason[1].strip()
-                return (f"Ты объяснил это так — «{quoted_reason}». У какой группы людей опыт мог бы отличаться и почему?"
-                        if language == "ru" else
-                        f'You said “{quoted_reason}”. Which group of people might experience this differently, and why?')
-            if REASON.search(last):
-                return ("Ты уже назвал причину. " if language == "ru" else "You've explained one reason. ") + follow
-            if EXAMPLE.search(last):
-                return ("Теперь посмотрим шире. " if language == "ru" else "Let's look beyond that example. ") + follow
-        return follow
-    return "Хочешь снова попробовать одну из трёх частей?" if language == "ru" else "Which part would you like to practise again?"
-
-
-def _reviewing_monologue(p):
-    return p["phase"] == "discussion" and not p["turn"] and bool(p["longAnswer"] or p["timing"])
+    if state["practice"]["phase"] != "interview":
+        state = session_state(state)
+    return _part1_prompt(state, language)
 
 
 def feedback_answer(p, *, long_only=False):
-    if long_only or _reviewing_monologue(p):
+    if long_only or p.get("lastWasLongAnswer"):
         return p["longAnswer"]
     return p["samples"][-1] if p["samples"] else p["longAnswer"]
 
 
 def _feedback(state, language, *, long_only=False):
     p = state["practice"]
-    long_only = long_only or _reviewing_monologue(p)
-    timing = p["timing"] if long_only or p["phase"] == "complete" else None
+    timing = p["timing"] if long_only else None
     answer = feedback_answer(p, long_only=long_only)
     notes = []
     if timing and timing["speechDetected"]:
@@ -408,23 +393,9 @@ def _feedback(state, language, *, long_only=False):
         notes.append("Теперь попробуй выразить эту мысль одним предложением по-английски." if language == "ru" else
                      "Try putting that idea into one sentence in English.")
         return " ".join(notes)
-    for pattern, fix in (
-        (r"\b(?:I am|I'm) agree\b", "I agree"),
-        (r"\bpeople is\b", "people are"),
-        (r"\b(he|she|it) don't\b", None),
-        (r"\bdepend of\b", "depend on"),
-        (r"\bdiscuss about\b", "discuss"),
-        (r"\bexplain me\b", "explain to me"),
-        (r"\bmore better\b", "better"),
-        (r"\bmore easier\b", "easier"),
-        (r"\blisten music\b", "listen to music"),
-    ):
-        found = re.search(pattern, answer, re.I)
-        if found:
-            corrected = fix or found[1] + " doesn't"
-            notes.append(f"Попробуй заменить «{found[0]}» на «{corrected}»." if language == "ru" else
-                         f'Try replacing “{found[0]}” with “{corrected}”.')
-            return " ".join(notes)
+    if correction := ielts_support.grammar_note(answer, language):
+        notes.append(correction)
+        return " ".join(notes)
     if long_only and answer and len(answer.split()) >= 25:
         content_words = [w.lower() for w in re.findall(r"\b[A-Za-z]{3,}\b", answer) if w.lower() not in {"the", "and", "that", "this", "for", "with", "was", "were", "are", "have", "had", "they", "there"}]
         if content_words:
@@ -451,16 +422,26 @@ def _feedback(state, language, *, long_only=False):
     return " ".join(notes)
 
 
-def _set_part(state, number, language):
-    phase = {1: "interview", 2: "preparation", 3: "discussion"}[number]
-    p = state["practice"]
-    p.update(phase=phase, turn=0, afterUnclear=False)
-    state.update(goal="", goal_type="", goal_move="choice", move="opening", detail="", kind="quote")
-    if number <= 2:
-        p.update(longAnswer="", timing=None)
-    if number == 1:
-        p["samples"] = []
+def feedback_for_answer(answer, language):
+    """Review one historical answer without borrowing timing from another turn."""
+    practice = _session()
+    practice["samples"] = [answer]
+    return _feedback({"practice": practice}, language)
+
+
+def _start_topic(state, topic, language, subject=""):
+    state["practice"].pop("dialogue", None)
+    if subject:
+        state["practice"]["subject"] = subject
+    else:
+        state["practice"].pop("subject", None)
+    state["practice"].update(phase="interview", turn=0, afterUnclear=False)
+    state.update(topic=topic, move="opening", detail="", kind="quote")
     return prompt(state, language), state
+
+
+def _next_topic(state, language):
+    return _start_topic(state, coach._new_topic(state)["topic"], language)
 
 
 def session_state(original):
@@ -471,7 +452,17 @@ def session_state(original):
     if old is None:
         old = _session()
         old["turn"] = min(2, coach.MOVES.index(state["move"]))
-    state["practice"] = {**_session(), **old, "samples": old["samples"].copy()}
+    practice = {**_session(), **old, "samples": old["samples"].copy()}
+    if practice["phase"] != "interview":
+        if practice["longAnswer"] and (practice["phase"] == "longTurn" or
+                                       practice["phase"] == "discussion" and practice["turn"] == 0):
+            practice["lastWasLongAnswer"] = True
+        # Resume old exam sessions using a personal follow-up to the last accepted answer.
+        answer = feedback_answer(practice)
+        practice.update(phase="interview", turn=1 if answer else 0, afterUnclear=False)
+        kind, detail = coach._detail(answer) if answer else ("quote", "")
+        state.update(move="reason" if answer else "opening", detail=detail, kind=kind)
+    state["practice"] = practice
     return state
 
 
@@ -486,31 +477,28 @@ def _part_words(key):
 
 
 def _remember(p, answer):
+    p.pop("dialogue", None)
     p["samples"] = (p["samples"] + [answer])[-8:]
+    p.pop("lastWasLongAnswer", None)
     p["afterUnclear"] = False
 
 
 def skip_unclear(state, language):
     """Advance one unanswered question without treating a speech draft as evidence."""
     p = state["practice"]
+    p.pop("dialogue", None)
     p["turn"] += 1
-    if p["turn"] < 3:
-        p["afterUnclear"] = True
-        if p["phase"] == "interview":
-            state.update(move="reason" if p["turn"] == 1 else "example", detail="", kind="quote")
-    elif p["phase"] == "interview":
-        card, _ = _set_part(state, 2, language)
-        return (f"Пропустим этот вопрос. Какой пример ты выберешь для второй части? {card}" if language == "ru" else
-                f"Let's skip that question. Which example will you choose for Part 2? {card}")
+    if p["turn"] >= 3:
+        question, _ = _next_topic(state, language)
     else:
-        p.update(phase="complete", afterUnclear=False)
+        p["afterUnclear"] = True
+        state.update(move="reason" if p["turn"] == 1 else "example", detail="", kind="quote")
+        question = prompt(state, language)
     lead = "Пропустим этот вопрос. " if language == "ru" else "Let's skip that question. "
-    return lead + prompt(state, language)
+    return lead + question
 
 
-def detail_questions(word, phase):
-    if phase == "discussion":
-        return ("Can you give me an example?", "Can you tell me more?")
+def detail_questions(word):
     if word.lower() in {"city", "town", "village", "park", "street", "school", "country", "beach", "neighborhood"}:
         return ("How would you describe it?", "Can you tell me more?")
     if word.lower().endswith("ed") or word.lower() in {"holiday", "trip", "travel", "concert", "game"}:
@@ -518,10 +506,8 @@ def detail_questions(word, phase):
     return ("Can you tell me more?", "Can you give me an example?")
 
 
-def excerpt_questions(text, phase):
+def excerpt_questions(text):
     """Ask about the audible detail without treating it as a complete answer."""
-    if phase == "discussion":
-        return ("What example would illustrate that?", "How might that affect other people?")
     if re.search(r"\b(?:weeks?|months?|years?|yesterday|weekends?)\b", text, re.I):
         return ("What stands out to you about that time?", "What do you remember most about it?")
     if re.search(r"\b(?:town|street|city|neighbourhood|neighborhood|park|village)\b", text, re.I):
@@ -569,45 +555,38 @@ def _english_scaffold(text, state):
                                (r"^(?:я думаю|мне кажется|по-моему)", "I think")):
         if re.match(pattern, key):
             return f"Попробуй сказать это по-английски. Можно начать с «{beginning}…»."
-    if state["practice"]["phase"] in {"longTurn", "preparation"}:
-        task = _card(state, "ru")[0]
-    else:
-        task = prompt(state, "ru")
-    return "Попробуй ответить на этот вопрос по-английски. " + task
+    return "Попробуй ответить на этот вопрос по-английски. " + prompt(state, "ru")
 
 
 def transcript_feedback(state, transcript, language):
     if _needs_english(transcript, language):
         return _english_scaffold(transcript, state), state
     state["practice"]["longAnswer"] = transcript
+    state["practice"]["lastWasLongAnswer"] = True
     line = _feedback(state, language, long_only=True)
-    if state["practice"]["phase"] == "discussion":
-        line += " " + prompt(state, language)
-    return line, state
+    return line + " " + prompt(state, language), state
 
 
-def turn(text, original, language, timing=None, spoken_text=None):
-    """Return text and state. Empty text keeps listening. None returns the learner to the current question."""
-    state = session_state(original)
+def _instruction(text, state, language):
     p = state["practice"]
-    phase = p["phase"]
     request_text = ielts_support.instruction_text(text)
     key = command(request_text)
-    help_language = "ru" if re.search("[а-яё]", text, re.I) else language
+    help_language = coach_language.support_language(text, language)
     if key in ("start a new practice", "restart practice", "начать заново", "новая тренировка"):
         state = coach._new_topic(state)
         state["practice"] = _session()
         state["practice"]["playbackRate"] = p["playbackRate"]
         return prompt(state, language), state
     part = _part_words(key)
-    if part:
-        return _set_part(state, min(3, PARTS[phase] + 1) if part == "next" else part, language)
+    if part == 1:
+        return _start_topic(state, state["topic"], language)
+    if part in (2, 3, "next"):
+        lead = "Здесь мы тренируем Part 1. " if help_language == "ru" else "We're practising Part 1 here. "
+        return lead + prompt(state, language), state
     topic = ielts_support.requested_topic(key) if len(key) <= 160 else None
     if topic:
-        if topic != state["topic"]:
-            p.update(samples=[], longAnswer="", timing=None)
-        state["topic"] = topic
-        return _set_part(state, PARTS[phase], language)
+        section, subject = topic
+        return _start_topic(state, section, language, subject)
     assistance = ielts_support.intent(key) if len(key) <= 220 else None
     if assistance in {"practise", "greeting", "nervous"}:
         intros = {
@@ -625,23 +604,19 @@ def turn(text, original, language, timing=None, spoken_text=None):
     if assistance == "band":
         intro = ("Могу разобрать эту попытку без экзаменационного балла. " if help_language == "ru" else
                  "I can give practice feedback on this answer. An IELTS band needs an examiner's assessment. ")
-        return intro + _feedback(state, help_language, long_only=phase == "longTurn"), state
+        return intro + _feedback(state, help_language), state
     if assistance == "topic choice":
-        current = _card(state, language)[0] if phase in {"preparation", "longTurn"} else prompt(state, language)
         lead = ("Подойдёт любой пример, который раскрывает задание. " if help_language == "ru" else
                 "Choose an example that answers this particular question. ")
-        return lead + current, state
+        return lead + prompt(state, language), state
     if assistance in {"notes", "duration", "test duration", "criteria", "format"}:
-        return ielts_support.advice(assistance, phase, help_language), state
+        return ielts_support.advice(assistance, key, help_language), state
     if FEEDBACK.fullmatch(key) or key in {"feedback", "обратная связь", "разбор ответа"}:
-        return _feedback(state, help_language, long_only=phase == "longTurn"), state
+        return _feedback(state, help_language), state
     if assistance == "example":
         return ielts_support.example_answer(state, help_language), state
     if assistance == "hint" or EXPLAIN.fullmatch(coach._GOAL_LEADING.sub("", key)):
-        if phase in ("preparation", "longTurn"):
-            title, points, _ = _card(state, help_language)
-            return title + " " + ("Начни с первого пункта: " if help_language == "ru" else "Start with this point: ") + points[0] + ".", state
-        if phase == "interview" and not p["turn"] and state["topic"] == "home":
+        if not p["turn"] and state["topic"] == "home":
             return ("Я спрашиваю, откуда ты. Назови город или страну. Можешь начать с «I'm from…»." if help_language == "ru" else
                     "Tell me the name of your hometown or country. You can start with “I'm from…”."), state
         enquiry = prompt(state, help_language)
@@ -655,66 +630,64 @@ def turn(text, original, language, timing=None, spoken_text=None):
     if key in {"hello", "hello sam", "hi", "hi sam", "hey", "привет", "привет сэм", "здравствуйте"}:
         greeting = "Привет!" if help_language == "ru" else "Hello!"
         return greeting + " " + prompt(state, language), state
-    if phase in ("preparation", "longTurn") and key in READY:
-        p["phase"] = "longTurn"
+    if key in READY or key in FINISH:
         return prompt(state, language), state
-    if phase in ("preparation", "longTurn") and key in FINISH:
-        if spoken_text and _needs_english(spoken_text, language):
-            return _english_scaffold(spoken_text, state), state
-        if timing is not None:
-            p["timing"] = timing
-        if spoken_text and spoken_text.strip():
-            p["longAnswer"] = " ".join(filter(None, (p["longAnswer"], spoken_text.strip())))[:6000]
-        if not p["longAnswer"] and not (p["timing"] and p["timing"]["speechDetected"]):
-            return ("Я пока не получил ответ. Можно начать ещё раз или перейти к третьей части." if language == "ru" else
-                    "I haven't received your answer yet. You can try again or move on to Part 3."), state
-        reflection = _feedback(state, language, long_only=True)
-        follow, state = _set_part(state, 3, language)
-        return reflection + " " + follow, state
     if help_line := ielts_support.help_request(text, help_language):
         return help_line, state
     if translated := coach._translation(key):
         return coach.translation_reply(translated, state, help_language), state
     if (coach._NEXT.fullmatch(key) or coach._RU_SKIP.fullmatch(key)
+            or re.fullmatch(r"(?:(?:could|can|shall) we|let's) (?:switch|change) (?:the )?(?:topics?|subject)|"
+                            r"(?:можно|давай|можем) (?:сменим|сменить|поменять|поменяем) тему", key)
             or key in ("новая тема", "другая тема", "смени тему", "следующий вопрос")):
-        state = coach._new_topic(state)
-        state["practice"] = p
-        p.update(samples=[], longAnswer="", timing=None)
-        return _set_part(state, PARTS[phase], language)
+        return _next_topic(state, language)
     if coach.is_question(request_text) or _TASK_REQUEST.match(key) or _LOOKUP_REQUEST.fullmatch(key):
         return None, state
-    if phase == "interview":
-        line, changed = coach.continue_session(text, state, language=help_language, max_length=ANSWER_LIMIT, exam=True)
-        old = coach._state(state)
-        changed["practice"] = p
-        if coach._state(changed) == old:
-            return line, state
-        if _needs_english(text, language):
-            return _english_scaffold(text, state), state
-        if old["move"] == "compare":
-            changed["topic"] = old["topic"]
-        p["turn"] += 1
-        _remember(p, text)
-        if p["turn"] >= 3:
-            return _set_part(changed, 2, language)
-        return prompt(changed, language), changed
-    if _needs_english(text, language):
-        return _english_scaffold(text, state), state
-    if phase in ("preparation", "longTurn"):
-        if not coach._LANGUAGE.search(text) or coach._HESITATION.fullmatch(key) or key in {"не знаю", "да", "нет"}:
-            cue = _card(state, help_language)[1][0]
-            return ("Начни с первого пункта — " if help_language == "ru" else "Try starting with ") + cue + ".", state
-        p["phase"] = "longTurn"
-        p["longAnswer"] = " ".join(filter(None, (p["longAnswer"], text.strip())))[:6000]
-        return "", state
-    if phase == "discussion":
-        if not coach._LANGUAGE.search(text) or coach._HESITATION.fullmatch(key) or key in {"не знаю", "да", "нет"}:
-            return ("Выбери точку зрения и назови одну причину." if help_language == "ru" else
-                    "Start with your own view. What is one reason for it?"), state
-        _remember(p, text)
-        p["turn"] += 1
-        if p["turn"] >= 3:
-            p["phase"] = "complete"
-            return _feedback(state, language), state
-        return prompt(state, language), state
-    return _feedback(state, help_language) + " " + prompt(state, language), state
+    return None
+
+
+def advance(text, original, language, *, conversational=False, require_english=False):
+    """Distinguish a new learner answer from a command even if the same words recur."""
+    state = session_state(original)
+    action = _instruction(text, state, language)
+    if action is not None:
+        return (*action, "instruction")
+    help_language = coach_language.support_language(text, language)
+    line, changed = coach.continue_session(text, state, language=help_language, max_length=ANSWER_LIMIT,
+                                          exam=True, follow_story=conversational)
+    if coach._state(changed) == coach._state(state):
+        return line, state, "instruction"
+    if _needs_english(text, "en" if require_english else language):
+        return _english_scaffold(text, state), state, "language_support"
+    p = state["practice"]
+    changed["practice"] = p
+    p["turn"] = min(2, p["turn"] + 1) if conversational else p["turn"] + 1
+    _remember(p, text)
+    if p["turn"] >= 3:
+        line, changed = _next_topic(state, language)
+    else:
+        line = prompt(changed, language)
+    return line, changed, "answer"
+
+
+def turn(text, original, language):
+    line, state, _ = advance(text, original, language)
+    return line, state
+
+
+def recent_story(practice):
+    saved = practice.get("dialogue")
+    if saved:
+        return [*saved.get("earlier", []), saved["answer"]]
+    # An older saved interview can have samples from multiple previous topics.
+    return practice["samples"][-1:] if practice["turn"] else []
+
+
+def remember_dialogue(practice, answer, line, language, previous_question, earlier=()):
+    # Keep the question the learner actually heard for replay, ellipsis and a
+    # restored tab. A short acknowledgment need not ask another question.
+    last = re.split(r'(?<=[.?!…])\s+', line.strip())[-1]
+    question = last if last.endswith("?") and len(last) <= 400 else previous_question
+    practice["dialogue"] = {"answer": answer, "question": question[:400], "language": language}
+    if earlier:
+        practice["dialogue"]["earlier"] = list(earlier[-4:])

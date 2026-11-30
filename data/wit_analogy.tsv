@@ -1,0 +1,247 @@
+# split	role	setup	payoff; one @ marks the real performer or prop to reframe
+train	tenant	We put a blanket outside for our guests.	The @hedgehog moved in before anyone could sit down.
+train	tenant	У окна поставили кресло для гостей.	Соседский @кот занял его до первого визита.
+train	tenant	My sister laid a sleeping bag out to dry.	Two @pigeons settled on it for the whole night.
+train	tenant	Я освободил ящик для инструментов.	@Хомяк поселился там со всеми своими запасами.
+train	tenant	Someone built a shelter for the bus queue.	A @goat claimed it and slept under the roof.
+train	tenant	Мы оставили на даче пустой сапог.	К весне @синица свила внутри гнездо.
+train	tenant	I finally got a desk of my own.	The @puppy commandeered the space under it and takes naps there.
+train	tenant	На балконе освободили полку под цветы.	@Голубь устроился на полке как у себя дома.
+train	critic	I brought my best muffins for the hiking group.	The @pony sampled two before anyone unpacked the plates.
+train	critic	Мы украсили пряник к празднику.	@Попугай первым попробовал всю глазурь.
+train	critic	We were waiting for the judges to taste the jam.	A @wasp had already inspected every jar.
+train	critic	Для салата я вынес огурцы на двор.	@Коза проверила на вкус каждый огурец.
+train	critic	My son was saving his pie for the picnic.	The @terrier licked the filling out first.
+train	critic	Я оставила друзьям тарелку сыра.	К утру @мышь надкусила каждый кусочек.
+train	critic	We arranged the samples on a polished tray.	A @toddler took one bite from every bun.
+train	critic	Кулинарное жюри ещё обсуждало правила.	Наш @кот уже продегустировал все блюда.
+train	gatekeeper	We invited the whole street to our garden party.	The @goose blocked the gate until each guest offered a leaf.
+train	gatekeeper	Я первым прибежал к двери мастерской.	@Индюк не пропускал меня без горсти зерна.
+train	gatekeeper	Our school was running an open house.	A @tortoise stopped the automatic doors from opening.
+train	gatekeeper	Мы приготовили билеты на домашний спектакль.	У входа @малыш потребовал у каждого пароль.
+train	gatekeeper	The footpath was supposed to be open all day.	A @donkey stood across the entrance and wouldn't budge.
+train	gatekeeper	Все ключи оказались у меня.	@Кресло заблокировало дверь с той стороны.
+train	gatekeeper	I set up a face scanner to let guests in.	The @scanner turned away every adult and admitted a doll.
+train	gatekeeper	Мы открыли бесплатную примерочную.	@Кот пускал людей только после того, как его погладят.
+train	courier	I promised to bring the mail in after breakfast.	The @ferret had already dragged every envelope to the bathroom.
+train	courier	Мы договорились обменяться записками на перемене.	@Щенок разнёс их по всему двору.
+train	courier	I made flyers to leave on the noticeboard.	The @wind delivered them to the houses down the street.
+train	courier	Хотел положить оплаченные квитанции в ящик.	@Сквозняк отправил их всем соседям сразу.
+train	courier	We packed the table tennis balls for class.	A @crow carried each one over the fence.
+train	courier	Мама приготовила варежки для гостей.	@Собака отнесла все пары в беседку.
+train	courier	I put my new business cards next to the door.	The @vacuum distributed them throughout the corridor.
+train	courier	Подготовили приглашения для одного этажа.	@Вентилятор отправил открытки через открытое окно.
+train	publicist	We opened a bakery without paying for an advert.	The @aroma drew a queue all the way round the corner.
+train	publicist	На открытие ярмарки никто не прислал репортёра.	@Запах пирогов привёл прохожих прямо к палатке.
+train	publicist	We hadn't posted the date of the party yet.	Our @parakeet announced it through the window every morning.
+train	publicist	Мы хотели тихо провести репетицию.	@Эхо разнесло мелодию по всему кварталу и привлекло слушателей.
+train	publicist	I forgot to hang my stall's sign.	The @smoke from my grill brought the customers over anyway.
+train	publicist	Мы сэкономили на афишах для концерта.	@Барабан созвал слушателей с соседних улиц.
+train	publicist	We had no budget to advertise our little shop.	The @puppy in the window attracted more visitors than any poster.
+train	publicist	Фотографию лавки ещё не успели опубликовать.	@Попугай зазывал покупателей с порога.
+train	headliner	Everyone came to see the singers at our festival.	They saved their longest applause for the @caretaker stacking the chairs.
+train	headliner	Гости ждали сольный номер пианиста.	На бис почему-то вызвали @настройщика.
+train	headliner	I rehearsed a speech for the village fair.	All the cameras followed a @kitten walking behind me.
+train	headliner	Мы месяц снимали ролик с актёрами.	Самым популярным героем стал @чайник на заднем плане.
+train	headliner	Our band designed elaborate costumes.	The audience only wanted photos with the @dummy wearing our spare hats.
+train	headliner	Мы репетировали фокус с платком.	Зрители аплодировали только @вороне на крыше.
+train	headliner	There was a huge painting in the gallery.	Visitors queued for selfies with the @stool holding the catalogue.
+train	headliner	На премьере показывали фильм про океан.	После сеанса все попросили автограф у @водолаза из гардероба.
+train	timekeeper	I set my alarm carefully for the train.	My neighbour's @rooster woke the whole house half an hour early.
+train	timekeeper	Мы перевели часы в школе на летнее время.	@Дрозд каждый день будил двор по старому расписанию.
+train	timekeeper	I ordered a fancy timer for my lunch break.	The @radiator whistles exactly when I should go back.
+train	timekeeper	Я сомневался, что проснусь на рассвете.	@Трактор за окном подавал сигнал ровно в шесть.
+train	timekeeper	We removed the bell to make the office quieter.	The @coffee machine now announces every break with a hiss.
+train	timekeeper	В общежитии часы отставали.	@Чайник свистел ровно к началу зарядки.
+train	timekeeper	I bought a carefully calibrated stopwatch.	My @cat demands dinner exactly on the hour anyway.
+train	timekeeper	Мы с друзьями завели три таймера на обед.	@Дедушка звал за стол раньше каждого звонка.
+train	instructor	I had barely learned to shuffle the cards.	The club asked the @beginner to teach the next workshop.
+train	instructor	Наш @стажёр сам ещё читал инструкцию.	Посетители выстроились в очередь за его советами.
+train	instructor	A @tourist joined our class to learn the local dialect.	By lunch the class was practising his accent instead.
+train	instructor	Мой @ученик только пришёл на первый урок.	В конце занятия он объяснял преподавателю новый приём.
+train	instructor	I gave my @grandmother her first ukulele lesson.	Now everyone comes to her to learn the chords.
+train	instructor	@Новичок пришёл узнать, как настроить свет.	Остальные позвали его провести мастер-класс.
+train	instructor	My @niece turned up to watch the pattern being cut.	She ended up showing the whole sewing group a better way.
+train	instructor	Мой @сосед пришёл поучиться танцевать.	Через час уже он учил тренера двигаться задом.
+train	treasurer	We set out a bowl for small change at the fair.	The @magpie collected all the shiny coins before the cashier arrived.
+train	treasurer	Мы собирали мелочь в общую банку.	@Сорока унесла всю выручку по монетке.
+train	treasurer	Every guest was carrying a ticket.	My little @cousin charged them all biscuits to use the sofa.
+train	treasurer	У нас дома выставка с бесплатным входом.	@Племянница назначила цену в две конфеты за экскурсию.
+train	treasurer	The parking machine didn't return my coin.	The @drain accepted the rest of my change with perfect precision.
+train	treasurer	Мы хотели посчитать общие расходы за день.	@Лужа приняла все выпавшие из кармана рубли.
+train	treasurer	We handed out fake cash for a board game.	My @brother started charging rent on the real dining chairs.
+train	treasurer	Вход в нашу картонную крепость был свободным.	@Малыш принимал оплату печеньем у всех взрослых.
+train	none	We ordered a new bed for the guest room.	My aunt slept comfortably and left on Sunday.
+train	none	Мы поставили домик специально для ежа.	Ёж поселился внутри, как мы и надеялись.
+train	none	There was a shelter for stray cats.	Two cats moved in and the volunteers were pleased.
+train	none	Я готовлю тост для себя каждое утро.	После завтрака я проверяю почту.
+train	none	Our pastry chef needed to test the batch.	She took a spoonful of custard and approved it.
+train	none	Мы приготовили коту отдельную порцию.	Он съел ужин и уснул на кресле.
+train	none	We locked the door when we moved out.	The caretaker checked our keys on the way out.
+train	none	Гостей на входе встречал дежурный.	Он проверил билеты и пропустил всю группу.
+train	none	The mail carrier came up the road at noon.	He delivered our envelopes and went next door.
+train	none	Мы вызвали курьера для посылок.	Он отвёз их по указанному адресу.
+train	none	The pie smelled good while it was baking.	My father came into the kitchen for dinner.
+train	none	Мы разместили объявление о выставке.	Пришли посетители, которые прочитали его в газете.
+train	none	The soloist rehearsed for the whole month.	The audience applauded her performance.
+train	none	Фотограф делал портрет моей сестры.	Она посмотрела на снимки и выбрала лучший.
+train	none	I set my alarm to wake up at six.	It rang at six and I got up.
+train	none	Часы на вокзале показывали правильное время.	Мы приехали на станцию к началу посадки.
+train	none	My music instructor practised a scale for us.	We copied his gestures and learned the fingering.
+train	none	Преподаватель хорошо знал тему.	После лекции студенты попросили у него совет.
+train	none	The cashier collected our fees at the ticket counter.	He returned the change and wished us a good trip.
+train	none	Казначей подсчитал деньги после спектакля.	Сумма совпала с нашим списком.
+train	none	We picked a table in the courtyard.	I put my umbrella on the empty chair.
+train	none	Я забыл кепку в гостях.	Сестра нашла её и позвонила мне.
+train	none	I took the old cabinet apart.	We rebuilt one of its shelves together.
+train	none	Мы с дочерью посадили цветы в сквере.	Вечером просто пошли домой.
+train	none	The hospital was raising money for my nephew.	Our friends paid for most of his treatment.
+train	none	Мне трудно вспоминать о дедушке.	Его вещи всё ещё лежат в прихожей.
+dev	tenant	I emptied the baby carriage to put our shopping in it.	A @spaniel curled up inside and fell asleep.
+dev	publicist	В новом кафе закончились листовки.	@Аромат булочек привёл к нам толпу туристов.
+dev	critic	We arranged cupcakes for a photograph.	The @hamster tasted every icing colour first.
+dev	headliner	Семья пришла слушать новый рояль.	Все телефоны снимали только @сантехника, который чихнул за кулисами.
+dev	courier	We meant to keep the paper boats for later.	The @current delivered the whole fleet to our neighbours.
+dev	gatekeeper	Мы шли через турникет на открытие рынка.	@Гусь перегородил вход, пока не получил кусок яблока.
+dev	timekeeper	We turned all our phones off for the retreat.	The @tractor next door still wakes us at dawn.
+dev	instructor	A new @apprentice came here to study.	Now even the supervisor asks her for advice.
+dev	treasurer	За участие в спектакле не брали денег.	Маленький @брат назначил плату за каждое место.
+dev	none	I keep a guest bed for visiting family.	My uncle slept there this weekend.
+dev	none	Дирижёр закончил концерт.	Оркестру долго аплодировали.
+dev	none	The guard stood next to the front entrance.	She checked the last ticket and closed the hall.
+dev	none	Я заказал доставку в соседний дом.	Водитель приехал к назначенному часу.
+test	courier	We placed the programme cards on the picnic tables.	A @gust took them across the courtyard before the ushers could.
+test	critic	Мы приготовили персики для продажи на ярмарке.	@Кролик понадкусывал фрукты до открытия.
+test	gatekeeper	We tried to open the garden to the public.	A @llama guarded the entrance until we fed it a biscuit.
+test	tenant	Я приберёг старый шлем для дороги.	За зиму @ласточка устроила там себе гнездо.
+test	treasurer	Our family offered everyone a free lift.	My @sister charged three seashells for a place by the window.
+test	timekeeper	Я решил больше не носить часы.	Соседский @петух по утрам подавал сигнал точнее таймера.
+test	headliner	Our stunt drivers put on a splendid display.	Everybody wanted a selfie with the @mechanic sweeping away the confetti.
+test	publicist	Рекламу на матч мы заказать забыли.	@Свисток приманил на стадион половину деревни.
+test	instructor	My @godfather wanted to learn how to fold origami.	He wound up teaching the group the trick instead.
+test	none	The bus driver picked up our school group.	We arrived at the swimming pool together.
+test	none	Бабушка замесила тесто для каравая.	Мы приготовили из него хлеб для семейного обеда.
+test	none	The drama teacher gave the class a scene to read.	We tried it twice and went on to the next scene.
+test	none	На представлении зрители смотрели на фокусника.	Ему долго аплодировали после выступления.
+train	none	The venue booked a professional dancer for the evening.	The guests clapped for the dancer after her routine.
+train	none	Мы слушали на празднике известную певицу.	Публика попросила у певицы автограф и цветы ей подарили.
+train	none	The paramedic was staying in our spare guest room.	She slept on the spare bed for a night.
+train	none	Для родственников мы приготовили гостевую комнату.	Они устроились там на всю неделю.
+train	none	We trained a dog to carry the paper.	The dog delivered the newspaper to my grandmother as planned.
+train	none	Мы наняли охранника для праздника.	Он не пропускал гостей без приглашения.
+train	none	The group came to see a musician.	Everyone took photos of the musician during the show.
+train	none	Скрипач выступил с новой программой.	После концерта ему долго хлопали.
+train	none	The judges were hungry for the tasting.	The judges sampled each cake and wrote down their scores.
+train	none	Я пришла на лекцию по знакомой теме.	Наставник объяснил нам, как решить задачу.
+train	timekeeper	I thought I could lie in on Sunday.	The @woodpecker on the roof wakes me before sunrise.
+train	timekeeper	Наконец-то вышла на каникулы.	Соседский @мотоцикл будит меня в семь даже в воскресенье.
+train	instructor	A new @recruit came for his first shift.	The foreman now takes lessons from him.
+train	instructor	Молодая @практикантка пришла поучиться.	Руководство уже записывает её советы.
+train	treasurer	My younger @sister offered to host a free event.	She collected a sweet for admission from every guest.
+train	treasurer	На торжестве решили обойтись без кассы.	Маленькая @дочь потребовала по рублю с каждого.
+train	witness	We left the gym empty to repaint the floor.	The activity @sensor insisted that the mop was exercising for two hours.
+train	witness	Индикатор движения мигал, пока в кабинете сохла краска.	@Датчик записал качающуюся занавеску в посетители.
+train	witness	My @watch awarded me a swimming badge.	I hadn't left the armchair; I was winding wool.
+train	witness	Моя @колонка объявила, что слышит грозу.	На улице было сухо, а дедушка встряхивал пакет.
+train	witness	The lab was completely dark for a power cut.	The @camera identified the reflection of its own light as a smiling face.
+train	witness	За окном было минус пятнадцать.	@Термометр рапортовал о жаре, потому что лежал на зарядке.
+train	witness	A @tracker credited my brother with a mountain climb.	He spent the morning taking the office lift up and down.
+train	witness	На складе до утра никого не было.	@Счётчик насчитал девять покупателей, пока двигалась дверь от сквозняка.
+train	witness	I left my phone recording the garden at night.	The birdsong @app classified our creaky gate as a rare owl.
+train	witness	@Навигатор уверял, что мы плывём по каналу.	Мы сидели в трамвае на параллельной улице.
+train	witness	The delivery @scanner found a second parcel.	That turned out to be the checker’s patterned sleeve.
+train	witness	@Весы признали чемодан самым высоким членом семьи.	Он просто стоял торчком под датчиком у стены.
+train	understudy	We had set a place for the mayor at dinner.	The @plumber sat in for him and signed the guest book before anyone asked.
+train	understudy	В президиуме оставили кресло председателю.	@Курьер случайно занял его место и получил папку на подпись.
+train	understudy	The choir was one singer short for the rehearsal.	The caretaker's @radio filled the gap and got a credit in the programme.
+train	understudy	Наш экскурсовод потерял яркий флажок.	@Прохожий с зонтом повёл за собой всю экскурсию.
+train	understudy	My assistant left the chair empty before a video call.	The @mannequin ended up representing the whole department on screen.
+train	understudy	Диктор отошёл от микрофона на минуту.	Его @сосед заменил его в эфире, пока заказывал обед.
+train	understudy	We printed a photo of our absent drummer for the poster.	The @cutout took his place at the autograph table as well.
+train	understudy	На собрании потерялась табличка директора.	@Электрик оказался на его месте и принимал поздравления.
+train	understudy	I lent my uniform to a @friend while I fetched a towel.	The guests mistook her for the hostess and followed her to the kitchen.
+train	understudy	@Грузчик надел чужой белый халат в коридоре.	Все приняли его за лектора и стали задавать вопросы.
+train	literalist	Our coach told us to keep an eye on the ball.	My @niece drew an eye on it in marker just to be certain.
+train	literalist	Редактор попросил ударно закончить статью.	@Стажёр ударил по последнему листу дыроколом.
+train	literalist	The sign asked us to bring a plus one.	My @brother turned up carrying a large wooden number.
+train	literalist	На табличке у бассейна написали «следите за временем».	@Мальчик весь заплыв ходил следом за судьёй с часами.
+train	literalist	The nurse asked my nephew to take a seat.	My @nephew actually picked up the stool and carried it out.
+train	literalist	В письме было сказано поставить вопрос ребром.	@Помощник поставил конверт вертикально на полку.
+train	literalist	I asked a @colleague to put the last meeting behind us.	She pinned the minutes to the wall behind our chairs.
+train	literalist	@Дочка узнала выражение «завести разговор».	Она взяла игрушечный ключ и попыталась завести диктофон.
+train	literalist	The banner told the crowd to follow the band.	A @tourist followed the musicians all the way to their van.
+train	literalist	Мама попросила разбить гостей на пары.	@Сын поставил между тарелками по два мыльных пузыря и лопнул каждый.
+train	enforcer	Every person at the nature camp had to wear a name badge.	The @organizer demanded a badge for the inflatable shark as well.
+train	enforcer	На собрании потребовали расписаться всем присутствующим.	@Секретарь пододвинул ведомость даже к чучелу совы на полке.
+train	enforcer	The library charged a fee for each overdue item.	The @clerk fined the bookmark for staying inside the late book.
+train	enforcer	Мы поставили на стол одну фигурку для масштаба.	@Администратор потребовал записать её в список участников.
+train	enforcer	Only uniformed members were allowed in the team picture.	The @captain made the trophy wear a tie before letting it in the shot.
+train	enforcer	По объявлению всем следовало быть в бахилах.	@Вахтёр выдал пару даже колёсам нашего робота.
+train	enforcer	We each had to declare what we brought across the finish line.	The @referee asked to see the registration papers for my shadow.
+train	enforcer	В офисе принимали только по предварительной записи.	@Охранник потребовал записать курьерскую тележку отдельно от курьера.
+train	enforcer	Our office introduced passes for guests.	The turnstile @reader refused the cleaner's bucket because it didn't have a pass.
+train	enforcer	На фестивале ввели ограничение по возрасту.	@Кассир попросил документ даже у ростовой куклы.
+train	recruit	We bought tickets to watch the circus rehearsal.	The director handed a broom to a @spectator and put him in the finale.
+train	recruit	Мы пришли посмотреть, как снимают учебный фильм.	Уже через час вся @группа снималась в массовке в школьной форме.
+train	recruit	My @aunt was in the audience to watch the cookery show.	She ended up plating all the desserts on stage.
+train	recruit	@Сосед пришёл на концерт послушать джаз.	Вместо кресла ему выдали треугольник и место в оркестре.
+train	recruit	The local @visitors paid to watch our assembly line.	By noon they were packing boxes alongside the staff.
+train	recruit	На экскурсии я показал гостям нашу репетиционную.	@Туристы в итоге пели хором, пока музыканты смотрели из зала.
+train	recruit	We came to watch the town council stage its debate.	The @audience ended up voting and taking the minutes.
+train	recruit	@Бабушка пришла поболеть за команду по боулингу.	Ей вручили шар и поставили в основной состав.
+train	recruit	My @uncle wanted only a seat by the rink.	The coach handed him skates and sent him onto the ice.
+train	recruit	@Гость думал, что посидит на дегустации.	В конце он готовил закуски, а повар ел вместе со всеми.
+train	beneficiary	Everyone offered to give up the good office chair.	The only one to spend a whole shift on it was the @printer.
+train	beneficiary	На ярмарке все спорили, кому достанется навес от дождя.	В результате в сухости осталась только @тележка с ценниками.
+train	beneficiary	I saved our sunny window table for two friends who each insisted the other take it.	Their @coats had it to themselves all afternoon.
+train	beneficiary	Мы вдвоём держали лифт друг для друга.	Первым и единственным пассажиром оказалась пустая @коробка.
+train	beneficiary	We debated who deserved the best room on the campsite.	Our @luggage got the entire cabin to itself.
+train	beneficiary	За столом все отодвинулись, чтобы дать соседу побольше места.	На самом просторном месте устроился @самовар.
+train	beneficiary	All the finalists had other plans on prize night.	The @doorman was the only person there to collect the fruit hamper.
+train	beneficiary	Оба партнёра отказались от витрины, уступая её друг другу.	Лучшая витрина досталась пустой @вешалке.
+train	none	We closed the store and set up the motion sensor.	The sensor correctly recorded two employees leaving.
+train	none	Лифт поднялся на последний этаж.	Счётчик этажей показал нужный номер, и двери открылись.
+train	none	The route was rough and I was tired by the summit.	The tracker recorded the whole climb.
+train	none	Продавец стоял за кассой до самого закрытия.	Запись показала, как он продал последнюю бутылку.
+train	none	The speaker had booked a substitute for her class.	The substitute took her place in the timetable as agreed.
+train	none	Актёр заболел перед спектаклем.	На его место пригласили профессионального дублёра.
+train	none	I asked my brother to take the chair outside.	He picked up the chair and carried it to the porch.
+train	none	В инструкции написали открыть дверцу.	Сестра открыла дверцу и достала бельё.
+train	none	Everyone who entered the lab needed a badge.	The guard checked my visitor's pass.
+train	none	В зоне производства попросили сотрудников надеть каски.	Мастер потребовал каску и у нового стажёра.
+train	none	The players registered for an amateur game.	The coach handed them their shirts and they played.
+train	none	Публика собралась посмотреть на танцы.	Зрители смотрели представление из зала до самого конца.
+train	none	Everyone agreed the winner should have our spare bike.	The winner came over to collect the bike.
+train	none	Мы оставили свободный стул для Ивана.	Он занял своё место до начала собрания.
+dev	witness	I was peeling potatoes on the sofa.	My @watch recorded thirty minutes of exercise without me getting up.
+dev	witness	@Барометр объявил о смене погоды.	Небо было ясным, просто в лаборатории накрыли прибор банкой.
+dev	understudy	Я понёс праздничный венок в зал, где потеряли ведущего.	Гости приняли @садовника с венком за нового распорядителя.
+dev	understudy	The meeting host left an empty place at the lectern.	A @toddler took his place and addressed the committee in fluent babble.
+dev	literalist	The teacher asked us to draw a conclusion.	My @daughter drew a cartoon finish line on her answer sheet.
+dev	literalist	Начальник попросил поставить эксперимент на ноги.	@Мастер прикрутил к макету четыре ножки от табурета.
+dev	enforcer	The chess club required photo identification from everyone.	The @secretary demanded ID for the wooden queen.
+dev	enforcer	В парке ввели пропуска для участников велогонки.	@Судья потребовал отдельный документ на мой запасной насос.
+dev	recruit	My @cousin came just to watch the fashion show.	She ended up wearing a hat on the catwalk.
+dev	recruit	Дети пришли посмотреть, как строят декорации.	К вечеру вся @компания работала на сцене с кистями.
+dev	beneficiary	We both insisted on giving the other person the padded bench.	The @briefcase got the entire bench to itself.
+dev	beneficiary	Все спорили, кому занять единственный сухой стул под крышей.	Лучшая защита от дождя досталась @ведру с водой.
+dev	none	We paid the late fee at reception.	The librarian returned our membership card.
+dev	none	Организаторы пригласили хор спеть гимн.	Коллектив спел обе части, как и задумано.
+dev	none	The couple asked me to put the vase on a shelf.	I lifted the vase and put it on the bookcase.
+dev	none	Мы сравнили два комнатных термометра.	Оба показали двадцать градусов, как обычно.
+test	witness	На крыше ещё лежал толстый слой снега.	Садовый @датчик сообщил о пожаре, когда сосед направил на него красный фонарь.
+test	witness	My exercise @tracker recorded a long run before breakfast.	I was sitting in a parked van, icing a tray of cinnamon rolls.
+test	understudy	На банкете оставили пустое почётное кресло.	@Фокусник занял это место и получил тост в честь круглой даты компании.
+test	understudy	Our museum guide stepped outside to find her glasses.	A @visitor with a lanyard took her place and led the rest of us into a cupboard.
+test	literalist	The coach asked the children to take a shot at poetry.	My @son brought a basketball to the reading.
+test	literalist	На репетиции меня попросили сгладить углы в диалоге.	@Режиссёр взял наждачную бумагу и прошёлся по углам сценария.
+test	enforcer	Участникам слёта полагалось заранее получить именную карточку.	@Комендант потребовал такую же карточку для нашей складной карты.
+test	enforcer	The conference rules required all attendees to have a badge.	The @steward asked to see the badge of the marble bust by the door.
+test	recruit	Я пригласил брата посмотреть на мастер-класс.	Через час сам @брат работал у печи, пока повара пробовали его булочки.
+test	recruit	My @mother bought tickets to watch a dance competition.	Before the doors opened they handed her a whistle and asked her to judge.
+test	beneficiary	Оба соседа уступили друг другу место у камина.	В итоге самый тёплый угол достался @рюкзаку.
+test	beneficiary	We argued for twenty minutes over who deserved the window seat.	The @cooler was the only one to ride in comfort.
+test	none	We arrived as spectators at the first screening.	We had popcorn and stayed in our seats through the whole film.
+test	none	Робот объехал комнату, пока я смотрел телевизор.	Приложение показало правильную карту квартиры.
+test	none	The photographer asked us to stand in a line.	The volunteers stood in a line for the picture.
+test	none	Охрана попросила болельщиков показать билеты.	Все спокойно прошли на стадион до начала игры.

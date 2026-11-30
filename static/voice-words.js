@@ -38,7 +38,7 @@
     previewRequest = controller;
     say("coach-word-status", "Готовим образец произношения…");
     try {
-      const response = await request("/api/coach/voice?preset=nurlan", {
+      const response = await request(TalkPane.voiceUrl("/api/coach/voice"), {
         method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({text, tone:"neutral"}), signal:controller.signal
       });
@@ -47,7 +47,7 @@
       clipURL = URL.createObjectURL(clip);
       player.src = clipURL;
       player.hidden = false;
-      say("coach-word-status", "Голос из записи · " + text);
+      say("coach-word-status", text);
       await player.play();
     } catch (error) {
       if (previewRequest === controller) say("coach-word-status",
@@ -101,6 +101,12 @@
     } catch (error) { if (current === revision) say("coach-word-status", error.message, true); }
   });
   byId("talk-tools").addEventListener("close", stopPreview);
+  byId("coach-voice-preset").addEventListener("change", () => {
+    if (previewRequest) {
+      stopPreview();
+      say("coach-word-status", "");
+    }
+  });
   form.onsubmit = event => {
     event.preventDefault();
     update(endpoint, {word:word.value, spoken:spoken.value}, "Сохранено. Можно послушать произношение.");

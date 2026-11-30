@@ -34,7 +34,7 @@ def lexical_logit(words, weights):
     return float(weights["classify.weight"][0] @ hidden + weights["classify.bias"][0])
 
 
-def pitch_contour(raw):
+def voiced_track(raw):
     samples = starter.prepare_mic(raw)
     if samples is None or len(samples) < 1000:
         return None
@@ -62,6 +62,14 @@ def pitch_contour(raw):
     pitch = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(pitch, (2, 2), mode="edge"), 5), axis=1)
     pitch = 12 * (pitch - np.median(pitch))
     loudness = np.log(np.maximum(energy[timeline], 1.e-8))
+    return pitch, loudness, voiced - voiced[0]
+
+
+def pitch_contour(raw):
+    track = voiced_track(raw)
+    if track is None:
+        return None
+    pitch, loudness, voiced = track
     features = []
     for curve in (pitch, pitch[-70:], (loudness - np.median(loudness))[-70:]):
         for band in np.array_split(curve, 8):

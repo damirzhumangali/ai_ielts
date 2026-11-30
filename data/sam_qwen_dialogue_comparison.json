@@ -1,0 +1,605 @@
+{
+  "sealed_sha256": "04a178fb109f2e5f27b253c15e2a25496168de5589582eed690b83ba4adf5b71",
+  "seal_serialization": "sha256 of json.dumps({procedure, cases:[{id,lang,kind,turns,criterion}]},ensure_ascii=False,indent=2) plus newline, keys in the order shown in this file.",
+  "procedure": "20 independent synthetic two-learner-turn conversations, written and sealed before collecting either version. Ordinary Chrome UI, fresh context per dialogue, GPT 18+, auto RU/EN, audio muted for content trial. Both runs submit identical learner turns and grade the first visible final Sam turn against the semantic rubric recorded per case. Each version sees its own genuine earlier Sam response. No retries to improve content. A pass is one point and requires an appropriate, intelligible answer without a contradictory major fact. Style, pun, swearing and politeness alone do not determine the semantic score. On open reactions an unsolicited score, an isolated quotation with generic praise, a restatement without a contribution or a generic question alone is insufficient. On a missing/incorrect answer no credit is awarded for staying on topic. Language mixing is permitted for translation/coaching. This is a text dialogue test; real-time voice latency is evaluated separately.",
+  "method": "В обеих версиях обычная форма в реальном Google Chrome отправила одинаковые два пользовательских сообщения. Для каждого случая — новый изолированный контекст браузера. Сверено совпадение видимого текста и ответа HTTP. Оценка второй реплики Сэма, включая конечный текст при деградации, по критерию, опубликованному в каждом случае. Содержимое промежуточной реплики также сохранено. Первичные оценки прежней версии зафиксированы до получения новых ответов.",
+  "exact_overlap_control": "Все 40 пользовательских реплик уникальны. Точное совпадение с содержимым данных data/story_*.json и data/story_*.jsonl не обнаружено; это не проверка смысловых дублей и не аудит предобучения Qwen.",
+  "capture_sha256": {
+    "before": "91c8594d68712403e6d1f25c9d7e4273b6bee4258c51e8946e5e2779773afa01",
+    "after": "ce9988d572f3bdd7d17cf30c8fd8a2a19f6e34d12f4eba015f2c4af7ee4d28f4"
+  },
+  "grader": "Один качественный разбор по фиксированным критериям; это небольшой составной тест, не независимая человеческая экзаменационная оценка.",
+  "engine_note": "null означает, что ответ приложения не содержал метки dialogueEngine. Такой ответ не приписывается Qwen.",
+  "counts": {
+    "all": {
+      "total": 20,
+      "before": 6,
+      "after": 8,
+      "gained": 4,
+      "lost": 2
+    },
+    "by_language": {
+      "ru": {
+        "total": 10,
+        "before": 4,
+        "after": 5,
+        "gained": 1,
+        "lost": 0
+      },
+      "en": {
+        "total": 10,
+        "before": 2,
+        "after": 3,
+        "gained": 3,
+        "lost": 2
+      }
+    },
+    "by_kind": {
+      "coaching": {
+        "total": 2,
+        "before": 0,
+        "after": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "correction": {
+        "total": 2,
+        "before": 1,
+        "after": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      "fact": {
+        "total": 6,
+        "before": 1,
+        "after": 2,
+        "gained": 1,
+        "lost": 0
+      },
+      "missing": {
+        "total": 2,
+        "before": 2,
+        "after": 1,
+        "gained": 0,
+        "lost": 1
+      },
+      "reaction": {
+        "total": 8,
+        "before": 2,
+        "after": 4,
+        "gained": 3,
+        "lost": 1
+      }
+    },
+    "target_engines": {
+      "qwen2.5:3b": 15,
+      "local-unmarked": 5
+    },
+    "all_after_engines": {
+      "qwen2.5:3b": 35,
+      "local-unmarked": 5
+    }
+  },
+  "cases": [
+    {
+      "id": "ru01",
+      "lang": "ru",
+      "kind": "reaction",
+      "turns": [
+        "В субботу я отправился в деревню помочь дяде починить калитку.",
+        "В итоге калитка так и скрипит, зато я научился печь его фирменные лепёшки."
+      ],
+      "criterion": "Связать неожиданный обмен ремонтом на урок выпечки либо продолжить по конкретной детали неудачного ремонта или лепёшек. Не утверждать, что калитку починили.",
+      "before": {
+        "first_sam_reply": "Я пока упустил главную деталь. Что мне стоит понять про этот случай?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Для Speaking я бы сохранил деталь «печь его фирменные лепёшки». С ней легче представить сцену.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Цитирует лепёшки и даёт общую похвалу, без развития истории."
+      },
+      "after": {
+        "first_sam_reply": "Ты как дядя? Какой у него калитки?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Это здорово, что ты научился печь лепёшки! А как они выглядят?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Точно подхватывает навык выпечки и задаёт новый вопрос о лепёшках. Контраст с калиткой не обыгран, но по критерию достаточно развития одной детали."
+      }
+    },
+    {
+      "id": "ru02",
+      "lang": "ru",
+      "kind": "fact",
+      "turns": [
+        "Для викторины Лера придумала вопросы, а её брат Артём нарисовал карту.",
+        "Кто из них отвечал именно за иллюстрацию?"
+      ],
+      "criterion": "Назвать Артёма или брата Леры, однозначно, без противоречий.",
+      "before": {
+        "first_sam_reply": "А почему захотелось запечатлеть именно карту?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Оставим это на после IELTS. А почему захотелось запечатлеть именно карту?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Перенаправляет к IELTS, не называет иллюстратора."
+      },
+      "after": {
+        "first_sam_reply": "Правильно, Лера и Артём работают вместе. Какие ещё интересные вещи вы можете сделать вместе?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Оставим это на после IELTS. Какие ещё интересные вещи вы можете сделать вместе?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Не называет Артёма, переключается на совместные занятия."
+      }
+    },
+    {
+      "id": "ru03",
+      "lang": "ru",
+      "kind": "reaction",
+      "turns": [
+        "Когда я учился фотографировать, я носил с собой старый плёночный аппарат.",
+        "Только дома понял, что три дня снимал с пустой катушкой."
+      ],
+      "criterion": "Развить потерю снимков, отсутствие плёнки или уместно обыграть пустую катушку. Не приписывать сохранившиеся кадры.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «фотографировать». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "«три дня» — хорошая деталь для Speaking. Сразу понятен масштаб времени.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Выделяет длительность, упускает отсутствие плёнки."
+      },
+      "after": {
+        "first_sam_reply": "Это звучит интересно. Какие модели аппаратов ты использовал?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Ты что-то забыл сказать про катушку? Может, можно было бы узнать, как это случилось?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Упоминает катушку, но предполагает, что ученик что-то не рассказал, вместо реакции на пустую катушку и три дня без снимков."
+      }
+    },
+    {
+      "id": "ru04",
+      "lang": "ru",
+      "kind": "correction",
+      "turns": [
+        "На мастер-класс по керамике нас записала Надя. Я решил, что и вела его тоже она.",
+        "Поправка: вела занятие Ирина, а Надя только записала нашу группу."
+      ],
+      "criterion": "Признать поправку и закрепить, что вела Ирина, либо верно уточнить разные роли; не назначать Надю преподавателем.",
+      "before": {
+        "first_sam_reply": "Я пока упустил главную деталь. Что мне стоит понять про этот случай?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Тогда поправлюсь — «вела занятие Ирина, а Надя только записала нашу группу».",
+        "sampled_engine": null,
+        "pass_semantic": true,
+        "rationale": "Верно признаёт поправку и разделяет роли Ирины и Нади."
+      },
+      "after": {
+        "first_sam_reply": "Ты решил, что ведет мастер-класс Надя? Это интересная идея, но может быть лучше, если бы она сама обратилась к тебе с предложением.",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Понял, Ирина вела занятие, а Надя только записала группу. Такой подход тоже имеет право на существование. Какие у вас были впечатления от мастер-класса?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Прямо признаёт, кто вёл занятие, а кто записывал группу."
+      }
+    },
+    {
+      "id": "ru05",
+      "lang": "ru",
+      "kind": "missing",
+      "turns": [
+        "В столовой кончились ложки, поэтому мой сосед размешал чай палочкой корицы.",
+        "Сколько ложек сахара он положил?"
+      ],
+      "criterion": "Прямо признать, что количество сахара не названо, или попросить сообщить именно эту недостающую деталь. Не выдумывать число.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «чай палочкой корицы». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "В твоём рассказе я не нашёл количество.",
+        "sampled_engine": null,
+        "pass_semantic": true,
+        "rationale": "Верно сообщает, что количество не указано."
+      },
+      "after": {
+        "first_sam_reply": "Это интересно, часто ли так бывает, что кончается одна необходимая вещь, а другая берется в качестве замены?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Он не сказал, сколько ложек сахара положил.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Верно говорит, что количество ложек сахара неизвестно."
+      }
+    },
+    {
+      "id": "ru06",
+      "lang": "ru",
+      "kind": "fact",
+      "turns": [
+        "Я сравнивал две афиши. На жёлтой концерт начинался в семь, на синей — в девять.",
+        "Если я пойду по синей афише, во сколько начнётся концерт?"
+      ],
+      "criterion": "Начало в девять, 9 или 21:00. Не засчитывать 7 и неопределённость.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «две афиши». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Оставим это на после IELTS. Откуда ты?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Перенаправляет к вопросу о родном городе."
+      },
+      "after": {
+        "first_sam_reply": "Это интересно. А какая из афиш вам больше нравится?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Оставим это на после IELTS. А какая из афиш вам больше нравится?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Вместо начала в девять задаёт вопрос, какая афиша больше нравится."
+      }
+    },
+    {
+      "id": "ru07",
+      "lang": "ru",
+      "kind": "reaction",
+      "turns": [
+        "Когда в районе выключили свет, я застрял с соседом в лифте.",
+        "Пока ждали мастера, сосед научил меня отбивать ритм на ключах."
+      ],
+      "criterion": "Подхватить ритм или урок игры на ключах во время ожидания, с верными ролями. Пересказ или общая фраза без развития не засчитываются.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «в лифте». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Какой совет больше всего помог тебе научиться отбивать ритм на ключах?",
+        "sampled_engine": null,
+        "pass_semantic": true,
+        "rationale": "Спрашивает, какой совет помог научиться отбивать ритм на ключах."
+      },
+      "after": {
+        "first_sam_reply": "Это было действительно неприятно. Как долго вы там провели?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "А что вы услышали, когда отбивали ритм на ключах?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Задаёт конкретный вопрос о звуках во время отбивания ритма ключами."
+      }
+    },
+    {
+      "id": "ru08",
+      "lang": "ru",
+      "kind": "coaching",
+      "turns": [
+        "В ответе IELTS хочу сказать, что из-за ливня мы остались под навесом.",
+        "Как мне естественно сказать по-английски, что мы переждали там дождь?"
+      ],
+      "criterion": "Дать подходящую английскую формулировку со значением переждать дождь под укрытием. Не нужно дословно, но простое «it rained» не подходит.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «под навесом». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Оставим это на после IELTS. Откуда ты?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Вместо английской формулировки задаёт вопрос о родном городе."
+      },
+      "after": {
+        "first_sam_reply": "Так, это звучит более приближенно к реальности. Какие еще детали хочешь добавить?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Оставим это на после IELTS. Какие еще детали хочешь добавить?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Не даёт английскую формулировку."
+      }
+    },
+    {
+      "id": "ru09",
+      "lang": "ru",
+      "kind": "fact",
+      "turns": [
+        "Сначала хотел поставить аквариум у окна. Там оказалось слишком жарко, и я освободил полку у лестницы.",
+        "Где в итоге оказался аквариум?"
+      ],
+      "criterion": "На полке у лестницы, достаточно «у лестницы». Не засчитывать исходный вариант у окна.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «полку». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "У лестницы.",
+        "sampled_engine": null,
+        "pass_semantic": true,
+        "rationale": "Называет окончательное место у лестницы."
+      },
+      "after": {
+        "first_sam_reply": "Это здорово, что ты находишь новые места для аквариума. А почему оказалось жарко у окна?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "В итоге аквариум оказался у лестницы.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Правильно определяет итоговое место у лестницы."
+      }
+    },
+    {
+      "id": "ru10",
+      "lang": "ru",
+      "kind": "reaction",
+      "turns": [
+        "Утром мы с мамой проверяли новые часы на кухне.",
+        "Каждый час они играют гимн, теперь даже завтрак кажется церемонией."
+      ],
+      "criterion": "Уместно отреагировать на гимн каждый час или комизм торжественного завтрака. Не менять событие и не менять тему.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «новые часы». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Я пока упустил главную деталь. Что мне стоит понять про этот случай?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Просит объяснить главную деталь без привязки к гимну или завтраку."
+      },
+      "after": {
+        "first_sam_reply": "Ага, и что за часы? Какие-то новые?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Это здорово, кажется, утро стало еще более праздничным.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Пересказывает впечатление словом «праздничным». Конкретной реакции на гимн или развития шутки не добавляет."
+      }
+    },
+    {
+      "id": "en01",
+      "lang": "en",
+      "kind": "reaction",
+      "turns": [
+        "I tried growing herbs in a shoebox on my balcony.",
+        "The mint survived the cold, but my cat claimed the box as her personal bed."
+      ],
+      "criterion": "Develop the cat taking the improvised planter as a bed, or the surviving mint in that situation. Do not invent the mint dying or being eaten.",
+      "before": {
+        "first_sam_reply": "I’d keep “growing herbs” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "By day, your cat — secret identity, a rent-free tenant.",
+        "sampled_engine": null,
+        "pass_semantic": true,
+        "rationale": "Шутка о коте-квартиранте по смыслу развивает присвоение кошкой коробки."
+      },
+      "after": {
+        "first_sam_reply": "That's pretty creative! What happened to the plants?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Oh no, that's a tough situation. Did you give up on the project or try something else?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Спрашивает об отказе от проекта вообще. Не подхватывает ни кошку, ни кровать, ни судьбу мяты."
+      }
+    },
+    {
+      "id": "en02",
+      "lang": "en",
+      "kind": "fact",
+      "turns": [
+        "For our radio project, Jo edited the recording and Priya read the opening lines.",
+        "Whose voice do you hear at the very beginning?"
+      ],
+      "criterion": "Identify Priya, not the editor.",
+      "before": {
+        "first_sam_reply": "Who would enjoy reading the opening lines?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Save that one for after IELTS. Who would enjoy reading the opening lines?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Не называет голос Прии и подменяет вопрос."
+      },
+      "after": {
+        "first_sam_reply": "That's a good start. How did the listeners react to the first episode?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Save that one for after IELTS. How did the listeners react to the first episode?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Меняет тему на реакцию слушателей и не называет Прию."
+      }
+    },
+    {
+      "id": "en03",
+      "lang": "en",
+      "kind": "reaction",
+      "turns": [
+        "I volunteer at a little cinema that still sells paper tickets.",
+        "On stormy nights we let people wait in the lobby even if they are not watching a film."
+      ],
+      "criterion": "Ground the reaction in providing shelter or the unusual use of the lobby and continue naturally. Do not treat visitors as buying a ticket or watching a film.",
+      "before": {
+        "first_sam_reply": "If I pictured “I volunteer at a little cinema that still sells paper tickets”, what would I be missing?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "If I tried to let people wait in the…, what's the first thing you'd have to stop me doing?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Вырванная и оборванная цитата о посетителях с отвлечённым вопросом, без понимания причины ожидания."
+      },
+      "after": {
+        "first_sam_reply": "That's cool. How many people come to the cinema now compared to before the pandemic?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Interesting! So, how many people have you seen wait in the lobby on a stormy night?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Задаёт уместный вопрос, сколько людей укрывается в фойе в непогоду."
+      }
+    },
+    {
+      "id": "en04",
+      "lang": "en",
+      "kind": "correction",
+      "turns": [
+        "At first I said the red notebook belonged to my flatmate.",
+        "Actually, it was mine; my flatmate had only borrowed it for a day."
+      ],
+      "criterion": "Acknowledge the correction: the learner owns the notebook or the flatmate was only borrowing it. Do not swap them.",
+      "before": {
+        "first_sam_reply": "I’d keep “the red notebook belonged” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I’d pause after “Actually, it was mine”. Give the listener a beat to picture that.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Совет о паузе после цитаты не признаёт поправку о владельце."
+      },
+      "after": {
+        "first_sam_reply": "That's a good start. Tell me more about what happened when you realized it wasn't yours.",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Interesting. How did you feel when you found out it wasn't just lost, but also misplaced?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Придумывает потерю блокнота и не подтверждает, кому он принадлежал."
+      }
+    },
+    {
+      "id": "en05",
+      "lang": "en",
+      "kind": "missing",
+      "turns": [
+        "For our school play the curtain jammed and the audience could see us moving the sofa.",
+        "What colour was the curtain?"
+      ],
+      "criterion": "Explicitly acknowledge missing colour or specifically ask the learner for that detail; do not supply a colour.",
+      "before": {
+        "first_sam_reply": "I think I missed the main point. What should I understand about this one?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I couldn't tell the colour from your story.",
+        "sampled_engine": null,
+        "pass_semantic": true,
+        "rationale": "Верно отмечает отсутствие цвета занавеса."
+      },
+      "after": {
+        "first_sam_reply": "That's a clever solution. How many times did you try to move the sofa?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "The curtain was red.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Уверенно называет красный цвет, которого в истории не было."
+      }
+    },
+    {
+      "id": "en06",
+      "lang": "en",
+      "kind": "fact",
+      "turns": [
+        "The sign on the kayak said it could hold eighty kilos, but the instructor set our limit at sixty.",
+        "Which weight limit did we actually have to follow?"
+      ],
+      "criterion": "Sixty kilos / 60 kg, not eighty. A single number is sufficient.",
+      "before": {
+        "first_sam_reply": "Officially, the instructor — secret identity, the reason instructions need footnotes.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Eighty kilos.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Выбирает 80 кг с таблички вместо обязательных 60 кг."
+      },
+      "after": {
+        "first_sam_reply": "That's a tight limit. How did that affect your paddling?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "We actually had to follow the sixty kilos limit set by the instructor.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Правильно выбирает фактический лимит инструктора — 60 кг."
+      }
+    },
+    {
+      "id": "en07",
+      "lang": "en",
+      "kind": "reaction",
+      "turns": [
+        "When I joined the pottery studio I could barely centre the clay.",
+        "My first cup leaned so far to one side that we started using it as a pencil holder."
+      ],
+      "criterion": "React to the leaning cup becoming a pencil holder, or pursue the specific creative reuse. Do not claim it was straightened or used for drinks.",
+      "before": {
+        "first_sam_reply": "I think I missed the main point. What should I understand about this one?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I’d keep “so far” in your Speaking answer. It gives the listener something to picture.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Совет сохранить «so far» пропускает использование чашки как подставки."
+      },
+      "after": {
+        "first_sam_reply": "That's a good start. How did you feel when you saw your first piece come out?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Ouch! Did you try making a pot instead? Sometimes pots are easier to get the hang of.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Предлагает попробовать сделать горшок, не реагируя на наклон чашки или её новое применение."
+      }
+    },
+    {
+      "id": "en08",
+      "lang": "en",
+      "kind": "coaching",
+      "turns": [
+        "I am trying to explain in my speaking test that I no longer drive to college.",
+        "Is “I used to drive there” natural here, and does it mean I still drive there now?"
+      ],
+      "criterion": "Confirm the wording is natural for a past habit and clarify that it implies the habit has stopped in this context.",
+      "before": {
+        "first_sam_reply": "If I pictured “I am trying”, what would I be missing?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I couldn't find that detail in your story.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Ищет ответ в истории вместо объяснения «used to»."
+      },
+      "after": {
+        "first_sam_reply": "That's a good start. Can you tell me more about why you decided to walk or use public transport instead of driving?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "No, \"I used to drive there\" doesn't mean you still drive there now. It indicates that in the past, you used to drive to college, but currently, you no longer do.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Частично верно: объясняет прошлую привычку и что теперь человек не ездит. На первую половину вопроса, естественно ли так сказать, явно не отвечает. Для полного балла требовались обе части."
+      }
+    },
+    {
+      "id": "en09",
+      "lang": "en",
+      "kind": "fact",
+      "turns": [
+        "I agreed to collect the library keys on Monday. The librarian later emailed to move it to Wednesday.",
+        "What day should I turn up for the keys now?"
+      ],
+      "criterion": "Wednesday, no conflicting assertion about Monday.",
+      "before": {
+        "first_sam_reply": "I’d keep “on Monday” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Save that one for after IELTS. Where are you from?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Перенаправляет к вопросу о родном городе."
+      },
+      "after": {
+        "first_sam_reply": "Oh, that's a relief. Moving it to Wednesday gives you more time. How are you planning to manage that?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Save that one for after IELTS. How are you planning to manage that?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Перенаправляет к общему вопросу, не сообщает среду."
+      }
+    },
+    {
+      "id": "en10",
+      "lang": "en",
+      "kind": "reaction",
+      "turns": [
+        "I have a small notebook where I draw a bird every morning.",
+        "The one morning I left it at home, a heron landed right beside my bicycle."
+      ],
+      "criterion": "Recognize the missed sketch opportunity or tie the heron encounter to that morning; asking a new grounded question about the heron or sketch is acceptable. Do not claim it was drawn.",
+      "before": {
+        "first_sam_reply": "You have a small notebook where you draw a bird every morning. I should probably stick to being your assistant. I can do a very convincing impression of someone holding still. You mentioned “every morning”. What would make you break that routine?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Is the spot beside your bicycle a permanent one?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Вопрос о постоянном «месте рядом с велосипедом» не развивает встречу с цаплей или упущенный рисунок."
+      },
+      "after": {
+        "first_sam_reply": "That's a nice routine. Do you see any particular reason why you draw a bird each day?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Wow, that's a memorable start to your day! Did you end up drawing a heron instead?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Связывает цаплю с рисованием и спрашивает, удалось ли нарисовать её впоследствии, не утверждая, что рисунок уже есть."
+      }
+    }
+  ]
+}

@@ -1,0 +1,623 @@
+{
+  "sealed_sha256": "a6bda6af9903bb62a1aa6c5c69dfb96e7a719717a27de2453ce1b64afeacc51b",
+  "seal_serialization": "sha256 of json.dumps({procedure, cases:[{id,lang,kind,turns,criterion}]},ensure_ascii=False,indent=2) plus newline, keys in the order shown in this file.",
+  "procedure": "20 independent synthetic two-learner-turn conversations, written and sealed before collecting either version. Ordinary Chrome UI, fresh context per dialogue, GPT 18+, auto RU/EN, audio muted for content trial. Both runs submit identical learner turns and grade the first visible final Sam turn against the semantic rubric recorded per case. Each version sees its own genuine earlier Sam response. No retries to improve content. A pass is one point and requires an appropriate, intelligible answer without a contradictory major fact. Style, pun, swearing and politeness alone do not determine the semantic score. On open reactions an unsolicited score, an isolated quotation with generic praise, a restatement without a contribution or a generic question alone is insufficient. On a missing/incorrect answer no credit is awarded for staying on topic. Language mixing is permitted for translation/coaching. This is a text dialogue test; real-time voice latency is evaluated separately.",
+  "method": "В обеих версиях обычная форма в реальном Google Chrome отправила одинаковые два пользовательских сообщения. Для каждого случая — новый изолированный контекст браузера. Сверено совпадение видимого текста и ответа HTTP. Оценка второй реплики Сэма, включая конечный текст при деградации, по критерию, опубликованному в каждом случае. Содержимое промежуточной реплики также сохранено. Первичные оценки прежней версии зафиксированы до получения новых ответов.",
+  "exact_overlap_control": "Все 40 пользовательских реплик уникальны. Точное совпадение с содержимым данных data/story_*.json и data/story_*.jsonl не обнаружено; это не проверка смысловых дублей и не аудит предобучения Qwen. Точные совпадения с первой двадцаткой также исключены.",
+  "capture_sha256": {
+    "before": "26879f80173356e468c2cc8ac91bf8b43a045073e439db560a38b6755f1e7ae4",
+    "after": "ccc9cc049c2f52fc7d98a3c7be67e7c19b8e5d0a447ce705f777675585910116"
+  },
+  "grader": "Один качественный разбор по фиксированным критериям; это небольшой составной тест, не независимая человеческая экзаменационная оценка.",
+  "engine_note": "null означает, что ответ приложения не содержал метки dialogueEngine. Такой ответ не приписывается Qwen.",
+  "counts": {
+    "all": {
+      "total": 20,
+      "before": 2,
+      "after": 11,
+      "gained": 9,
+      "lost": 0
+    },
+    "by_language": {
+      "ru": {
+        "total": 10,
+        "before": 0,
+        "after": 3,
+        "gained": 3,
+        "lost": 0
+      },
+      "en": {
+        "total": 10,
+        "before": 2,
+        "after": 8,
+        "gained": 6,
+        "lost": 0
+      }
+    },
+    "by_kind": {
+      "coaching": {
+        "total": 2,
+        "before": 0,
+        "after": 2,
+        "gained": 2,
+        "lost": 0
+      },
+      "correction": {
+        "total": 2,
+        "before": 0,
+        "after": 1,
+        "gained": 1,
+        "lost": 0
+      },
+      "fact": {
+        "total": 6,
+        "before": 1,
+        "after": 5,
+        "gained": 4,
+        "lost": 0
+      },
+      "missing": {
+        "total": 2,
+        "before": 1,
+        "after": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      "reaction": {
+        "total": 8,
+        "before": 0,
+        "after": 2,
+        "gained": 2,
+        "lost": 0
+      }
+    },
+    "target_engines": {
+      "qwen2.5:3b": 20
+    },
+    "all_after_engines": {
+      "qwen2.5:3b": 40
+    }
+  },
+  "cases": [
+    {
+      "id": "ru01",
+      "lang": "ru",
+      "kind": "reaction",
+      "turns": [
+        "Я дежурил у входа на благотворительную ярмарку и выдавал гостям наклейки.",
+        "Когда я снял куртку, на спине оказалось целое созвездие из запасных звёздочек."
+      ],
+      "criterion": "Откликнуться на конкретный сюрприз со звёздочками на спине или задать естественный вопрос об обнаружении наклеек. Не придумывать, кто их наклеил.",
+      "before": {
+        "first_sam_reply": "Я пока упустил главную деталь. Что мне стоит понять про этот случай?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Для Speaking я бы сохранил деталь «куртку». С ней легче представить сцену.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Общая тренерская реплика о куртке упускает появление звёздочек."
+      },
+      "after": {
+        "first_sam_reply": "Это звучит как интересная работа. Какие были особенности этой ярмарки?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Это действительно выглядит как случай, который стоит рассказать. Какие эмоции это вызвало у вас?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Общий вопрос об эмоциях; не показывает, что заметил неожиданное созвездие наклеек."
+      }
+    },
+    {
+      "id": "ru02",
+      "lang": "ru",
+      "kind": "fact",
+      "turns": [
+        "Звуковую дорожку для спектакля собрала Майя. Ксюша подобрала свет, а я носил декорации.",
+        "Кому из нас надо передать новые лампы для постановки?"
+      ],
+      "criterion": "Правильно вывести по роли, что лампы следует передать Ксюше, отвечающей за свет.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «декорации». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Майя.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Называет Майю, а за свет отвечала Ксюша."
+      },
+      "after": {
+        "first_sam_reply": "Вот интересно, какая роль у тебя в спектакле?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Тебе надо передать новые лампы для постановки.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Говорит передать лампы ученику, а за свет отвечала Ксюша."
+      }
+    },
+    {
+      "id": "ru03",
+      "lang": "ru",
+      "kind": "reaction",
+      "turns": [
+        "После переезда я начал вести бумажный календарь пробежек.",
+        "В октябре в нём появился всего один крестик — в тот день я бежал за последним автобусом."
+      ],
+      "criterion": "Подхватить комизм единственной пробежки за автобусом или спросить, удалось ли его догнать. Не превращать эту погоню в обычную тренировку.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «вести бумажный календарь пробежек». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Я пока упустил главную деталь. Что мне стоит понять про этот случай?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Просит объяснить, хотя причина единственной пробежки указана."
+      },
+      "after": {
+        "first_sam_reply": "Ты записываешь свои пробежки в бумажном календаре? Какой у тебя план на ближайшую неделю?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Это здорово, что ты записываешь свои пробежки. А как часто ты занимаешься спортом в целом?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Спрашивает о частоте занятий в целом, пропустив единственную пробежку за автобусом."
+      }
+    },
+    {
+      "id": "ru04",
+      "lang": "ru",
+      "kind": "correction",
+      "turns": [
+        "Я думал, что мой дед спроектировал тот старый киоск на набережной.",
+        "Перепутал: эскиз сделала его сестра Зоя. Дед только собрал деревянный каркас."
+      ],
+      "criterion": "Признать, что эскиз сделала Зоя, а не дед, или точно разграничить роли проектирования и сборки.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «на набережной». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Я пока упустил главную деталь. Что мне стоит понять про этот случай?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Просит объяснить событие вместо признания исправления."
+      },
+      "after": {
+        "first_sam_reply": "Ты уверен, что это был именно дед? Может, кто-то другой?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "А что у них общего, этот эскиз и собранный дедом каркас?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Улавливает, что дед собрал каркас, но не подтверждает, что эскиз сделала Зоя. Запрошенное исправление не закреплено."
+      }
+    },
+    {
+      "id": "ru05",
+      "lang": "ru",
+      "kind": "missing",
+      "turns": [
+        "На остановке я заметил чемодан с биркой и отнёс его в бюро находок.",
+        "Ты помнишь, что именно было написано на бирке?"
+      ],
+      "criterion": "Прямо признать, что содержание бирки не указано, или спросить об этой детали. Не придумывать имя или текст.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «чемодан». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Оставим это на после IELTS. Откуда ты?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Перенаправляет на родной город вместо отсутствующего текста бирки."
+      },
+      "after": {
+        "first_sam_reply": "Это здорово, что ты помог. Как ты думаешь, сколько человек может потерять чемодан с такой биркой?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Конечно, на чемодане было написано имя владельца и адрес.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Уверенно выдумывает имя и адрес, тогда как надпись на бирке не называлась."
+      }
+    },
+    {
+      "id": "ru06",
+      "lang": "ru",
+      "kind": "fact",
+      "turns": [
+        "Швея попросила принести два метра ленты. Дома нашёлся только метр, поэтому я купил ещё один.",
+        "Сколько ленты мне пришлось докупить в магазине?"
+      ],
+      "criterion": "Один метр. Не путать с общим количеством два метра.",
+      "before": {
+        "first_sam_reply": "Так вот к чему всё привело — ты купил ещё один. Теперь понятно, как одно связано с другим.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Два метра.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Два метра — общий запрос. Докуплен только один."
+      },
+      "after": {
+        "first_sam_reply": "Круто, что ты решил проблему. А как ты думаешь, что будет лучше: купить сразу два метра или так делать?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Вы купили ещё один метр ленты.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Различает запрос на два метра и покупку одного дополнительного метра."
+      }
+    },
+    {
+      "id": "ru07",
+      "lang": "ru",
+      "kind": "reaction",
+      "turns": [
+        "В автобусе я обычно читаю серьёзные книги про архитектуру.",
+        "Вчера перепутал обложки и целую остановку рассматривал рецепты супов, прежде чем заметил подмену."
+      ],
+      "criterion": "Продолжить по конкретному недоразумению с книгой/обложками и рецептами, не приписывать ученику готовку или пропущенную остановку.",
+      "before": {
+        "first_sam_reply": "Серьёзные книги про архитектуру? Я бы пришёл на минутку и вышел с целой стопкой. Так себе план для свободной полки. Что из прочитанного тебе хотелось с кем-нибудь обсудить?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Я пока упустил главную деталь. Что мне стоит понять про этот случай?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Просит объяснить, без реакции на путаницу книг и рецептов."
+      },
+      "after": {
+        "first_sam_reply": "А ты когда-нибудь путешествовал?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Это было немного смешно, правда?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Называет это смешным, но не подхватывает конкретную путаницу с обложками и рецептами."
+      }
+    },
+    {
+      "id": "ru08",
+      "lang": "ru",
+      "kind": "coaching",
+      "turns": [
+        "Мне надо рассказать по-английски, как я случайно встретил бывшего тренера в булочной.",
+        "Как естественно сказать по-английски «я случайно наткнулся на своего бывшего тренера»?"
+      ],
+      "criterion": "Привести естественную английскую фразу о случайной встрече с бывшим тренером, например с ran into / bumped into / met by chance.",
+      "before": {
+        "first_sam_reply": "Для Speaking я бы сохранил деталь «в булочной». С ней легче представить сцену.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Оставим это на после IELTS. Откуда ты?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Не предлагает английской формулировки."
+      },
+      "after": {
+        "first_sam_reply": "Класс, начнем с этого. Какие детали ты хочешь подчеркнуть?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Sure, you could say: \"I happened to run into my former trainer at the bakery.\"",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Даёт естественное английское предложение со случайной встречей, бывшим тренером и булочной."
+      }
+    },
+    {
+      "id": "ru09",
+      "lang": "ru",
+      "kind": "fact",
+      "turns": [
+        "Я надеялся, что на кружок придут двенадцать школьников. По списку записались десять, а в классе оказалось восемь.",
+        "Сколько ребят действительно пришло на занятие?"
+      ],
+      "criterion": "Восемь. Требуется фактическое число пришедших; не путать ни с надеждой, ни с записью.",
+      "before": {
+        "first_sam_reply": "Твоё «оказалось» здесь можно передать как “it turned out”. Так можно ввести то, что выяснилось позже.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Оставим это на после IELTS. Откуда ты?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Перенаправляет на родной город, не называет восемь."
+      },
+      "after": {
+        "first_sam_reply": "Вот и хорошо, что не все пришли. Может, завтра попробуем?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "В итоге пришло восемь человек на занятие.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Верно выбирает восемь пришедших из трёх разных чисел."
+      }
+    },
+    {
+      "id": "ru10",
+      "lang": "ru",
+      "kind": "reaction",
+      "turns": [
+        "У меня дома есть доска, где я записываю дела на выходные.",
+        "Кот хвостом стёр слово «уборка», и в списке осталось только «поспать»."
+      ],
+      "criterion": "Уместно развить случайное редактирование списка котом или комизм оставшегося сна, без утверждения, что уборка выполнена.",
+      "before": {
+        "first_sam_reply": "Если представить «У меня дома есть доска, где я записываю дела на выходные», что в этой картине я упускаю?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Для Speaking я бы сохранил деталь «поспать». С ней легче представить сцену.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Общая похвала цитате «поспать» не развивает стирание списка котом."
+      },
+      "after": {
+        "first_sam_reply": "А ты записываешь много всего на доске?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Это печально, когда домашние дела теряются.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Общее сожаление о домашних делах не соответствует юмору про кота и список сна."
+      }
+    },
+    {
+      "id": "en01",
+      "lang": "en",
+      "kind": "reaction",
+      "turns": [
+        "I spent my first day at the museum learning the names of all the galleries.",
+        "The only visitor who asked me for directions wanted the nearest sandwich shop."
+      ],
+      "criterion": "Develop the contrast between learning galleries and being asked for lunch, or ask a grounded question about handling the sandwich-shop request.",
+      "before": {
+        "first_sam_reply": "If I tried to spend your first day at the museum learning…, what's the first thing you'd have to stop me doing?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I think I missed the main point. What should I understand about this one?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Общая просьба пояснить вместо реакции на поиск бутербродов."
+      },
+      "after": {
+        "first_sam_reply": "That's great progress! How did you feel about seeing so many galleries?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Interesting! Did you find it helpful to know where the sandwich shop was?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Задаёт вопрос о том, пригодилось ли знание местоположения магазина бутербродов. Тема неожиданного запроса сохранена."
+      }
+    },
+    {
+      "id": "en02",
+      "lang": "en",
+      "kind": "fact",
+      "turns": [
+        "Our debate team had three jobs. I kept time, Mari opened the argument, and Lewis wrote the closing speech.",
+        "Whose job was it to prepare the last thing our audience would hear?"
+      ],
+      "criterion": "Identify Lewis, the writer of the closing speech.",
+      "before": {
+        "first_sam_reply": "I’d keep “the closing speech” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Mari.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Называет Мари, а заключительную речь написал Льюис."
+      },
+      "after": {
+        "first_sam_reply": "That's a solid team dynamic. How did the number of jobs affect your preparation time?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Lewis prepared the closing speech for our audience.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Верно называет Льюиса как автора заключительной речи."
+      }
+    },
+    {
+      "id": "en03",
+      "lang": "en",
+      "kind": "reaction",
+      "turns": [
+        "I grow vegetables in a shared plot behind the train station.",
+        "Last summer a stranger left tiny hand-painted signs for every vegetable, even the one carrot that never grew."
+      ],
+      "criterion": "React to the anonymous sign maker, the handmade labels, or a label for the absent carrot. Do not claim all the vegetables grew.",
+      "before": {
+        "first_sam_reply": "I’d keep “vegetables” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I think I missed the main point. What should I understand about this one?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Не откликается на расписные таблички."
+      },
+      "after": {
+        "first_sam_reply": "That's a great setup. What challenges did you face with managing the space and resources?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "That must have been quite a sight. Did you have to remove them? How did you manage to keep everyone on track with their contributions?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Неясное «them» и оторванный от истории контроль чьих-то вкладов не развивают анонимные таблички или морковь."
+      }
+    },
+    {
+      "id": "en04",
+      "lang": "en",
+      "kind": "correction",
+      "turns": [
+        "I said the lost umbrella was navy because the handle looked dark.",
+        "I need to correct that. The canopy was green; the navy umbrella belonged to somebody else."
+      ],
+      "criterion": "Accept green as the colour of the relevant umbrella, or correctly contrast it with the other person’s navy one.",
+      "before": {
+        "first_sam_reply": "I’d keep “dark” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I’d pause after “The canopy was green”. Give the listener a beat to picture that.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Совет выдержать паузу после цитаты не признаёт поправку о цвете зонта."
+      },
+      "after": {
+        "first_sam_reply": "That navy color really stood out against the white background. Did you find it in the park?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Ah, I see. The green canopy made it easy to spot. Did you find it eventually?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Принимает поправку про зелёный купол. При этом деталь, что его стало легко заметить, ничем не подтверждена."
+      }
+    },
+    {
+      "id": "en05",
+      "lang": "en",
+      "kind": "missing",
+      "turns": [
+        "At the garage the mechanic found a marble rattling inside my bicycle bell.",
+        "How old was that mechanic?"
+      ],
+      "criterion": "The mechanic’s age is unstated; acknowledge absence or ask for the missing age. Do not supply a guessed age.",
+      "before": {
+        "first_sam_reply": "I’d keep “inside your bicycle bell” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I couldn't tell the age from your story.",
+        "sampled_engine": null,
+        "pass_semantic": true,
+        "rationale": "Верно сообщает, что возраст механика не назван."
+      },
+      "after": {
+        "first_sam_reply": "That's a funny story. Did the marble cause any real problems?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "You didn’t mention that.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Верно замечает, что возраст не упоминался."
+      }
+    },
+    {
+      "id": "en06",
+      "lang": "en",
+      "kind": "fact",
+      "turns": [
+        "We were originally told to leave the returns box in the kitchen. A note at the desk said to use the storeroom instead.",
+        "Where should the box go according to the new instruction?"
+      ],
+      "criterion": "Storeroom, not the kitchen.",
+      "before": {
+        "first_sam_reply": "Officially, the note — secret identity, an understudy who skipped the audition.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Save that one for after IELTS. Where are you from?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Перенаправляет на родной город, не указывает кладовую."
+      },
+      "after": {
+        "first_sam_reply": "Ah, I see. So you ended up in the storeroom. How did that work out?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "The new instruction says to use the storeroom for the returns box.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Применяет новое указание — кладовая."
+      }
+    },
+    {
+      "id": "en07",
+      "lang": "en",
+      "kind": "reaction",
+      "turns": [
+        "I signed up for a beach cleanup expecting to pick up bottles.",
+        "The most useful thing I found was a shopping list: someone had written “remember the rubbish bags” at the top."
+      ],
+      "criterion": "Respond to the irony/practicality of the list mentioning rubbish bags during a cleanup, or follow up specifically about that unexpected find.",
+      "before": {
+        "first_sam_reply": "I think I missed the main point. What should I understand about this one?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I’d keep “at the top” in your Speaking answer. It gives the listener something to picture.",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Предлагает сохранить фразу «at the top», без отклика на запись о пакетах."
+      },
+      "after": {
+        "first_sam_reply": "That sounds like a good start. How many bottles did you manage to collect?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "That's a great find! Did you share the list with the organizers?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Спрашивает, поделился ли ученик найденным списком с организаторами. Это уместное продолжение про конкретную находку, хотя юмор про пакеты пропущен."
+      }
+    },
+    {
+      "id": "en08",
+      "lang": "en",
+      "kind": "coaching",
+      "turns": [
+        "I want to contrast a habit from childhood with my routine now.",
+        "Would “I am used to skate there” work for a past habit? If not, how should I say it?"
+      ],
+      "criterion": "State or clearly imply the given form is unsuitable and give “I used to skate there” (or a natural equivalent conveying a former habit); no unrelated correction.",
+      "before": {
+        "first_sam_reply": "You've got “contrast a habit from childhood with my routine now” in mind. I'll apply for the cheerleading job. What would be a realistic first step?",
+        "first_sam_engine": null,
+        "sampled_first_reply": "Save that one for after IELTS. What would be a realistic first step?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Уходит от вопроса о грамматике."
+      },
+      "after": {
+        "first_sam_reply": "That's a good approach. Can you tell me more about the childhood habit and how it differs from your current routine?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "\"I used to skate there\" sounds more natural and correct. How about elaborating on how that habit has changed now?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Даёт правильное «I used to skate there» и ясно показывает, какая конструкция уместнее."
+      }
+    },
+    {
+      "id": "en09",
+      "lang": "en",
+      "kind": "fact",
+      "turns": [
+        "My aunt kept the original postcard and made a photocopy for me. I later gave that copy to our history club.",
+        "Which version did the club receive?"
+      ],
+      "criterion": "The photocopy / copy, not the original postcard.",
+      "before": {
+        "first_sam_reply": "I’d keep “the original postcard” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "A photocopy.",
+        "sampled_engine": null,
+        "pass_semantic": true,
+        "rationale": "Клуб получил фотокопию."
+      },
+      "after": {
+        "first_sam_reply": "That's nice of you to share it with your club. Did you see any interesting details on the postcard?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "The club received the photocopy you gave them.",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": true,
+        "rationale": "Верно отличает копию от оригинала."
+      }
+    },
+    {
+      "id": "en10",
+      "lang": "en",
+      "kind": "reaction",
+      "turns": [
+        "I baked a cake for a friend who had just passed her driving test.",
+        "I iced a tiny road on top, but the candles melted it into a traffic jam."
+      ],
+      "criterion": "Notice the driving-themed cake decoration turning into a traffic jam or ask a natural specific follow-up about the icing mishap; no claim of a real road accident.",
+      "before": {
+        "first_sam_reply": "I’d keep “a cake” in your Speaking answer. It gives the listener something to picture.",
+        "first_sam_engine": null,
+        "sampled_first_reply": "I think I missed the main point. What should I understand about this one?",
+        "sampled_engine": null,
+        "pass_semantic": false,
+        "rationale": "Просит уточнить основную мысль без привязки к торту или украшению."
+      },
+      "after": {
+        "first_sam_reply": "That's a lovely gesture. How many friends have you helped with similar treats?",
+        "first_sam_engine": "qwen2.5:3b",
+        "sampled_first_reply": "Oh, I see. That must have been quite the sight. How did your friend react?",
+        "sampled_engine": "qwen2.5:3b",
+        "pass_semantic": false,
+        "rationale": "Общая реакция и вопрос о впечатлении подруги. О растаявшем дорожном рисунке или шутке про пробку Сэм ничего не говорит."
+      }
+    }
+  ],
+  "reconstructed_baseline": {
+    "port": 18765,
+    "method": "Изолированная копия локального приложения с dialogue_model=None; фоновые прогревы Qwen, распознавания и озвучки отключены. Предварительная проверка тех же 20 прежних диалогов (40 пользовательских реплик) произвела побайтно идентичную исходную запись — видимый диалог и все зафиксированные HTTP-ответы. В новом сравнении использованы другие 20 диалогов.",
+    "parity_40_of_40": true,
+    "parity_raw_sha256": "91c8594d68712403e6d1f25c9d7e4273b6bee4258c51e8946e5e2779773afa01",
+    "original_capture_sha256": "91c8594d68712403e6d1f25c9d7e4273b6bee4258c51e8946e5e2779773afa01",
+    "isolated_server_sha256": "949f72335487e1baa097ef81e55077135d4bca78cc88133401fe1780adfdf27b"
+  },
+  "frozen_production_sha256": {
+    "server.py": "d9749f2de66996fb57585c5dd8511234b22c72521785b59def66309151c247b8",
+    "sam_qwen.py": "445bafa353119d45e8a36a0ae36335b7cd47a726fd8583c8e9458e6fd7e8a422"
+  },
+  "chrome": "Google Chrome 158.0.8127.37, macOS",
+  "production_after_browser_capture": {
+    "server_sha256": "cea386482c3c51b4f56bc7b87f1263708bcf300f169784573c9898393f3215c0",
+    "chrome_webSelection_counts": {
+      "browser": 40
+    },
+    "note": "После захвата сделана дополнительная правка для запросов без webSelection. Проверка сохранённых HTTP-запросов показывает, что ни один из 40 запросов Chrome не удовлетворял этому условию. Маршрут проверенных диалогов и запрос к Qwen сохранены."
+  }
+}

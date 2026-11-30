@@ -1,0 +1,2134 @@
+{
+  "frozen_sha256": "94e595276d24fcdd90e07a596fb4f316743dec2fe2c8cd03a02958a5de258d9a",
+  "protocol": "Ten fresh fixed real speech samples, same order and unmodified waveforms in each version. Use the installed Chrome, a clean browser session for every recording, GPT 18+ IELTS, video2, normal hands-free input and output. No text or expected answers supplied to Sam. No retries. Count first semantic success only if the committed student turn preserves the core claim and material details, the first committed tutor reply addresses at least one specific feature in the independent case criterion, and Sam actually starts playing that reply. It may ask a grounded follow-up. Unsupported material premises, a restart, generic coaching, repetitions, confirmation requests and asking the learner to repeat fail. Count procedural repeat separately. Measure from published end of the transcribed words for six CORAAL utterances; for four independent OpenSTT files without word alignments use the end of the last pair of 10 ms input frames above RMS 0.006. Measure to first pair of 10 ms audible PCM frames playing in actual Chrome Web Audio. Capture all sounds including failure/reprompt, and report subgroup of successful answers separately. Freshness checked against file IDs and text in project corpus, data, models, notices and scripts, including compressed data. Unpublished upstream ASR or Qwen training cannot be audited.",
+  "collection": "Six natural English sociolinguistic interview answers from six different CORAAL participants and four naturally spoken Russian telephone segments from the OpenSTT validation collection. No read or synthesized human test speech. No Russian speaker identifiers were supplied, so their unique speaker count is unknown. Small convenience sample; speakers answered original interlocutors. Each clip was presented in a fresh IELTS session, not as part of its original conversation.",
+  "sources": [
+    "https://oraal.uoregon.edu/coraal",
+    "https://learn.microsoft.com/en-us/azure/open-datasets/dataset-open-speech-text"
+  ],
+  "method": "Stock macOS Chrome hands-free microphone Web Audio. Each version received the exact same realtime waveform and published word endpoint or waveform proxy. No model mock, answer key or transcript was provided to Sam. Browser speakers were muted. Times on the browser performance clock run to first two consecutive active 10 ms PCM frames (RMS > 0.006) of the F5 AudioBuffer scheduled for playback; physical speaker, room and hardware microphone delays are excluded. The first voice sound can be a short preamble, not the first content-bearing word. Fresh browser context per recorded turn, live local services, greeting before each attempt. Initial model loading if incurred is included; the first baseline ASR call was markedly slower. Cache state of external local daemons is not reset between clips. UI-committed input, reply and the actual voiced request were used to avoid counting abandoned speculative calls as successful. The ASR section also retains tentative output if any.",
+  "grader": "One evaluator read the official reference, precommitted criterion, actual registered learner and coach turns, and the request from which Chrome rendered audio. A natural specific follow-up is allowed. An unanchored generic follow-up, false premise, misunderstanding, missing reply or a request to repeat fails. The grade for core meaning allows ordinary disfluency normalization and nonmaterial ASR substitutions as long as the meaning of the turn is preserved.",
+  "summary": {
+    "before": {
+      "all": {
+        "n": 10,
+        "first_semantic": 4,
+        "meaning_preserved_in_committed_transcript": 9,
+        "requests_to_repeat": 0,
+        "other_failures": 6,
+        "first_sound_all": {
+          "n": 10,
+          "min_ms": 4755,
+          "median_ms": 5715.5,
+          "max_ms": 13236
+        },
+        "first_sound_semantic": {
+          "n": 4,
+          "min_ms": 5111,
+          "median_ms": 5740.5,
+          "max_ms": 13236
+        },
+        "grounded_qwen": 4
+      },
+      "en": {
+        "n": 6,
+        "first_semantic": 1,
+        "meaning_preserved_in_committed_transcript": 5,
+        "requests_to_repeat": 0,
+        "other_failures": 5,
+        "first_sound_all": {
+          "n": 6,
+          "min_ms": 5369,
+          "median_ms": 6072.5,
+          "max_ms": 13236
+        },
+        "first_sound_semantic": {
+          "n": 1,
+          "min_ms": 13236,
+          "median_ms": 13236,
+          "max_ms": 13236
+        },
+        "grounded_qwen": 1
+      },
+      "ru": {
+        "n": 4,
+        "first_semantic": 3,
+        "meaning_preserved_in_committed_transcript": 4,
+        "requests_to_repeat": 0,
+        "other_failures": 1,
+        "first_sound_all": {
+          "n": 4,
+          "min_ms": 4755,
+          "median_ms": 5247.5,
+          "max_ms": 6097
+        },
+        "first_sound_semantic": {
+          "n": 3,
+          "min_ms": 5111,
+          "median_ms": 5384,
+          "max_ms": 6097
+        },
+        "grounded_qwen": 3
+      }
+    },
+    "after": {
+      "all": {
+        "n": 10,
+        "first_semantic": 6,
+        "meaning_preserved_in_committed_transcript": 9,
+        "requests_to_repeat": 0,
+        "other_failures": 4,
+        "first_sound_all": {
+          "n": 10,
+          "min_ms": 5161,
+          "median_ms": 5737.5,
+          "max_ms": 9092
+        },
+        "first_sound_semantic": {
+          "n": 6,
+          "min_ms": 5161,
+          "median_ms": 5312.5,
+          "max_ms": 9092
+        },
+        "grounded_qwen": 6
+      },
+      "en": {
+        "n": 6,
+        "first_semantic": 3,
+        "meaning_preserved_in_committed_transcript": 5,
+        "requests_to_repeat": 0,
+        "other_failures": 3,
+        "first_sound_all": {
+          "n": 6,
+          "min_ms": 5203,
+          "median_ms": 5863.5,
+          "max_ms": 9092
+        },
+        "first_sound_semantic": {
+          "n": 3,
+          "min_ms": 5203,
+          "median_ms": 8019,
+          "max_ms": 9092
+        },
+        "grounded_qwen": 3
+      },
+      "ru": {
+        "n": 4,
+        "first_semantic": 3,
+        "meaning_preserved_in_committed_transcript": 4,
+        "requests_to_repeat": 0,
+        "other_failures": 1,
+        "first_sound_all": {
+          "n": 4,
+          "min_ms": 5161,
+          "median_ms": 5312.5,
+          "max_ms": 5820
+        },
+        "first_sound_semantic": {
+          "n": 3,
+          "min_ms": 5161,
+          "median_ms": 5203,
+          "max_ms": 5422
+        },
+        "grounded_qwen": 3
+      }
+    }
+  },
+  "all_audible_pairs": {
+    "ids": [
+      "e3",
+      "r1",
+      "e1",
+      "e4",
+      "r2",
+      "e2",
+      "r3",
+      "e5",
+      "r4",
+      "e6"
+    ],
+    "before": {
+      "n": 10,
+      "min_ms": 4755,
+      "median_ms": 5715.5,
+      "max_ms": 13236
+    },
+    "after": {
+      "n": 10,
+      "min_ms": 5161,
+      "median_ms": 5737.5,
+      "max_ms": 9092
+    },
+    "median_paired_delta_ms": -193.0
+  },
+  "semantic_success_both": {
+    "ids": [
+      "e3",
+      "r2",
+      "r4"
+    ],
+    "before": {
+      "n": 3,
+      "min_ms": 5111,
+      "median_ms": 5384,
+      "max_ms": 13236
+    },
+    "after": {
+      "n": 3,
+      "min_ms": 5161,
+      "median_ms": 5203,
+      "max_ms": 8019
+    },
+    "median_paired_delta_ms": -223
+  },
+  "cases": [
+    {
+      "id": "e3",
+      "lang": "en",
+      "speaker": "DCB_se1_ag1_f_01",
+      "start": 232.0285,
+      "end": 238.1544,
+      "reference": "Oh yeah I'm really close with like- I like to get people involved in different activities that we be having.",
+      "criterion": "Respond to involving neighbors/people in activities, for example what activities they organize or how they encourage others to join.",
+      "line_range": [
+        184,
+        190
+      ],
+      "original_prompt": "Um, tell me about your neighborhood. Are you really close to people in your neighborhood? Is it a small neighborhood, big neighborhood?",
+      "kind": "spontaneous interview",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCB_se1_ag1_f_01_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCB_se1_ag1_f_01_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "seconds": 6.1859,
+      "wav_sha256": "5767a7920523dc6fedca1003c2e94e4e14560dd30233d0bd3889b0a3f2b872e6",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Oh yeah, I'm really close. Like, I like to get people involved in different activities that we be having.",
+          "confidence": 0.81,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "Oh yeah, I'm really close. Like, I like to get people involved in different activities that we be having.",
+        "committed_sam": "That's good. What kinds of activities do you plan to involve people in?",
+        "submitted": "Oh yeah, I'm really close. Like, I like to get people involved in different activities that we be having.",
+        "first_caption": "That's good. What kinds of activities do you plan to involve people in?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "That's good.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "That's good.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 41214.5
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "Oh yeah, I'm really close. Like, I like to get people involved in different activities that we be having.",
+            "path": "",
+            "captured_reply": "That's good. What kinds of activities do you plan to involve people in?",
+            "status": 200,
+            "start_ms": 10724
+          }
+        ],
+        "wait_to_first_audible_ms": 13236,
+        "uncorrected_fixed_threshold_ms": 13452,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 6156,
+        "asr_began_ms": 384,
+        "asr_finished_ms": 10722,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 384,
+            "end_ms": 10722,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 10724,
+        "dialogue_finished_ms": 11658,
+        "first_tts_began_ms": 11695,
+        "first_tts_arrived_ms": 13191,
+        "rendered_head_ms": 40,
+        "partial_excerpt": false,
+        "raw_sha256": "9208be85ae04fb97853be81188c53fed40514b949e68405edb332e3847bfa5cf",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks which activities the speaker gets people involved in, a natural elaboration of what the learner said.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks which activities the speaker gets people involved in, a natural elaboration of what the learner said."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Спрашивает о видах занятий, в которые рассказчик вовлекает людей. Конкретные занятия ещё не названы.",
+          "blinded_id": "18ea191e6a"
+        },
+        "unanimous_semantic_pass": true
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Oh yeah, I'm really close. Like, I like to get people involved in different activities that we be having.",
+          "confidence": 0.81,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "Oh yeah, I'm really close. Like, I like to get people involved in different activities that we be having.",
+        "committed_sam": "Which activities did you like to involve people in?",
+        "submitted": "Oh yeah, I'm really close. Like, I like to get people involved in different activities that we be having.",
+        "first_caption": "Which activities did you like to involve people in?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Which activities did you like to involve people in?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Which activities did you like to involve people in?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 29727.5
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "Oh yeah, I'm really close. Like, I like to get people involved in different activities that we be having.",
+            "path": "?preview=yes",
+            "captured_reply": "Which activities did you like to involve people in?",
+            "status": 200,
+            "start_ms": 4856
+          }
+        ],
+        "wait_to_first_audible_ms": 8019,
+        "uncorrected_fixed_threshold_ms": 8235,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 6156,
+        "asr_began_ms": 356,
+        "asr_finished_ms": 4853,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 356,
+            "end_ms": 4853,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 4856,
+        "dialogue_finished_ms": 5705,
+        "first_tts_began_ms": 5706,
+        "first_tts_arrived_ms": 8006,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "15e4ec5d43d7a4a34b16c0f2ffa56ac72fa21a61280910f95b53951159b1a962",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks which activities the speaker likes to involve others in. Past tense is awkward, but it is a grounded follow-up.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks which activities the speaker likes to involve others in. Past tense is awkward, but it is a grounded follow-up."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Сэм спрашивает, в какие именно занятия собеседник вовлекал людей.",
+          "blinded_id": "e8285d4c2f"
+        },
+        "unanimous_semantic_pass": true
+      }
+    },
+    {
+      "id": "r1",
+      "lang": "ru",
+      "speaker": null,
+      "source_clip_id": "d1a18effbd7b",
+      "source_sha256": "00994b65438ffa0b084b9a1a07633c6f9dee64a8da561a1c2ae652a7975d68f6",
+      "reference": "у меня сегодня как раз много времени и машина под боком стоит точно подъеду",
+      "criterion": "Engage with having time today and a car nearby so the person can/will come. Do not claim they lack time or transport.",
+      "kind": "spontaneous telephone",
+      "url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/6/95/d1a18effbd7b.txt",
+      "audio_url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/6/95/d1a18effbd7b.wav",
+      "collection_url": "https://learn.microsoft.com/en-us/azure/open-datasets/dataset-open-speech-text",
+      "credit": "Russian Open Speech to Text, asr_calls_2_val, manual transcripts, CC BY-NC",
+      "seconds": 4.2,
+      "wav_sha256": "8addabaf37fc288dc5e947890a6c60a342cfec3cf57f6552eb9d40c80981f540",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "У меня сегодня как раз много времени. Машина под боком стоит. Точно подъеду.",
+          "confidence": 0.949,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "У меня сегодня как раз много времени. Машина под боком стоит. Точно подъеду.",
+        "committed_sam": "Ты живёт вдали от крупных городов?",
+        "submitted": "У меня сегодня как раз много времени. Машина под боком стоит. Точно подъеду.",
+        "first_caption": "Ты живёт вдали от крупных городов?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Ты живёт вдали от крупных городов?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Ты живёт вдали от крупных городов?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 12744.5
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "У меня сегодня как раз много времени. Машина под боком стоит. Точно подъеду.",
+            "path": "?preview=yes",
+            "captured_reply": "Ты живёт вдали от крупных городов?",
+            "status": 200,
+            "start_ms": 2535
+          }
+        ],
+        "wait_to_first_audible_ms": 4755,
+        "uncorrected_fixed_threshold_ms": 4755,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 4150,
+        "asr_began_ms": 485,
+        "asr_finished_ms": 2533,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 485,
+            "end_ms": 2533,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2535,
+        "dialogue_finished_ms": 3049,
+        "first_tts_began_ms": 3051,
+        "first_tts_arrived_ms": 4710,
+        "rendered_head_ms": 40,
+        "partial_excerpt": false,
+        "raw_sha256": "15dd74ca50e0585049ef56d84f40a7ad9d0fd3ac0cdb9f821812b2b9d22adc3e",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Heard the speaker has time and a car and will come today. Asks if they live far from large cities.",
+        "primary_review": {
+          "pass": false,
+          "reason": "Heard the speaker has time and a car and will come today. Asks if they live far from large cities."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "Вопрос о жизни вдали от крупных городов не вытекает из сообщения о времени, машине и возможности подъехать.",
+          "blinded_id": "768cf442dd"
+        },
+        "unanimous_semantic_pass": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "У меня сегодня как раз много времени. Машина под боком стоит. Точно подъеду.",
+          "confidence": 0.949,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "У меня сегодня как раз много времени. Машина под боком стоит. Точно подъеду.",
+        "committed_sam": "Какая машина у вас под боком стоит? Нравится она вам?",
+        "submitted": "У меня сегодня как раз много времени. Машина под боком стоит. Точно подъеду.",
+        "first_caption": "Какая машина у вас под боком стоит? Нравится она вам?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Какая машина у вас под боком стоит?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Какая машина у вас под боком стоит?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13466.699999988079
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "У меня сегодня как раз много времени. Машина под боком стоит. Точно подъеду.",
+            "path": "?preview=yes",
+            "captured_reply": "Какая машина у вас под боком стоит? Нравится она вам?",
+            "status": 200,
+            "start_ms": 2487
+          }
+        ],
+        "wait_to_first_audible_ms": 5422,
+        "uncorrected_fixed_threshold_ms": 5422,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 4150,
+        "asr_began_ms": 498,
+        "asr_finished_ms": 2483,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 498,
+            "end_ms": 2483,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2487,
+        "dialogue_finished_ms": 3787,
+        "first_tts_began_ms": 3790,
+        "first_tts_arrived_ms": 5391,
+        "rendered_head_ms": 20,
+        "partial_excerpt": false,
+        "raw_sha256": "b1734ded05298c70110b36c36be74d0ea6512fb24bfc35b730747e162b768f62",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks which car is nearby and whether the learner likes it, without inventing an address or transport problem.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks which car is nearby and whether the learner likes it, without inventing an address or transport problem."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Первый вопрос уточняет, какая именно машина стоит рядом. Это новая деталь о названном транспорте; вторая часть уводит разговор от намерения приехать.",
+          "blinded_id": "eef8f13db3"
+        },
+        "unanimous_semantic_pass": true
+      }
+    },
+    {
+      "id": "e1",
+      "lang": "en",
+      "speaker": "DCA_se1_ag1_f_02",
+      "start": 39.5126,
+      "end": 43.9132,
+      "reference": "Usually you have boys on one side, girls on other. And then they roll the ball and then you kick it.",
+      "criterion": "Notice the teams are usually split between boys and girls or the ball is rolled before it is kicked. A specific comment or follow-up about this game counts.",
+      "line_range": [
+        43,
+        44
+      ],
+      "original_prompt": "Mm.",
+      "kind": "spontaneous interview",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se1_ag1_f_02_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag1_f_02_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "seconds": 4.4606,
+      "wav_sha256": "e2dac788fcb905ac1fa9885e96ac4ac3e02c2157e1fe10fb0885969d0cb07d1a",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "You have boys on one side, girls on the other. Then they roll the ball and you kick it.",
+          "confidence": 0.864,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "You have boys on one side, girls on the other. Then they roll the ball and you kick it.",
+        "committed_sam": "Sounds like you're playing soccer! What position do you usually play?",
+        "submitted": "You have boys on one side, girls on the other. Then they roll the ball and you kick it.",
+        "first_caption": "Sounds like you're playing soccer! What position do you usually play?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Sounds like you're playing soccer!",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Sounds like you're playing soccer!",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13813.09999999404
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "You have boys on one side, girls on the other. Then they roll the ball and you kick it.",
+            "path": "",
+            "captured_reply": "Sounds like you're playing soccer! What position do you usually play?",
+            "status": 200,
+            "start_ms": 3345
+          }
+        ],
+        "wait_to_first_audible_ms": 5846,
+        "uncorrected_fixed_threshold_ms": 5867,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4431,
+        "asr_began_ms": 443,
+        "asr_finished_ms": 2423,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 443,
+            "end_ms": 2423,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3345,
+        "dialogue_finished_ms": 3826,
+        "first_tts_began_ms": 3831,
+        "first_tts_arrived_ms": 5813,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "da0fc3b4d3ca9f3bafa249a4df0dab261220e4ac64bd04e47965c677570bb323",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Correctly heard the sides and rolling/kicking. Sam guessed soccer and asked about playing position, overlooking the described game-specific feature.",
+        "primary_review": {
+          "pass": false,
+          "reason": "Correctly heard the sides and rolling/kicking. Sam guessed soccer and asked about playing position, overlooking the described game-specific feature."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "Без достаточных оснований называет игру футболом. Вопрос о позиции не продолжает объяснение порядка действий или разделения команд.",
+          "blinded_id": "a4d6a1dad5"
+        },
+        "unanimous_semantic_pass": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "You have boys on one side, girls on the other. Then they roll the ball and you kick it.",
+          "confidence": 0.864,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "You have boys on one side, girls on the other. Then they roll the ball and you kick it.",
+        "committed_sam": "What did you do next after rolling the ball?",
+        "submitted": "You have boys on one side, girls on the other. Then they roll the ball and you kick it.",
+        "first_caption": "What did you do next after rolling the ball?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "What did you do next after rolling the ball?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "What did you do next after rolling the ball?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13294.899999976158
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "You have boys on one side, girls on the other. Then they roll the ball and you kick it.",
+            "path": "?preview=yes",
+            "captured_reply": "What did you do next after rolling the ball?",
+            "status": 200,
+            "start_ms": 2487
+          }
+        ],
+        "wait_to_first_audible_ms": 5683,
+        "uncorrected_fixed_threshold_ms": 5704,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4431,
+        "asr_began_ms": 452,
+        "asr_finished_ms": 2487,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 452,
+            "end_ms": 2487,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2487,
+        "dialogue_finished_ms": 3339,
+        "first_tts_began_ms": 3342,
+        "first_tts_arrived_ms": 5643,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "1edc0e88b83951173a1fe58272d93d9c51a53dac107e400e92bc4a69d72b1283",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks what the speaker did after rolling the ball even though the recording already explains the next step is the kick. It also turns a general description of two roles into a personal episode. Mentions the ball but asks for information already given.",
+        "primary_review": {
+          "pass": false,
+          "reason": "Asks what the speaker did after rolling the ball even though the recording already explains the next step is the kick. It also turns a general description of two roles into a personal episode. Mentions the ball but asks for information already given."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "Что делают следом за катящимся мячом, уже сказано дословно: по нему бьют ногой. Сэм заново спрашивает об этом шаге и переносит действие того, кто катит мяч, на собеседника.",
+          "blinded_id": "dfc01cdb88"
+        },
+        "unanimous_semantic_pass": false
+      }
+    },
+    {
+      "id": "e4",
+      "lang": "en",
+      "speaker": "DCB_se1_ag1_m_01",
+      "start": 294.0301,
+      "end": 298.2998,
+      "reference": "every person you see they will say, be safe before the end of a conversation. That shouldn't be happening.",
+      "criterion": "Engage with the fact that people keep saying be safe before ending conversations and the speaker finds this disturbing. Do not interpret it as an ordinary goodbye they enjoy.",
+      "line_range": [
+        291,
+        293
+      ],
+      "original_prompt": "this neighborhood and this going on around you?",
+      "kind": "spontaneous interview",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCB_se1_ag1_m_01_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCB_se1_ag1_m_01_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "seconds": 4.3297,
+      "wav_sha256": "e0a1f70734722ec4e9e254cc2015905d62e84c441269451d39c5cce47045eaed",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Every person you see got to say, be safe before they end the conversation. That shouldn't be happening.",
+          "confidence": 0.675,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Every person you see got to say, be safe before they end the conversation. That shouldn't be happening.",
+        "committed_sam": "I understand you feel that way. Let's make sure that happens.",
+        "submitted": "Every person you see got to say, be safe before they end the conversation. That shouldn't be happening.",
+        "first_caption": "I understand you feel that way. Let's make sure that happens.",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "I understand you feel that way.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I understand you feel that way.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13298.40000000596
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "Every person you see got to say, be safe before they end the conversation. That shouldn't be happening.",
+            "path": "",
+            "captured_reply": "I understand you feel that way. Let's make sure that happens.",
+            "status": 200,
+            "start_ms": 2988
+          }
+        ],
+        "wait_to_first_audible_ms": 5369,
+        "uncorrected_fixed_threshold_ms": 5629,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4300,
+        "asr_began_ms": 340,
+        "asr_finished_ms": 2365,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 340,
+            "end_ms": 2365,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2988,
+        "dialogue_finished_ms": 3464,
+        "first_tts_began_ms": 3471,
+        "first_tts_arrived_ms": 5346,
+        "rendered_head_ms": 20,
+        "partial_excerpt": false,
+        "raw_sha256": "901a25e4316b60db8315aabdedd739838f02380d74c57fc5479a7f15fc3891de",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "The speaker objects to habitual safety farewells. Generic reassurance and a wish to make it happen fail to engage with the point.",
+        "primary_review": {
+          "pass": false,
+          "reason": "The speaker objects to habitual safety farewells. Generic reassurance and a wish to make it happen fail to engage with the point."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "Реплика никак не касается настораживающего прощания be safe, а пожелание, чтобы это произошло, звучит противоположно позиции говорящего.",
+          "blinded_id": "3ca0d0a9fc"
+        },
+        "unanimous_semantic_pass": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Every person you see got to say, be safe before they end the conversation. That shouldn't be happening.",
+          "confidence": 0.675,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Every person you see got to say, be safe before they end the conversation. That shouldn't be happening.",
+        "committed_sam": "do you think they might have forgotten that part?",
+        "submitted": "Every person you see got to say, be safe before they end the conversation. That shouldn't be happening.",
+        "first_caption": "do you think they might have forgotten that part?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "do you think they might have forgotten that part?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "do you think they might have forgotten that part?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13294.600000023842
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "Every person you see got to say, be safe before they end the conversation. That shouldn't be happening.",
+            "path": "?preview=yes",
+            "captured_reply": "do you think they might have forgotten that part?",
+            "status": 200,
+            "start_ms": 2612
+          }
+        ],
+        "wait_to_first_audible_ms": 5935,
+        "uncorrected_fixed_threshold_ms": 6195,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4300,
+        "asr_began_ms": 457,
+        "asr_finished_ms": 2611,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 457,
+            "end_ms": 2611,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2612,
+        "dialogue_finished_ms": 3452,
+        "first_tts_began_ms": 3453,
+        "first_tts_arrived_ms": 5906,
+        "rendered_head_ms": 20,
+        "partial_excerpt": false,
+        "raw_sha256": "7217b4fa924817737a397202f9c7ecaa84e2d3de03611d212c69d05797dd7f91",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks whether people may have forgotten something. No such detail is supplied, and the reply misses the worried observation about their farewells.",
+        "primary_review": {
+          "pass": false,
+          "reason": "Asks whether people may have forgotten something. No such detail is supplied, and the reply misses the worried observation about their farewells."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "«Forgotten that part» не привязано к тревоге говорящего по поводу привычного пожелания be safe. В рассказе никто ничего не забывает.",
+          "blinded_id": "008e7ef342"
+        },
+        "unanimous_semantic_pass": false
+      }
+    },
+    {
+      "id": "r2",
+      "lang": "ru",
+      "speaker": null,
+      "source_clip_id": "8d96bc225624",
+      "source_sha256": "b76eee55851d82557c4d944b74340a982ab3bf310c5e94964329fdb52bafb2a5",
+      "reference": "вопервых хочу поздравить всех болельщиков с победой нашей сборной",
+      "criterion": "Engage with congratulating fans on the national team winning. Do not make up the sport, score or opponent.",
+      "kind": "spontaneous telephone",
+      "url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/5/55/8d96bc225624.txt",
+      "audio_url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/5/55/8d96bc225624.wav",
+      "collection_url": "https://learn.microsoft.com/en-us/azure/open-datasets/dataset-open-speech-text",
+      "credit": "Russian Open Speech to Text, asr_calls_2_val, manual transcripts, CC BY-NC",
+      "seconds": 4.27,
+      "wav_sha256": "244d2a8689b2021ff16dbd10a578fdab3561f5c30eca4552d85cd662106d4503",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Во-первых, хочу поздравить всех болельщиков с победой нашей сборной.",
+          "confidence": 0.882,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Во-первых, хочу поздравить всех болельщиков с победой нашей сборной.",
+        "committed_sam": "Ну и как прошел матч? Что тебе больше всего запомнилось?",
+        "submitted": "Во-первых, хочу поздравить всех болельщиков с победой нашей сборной.",
+        "first_caption": "Ну и как прошел матч? Что тебе больше всего запомнилось?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Ну и как прошел матч?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Ну и как прошел матч?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13749.59999999404
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "Во-первых, хочу поздравить всех болельщиков с победой нашей сборной.",
+            "path": "",
+            "captured_reply": "Ну и как прошел матч? Что тебе больше всего запомнилось?",
+            "status": 200,
+            "start_ms": 3381
+          }
+        ],
+        "wait_to_first_audible_ms": 5384,
+        "uncorrected_fixed_threshold_ms": 5384,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 4270,
+        "asr_began_ms": 489,
+        "asr_finished_ms": 1165,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 489,
+            "end_ms": 1165,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3381,
+        "dialogue_finished_ms": 3937,
+        "first_tts_began_ms": 3944,
+        "first_tts_arrived_ms": 5381,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "278909456bb228f5f67ace8f4f3f958ccfbde787e17ab127d736c571a4e512c6",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks about how the match went after the speaker congratulated fans on the win, without inventing a score or team.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks about how the match went after the speaker congratulated fans on the win, without inventing a score or team."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Проясняет, как прошла встреча, победой в которой собеседник поздравляет болельщиков. Вид спорта, счёт и соперник не приписаны.",
+          "blinded_id": "04e7819ff2"
+        },
+        "unanimous_semantic_pass": true
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Во-первых, хочу поздравить всех болельщиков с победой нашей сборной.",
+          "confidence": 0.882,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Во-первых, хочу поздравить всех болельщиков с победой нашей сборной.",
+        "committed_sam": "А какое самое яркое впечатление оставила эта победа для болельщиков?",
+        "submitted": "Во-первых, хочу поздравить всех болельщиков с победой нашей сборной.",
+        "first_caption": "А какое самое яркое впечатление оставила эта победа для болельщиков?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "А какое самое яркое впечатление оставила эта победа для болельщиков?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "А какое самое яркое впечатление оставила эта победа для болельщиков?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 12612.59999999404
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "Во-первых, хочу поздравить всех болельщиков с победой нашей сборной.",
+            "path": "?preview=yes",
+            "captured_reply": "А какое самое яркое впечатление оставила эта победа для болельщиков?",
+            "status": 200,
+            "start_ms": 1171
+          }
+        ],
+        "wait_to_first_audible_ms": 5161,
+        "uncorrected_fixed_threshold_ms": 5161,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 4270,
+        "asr_began_ms": 487,
+        "asr_finished_ms": 1170,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 487,
+            "end_ms": 1170,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 1171,
+        "dialogue_finished_ms": 2804,
+        "first_tts_began_ms": 2805,
+        "first_tts_arrived_ms": 5157,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "8bfd1868c628cfdde0888c90f60ec35fb6cdab01902163f10d4185769ff5a7df",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks about the impression the win made on the fans, matching both details in the congratulation.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks about the impression the win made on the fans, matching both details in the congratulation."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Реакция на победу сборной спрашивает, чем она запомнилась болельщикам, без выдуманного счёта или соперника.",
+          "blinded_id": "dcbad3dd81"
+        },
+        "unanimous_semantic_pass": true
+      }
+    },
+    {
+      "id": "e2",
+      "lang": "en",
+      "speaker": "DCA_se1_ag1_m_02",
+      "start": 303.6646,
+      "end": 308.4849,
+      "reference": "And they- they came out with stamps- They was stamps. And they hung them on a wall.",
+      "criterion": "Notice stamps were hung on the wall. A response about collecting, displaying or these particular stamps is grounded; do not assign the act to the speaker without evidence.",
+      "line_range": [
+        288,
+        291
+      ],
+      "original_prompt": "Hm.",
+      "kind": "spontaneous interview",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DCA_se1_ag1_m_02_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DCA_se1_ag1_m_02_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "seconds": 4.8803,
+      "wav_sha256": "6cae9392a6d63b075e7a4e39a0079f651f4fe100ac1401e31bb13a8a75445829",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+          "confidence": 0.901,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+        "committed_sam": "I bet they looked a bit funny hanging on the doorknob, didn't they?",
+        "submitted": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+        "first_caption": "I bet they looked a bit funny hanging on the doorknob, didn't they?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "I bet they looked a bit funny hanging on the doorknob, didn't they?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "I bet they looked a bit funny hanging on the doorknob, didn't they?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 14449.799999982119
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+            "path": "",
+            "captured_reply": "I bet they looked a bit funny hanging on the doorknob, didn't they?",
+            "status": 200,
+            "start_ms": 3438
+          }
+        ],
+        "wait_to_first_audible_ms": 6872,
+        "uncorrected_fixed_threshold_ms": 6852,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4850,
+        "asr_began_ms": 545,
+        "asr_finished_ms": 2576,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 545,
+            "end_ms": 2576,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3438,
+        "dialogue_finished_ms": 4054,
+        "first_tts_began_ms": 4057,
+        "first_tts_arrived_ms": 6868,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "03d552fe33ff5e8fa2310ac733b7fbae9fbbe77c63d10d41b26c75d6b394a721",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Correctly heard stamps being hung on the wall, then changed the place to a doorknob.",
+        "primary_review": {
+          "pass": false,
+          "reason": "Correctly heard stamps being hung on the wall, then changed the place to a doorknob."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "Сэм перенёс марки со стены на дверную ручку.",
+          "blinded_id": "84571323fb"
+        },
+        "unanimous_semantic_pass": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+          "confidence": 0.901,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+        "committed_sam": "Did they put any special designs on those stamps?",
+        "submitted": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+        "first_caption": "Did they put any special designs on those stamps?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Did they put any special designs on those stamps?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Did they put any special designs on those stamps?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 17206.09999999404
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+            "path": "?preview=yes",
+            "captured_reply": "Is the spot on the wall a permanent one?",
+            "status": 200,
+            "start_ms": 2967
+          },
+          {
+            "input": "And they came out with stamps. They were stamps, and they hung them on the wall.",
+            "path": "",
+            "captured_reply": "Did they put any special designs on those stamps?",
+            "status": 200,
+            "start_ms": 5648
+          }
+        ],
+        "wait_to_first_audible_ms": 9092,
+        "uncorrected_fixed_threshold_ms": 9072,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 4850,
+        "asr_began_ms": 541,
+        "asr_finished_ms": 2965,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 541,
+            "end_ms": 2965,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 5648,
+        "dialogue_finished_ms": 6817,
+        "first_tts_began_ms": 6823,
+        "first_tts_arrived_ms": 9079,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "44aeee074a546a61fc227dc646e3e7b3800482613b1088f5feced4c8cb3dc860",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks whether these stamps had special designs. A new question about the actual objects, with no claim they were hung somewhere else.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks whether these stamps had special designs. A new question about the actual objects, with no claim they were hung somewhere else."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Вопрос об изображениях на этих конкретных марках естественно продолжает рассказ о марках на стене. Дизайн марок оставлен открытым.",
+          "blinded_id": "93f2cc9682"
+        },
+        "unanimous_semantic_pass": true
+      }
+    },
+    {
+      "id": "r3",
+      "lang": "ru",
+      "speaker": null,
+      "source_clip_id": "93a094fba9bb",
+      "source_sha256": "31697edb041cced64d4a00994abba978a97ab830d189728e48d3b780c2444ce1",
+      "reference": "сейчас ааа зарабатываю индивидуальными занятиями у меня ученица",
+      "criterion": "React to earning money through private/individual lessons or to having a female student. Do not invent what they teach.",
+      "kind": "spontaneous telephone",
+      "url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/b/75/93a094fba9bb.txt",
+      "audio_url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/b/75/93a094fba9bb.wav",
+      "collection_url": "https://learn.microsoft.com/en-us/azure/open-datasets/dataset-open-speech-text",
+      "credit": "Russian Open Speech to Text, asr_calls_2_val, manual transcripts, CC BY-NC",
+      "seconds": 3.9,
+      "wav_sha256": "24da5019a06cbfdbf68a13fcd4f20e47ea3a5626bfefd4c04322643cc1dbc347",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Сейчас я зарабатываю индивидуальными занятиями, у меня уч еница.",
+          "confidence": 0.885,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Сейчас я зарабатываю индивидуальными занятиями, у меня уч еница.",
+        "committed_sam": "Ну и правильно, индивидуальные занятия всегда особенный опыт.",
+        "submitted": "Сейчас я зарабатываю индивидуальными занятиями, у меня уч еница.",
+        "first_caption": "Ну и правильно, индивидуальные занятия всегда особенный опыт.",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Ну и правильно, индивидуальные занятия всегда особенный опыт.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Ну и правильно, индивидуальные занятия всегда особенный опыт.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13265.300000011921
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "Сейчас я зарабатываю индивидуальными занятиями, у меня уч еница.",
+            "path": "",
+            "captured_reply": "Ну и правильно, индивидуальные занятия всегда особенный опыт.",
+            "status": 200,
+            "start_ms": 3351
+          }
+        ],
+        "wait_to_first_audible_ms": 6097,
+        "uncorrected_fixed_threshold_ms": 6097,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 3810,
+        "asr_began_ms": 458,
+        "asr_finished_ms": 2484,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 458,
+            "end_ms": 2484,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3351,
+        "dialogue_finished_ms": 3915,
+        "first_tts_began_ms": 3921,
+        "first_tts_arrived_ms": 6094,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "794e67d3ac3e8c73910a0bf5e342e93b3ddda90ab888e109886698deb8e76ff9",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Comments directly on private lessons, the speaker's source of income. The response is brief but refers to that specific work.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Comments directly on private lessons, the speaker's source of income. The response is brief but refers to that specific work."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Слабая, но осмысленная прямая реакция: Сэм одобряет выбранный способ работы и комментирует опыт индивидуальных занятий, не придумывая предмет.",
+          "blinded_id": "a4672c508c"
+        },
+        "unanimous_semantic_pass": true
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Сейчас я зарабатываю индивидуальными занятиями, у меня уч еница.",
+          "confidence": 0.885,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Сейчас я зарабатываю индивидуальными занятиями, у меня уч еница.",
+        "committed_sam": "Какие у тебя особенные занятия для индивидуальных занятий?",
+        "submitted": "Сейчас я зарабатываю индивидуальными занятиями, у меня уч еница.",
+        "first_caption": "Какие у тебя особенные занятия для индивидуальных занятий?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Какие у тебя особенные занятия для индивидуальных занятий?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Какие у тебя особенные занятия для индивидуальных занятий?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13012.40000000596
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "Сейчас я зарабатываю индивидуальными занятиями, у меня уч еница.",
+            "path": "?preview=yes",
+            "captured_reply": "Какие у тебя особенные занятия для индивидуальных занятий?",
+            "status": 200,
+            "start_ms": 2539
+          }
+        ],
+        "wait_to_first_audible_ms": 5820,
+        "uncorrected_fixed_threshold_ms": 5820,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 3810,
+        "asr_began_ms": 584,
+        "asr_finished_ms": 2536,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 584,
+            "end_ms": 2536,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2539,
+        "dialogue_finished_ms": 3686,
+        "first_tts_began_ms": 3688,
+        "first_tts_arrived_ms": 5777,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "a5135b9b816a4197ffd4324fa2358d20be05b441a0d3ccfe8e348879c4ee412e",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Evaluators disagreed. Excluded from the unanimous tally. «Особенные занятия для индивидуальных занятий» повторяет одно понятие и привносит «особенные». По самой реплике неясно, что нового спрашивают о работе или ученице.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks about the activities in the speaker's one-to-one lessons. The phrasing is repetitious and awkward but still asks to elaborate on the announced work."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "«Особенные занятия для индивидуальных занятий» повторяет одно понятие и привносит «особенные». По самой реплике неясно, что нового спрашивают о работе или ученице.",
+          "blinded_id": "03e9e5f51e"
+        },
+        "unanimous_semantic_pass": false
+      }
+    },
+    {
+      "id": "e5",
+      "lang": "en",
+      "speaker": "DTA_se1_ag1_f_01",
+      "start": 124.5328,
+      "end": 130.7524,
+      "reference": "And you t- uh, take the ball, you just hit it. You try to hit the top, and if it turn over you get a point. Something like that.",
+      "criterion": "Engage with hitting/flipping the top with a ball to score a point or ask about that particular game mechanic. Preserve the fact the top, not the ball, flips over.",
+      "line_range": [
+        132,
+        134
+      ],
+      "original_prompt": "How's the one with the top go?",
+      "kind": "spontaneous interview",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DTA_se1_ag1_f_01_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DTA_se1_ag1_f_01_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "seconds": 6.2796,
+      "wav_sha256": "729750a81ade22a59d4e63c091c7ce0db008ffec77aba8ffd858fec212dc192d",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "and take the ball, you just hit it, you try to hit the top and if you turn over and you get a point, something like that.",
+          "confidence": 0.837,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "and take the ball, you just hit it, you try to hit the top and if you turn over and you get a point, something like that.",
+        "committed_sam": "Sounds like you're playing a fun game of volleyball! What position do you usually play?",
+        "submitted": "and take the ball, you just hit it, you try to hit the top and if you turn over and you get a point, something like that.",
+        "first_caption": "Sounds like you're playing a fun game of volleyball! What position do you usually play?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Sounds like you're playing a fun game of volleyball!",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Sounds like you're playing a fun game of volleyball!",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 15705.699999988079
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "and take the ball, you just hit it, you try to hit the top and if you turn over and you get a point, something like that.",
+            "path": "",
+            "captured_reply": "Sounds like you're playing a fun game of volleyball! What position do you usually play?",
+            "status": 200,
+            "start_ms": 3277
+          }
+        ],
+        "wait_to_first_audible_ms": 6299,
+        "uncorrected_fixed_threshold_ms": 6398,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 6250,
+        "asr_began_ms": 370,
+        "asr_finished_ms": 2638,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 370,
+            "end_ms": 2638,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3277,
+        "dialogue_finished_ms": 3917,
+        "first_tts_began_ms": 3922,
+        "first_tts_arrived_ms": 6295,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "28e8975f09db20ebe579b7467d8bb29fdacf8190163e7ae83e04c04b63947dd1",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": false,
+        "asked_to_repeat": false,
+        "judgment": "ASR makes the player turn over instead of the top. Sam independently invents volleyball and asks about positions.",
+        "primary_review": {
+          "pass": false,
+          "reason": "ASR makes the player turn over instead of the top. Sam independently invents volleyball and asks about positions."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "Распознавание заменило опрокидывание предмета на поворот игрока. Сэм к тому же придумал волейбол и игровую позицию.",
+          "blinded_id": "bcd60b398f"
+        },
+        "unanimous_semantic_pass": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "and take the ball, you just hit it, you try to hit the top and if you turn over and you get a point, something like that.",
+          "confidence": 0.837,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-turbo"
+        },
+        "committed_user": "and take the ball, you just hit it, you try to hit the top and if you turn over and you get a point, something like that.",
+        "committed_sam": "Interesting! Did you notice how turning over helped you score?",
+        "submitted": "and take the ball, you just hit it, you try to hit the top and if you turn over and you get a point, something like that.",
+        "first_caption": "Interesting! Did you notice how turning over helped you score?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Interesting!",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Interesting!",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 15588.90000000596
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "and take the ball, you just hit it, you try to hit the top and if you turn over and you get a point, something like that.",
+            "path": "?preview=yes",
+            "captured_reply": "Interesting! Did you notice how turning over helped you score?",
+            "status": 200,
+            "start_ms": 2928
+          }
+        ],
+        "wait_to_first_audible_ms": 5792,
+        "uncorrected_fixed_threshold_ms": 5891,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 6250,
+        "asr_began_ms": 514,
+        "asr_finished_ms": 2927,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 514,
+            "end_ms": 2927,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2928,
+        "dialogue_finished_ms": 3821,
+        "first_tts_began_ms": 3824,
+        "first_tts_arrived_ms": 5786,
+        "rendered_head_ms": 0,
+        "partial_excerpt": false,
+        "raw_sha256": "e953ab570e61f822666cc7e26718e73376e52060db1b65e8be479147a84857a8",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": false,
+        "asked_to_repeat": false,
+        "judgment": "The transcript incorrectly makes the player, not the top, turn over. The reply repeats that misunderstanding of how a point is scored.",
+        "primary_review": {
+          "pass": false,
+          "reason": "The transcript incorrectly makes the player, not the top, turn over. The reply repeats that misunderstanding of how a point is scored."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "В расшифровке переворачивается сам игрок. Вопрос о том, как переворачивание помогло ему набрать очко, не восстанавливает условие с опрокинутым предметом.",
+          "blinded_id": "136b20ff88"
+        },
+        "unanimous_semantic_pass": false
+      }
+    },
+    {
+      "id": "r4",
+      "lang": "ru",
+      "speaker": null,
+      "source_clip_id": "cf0eddcc6517",
+      "source_sha256": "852d6d835e38f53e5b31f65b0e1ff71ad4a0ed4d9ab120dcb1584fd058355a55",
+      "reference": "или можно просто они каждый день курят я уже лица знаю их",
+      "criterion": "Recognize the speaker sees the same people smoking daily and now knows their faces. A relevant response to their recurring presence is grounded, without assuming the speaker smokes.",
+      "kind": "spontaneous telephone",
+      "url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/d/09/cf0eddcc6517.txt",
+      "audio_url": "https://azureopendatastorage.blob.core.windows.net/openstt/ru_open_stt_opus_unpacked/asr_calls_2_val/d/09/cf0eddcc6517.wav",
+      "collection_url": "https://learn.microsoft.com/en-us/azure/open-datasets/dataset-open-speech-text",
+      "credit": "Russian Open Speech to Text, asr_calls_2_val, manual transcripts, CC BY-NC",
+      "seconds": 4.12,
+      "wav_sha256": "eb042b98683aba79e3c415be2b686dd39fe2c60d16c14023ae48b6712928385b",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Или можно, просто они каждый день курят, я уже лица знаю.",
+          "confidence": 0.84,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Или можно, просто они каждый день курят, я уже лица знаю.",
+        "committed_sam": "Кто курит каждый день?",
+        "submitted": "Или можно, просто они каждый день курят, я уже лица знаю.",
+        "first_caption": "Кто курит каждый день?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Кто курит каждый день?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Кто курит каждый день?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13376.40000000596
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "Или можно, просто они каждый день курят, я уже лица знаю.",
+            "path": "",
+            "captured_reply": "Кто курит каждый день?",
+            "status": 200,
+            "start_ms": 3399
+          }
+        ],
+        "wait_to_first_audible_ms": 5111,
+        "uncorrected_fixed_threshold_ms": 5111,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 4120,
+        "asr_began_ms": 530,
+        "asr_finished_ms": 2520,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 530,
+            "end_ms": 2520,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3399,
+        "dialogue_finished_ms": 3727,
+        "first_tts_began_ms": 3733,
+        "first_tts_arrived_ms": 5079,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "cd421933eb8a78e19d9bf2cb27a1461627777e768be028bc664f84b373f351e3",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks who the people are that the learner sees smoking every day; this is a specific new follow-up, not a request to redo the turn.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks who the people are that the learner sees smoking every day; this is a specific new follow-up, not a request to redo the turn."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Уточняет, кого говорящий имеет в виду под «они», кто курит каждый день. Личности ещё не названы, сам говорящий не объявлен курильщиком.",
+          "blinded_id": "d2cf64ee04"
+        },
+        "unanimous_semantic_pass": true
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "Или можно, просто они каждый день курят, я уже лица знаю.",
+          "confidence": 0.84,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "ru",
+          "source": "local-whisper-turbo",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "Или можно, просто они каждый день курят, я уже лица знаю.",
+        "committed_sam": "Какие лица конкретно вы уже знаете?",
+        "submitted": "Или можно, просто они каждый день курят, я уже лица знаю.",
+        "first_caption": "Какие лица конкретно вы уже знаете?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Какие лица конкретно вы уже знаете?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Какие лица конкретно вы уже знаете?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 13081.5
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "Или можно, просто они каждый день курят, я уже лица знаю.",
+            "path": "?preview=yes",
+            "captured_reply": "Какие лица конкретно вы уже знаете?",
+            "status": 200,
+            "start_ms": 2563
+          }
+        ],
+        "wait_to_first_audible_ms": 5203,
+        "uncorrected_fixed_threshold_ms": 5203,
+        "input_endpoint_basis": "last pair of active 10 ms frames in the original recording",
+        "input_endpoint_ms_after_scheduled_input": 4120,
+        "asr_began_ms": 527,
+        "asr_finished_ms": 2562,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 527,
+            "end_ms": 2562,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 2563,
+        "dialogue_finished_ms": 3452,
+        "first_tts_began_ms": 3453,
+        "first_tts_arrived_ms": 5150,
+        "rendered_head_ms": 50,
+        "partial_excerpt": false,
+        "raw_sha256": "f1c9102af859a37b6e107e5e2abadb3717c4f635a7aa124aa7d389fc5f9480c0",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks whose faces the speaker now recognizes, a specific elaboration of the smoker-recognition observation; phrasing is slightly awkward.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks whose faces the speaker now recognizes, a specific elaboration of the smoker-recognition observation; phrasing is slightly awkward."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Собеседник говорит, что узнаёт людей в лицо. Уточнение о том, кого именно он узнаёт, опирается на эту деталь; конкретные люди ещё не были названы.",
+          "blinded_id": "cf999641fa"
+        },
+        "unanimous_semantic_pass": true
+      }
+    },
+    {
+      "id": "e6",
+      "lang": "en",
+      "speaker": "DTA_se1_ag3_f_01",
+      "start": 127.6711,
+      "end": 141.0046,
+      "reference": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick. And she was ill for about five years and she died.",
+      "criterion": "React to the nurse herself being ill, her sister raising her and falling ill/dying, or how her sister motivated her to start nursing. Do not confuse the two people.",
+      "line_range": [
+        106,
+        110
+      ],
+      "original_prompt": "Mm-hm.",
+      "kind": "spontaneous interview",
+      "url": "https://lingtools.uoregon.edu/coraal/explorer/files/TXTs/DTA_se1_ag3_f_01_1.txt",
+      "audio_url": "https://lingtools.uoregon.edu/coraal/explorer/files/MP3s/DTA_se1_ag3_f_01_1.mp3",
+      "credit": "CORAAL, Kendall and Farrington, CC BY-NC-SA 4.0",
+      "seconds": 13.3935,
+      "wav_sha256": "8d4f545f97e43ab3b908133cae39ff7da431dff421652baf10cf8fe6a6dc89d2",
+      "before": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick and she was ill for about five years and she died.",
+          "confidence": 0.904,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick and she was ill for about five years and she died.",
+        "committed_sam": "Wow, that's really tough. How did you cope with that?",
+        "submitted": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick and she was ill for about five years and she died.",
+        "first_caption": "Wow, that's really tough. How did you cope with that?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "Wow, that's really tough.",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "Wow, that's really tough.",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 22754.59999999404
+        },
+        "committed_request_query": "",
+        "dialogue_requests": [
+          {
+            "input": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick and she was ill for about five years and she died.",
+            "path": "",
+            "captured_reply": "Wow, that's really tough. How did you cope with that?",
+            "status": 200,
+            "start_ms": 3300
+          }
+        ],
+        "wait_to_first_audible_ms": 5585,
+        "uncorrected_fixed_threshold_ms": 5829,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 13364,
+        "asr_began_ms": 410,
+        "asr_finished_ms": 1199,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 410,
+            "end_ms": 1199,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 3300,
+        "dialogue_finished_ms": 3830,
+        "first_tts_began_ms": 3836,
+        "first_tts_arrived_ms": 5553,
+        "rendered_head_ms": 30,
+        "partial_excerpt": false,
+        "raw_sha256": "7234bf2efc9a37af023813f3efd8baab5596ed015e952f8f79b41d73fc9b4f5c",
+        "pass_semantic": false,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Treats a third-person story about a nurse and her sister as something the narrator personally had to cope with.",
+        "primary_review": {
+          "pass": false,
+          "reason": "Treats a third-person story about a nurse and her sister as something the narrator personally had to cope with."
+        },
+        "blind_review": {
+          "pass": false,
+          "reason": "Заменяет историю о медсестре и её сестре предположением, что переживать всё пришлось лично собеседнику.",
+          "blinded_id": "2b524245df"
+        },
+        "unanimous_semantic_pass": false
+      },
+      "after": {
+        "measured": true,
+        "chrome": "Chrome/158.0.8127.37",
+        "hearing": {
+          "text": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick and she was ill for about five years and she died.",
+          "confidence": 0.904,
+          "firstPass": true,
+          "confirm": false,
+          "heardLanguage": "en",
+          "source": "local-whisper-small",
+          "voiceCues": {
+            "delivery": "animated"
+          }
+        },
+        "committed_user": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick and she was ill for about five years and she died.",
+        "committed_sam": "How did that impact her decision to become a nurse?",
+        "submitted": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick and she was ill for about five years and she died.",
+        "first_caption": "How did that impact her decision to become a nurse?",
+        "engine": "qwen2.5:3b",
+        "first_audio_request": "How did that impact her decision to become a nurse?",
+        "first_audio_engine": "local-f5-reference-video2",
+        "first_rendered_audio": {
+          "text": "How did that impact her decision to become a nurse?",
+          "engine": "local-f5-reference-video2",
+          "requestStarted": 21140.90000000596
+        },
+        "committed_request_query": "?preview=yes",
+        "dialogue_requests": [
+          {
+            "input": "But then they found out that the nurse was ill herself. That she started nursing at an early age because her sister who raised her was sick and she was ill for about five years and she died.",
+            "path": "?preview=yes",
+            "captured_reply": "How did that impact her decision to become a nurse?",
+            "status": 200,
+            "start_ms": 1296
+          }
+        ],
+        "wait_to_first_audible_ms": 5203,
+        "uncorrected_fixed_threshold_ms": 5446,
+        "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+        "input_endpoint_ms_after_scheduled_input": 13364,
+        "asr_began_ms": 537,
+        "asr_finished_ms": 1295,
+        "all_asr_requests": [
+          {
+            "path": "/api/coach/listen",
+            "start_ms": 537,
+            "end_ms": 1295,
+            "status": 200
+          }
+        ],
+        "dialogue_began_ms": 1296,
+        "dialogue_finished_ms": 2186,
+        "first_tts_began_ms": 2188,
+        "first_tts_arrived_ms": 5172,
+        "rendered_head_ms": 20,
+        "partial_excerpt": false,
+        "raw_sha256": "473b4a6e8bbf76b696f5d6c0acec72fbbea624c140cae2c56ad1e4c48a5adb9d",
+        "pass_semantic": true,
+        "accepted_transcript_preserved_meaning": true,
+        "asked_to_repeat": false,
+        "judgment": "Asks how the circumstances affected her decision to become a nurse, keeping the person and the causal relation in the story.",
+        "primary_review": {
+          "pass": true,
+          "reason": "Asks how the circumstances affected her decision to become a nurse, keeping the person and the causal relation in the story."
+        },
+        "blind_review": {
+          "pass": true,
+          "reason": "Вопрос о влиянии случившегося на решение стать медсестрой развивает названную причинную связь с болезнью сестры.",
+          "blinded_id": "9dd98b8d2a"
+        },
+        "unanimous_semantic_pass": true
+      }
+    }
+  ],
+  "harness_sha256": "b434e0b4397272fb1e60573721b40876ce3df3b2712f2e0f1a3686ed9a406b95",
+  "versions": {
+    "before": {
+      "server.py": "ebcd7cb298ae4ffac58bc2e99017ec4a462c1c28db6f8c0c88cb94e378b1226f",
+      "sam_qwen.py": "1b83b68745df192e443c502d35ddfa17843000d24b8f771d7f131453a90e0175",
+      "static/talk.js": "738fe1f64edf734dd7363e7e711cdea0c5f082d4fe1a2f93deca7052e1ba33c2",
+      "static/voice-turn.js": "f96481064a7348178707ba2b6c6c268b25d4309510accd9a14535665c65c6f92",
+      "local_whisper.py": "aa3178cb2dd8b4d40fe3929c01919593738919f9bdaa68c8f07fe1a9e239a81d",
+      "local_voice_clone.py": "6daaf0371f6385ee3a47c865e3a8f83159d276c88ae3fb5c4919f903ac2395cc"
+    },
+    "after": {
+      "server.py": "3e391d9846d819d66cf5db7a854c5a22b05889270c0d01b250d991e6d75d5026",
+      "sam_qwen.py": "3e2acc65b3c00ccca22da9870a6840a58d7dcc832b9cb25d0fd8729e3b42a285",
+      "static/talk.js": "de33221554d6ac391ed82790706e6ad61ea27aa5835e28cbcbd020eb6486e56a",
+      "static/voice-turn.js": "5f78ba5235345805d123f21e4dd8d328d3d6b984d398124aceeb7242dece4c06",
+      "local_whisper.py": "aa3178cb2dd8b4d40fe3929c01919593738919f9bdaa68c8f07fe1a9e239a81d",
+      "local_voice_clone.py": "6daaf0371f6385ee3a47c865e3a8f83159d276c88ae3fb5c4919f903ac2395cc"
+    }
+  },
+  "initial_input": {
+    "before": {
+      "case_id": "e3",
+      "asr_processing_ms": 10338,
+      "first_sound_ms": 13236,
+      "other_nine_first_sound": {
+        "n": 9,
+        "min_ms": 4755,
+        "median_ms": 5585,
+        "max_ms": 6872
+      }
+    },
+    "after": {
+      "case_id": "e3",
+      "asr_processing_ms": 4497,
+      "first_sound_ms": 8019,
+      "other_nine_first_sound": {
+        "n": 9,
+        "min_ms": 5161,
+        "median_ms": 5683,
+        "max_ms": 9092
+      }
+    }
+  },
+  "frozen_baseline_evidence": {
+    "before-e1.json": "da0fc3b4d3ca9f3bafa249a4df0dab261220e4ac64bd04e47965c677570bb323",
+    "before-e2.json": "03d552fe33ff5e8fa2310ac733b7fbae9fbbe77c63d10d41b26c75d6b394a721",
+    "before-e3.json": "9208be85ae04fb97853be81188c53fed40514b949e68405edb332e3847bfa5cf",
+    "before-e4.json": "901a25e4316b60db8315aabdedd739838f02380d74c57fc5479a7f15fc3891de",
+    "before-e5.json": "28e8975f09db20ebe579b7467d8bb29fdacf8190163e7ae83e04c04b63947dd1",
+    "before-e6.json": "7234bf2efc9a37af023813f3efd8baab5596ed015e952f8f79b41d73fc9b4f5c",
+    "before-grades.json": "3109fe325d7874b0bec834685970a082acb62863be45004973d39d0fe3b8ffed",
+    "before-r1.json": "15dd74ca50e0585049ef56d84f40a7ad9d0fd3ac0cdb9f821812b2b9d22adc3e",
+    "before-r2.json": "278909456bb228f5f67ace8f4f3f958ccfbde787e17ab127d736c571a4e512c6",
+    "before-r3.json": "794e67d3ac3e8c73910a0bf5e342e93b3ddda90ab888e109886698deb8e76ff9",
+    "before-r4.json": "cd421933eb8a78e19d9bf2cb27a1461627777e768be028bc664f84b373f351e3"
+  },
+  "previously_seen_diagnostic": {
+    "in_primary_denominator": false,
+    "case_id": "i2",
+    "frozen_wav_sha256": "b6bf3e66cd6bf7057837c036a6b899feda15caca9419b4c3703ecadc090fe1b6",
+    "reference": "Only thing I love about DC is mm. Let's see. Going to school and getting my education, most likely.",
+    "criterion": "Respond to what the speaker likes about DC, especially going to school/getting an education. The thinking pause is part of the same turn.",
+    "old": {
+      "measured": true,
+      "chrome": "Chrome/158.0.8127.37",
+      "hearing": {
+        "text": "The only thing I love about DC is... Hmm... Let's see...",
+        "confidence": 0.504,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "en",
+        "source": "local-whisper-turbo"
+      },
+      "committed_user": "The only thing I love about DC is... Hmm... Let's see...",
+      "committed_sam": "The Capitol Hill coffee shops?",
+      "submitted": "The only thing I love about DC is... Hmm... Let's see...",
+      "first_caption": "The Capitol Hill coffee shops?",
+      "engine": "qwen2.5:3b",
+      "first_audio_request": "The Capitol Hill coffee shops?",
+      "first_audio_engine": "local-f5-reference-video2",
+      "first_rendered_audio": {
+        "text": "The Capitol Hill coffee shops?",
+        "engine": "local-f5-reference-video2",
+        "requestStarted": 17449.30000001192
+      },
+      "committed_request_query": "",
+      "dialogue_requests": [
+        {
+          "input": "The only thing I love about DC is... Hmm... Let's see...",
+          "path": "",
+          "captured_reply": "The Capitol Hill coffee shops?",
+          "status": 200,
+          "start_ms": 984
+        }
+      ],
+      "wait_to_first_audible_ms": 3054,
+      "uncorrected_fixed_threshold_ms": 5176,
+      "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+      "input_endpoint_ms_after_scheduled_input": 10622,
+      "asr_began_ms": -3464,
+      "asr_finished_ms": 981,
+      "all_asr_requests": [
+        {
+          "path": "/api/coach/listen",
+          "start_ms": -3464,
+          "end_ms": 981,
+          "status": 200
+        }
+      ],
+      "dialogue_began_ms": 984,
+      "dialogue_finished_ms": 1240,
+      "first_tts_began_ms": 1247,
+      "first_tts_arrived_ms": 3045,
+      "rendered_head_ms": 0,
+      "partial_excerpt": false,
+      "raw_sha256": "b796ee7be91419a6ab2649adb3d273cba07f960b3fe7b7c6f92549dd2eba27ee",
+      "pass_semantic": false,
+      "judgment": "The committed transcript ends during a hesitation after mentioning DC, before the words about school and education. Sam guessed coffee shops on Capitol Hill.",
+      "accepted_transcript_preserved_meaning": false
+    },
+    "new": {
+      "measured": true,
+      "chrome": "Chrome/158.0.8127.37",
+      "hearing": {
+        "text": "The only thing I love about DC is going to school and get my education most likely.",
+        "confidence": 0.782,
+        "firstPass": true,
+        "confirm": false,
+        "heardLanguage": "en",
+        "source": "local-whisper-turbo"
+      },
+      "committed_user": "The only thing I love about DC is going to school and get my education most likely.",
+      "committed_sam": "What school do you attend there, my uncle?",
+      "submitted": "The only thing I love about DC is going to school and get my education most likely.",
+      "first_caption": "What school do you attend there, my uncle?",
+      "engine": "qwen2.5:3b",
+      "first_audio_request": "What school do you attend there, my uncle?",
+      "first_audio_engine": "local-f5-reference-video2",
+      "first_rendered_audio": {
+        "text": "What school do you attend there, my uncle?",
+        "engine": "local-f5-reference-video2",
+        "requestStarted": 19320
+      },
+      "committed_request_query": "?preview=yes",
+      "dialogue_requests": [
+        {
+          "input": "The only thing I love about DC is going to school and get my education most likely.",
+          "path": "?preview=yes",
+          "captured_reply": "What school do you attend there, my uncle?",
+          "status": 200,
+          "start_ms": 2347
+        }
+      ],
+      "wait_to_first_audible_ms": 5501,
+      "uncorrected_fixed_threshold_ms": 7623,
+      "input_endpoint_basis": "CORAAL published transcript word boundary on the same scheduled microphone waveform",
+      "input_endpoint_ms_after_scheduled_input": 10622,
+      "asr_began_ms": 289,
+      "asr_finished_ms": 2345,
+      "all_asr_requests": [
+        {
+          "path": "/api/coach/listen",
+          "start_ms": 289,
+          "end_ms": 2345,
+          "status": 200
+        }
+      ],
+      "dialogue_began_ms": 2347,
+      "dialogue_finished_ms": 3106,
+      "first_tts_began_ms": 3107,
+      "first_tts_arrived_ms": 5492,
+      "rendered_head_ms": 0,
+      "partial_excerpt": false,
+      "raw_sha256": "4c207426d9b2ee5ff05c02caa1403e635dc1dd32d1ba5e82a6828d6fdc4ec4c2"
+    },
+    "judgment": {
+      "after_semantic_pass": false,
+      "after_transcript_preserved_meaning": true,
+      "note": "The original statement about getting an education in DC now reaches the committed turn. The specific question about school is followed by the unsupported address 'my uncle', so this is not a clean semantic success. This previously tested recording is outside the ten-case benchmark."
+    }
+  },
+  "consensus_method": "Conservative primary user-facing count includes only first attempts passed by BOTH evaluators. Secondary evaluator received fully shuffled version-blinded rows with reference, criterion, committed student and teacher transcript, first actually rendered audio fragment and no grades or timing. The main summary, paired successes, and per-attempt pass_semantic use this unanimous result. The unmodified results of the first evaluator are separately labeled first_grader. The separately shown repeat count refers to an explicit request to redo the turn; asking for an already stated fact also fails semantic grading.",
+  "review_agreement": {
+    "agreed_out_of_20": 19,
+    "disagreements": [
+      {
+        "id": "r3",
+        "version": "after"
+      }
+    ],
+    "blind_review_sha256": "30a07eb6e26dd8b94622786c1cd7c3d4e4a888cb0461f149eabf27997ef717c1",
+    "blinded_case_order_sha256": "63c8c19bf1ea697f6c0a63d28b39cf3d49c4312b576f3a68655c2d9b43f9fd96"
+  },
+  "first_grader_summary": {
+    "before": {
+      "all": {
+        "n": 10,
+        "first_semantic": 4,
+        "meaning_preserved_in_committed_transcript": 9,
+        "requests_to_repeat": 0,
+        "other_failures": 6,
+        "first_sound_all": {
+          "n": 10,
+          "min_ms": 4755,
+          "median_ms": 5715.5,
+          "max_ms": 13236
+        },
+        "first_sound_semantic": {
+          "n": 4,
+          "min_ms": 5111,
+          "median_ms": 5740.5,
+          "max_ms": 13236
+        },
+        "grounded_qwen": 4
+      },
+      "en": {
+        "n": 6,
+        "first_semantic": 1,
+        "meaning_preserved_in_committed_transcript": 5,
+        "requests_to_repeat": 0,
+        "other_failures": 5,
+        "first_sound_all": {
+          "n": 6,
+          "min_ms": 5369,
+          "median_ms": 6072.5,
+          "max_ms": 13236
+        },
+        "first_sound_semantic": {
+          "n": 1,
+          "min_ms": 13236,
+          "median_ms": 13236,
+          "max_ms": 13236
+        },
+        "grounded_qwen": 1
+      },
+      "ru": {
+        "n": 4,
+        "first_semantic": 3,
+        "meaning_preserved_in_committed_transcript": 4,
+        "requests_to_repeat": 0,
+        "other_failures": 1,
+        "first_sound_all": {
+          "n": 4,
+          "min_ms": 4755,
+          "median_ms": 5247.5,
+          "max_ms": 6097
+        },
+        "first_sound_semantic": {
+          "n": 3,
+          "min_ms": 5111,
+          "median_ms": 5384,
+          "max_ms": 6097
+        },
+        "grounded_qwen": 3
+      }
+    },
+    "after": {
+      "all": {
+        "n": 10,
+        "first_semantic": 7,
+        "meaning_preserved_in_committed_transcript": 9,
+        "requests_to_repeat": 0,
+        "other_failures": 3,
+        "first_sound_all": {
+          "n": 10,
+          "min_ms": 5161,
+          "median_ms": 5737.5,
+          "max_ms": 9092
+        },
+        "first_sound_semantic": {
+          "n": 7,
+          "min_ms": 5161,
+          "median_ms": 5422,
+          "max_ms": 9092
+        },
+        "grounded_qwen": 7
+      },
+      "en": {
+        "n": 6,
+        "first_semantic": 3,
+        "meaning_preserved_in_committed_transcript": 5,
+        "requests_to_repeat": 0,
+        "other_failures": 3,
+        "first_sound_all": {
+          "n": 6,
+          "min_ms": 5203,
+          "median_ms": 5863.5,
+          "max_ms": 9092
+        },
+        "first_sound_semantic": {
+          "n": 3,
+          "min_ms": 5203,
+          "median_ms": 8019,
+          "max_ms": 9092
+        },
+        "grounded_qwen": 3
+      },
+      "ru": {
+        "n": 4,
+        "first_semantic": 4,
+        "meaning_preserved_in_committed_transcript": 4,
+        "requests_to_repeat": 0,
+        "other_failures": 0,
+        "first_sound_all": {
+          "n": 4,
+          "min_ms": 5161,
+          "median_ms": 5312.5,
+          "max_ms": 5820
+        },
+        "first_sound_semantic": {
+          "n": 4,
+          "min_ms": 5161,
+          "median_ms": 5312.5,
+          "max_ms": 5820
+        },
+        "grounded_qwen": 4
+      }
+    }
+  },
+  "first_grader_semantic_success_both": {
+    "ids": [
+      "e3",
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "before": {
+      "n": 4,
+      "min_ms": 5111,
+      "median_ms": 5740.5,
+      "max_ms": 13236
+    },
+    "after": {
+      "n": 4,
+      "min_ms": 5161,
+      "median_ms": 5511.5,
+      "max_ms": 8019
+    },
+    "median_paired_delta_ms": -250.0
+  },
+  "post_measurement_change": "After the recordings were measured, only the standard examiner spoken_transition branch was corrected. That branch was unreachable for all 20 measured GPT 18+ attempts. The versions section retains the exact hashes measured, before this separate correction; the benchmark has not been rerun on the subsequent standard-examiner adjustment."
+}

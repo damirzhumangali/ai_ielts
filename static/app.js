@@ -56,8 +56,9 @@ async function request(url, options = {}) {
   let response;
   try {
     response = await fetch(url, {cache: "no-store", ...options});
-  } catch {
-    throw new Error("Нет связи с локальным приложением. Проверь, что оно запущено.");
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    throw new Error("Нет связи с локальным приложением. Открой «Открыть урок.command» в Finder и попробуй ещё раз.");
   }
   if (response.ok) return response;
   const details = await response.json().catch(() => ({}));
@@ -215,7 +216,7 @@ function closeTalkOutput() {
 
 function haltPlayer() {
   playVersion++;
-  if (TalkPane.setReplyPlaying() || byId("coach-face").dataset.phase === "speaking") TalkPane.phase("idle");
+  if (TalkPane.setReplyPlaying() || byId("coach-face").dataset.phase === "speaking") TalkPane.afterSpoken();
   playbackRequest?.abort();
   playbackRequest = null;
   if (bufferedPlayer) {
@@ -238,7 +239,7 @@ function haltPlayer() {
   say("talk-audio-status", "");
 }
 
-const previewIds = ["preview", "lesson-preview", "review-preview", "talk-preview", "monologue-preview", "unheard-preview", "coach-word-preview"];
+const previewIds = ["preview", "lesson-preview", "review-preview", "talk-preview", "unheard-preview", "coach-word-preview"];
 function pausePreviews() {
   for (const id of previewIds) byId(id).pause();
 }
@@ -261,7 +262,6 @@ function stopLive(message) {
   endLive();
   stopRecordingWork();
   haltPlayer();
-  if (area === "talk") TalkPane.startPreparation();
   if (message) say(area + "-status", message);
   lockControls();
 }
@@ -280,57 +280,7 @@ function cancelVoiceCheck() {
 const voiceCheckCue = "Скажи «Yes, that's right» для подтверждения или «Try again», чтобы записать ответ заново.";
 const talkCheckCue = "Скажи «Yes», чтобы отправить реплику, или «No», чтобы произнести её заново.";
 
-// Keep complete human recordings intact. Adjacent synthesized sentences share
-// a request so their pauses and prosody remain in the same utterance.
-let recordedCoachLines;
-async function coachVoiceParts(text, preset) {
-  if (preset === "nurlan") return VoiceTurn.referenceVoiceParts(text);
-  const sentences = text.split(/(?<=[.!?])\s+|(?<=[.!?]["”])\s+/u).map(s => s.trim()).filter(Boolean);
-  if (sentences.length <= 1) return [text];
-
-  if (preset === "classic") {
-    recordedCoachLines ??= request("/api/coach/voice-lines").then(response => response.json()).then(lines => new Set(lines));
-    let recordings;
-    try {
-      recordings = await recordedCoachLines;
-    } catch {
-      recordedCoachLines = null;
-      return [text];
-    }
-    const parts = [];
-    let pending = [];
-    for (const sentence of sentences) {
-      if (recordings.has(sentence)) {
-        if (pending.length) parts.push(pending.join(" "));
-        pending = [];
-        parts.push(sentence);
-      } else pending.push(sentence);
-    }
-    if (pending.length) parts.push(pending.join(" "));
-    return parts.length ? parts : [text];
-  }
-
-  // Start with a short group of sentences. Prepare the next group during playback.
-  const parts = [];
-  let pending = [];
-  let pendingLen = 0;
-  for (let i = 0; i < sentences.length; i++) {
-    const s = sentences[i];
-    pending.push(s);
-    pendingLen += s.length;
-    const isLast = i === sentences.length - 1;
-    const threshold = parts.length === 0 ? 30 : 50;
-    if (pendingLen >= threshold || (parts.length === 0 && (s.endsWith("?") || s.endsWith("!")) && pendingLen >= 20) || isLast) {
-      parts.push(pending.join(" "));
-      pending = [];
-      pendingLen = 0;
-    }
-  }
-  if (pending.length) parts.push(pending.join(" "));
-  return parts.length ? parts : [text];
-}
-
-function playVoiceClip(blob, rate, context, signal, onPlaying, preferBuffer = false, hasNext = false) {
+function playVoiceClip(blob, context, signal, onPlaying) {
   return new Promise((resolve, reject) => {
     const finish = error => {
       signal.removeEventListener("abort", cancelled);
@@ -342,18 +292,8 @@ function playVoiceClip(blob, rate, context, signal, onPlaying, preferBuffer = fa
     const playBuffer = async () => {
       const audio = await context.decodeAudioData(await blob.arrayBuffer());
       if (signal.aborted) return;
-      let buffer = audio;
-      if (preferBuffer && audio.numberOfChannels === 1) {
-        const samples = audio.getChannelData(0);
-        const excerpt = VoiceTurn.referencePlaybackSamples(samples, audio.sampleRate, hasNext);
-        if (samples !== excerpt) {
-          buffer = context.createBuffer(1, excerpt.length, audio.sampleRate);
-          buffer.copyToChannel(excerpt, 0);
-        }
-      }
       const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.playbackRate.value = rate;
+      source.buffer = audio;
       source.connect(context.destination);
       source.onended = () => {
         source.disconnect();
@@ -364,15 +304,10 @@ function playVoiceClip(blob, rate, context, signal, onPlaying, preferBuffer = fa
       source.start();
       onPlaying();
     };
-    if (preferBuffer && context?.state === "running") {
-      // The initiating gesture has already unlocked this context.
-      playBuffer().catch(finish);
-      return;
-    }
     if (playingURL) URL.revokeObjectURL(playingURL);
     playingURL = URL.createObjectURL(blob);
     player.src = playingURL;
-    player.playbackRate = rate;
+    player.playbackRate = 1;
     player.onplaying = onPlaying;
     player.onended = () => finish();
     player.onerror = () => finish(new Error("Не удалось воспроизвести звук."));
@@ -384,7 +319,30 @@ function playVoiceClip(blob, rate, context, signal, onPlaying, preferBuffer = fa
   });
 }
 
-async function speak(text, playbackMode = "", area = "lesson", live = null, nextQuestion = "", tone = "neutral") {
+function animateSpokenAudio(face, audio, context, start, signal) {
+  if (!face?.setSpeechLevel || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const samples = audio.getChannelData(0);
+  const windowSize = Math.round(.025 * audio.sampleRate);
+  function frame() {
+    const at = Math.max(0, Math.floor((context.currentTime - start) * audio.sampleRate));
+    if (signal.aborted || at >= samples.length || face.dataset.phase !== "speaking") return;
+    const end = Math.min(at + windowSize, samples.length);
+    let energy = 0;
+    for (let i = at; i < end; i += 4) energy += samples[i] * samples[i];
+    const rms = Math.sqrt(energy / Math.ceil((end - at) / 4));
+    face.setSpeechLevel(Math.min(1, Math.max(0, (rms - .004) * 9)));
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+async function loadCoachClip(url, part, tone, signal) {
+  const response = await request(url, {method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({text: part, tone}), signal});
+  return {blob: await response.blob(), preserveTiming: response.headers.get("X-Sam-Prosody") === "reference-timing"};
+}
+
+async function speak(text, playbackMode = "", area = "lesson", live = null, nextQuestion = "", tone = "neutral", voiceBeats = null, dynamicReply = false, preview = null) {
   if (liveSession && !live) stopLive();
   if (recording || pendingMic) return;
   haltPlayer();
@@ -401,21 +359,24 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
     TalkPane.setReplyPlaying(text, tone);
   }
   const outputContext = live?.context || (coach ? talkOutputContext : null);
-  const preset = coach ? byId("coach-voice-preset").value : null;
   const rate = coach ? TalkPane.playbackRate() : 1;
   // The server stretches a slow F5 clip before playback so that the unlocked
   // Web Audio buffer can run at its native pitch, including on an automatic reply.
-  const voiceQuery = preset === "nurlan" && rate !== 1 ? {preset, rate} : {preset};
-  if (coach) { TalkPane.beforeSpeaking(text); TalkPane.phase("thinking", text, tone); }
+  const replyVoiceUrl = openReply ? TalkPane.voiceUrl(coach ? "/api/coach/voice" : "/api/talk/voice", rate, dynamicReply) : null;
+  const staged = coach && Array.isArray(voiceBeats) && voiceBeats.length > 0 &&
+    voiceBeats.every(beat => typeof beat?.text === "string" && typeof beat.voiceText === "string" &&
+      ["neutral", "encouraging", "playful", "angry"].includes(beat.tone)) &&
+    voiceBeats.map(beat => beat.voiceText).join(" ") === text;
+  if (coach) TalkPane.phase("thinking", staged ? "neutral" : tone);
   const statusId = openReply ? (area === "talk" ? "talk-audio-status" : "lesson-status")
     : area === "review" ? "review-audio-status" : practice ? "supported-status" : "compare-status";
   const voiceLabel = practice ? text : {starter: "Стартовый голос", profile: "Мой тембр", demo: "Пример обучения"}[mode];
   function armPlaybackTimeout() {
     clearTimeout(live.timer);
-    const timeout = openReply ? 60000 : 20000;
+    const timeout = coach ? 120000 : openReply ? 60000 : 20000;
     live.timer = setTimeout(() => {
       if (liveSession === live) stopLive("Воспроизведение прервано. Можно снова включить разговор.");
-    }, preset === "nurlan" ? 120000 : timeout);
+    }, timeout);
   }
   if (live) {
     const message = live.check ? "Распознано «" + live.check.text + "». " + (area === "talk" ? (live.check?.language === "ru" ? "Скажи «Да» или «Нет»." : talkCheckCue) : voiceCheckCue)
@@ -429,27 +390,50 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
     if (live?.check && area === "lesson") url = "/api/confirm-voice?" + params({state:live.check.state, text:live.check.text});
     if (practice) url = "/api/practice-voice?" + params({text, state:area === "review" ? reviewCard.state : state});
     if (mode === "demo") url = "/static/voice-demo.wav";
-    const parts = coach ? await coachVoiceParts(text, preset) : [text];
+    const script = staged ? voiceBeats : [{text, voiceText:text, tone}];
+    const phrases = [];
+    for (const beat of script) {
+      const chunks = coach ? VoiceTurn.referenceVoiceParts(beat.voiceText, beat.tone, dynamicReply) : [text];
+      for (const chunk of chunks) {
+        const clipTone = !staged && tone === "playful" && phrases.length ? "neutral" : beat.tone;
+        phrases.push({spoken:chunk, tone:clipTone});
+      }
+    }
+    const parts = phrases.map(phrase => phrase.spoken);
     if (ticket !== playVersion) return;
-    const loadClip = async part => {
-      const response = openReply ? await request(coach ? "/api/coach/voice?" + params(voiceQuery) : "/api/talk/voice", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(coach ? {text:part,tone} : {text:part}), signal:controller.signal
+    if (preview) controller.signal.addEventListener("abort", () => preview.controller.abort(), {once: true});
+    const loadClip = async (part, index) => {
+      if (coach) {
+        const cached = index === 0 && preview?.clip;
+        if (cached && cached.part === part && cached.url === replyVoiceUrl && cached.tone === phrases[index].tone) {
+          const clip = await cached.result;
+          if (clip) return clip;
+        }
+        return loadCoachClip(replyVoiceUrl, part, phrases[index].tone, controller.signal);
+      }
+      const response = openReply ? await request(replyVoiceUrl, {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:part}), signal:controller.signal
       }) : await request(url, {signal:controller.signal});
-      return response.blob();
+      return {blob: await response.blob(), preserveTiming: response.headers.get("X-Sam-Prosody") === "reference-timing"};
     };
-    const clips = VoiceTurn.voiceClips(parts, loadClip, controller.signal, preset === "nurlan" ? 2 : 1);
-    let index = 0;
-    for await (const blob of clips) {
-      if (live && index > 0) armPlaybackTimeout();
+    const clips = VoiceTurn.voiceClips(parts, loadClip, controller.signal, coach ? 2 : 1);
+    const onPlaying = (index, audio, start) => {
       if (ticket !== playVersion) return;
-      await playVoiceClip(blob, preset === "nurlan" ? 1 : rate, outputContext, controller.signal, () => {
+      if (live) armPlaybackTimeout();
+      if (coach) TalkPane.phase("speaking", phrases[index].tone);
+      if (coach && audio) animateSpokenAudio(byId("coach-face"), audio, outputContext, start, controller.signal);
+      if (playbackMode) say(statusId, openReply ? "Звучит ответ." : "Звучит · " + voiceLabel);
+    };
+    if (coach && outputContext?.state === "running") {
+      await VoiceTurn.playReferenceClips(clips, parts, outputContext, controller.signal, onPlaying);
+    } else {
+      let index = 0;
+      for await (const {blob} of clips) {
         if (ticket !== playVersion) return;
         if (live) armPlaybackTimeout();
-        if (coach) TalkPane.phase("speaking", text, tone);
-        if (playbackMode) say(statusId, openReply ? "Звучит ответ." : "Звучит · " + voiceLabel);
-      }, preset === "nurlan", index + 1 < parts.length);
-      if (ticket !== playVersion) return;
-      index++;
+        await playVoiceClip(blob, outputContext, controller.signal, () => onPlaying(index));
+        index++;
+      }
     }
     if (ticket !== playVersion || controller.signal.aborted) return;
     if (nextQuestion) {
@@ -457,7 +441,8 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
       if (live) clearTimeout(live.timer);
       speak(nextQuestion, "", "lesson", live);
     } else if (live) {
-      if (liveSession !== live || (coach && !TalkPane.afterSpoken(live))) return;
+      if (liveSession !== live) return;
+      if (coach) TalkPane.afterSpoken(live);
       clearTimeout(live.timer);
       // Wait for room echo after the final clip before reopening the microphone.
       live.timer = setTimeout(() => {
@@ -479,7 +464,7 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
       if (live) say(area + "-status", "Голосовой разговор приостановлен.");
       let message = error.message;
       if (error.name === "NotAllowedError") message = "Нажми «Слушать», чтобы включить звук.";
-      else if (preset === "nurlan" && !error.status) message = "Не удалось воспроизвести голос из записи. " + message;
+      else if (coach && !error.status) message = "Не удалось воспроизвести голос из записи. " + message;
       say(statusId, message, true);
     } else if (practice) {
       say(statusId, error.name === "NotAllowedError" ? "Нажми на фразу ещё раз, чтобы услышать образец." : error.message, true);
@@ -1186,7 +1171,7 @@ function clearLastTake(area = "lesson") {
   preview.pause(); preview.removeAttribute("src"); preview.load();
   if (answerTakes[area].url) URL.revokeObjectURL(answerTakes[area].url);
   answerTakes[area].url = null;
-  if (area === "talk") { answerTakes.talk.russianSample = null; answerTakes.talk.blob = null; }
+  if (area === "talk") { answerTakes.talk.russianSample = null; answerTakes.talk.blob = null; answerTakes.talk.reading = null; }
 }
 
 function showLastTake(area, blob, seconds) {
@@ -1253,7 +1238,7 @@ async function listenToRecording(url, blob, signal) {
   return result;
 }
 
-async function recognize(area, blob, check = null, freeQuestion = false, liveTalk = false, early = null, comparison = blob) {
+async function recognize(area, blob, check = null, freeQuestion = false, liveTalk = false, early = null, comparison = blob, languageHint = null) {
   const version = listenVersion;
   const controller = new AbortController();
   asrRequest = controller;
@@ -1262,7 +1247,7 @@ async function recognize(area, blob, check = null, freeQuestion = false, liveTal
   say(area + "-status", check ? "Проверяем голосовое подтверждение…" : "Распознаём запись…");
   try {
     const listenState = check ? "voice_confirm" : area === "review" ? reviewCard.state : state;
-    const url = freeQuestion ? "/api/talk/listen" : area === "talk" ? TalkPane.listenURL(!!check) : "/api/listen?" + params({state:listenState});
+    const url = freeQuestion ? "/api/talk/listen" : area === "talk" ? TalkPane.listenURL(!!check, languageHint) : "/api/listen?" + params({state:listenState});
     let result = early ? await early.take(url, comparison).catch(() => null) : null;
     if (!result && version === listenVersion) {
       early?.cancel();
@@ -1270,7 +1255,17 @@ async function recognize(area, blob, check = null, freeQuestion = false, liveTal
       result = await listenToRecording(url, blob, controller.signal);
     }
     if (version !== listenVersion) return;
+    if (area === "talk" && !check && result.heardLanguage && answerTakes.talk.blob === blob) {
+      answerTakes.talk.russianSample = result.heardLanguage === "ru" ? blob : null;
+    }
     if (check || liveTalk) return result;
+    if (area === "talk" && result.pronunciationTrial) {
+      await TalkPane.finishPronunciation(result);
+      return result;
+    }
+    if (area === "talk" && result.text && result.voiceCues) {
+      answerTakes.talk.reading = {text: result.text.trim(), voiceCues: result.voiceCues};
+    }
     if (result.text) {
       const answer = answerNode(area, "answer");
       if (answer.value.trim() && answer.value.trim() !== result.text) {
@@ -1314,6 +1309,7 @@ function within(promise, ms, message) {
 
 function stopCapture(session) {
   clearInterval(session.timer);
+  session.early?.languageProbe?.abort();
   session.stream?.getTracks().forEach(track => {track.onended = null; track.stop();});
   if (session.worklet) {
     session.processor.port.postMessage("stop");
@@ -1374,8 +1370,15 @@ function updateMeter(session, captured) {
   } else meter.hidden = true;
   if (session.endpoint) session.ending = session.endpoint.update(elapsed, rms);
   if (captured && session.early) {
+    if (session.probeLanguage && !session.ending) {
+      session.early.probeLanguage(session.endpoint, elapsed, () => {
+        const rate = session.context.sampleRate;
+        const blocks = Math.floor(3 * rate / session.chunks.at(-1).length);
+        return makeWav(session.chunks.slice(-blocks), rate, true, true);
+      });
+    }
     session.early.observe(session.endpoint, elapsed, captured.peak, session.ending ? null : () => ({
-      url: TalkPane.listenURL(), blob: talkRecognitionBlob(session)
+      url: TalkPane.listenURL(false, session.early.recognitionLanguage()), blob: talkRecognitionBlob(session)
     }));
     if (session.early.waitForSpeech(session.ending, elapsed)) session.ending = null;
   }
@@ -1524,8 +1527,8 @@ function pcmTake(session, samples, rate) {
     remaining -= part.length;
     return part;
   });
-  const blob = makeWav(samples, rate, session.live?.area === "talk" && !session.check && !session.longTurn,
-    session.area === "talk" && !session.check && (session.longTurn || !TalkPane.russianMic()));
+  const blob = makeWav(samples, rate, session.live?.area === "talk" && !session.check,
+    session.area === "talk" && !session.check);
   let peak = 0, length = 0;
   for (const block of samples) {
     length += block.length;
@@ -1543,7 +1546,6 @@ function talkRecognitionBlob(session, fullBlob) {
 function continueLive(current, heard) {
   const live = current.live;
   if (!live || liveSession !== live || document.hidden) return;
-  if (current.longTurn) return;
   if (current.area === "talk") {
     // At the hard limit the last clause of an answer can still be in progress.
     const ending = current.check && current.ending === "limit" && heard?.text ? "pause" : current.ending;
@@ -1616,16 +1618,14 @@ async function finishRecording(discard = false) {
       clearClip(); clip = silent ? null : blob;
       previewURL = URL.createObjectURL(blob);
       const preview = byId("preview"); preview.src = previewURL; preview.hidden = false;
-    } else if (current.longTurn) {
-      await TalkPane.completeRecording(blob, current.live, current.ticket);
-      return;
     } else if (!current.check) showLastTake(area, blob, seconds);
     if (silent) {
       say(area+"-status", "В записи тишина. Проверь выбранный микрофон в настройках браузера и уровень входа в настройках звука Mac.", true);
     } else if (area !== "studio") {
       const early = current.ending === "pause" && current.early?.candidate ? current.early : null;
       const listenBlob = early ? talkRecognitionBlob(current, blob) : blob;
-      heard = await recognize(area, blob, current.check, current.freeQuestion, current.live?.area === "talk", early, listenBlob);
+      heard = await recognize(area, blob, current.check, current.freeQuestion, current.live?.area === "talk",
+        early, listenBlob, current.early?.recognitionLanguage());
     }
     else if (area === "studio") say("studio-status", "Прослушай запись и сохрани пример.");
   } catch (error) {
@@ -1643,16 +1643,16 @@ async function finishRecording(discard = false) {
       } else say(area+"-status", error.message, true);
     }
   } finally {
-    current.early?.cancel();
     if (ticket === micGeneration) {
       recordingBusy = false;
-      if (area === "talk" && !current.live && !current.longTurn && byId("coach-face").dataset.phase === "thinking") {
+      if (area === "talk" && !current.live && byId("coach-face").dataset.phase === "thinking") {
         TalkPane.phase("idle");
       }
       continueLive(current, heard);
       lockControls();
       if (!liveSession?.check && area !== "studio" && !byId(area).hidden && !answerNode(area, "answer").disabled) answerNode(area, "answer").focus();
     }
+    current.early?.cancel();
   }
 }
 
@@ -1667,12 +1667,10 @@ async function record(area, live = null, freeQuestion = false) {
   }
   if (live && !live.check) live.confirming = false;
   const liveTalk = live?.area === "talk";
-  const longTurn = area === "talk" && TalkPane.longTurn() && !live?.check;
-  const englishAnswer = liveTalk && !longTurn && !live.check && !TalkPane.russianMic();
-  const maxSeconds = longTurn ? 120 : area === "talk" && !live?.check ? (TalkPane.russianMic() ? 45 : 90) : 8;
-  const session = {area, ticket:++micGeneration, live, freeQuestion, check:live?.check, maxSeconds, longTurn,
-    endpoint: live || longTurn ? new VoiceTurn.SpeechEndpoint(liveTalk || longTurn, maxSeconds,
-      liveTalk && !longTurn && !live.check && TalkPane.russianMic(), longTurn, englishAnswer) : null};
+  const interviewAnswer = liveTalk && !live.check;
+  const maxSeconds = area === "talk" && !live?.check ? 90 : 8;
+  const session = {area, ticket:++micGeneration, live, freeQuestion, check:live?.check, maxSeconds,
+    endpoint: live ? new VoiceTurn.SpeechEndpoint(liveTalk, maxSeconds, interviewAnswer, false, interviewAnswer) : null};
   pendingMic = session;
   const status = area+"-status";
   haltPlayer(); pausePreviews();
@@ -1704,16 +1702,20 @@ async function record(area, live = null, freeQuestion = false) {
     const track = session.stream.getAudioTracks()[0];
     if (!track || track.readyState === "ended") throw new Error("Микрофон отключён. Проверь выбранный вход.");
     try {attachMeter(session);} catch { /* Meter is optional for native capture. */ }
-    if (liveTalk || longTurn || !startEncoder(session)) {
+    if (liveTalk || !startEncoder(session)) {
       if (!session.resume) throw new Error("Браузер не смог запустить аудиовход. Открой урок в Safari или Chrome.");
       await within(session.resume, 3500, "Браузер приостановил звук. Нажми кнопку записи ещё раз.");
       if (pendingMic !== session) return;
       if (session.context.state !== "running") throw new Error("Звуковой вход приостановлен. Нажми кнопку записи ещё раз.");
       if (liveTalk && !session.analyser) throw new Error("Браузер не смог измерить сигнал микрофона. Попробуй записать реплику вручную.");
-      const captured = (liveTalk || longTurn) && await startTalkPCM(session);
+      const captured = liveTalk && await startTalkPCM(session);
       if (pendingMic !== session) return;
-      if (captured && englishAnswer && TalkPane.coaching())
-        session.early = new VoiceTurn.PauseRecognition(listenToRecording, session.context.sampleRate);
+      if (captured && interviewAnswer && TalkPane.coaching()) {
+        session.early = new VoiceTurn.PauseRecognition(listenToRecording, session.context.sampleRate,
+          (heard, controller) => TalkPane.prepareReply(heard, live, controller));
+        const listen = new URL(TalkPane.listenURL(), location.href);
+        session.probeLanguage = listen.searchParams.get("phase") === "interview";
+      }
       if (!captured) startPCM(session);
     }
     pendingMic = null; recording = session;
@@ -1735,10 +1737,9 @@ async function record(area, live = null, freeQuestion = false) {
     if (live) cue = session.analyser && session.context.state === "running"
       ? "Говори сейчас. После паузы запись завершится."
       : "Говори сейчас. Через восемь секунд можно будет проверить ответ.";
-    if (longTurn) cue = "Расскажи о теме карточки. Можешь обдумать ответ в тишине. Запись завершится через две минуты или кнопкой «Завершить монолог».";
     if (session.check) cue = liveTalk ? (session.check.language === "ru" ? "Скажи «Да» или «Нет»." : talkCheckCue) : voiceCheckCue;
-    if (area === "talk" && !longTurn && TalkPane.coaching() && live && !session.check && !live.listenHint) {
-      say(status, TalkPane.russianMic() ? "Для перехода на английский скажи «Давай по-английски»." : "Для перехода на русский скажи «Speak Russian».");
+    if (area === "talk" && TalkPane.coaching() && live && !session.check && !live.listenHint) {
+      say(status, "Говори по-русски или по-английски.");
     } else say(status, "Идёт запись" + device + ". " + (live?.listenHint || cue));
   } catch (error) {
     if (pendingMic === session) {
@@ -1825,7 +1826,7 @@ document.addEventListener("visibilitychange", () => {
     lockControls();
   }
 });
-window.addEventListener("pagehide",()=>{endLive(); stopRecordingWork(); haltPlayer(); TalkPane.leave();});
+window.addEventListener("pagehide",()=>{endLive(); stopRecordingWork(); haltPlayer(); TalkPane.leave(true);});
 window.addEventListener("pageshow", event => {
   if (event.persisted && ["#talk","#ielts"].includes(location.hash)) TalkPane.open();
 });

@@ -1,0 +1,371 @@
+# lang	frame	angle	part	utterance fragment (one argument per fragment)
+en	credit	casting	lead	Somebody booked @a for the lead.
+en	credit	casting	lead	{picture_en|Imagine} booking @a for the starring role.
+en	credit	casting	lead	On paper the star was supposed to be @a.
+en	credit	casting	turn	I’d have to give @b top billing after that.
+en	credit	casting	turn	I’d keep the big dressing room for @b.
+en	credit	casting	turn	I’d go straight to @b for an autograph.
+en	credit	camera	lead	I’d point the camera at @a.
+en	credit	camera	lead	I’d have the camera all set for @a.
+en	credit	camera	lead	You could make a trailer starring @a.
+en	credit	camera	turn	I’d let @b walk off with the whole film.
+en	credit	camera	turn	Then I’d have to save the last close-up for @b.
+en	credit	camera	turn	Good luck persuading @b to share the poster.
+ru	credit	casting	lead	На афише крупными буквами «@a».
+ru	credit	casting	lead	Главная роль по сценарию — «@a».
+ru	credit	casting	lead	Я бы уже напечатал плакат «@a».
+ru	credit	casting	turn	А очередь за автографом встаёт под вывеской «@b».
+ru	credit	casting	turn	А отдельную гримёрку придётся подписать «@b».
+ru	credit	casting	turn	Теперь придётся допечатать отдельную афишу — «@b».
+ru	credit	camera	lead	Я бы навёл камеру на то, что в сценарии значится как «@a».
+ru	credit	camera	lead	Рабочее название у фильма было «@a».
+ru	credit	camera	lead	Трейлер уже смонтировали под названием «@a».
+ru	credit	camera	turn	А автограф я бы попросил под афишей «@b».
+ru	credit	camera	turn	А на главном постере теперь красуется «@b».
+ru	credit	camera	turn	Дубль два — теперь на хлопушке придётся писать «@b».
+en	promotion	cv	lead	{see_en|I’d love to see} the CV that starts with “@a”.
+en	promotion	cv	lead	{picture_en|Imagine} putting “@a” down as your first occupation.
+en	promotion	cv	lead	“@a” looks perfectly respectable under previous experience.
+en	promotion	cv	turn	Try explaining “@b” to the next interviewer.
+en	promotion	cv	turn	I’d read on just to see how “@b” got onto the CV.
+en	promotion	cv	turn	Somewhere there’s a job application with “@b” scribbled in as a promotion.
+en	promotion	shift	lead	Somebody ought to tell @a about overtime.
+en	promotion	shift	lead	I’d insist on a proper break for @a.
+en	promotion	shift	lead	I’d get @a a union card.
+en	promotion	shift	turn	“@b” sounds like a whole second shift.
+en	promotion	shift	turn	“@b” had better come with holiday pay.
+en	promotion	shift	turn	There ought to be a separate payslip for “@b”.
+ru	promotion	cv	lead	Вот читаю резюме, первая строка — «@a».
+ru	promotion	cv	lead	В графе «прошлая работа» вполне приличное «@a».
+ru	promotion	cv	lead	Сначала в резюме просто «@a».
+ru	promotion	cv	turn	А строку «@b» я бы на собеседовании попросил расшифровать.
+ru	promotion	cv	turn	А ниже мелко приписано «опыт работы — @b».
+ru	promotion	cv	turn	Хочу посмотреть на кадровика, когда он дочитает до строчки «@b».
+ru	promotion	shift	lead	Старый бейджик «@a» можно оставить на память.
+ru	promotion	shift	lead	Бейджик «@a» пора менять.
+ru	promotion	shift	lead	Записал на пропуске «@a».
+ru	promotion	shift	turn	На смене «@b» хоть обед положен?
+ru	promotion	shift	turn	За подработку «@b» я бы попросил два оклада.
+ru	promotion	shift	turn	А сверхурочные по статье «@b» кто оплатит?
+en	review	refund	lead	The brochure had me at “@a”.
+en	review	refund	lead	I’d have signed up when I saw “@a”.
+en	review	refund	lead	I like how innocent “@a” looks in the advert.
+en	review	refund	turn	Then I’d be at the front desk trying to return “@b”.
+en	review	refund	turn	Now I know to look for “@b” in {contract_en|the small print}.
+en	review	refund	turn	I’d need a magnifying glass to find “@b” in {contract_en|the terms and conditions}.
+en	review	delivery	lead	Order confirmation received for “@a”.
+en	review	delivery	lead	So the order slip says “@a”.
+en	review	delivery	lead	I’m holding a receipt that says “@a”.
+en	review	delivery	turn	{see_en|I’d like to see} the tracking number for “@b”.
+en	review	delivery	turn	How do I leave a delivery review for “@b”?
+en	review	delivery	turn	{see_en|I’d pay to see} which box the courier ticked for “@b”.
+ru	review	refund	lead	На «@a» я бы тоже повёлся.
+ru	review	refund	lead	Я прочитал «@a» и уже достал кошелёк.
+ru	review	refund	lead	«@a»? Вот это я заказывал.
+ru	review	refund	turn	А «@b» в договоре хоть видно без лупы?
+ru	review	refund	turn	Погоди, а галочку напротив «@b» можно снять?
+ru	review	refund	turn	Где там про «@b»? Дай лупу.
+ru	review	delivery	lead	В чеке {printed_ru|написано} «@a».
+ru	review	delivery	lead	Оформляю заказ с пометкой «@a».
+ru	review	delivery	lead	На коробке крупно {printed_ru|напечатано} «@a».
+ru	review	delivery	turn	А как теперь написать курьеру, что внутри оказалось «@b»?
+ru	review	delivery	turn	К заказу «@b» точно нужна кнопка «как это сюда попало?».
+ru	review	delivery	turn	Где в форме возврата графа «вместо заказа получил @b»?
+en	price	receipt	lead	{picture_en|Imagine} a shop charging “@a”.
+en	price	receipt	lead	The price tag says “@a”.
+en	price	receipt	lead	I did a double take at the price — “@a”.
+en	price	receipt	turn	For “@b” I’d at least ask for the receipt.
+en	price	receipt	turn	I’d want “@b” gift-wrapped at that price.
+en	price	receipt	turn	At that price “@b” had better come with a lifetime guarantee.
+en	price	podium	lead	“@a” sounds like the entry fee for the Olympics.
+en	price	podium	lead	After “@a” I’d be looking for a podium.
+en	price	podium	lead	For “@a” I’d expect a brass band.
+en	price	podium	turn	I’d stay for the bit where they solemnly present “@b”.
+en	price	podium	turn	{picture_en|Just picture} going up to collect the grand prize of “@b”.
+en	price	podium	turn	I wonder how they fit “@b” on the trophy.
+ru	price	receipt	lead	На ценнике {printed_ru|указано} «@a».
+ru	price	receipt	lead	Читаю чек, а там строка «@a».
+ru	price	receipt	lead	Вот это расценки — «@a».
+ru	price	receipt	turn	За такую цену я бы попросил «@b» завернуть ещё и в подарочную бумагу.
+ru	price	receipt	turn	За «@b» я бы при таком тарифе потребовал пожизненную гарантию.
+ru	price	receipt	turn	Надеюсь, к покупке «@b» хотя бы прилагается гарантийный талон.
+ru	price	podium	lead	После слов «@a» я уже готовлюсь вручать медаль.
+ru	price	podium	lead	«@a»? Да после такого впору ждать оркестр.
+ru	price	podium	lead	За «@a» впору строить пьедестал.
+ru	price	podium	turn	Мне бы не засмеяться, когда объявят приз «@b».
+ru	price	podium	turn	А на кубке торжественно выгравировано «@b».
+ru	price	podium	turn	И вдруг фанфары — главный приз «@b»!
+en	title	trailer	lead	I’d make the trailer for “@a” very solemn.
+en	title	trailer	lead	I’d go to the cinema for something called “@a”.
+en	title	trailer	lead	{picture_en|Picture} the trailer announcing “@a”.
+en	title	trailer	turn	Then “@b” sneaks in and steals the last scene.
+en	title	trailer	turn	Nobody tell the audience about the surprise appearance of “@b”.
+en	title	trailer	turn	At least nobody could guess the sequel was going to be “@b”.
+en	title	poster	lead	I’d want “@a” in tiny letters at the bottom of the poster.
+en	title	poster	lead	I’d save “@a” for {contract_en|the small print}.
+en	title	poster	lead	I’d leave “@a” down in the credits.
+en	title	poster	turn	There’ll be a queue around the corner for “@b”.
+en	title	poster	turn	I’d buy {drink_ticket_en|my ticket} for “@b” alone.
+en	title	poster	turn	I’d happily sit through the credits for one more scene of “@b”.
+ru	title	trailer	lead	{imagine_ru|Так и вижу} серьёзный трейлер с названием «@a».
+ru	title	trailer	lead	Я бы пошёл на премьеру фильма «@a».
+ru	title	trailer	lead	Пишу на первой хлопушке «@a».
+ru	title	trailer	turn	А в финале выскакивает «@b» и забирает весь фильм себе.
+ru	title	trailer	turn	Интересно, кто в зале догадался бы про продолжение «@b».
+ru	title	trailer	turn	Осталось только не выдать зрителям спойлер про «@b».
+ru	title	poster	lead	«@a» я бы оставил мелким шрифтом в титрах.
+ru	title	poster	lead	Места для «@a» на афише остаётся всё меньше.
+ru	title	poster	lead	«@a» пока пусть побудет рабочим названием.
+ru	title	poster	turn	Я бы уже взял два билета на «@b».
+ru	title	poster	turn	Ради сцены «@b» я бы даже попкорн отложил.
+ru	title	poster	turn	Ради премьеры «@b» я бы даже в очередь встал.
+en	admission	counter	lead	A gallery @a is my kind of opening night.
+en	admission	counter	lead	I’d turn up for a private viewing @a.
+en	admission	counter	lead	I could get used to exhibitions @a.
+en	admission	counter	turn	Do I ask for @b at the ticket counter?
+en	admission	counter	turn	Can I pay for {drink_ticket_en|my ticket} with @b?
+en	admission	counter	turn	Should I bring {drink_ticket_en|a ticket} or just @b?
+en	admission	label	lead	Put a little brass plaque by the exhibition @a.
+en	admission	label	lead	I’d put up a gallery sign @a.
+en	admission	label	lead	I’d hang the opening hours @a.
+en	admission	label	turn	Under admission just write “@b”.
+en	admission	label	turn	I’d add one line — “tickets payable in @b”.
+en	admission	label	turn	{picture_en|Imagine} the line on the ticket — “includes @b”.
+ru	admission	counter	lead	Выставка @a — я бы зашёл на открытие.
+ru	admission	counter	lead	{imagine_ru|Представляю} вернисаж @a.
+ru	admission	counter	lead	Так ведь @a уже можно открывать выставку.
+ru	admission	counter	turn	А если принесу @b, меня пропустят без билета?
+ru	admission	counter	turn	Мне сначала купить билет или сразу нести @b?
+ru	admission	counter	turn	Можно в кассу вместо денег принести @b?
+ru	admission	label	lead	К выставке @a просится маленькая музейная табличка.
+ru	admission	label	lead	Я бы вывесил часы работы галереи @a.
+ru	admission	label	lead	Осталось повесить табличку у входа на выставку @a.
+ru	admission	label	turn	И подпись карандашом «вход за @b».
+ru	admission	label	turn	Мелким шрифтом — «в стоимость входит @b».
+ru	admission	label	turn	А в графе «стоимость билета» написать просто «@b».
+en	loop	manual	lead	So the last page of the instructions is “@a”.
+en	loop	manual	lead	I skipped to the happy ending — “@a”.
+en	loop	manual	turn	The first page wants “@b” already. Did they staple the pages into a circle?
+en	loop	manual	turn	Page one just says “@b”. I think my manual is eating its own tail.
+en	loop	key	lead	I’m outside the door marked “@a”.
+en	loop	key	lead	I’d love a spare key to “@a”.
+en	loop	key	turn	If “@b” is the key, who thought to lock it inside?
+en	loop	key	turn	Great place to leave the key — on the side marked “@b”.
+ru	loop	manual	lead	На последней странице инструкции у меня «@a».
+ru	loop	manual	lead	Я уже обрадовался финалу «@a».
+ru	loop	manual	turn	А на первой странице уже требуют «@b». Эту инструкцию что, склеили в кольцо?
+ru	loop	manual	turn	Листаю назад и опять вижу «@b». Кто сшил последнюю страницу с первой?
+ru	loop	key	lead	Я стою перед дверью с надписью «@a».
+ru	loop	key	lead	Мне бы запасной ключ от «@a».
+ru	loop	key	turn	А ключ «@b» кто додумался запереть с той стороны?
+ru	loop	key	turn	Сквозь замочную скважину как раз видно ключ с биркой «@b».
+en	backfire	helper	lead	The job description says “@a”.
+en	backfire	helper	lead	Somebody signed up to help with “@a”.
+en	backfire	helper	turn	And somehow “@b” is getting all that help for free.
+en	backfire	helper	turn	Does “@b” send a thank-you card for all the free help?
+en	backfire	switch	lead	The switch is clearly labelled “@a”.
+en	backfire	switch	lead	I can see the button marked “@a”.
+en	backfire	switch	turn	I’d get the wiring checked before it kicks off another round of “@b”.
+en	backfire	switch	turn	Who wired that button straight to “@b”?
+ru	backfire	helper	lead	Задача у помощника вроде понятная — «@a».
+ru	backfire	helper	lead	Заявка на помощь была по делу «@a».
+ru	backfire	helper	turn	А за помощь в деле «@b» теперь хоть кто-нибудь скажет спасибо?
+ru	backfire	helper	turn	Теперь понятно, кому слать благодарность за «@b».
+ru	backfire	switch	lead	На кнопке ясно написано «@a».
+ru	backfire	switch	lead	Палец так и тянется нажать «@a».
+ru	backfire	switch	turn	Кто припаял второй конец провода к кнопке «@b»?
+ru	backfire	switch	turn	После первого же «@b» я бы вызвал мастера посмотреть проводку.
+en	honour	speech	lead	I’d give @a the microphone.
+en	honour	speech	lead	Clear a little space on the podium for @a.
+en	honour	speech	turn	The acceptance speech for “@b” should be worth staying for.
+en	honour	speech	turn	I’m staying to hear the first few words of the “@b” acceptance speech.
+en	honour	mantle	lead	I’d set aside a trophy shelf for @a.
+en	honour	mantle	lead	Make sure @a gets a decent frame.
+en	honour	mantle	turn	I want to see “@b” in gold lettering.
+en	honour	mantle	turn	Hand me the engraving tool. I’m going to enjoy writing “@b”.
+ru	honour	speech	lead	Освободите микрофон, на сцену вызывают «@a».
+ru	honour	speech	lead	На пьедестале уже нужна табличка «@a».
+ru	honour	speech	turn	Вот речь на вручении «@b» я бы дослушал до конца.
+ru	honour	speech	turn	Интересно, кого поблагодарят со сцены за «@b».
+ru	honour	mantle	lead	На кубке уже можно гравировать «@a».
+ru	honour	mantle	lead	Я бы заказал рамку с именем «@a».
+ru	honour	mantle	turn	А снизу золотыми буквами — «@b».
+ru	honour	mantle	turn	А под «@b» я бы ещё оставил место для автографа.
+en	riff	disguise	lead	Hang on, is that actually @a
+en	riff	disguise	lead	Are we sure that’s @a
+en	riff	disguise	lead	Wait, are we talking about @a
+en	riff	disguise	turn	or @b in disguise?
+en	riff	disguise	turn	or did someone sneak in @b?
+en	riff	disguise	turn	or is that just @b undercover?
+en	riff	double	lead	By day, @a —
+en	riff	double	lead	Officially, @a —
+en	riff	double	turn	off the clock, apparently @b.
+en	riff	double	turn	secret identity, @b.
+en	riff	blink	lead	One minute it’s @a,
+en	riff	blink	lead	I blink once at @a,
+en	riff	blink	turn	and suddenly we’ve got @b.
+en	riff	blink	turn	and now I’m looking at @b.
+ru	riff	disguise	lead	Погоди, это точно @a
+ru	riff	disguise	lead	Слушай, там правда @a
+ru	riff	disguise	lead	Так это у тебя @a
+ru	riff	disguise	turn	или всё-таки @b под прикрытием?
+ru	riff	disguise	turn	или просто @b в маскировке?
+ru	riff	disguise	turn	или это @b шифруется?
+ru	riff	double	lead	Днём — @a,
+ru	riff	double	lead	По паспорту — @a,
+ru	riff	double	lead	С виду — @a,
+ru	riff	double	turn	а по совместительству — @b.
+ru	riff	double	turn	а в душе — @b.
+ru	riff	double	turn	а на деле — @b собственной персоной.
+ru	riff	blink	lead	Только что вроде бы @a,
+ru	riff	blink	lead	Я-то думал, это @a,
+ru	riff	blink	turn	а тут уже @b собственной персоной.
+ru	riff	blink	turn	а это, оказывается, @b.
+en	consequence	next	lead	So that’s the deal with @a?
+en	consequence	next	lead	Next time you mention @a,
+en	consequence	next	turn	I’ll know to @b.
+en	consequence	next	turn	I’d better remember to @b.
+en	consequence	escalate	lead	One more round with @a and
+en	consequence	escalate	lead	At this rate, with @a
+en	consequence	escalate	turn	you’ll have to @b.
+en	consequence	escalate	turn	you might as well @b.
+ru	consequence	next	lead	А, так вот зачем там @a!
+ru	consequence	next	lead	Теперь ясно, зачем там @a.
+ru	consequence	next	turn	В следующий раз хоть догадаюсь @b.
+ru	consequence	next	turn	В следующий раз придётся @b.
+ru	consequence	escalate	lead	Сегодня — @a,
+ru	consequence	escalate	lead	Пока это просто @a,
+ru	consequence	escalate	turn	а завтра уже придётся @b?
+ru	consequence	escalate	turn	а дальше что, пора @b?
+en	consequence	payback	lead	What a bargain, @a!
+en	consequence	payback	lead	Ah, @a.
+en	consequence	payback	turn	You only have to @b.
+en	consequence	payback	turn	Such a steal. Just @b.
+ru	consequence	payback	lead	Вот это скидка — @a!
+ru	consequence	payback	lead	Красиво звучит, @a.
+ru	consequence	payback	turn	Всего-то надо @b.
+ru	consequence	payback	turn	Осталась мелочь — @b.
+en	credit	encore	lead	Bit rough on @a,
+en	credit	encore	lead	I feel for @a,
+en	credit	encore	turn	losing a popularity contest to @b.
+en	credit	encore	turn	having to open for @b next time.
+ru	credit	encore	lead	На разогреве — @a,
+ru	credit	encore	lead	Первый номер — @a,
+ru	credit	encore	turn	а любимчик публики — @b.
+ru	credit	encore	turn	а гвоздь программы, видимо, @b.
+en	price	runnerup	lead	Entry fee, @a.
+en	price	runnerup	lead	Wait, it costs @a to enter?
+en	price	runnerup	turn	First prize, @b. I’m almost scared to ask about second.
+en	price	runnerup	turn	If @b is first prize, imagine coming second.
+ru	price	runnerup	lead	Итак, цена вопроса — @a.
+ru	price	runnerup	lead	Стоп, вступительный взнос — @a?
+ru	price	runnerup	turn	Первый приз — @b. Боюсь спросить, что за второе место.
+ru	price	runnerup	turn	А главный выигрыш — @b? Хорошо ещё не утешительный.
+en	consequence	fineprint	lead	Does the little symbol next to @a
+en	consequence	fineprint	lead	Does the asterisk after @a
+en	consequence	fineprint	turn	mean I need to @b?
+en	consequence	fineprint	turn	mean guests are expected to @b?
+ru	consequence	fineprint	lead	Вот что значит эта звёздочка. В описании — @a,
+ru	consequence	fineprint	lead	Сверху крупно — @a,
+ru	consequence	fineprint	turn	а мелким шрифтом просят @b.
+ru	consequence	fineprint	turn	а в списке снаряжения предлагают @b?
+en	consequence	registration	lead	Is @a your coach now?
+en	consequence	registration	lead	If @a is handing out medals,
+en	consequence	registration	turn	better @b.
+en	consequence	registration	turn	might as well @b.
+ru	consequence	registration	lead	Вот кто у тебя теперь тренер — @a.
+ru	consequence	registration	lead	Раз нормативы принимает @a,
+ru	consequence	registration	turn	пора @b.
+ru	consequence	registration	turn	осталось @b.
+en	consequence	enforcer	lead	Chief noise inspector, @a.
+en	consequence	enforcer	lead	Your new noise inspector is @a?
+en	consequence	enforcer	turn	First order of business, @b.
+en	consequence	enforcer	turn	One job left. Better @b.
+ru	consequence	enforcer	lead	Главный инспектор тишины — @a.
+ru	consequence	enforcer	lead	Так, за тишину отвечает @a.
+ru	consequence	enforcer	turn	Первое дело — @b.
+ru	consequence	enforcer	turn	Единственное дело на сегодня — @b.
+en	consequence	counterexample	lead	Quietest member of the household, @a.
+en	consequence	counterexample	lead	I guess @a passed the noise test.
+en	consequence	counterexample	turn	Now if you could just @b.
+en	consequence	counterexample	turn	Next upgrade, @b.
+ru	consequence	counterexample	lead	Отличник по тишине — @a.
+ru	consequence	counterexample	lead	Норматив по тишине сдан. Отличник — @a.
+ru	consequence	counterexample	turn	Теперь бы ещё @b.
+ru	consequence	counterexample	turn	Осталось @b.
+en	consequence	privilege	lead	So can @a
+en	consequence	privilege	lead	Hang on, can @a
+en	consequence	privilege	turn	@b too?
+en	consequence	privilege	turn	@b as well?
+ru	consequence	privilege	lead	Так что же, @a
+ru	consequence	privilege	lead	Погоди, @a
+ru	consequence	privilege	turn	теперь тоже в числе тех, кому можно @b?
+ru	consequence	privilege	turn	теперь тоже вправе @b?
+en	consequence	obligation	lead	Wait, will @a
+en	consequence	obligation	lead	And will @a
+en	consequence	obligation	turn	have to @b too?
+en	consequence	obligation	turn	have to @b as well?
+ru	consequence	obligation	lead	Погоди, @a
+ru	consequence	obligation	lead	Так что же, @a
+ru	consequence	obligation	turn	теперь тоже в списке тех, кому положено @b?
+ru	consequence	obligation	turn	тоже в числе тех, кому придётся @b?
+en	consequence	crew	lead	All those people just to @a?
+en	consequence	crew	lead	It takes a whole team to @a?
+en	consequence	crew	turn	If you need two, should I @b?
+en	consequence	crew	turn	For two of them do you @b?
+ru	consequence	crew	lead	Целая бригада, чтобы @a?
+ru	consequence	crew	lead	И столько народу нужно, чтобы @a?
+ru	consequence	crew	turn	А на две штуки тогда что, @b?
+ru	consequence	crew	turn	На вторую партию сразу @b?
+en	consequence	outlast	lead	The whole thing lasts @a?
+en	consequence	outlast	lead	Wait, @a for the actual event?
+en	consequence	outlast	turn	You could @b before you even match the preparation.
+en	consequence	outlast	turn	Better @b just to get your time’s worth.
+ru	consequence	outlast	lead	И это вся кульминация — @a?
+ru	consequence	outlast	lead	На само дело — @a?
+ru	consequence	outlast	turn	Чтобы сравняться с подготовкой, можно @b.
+ru	consequence	outlast	turn	Осталось @b, чтобы окупить потраченное время.
+en	consequence	hindsight	lead	Punctual as ever, @a.
+en	consequence	hindsight	lead	So that’s the idea behind @a.
+en	consequence	hindsight	turn	Next time just @b.
+en	consequence	hindsight	turn	Might as well @b.
+ru	consequence	hindsight	lead	Вот это пунктуальность. Значит, @a.
+ru	consequence	hindsight	lead	А, так вот зачем нужен сервис. Сперва — @a.
+ru	consequence	hindsight	turn	Следующий шаг — @b.
+ru	consequence	hindsight	turn	Теперь остаётся @b.
+en	consequence	nesting	lead	Hang on, turn @a upside down.
+en	consequence	nesting	lead	Hear me out about @a.
+en	consequence	nesting	turn	Could you @b instead?
+en	consequence	nesting	turn	At this point should you just @b?
+ru	consequence	nesting	lead	Хотелось @a?
+ru	consequence	nesting	lead	Так, задача — @a.
+ru	consequence	nesting	turn	А если наоборот — @b?
+ru	consequence	nesting	turn	Тогда остаётся @b?
+ru	exchange	exchange_bonus	lead	При таком курсе я тоже хочу возвращать долги. Смотри, @a!
+ru	exchange	exchange_bonus	lead	Вот это выгодный вклад — @a.
+ru	exchange	exchange_bonus	lead	Вот куда надо вкладываться — @a.
+ru	exchange	exchange_bonus	turn	А @b — это проценты?
+ru	exchange	exchange_bonus	turn	Так вот в чём тут выдают дивиденды — @b!
+ru	exchange	exchange_bonus	turn	И ещё @b в качестве процентов. Куда вставать в очередь?
+ru	exchange	exchange_load	lead	План был разгрузиться, да? А по факту @a.
+ru	exchange	exchange_load	lead	Хороший способ освободить руки — @a.
+ru	exchange	exchange_load	turn	Ещё пара таких рейсов, и понадобится @b.
+ru	exchange	exchange_load	turn	Если так пойдёт дальше, в следующий раз у подъезда будет ждать @b.
+en	exchange	exchange_bonus	lead	I could get used to that exchange rate — @a.
+en	exchange	exchange_bonus	lead	Now that’s a return on a deposit — @a.
+en	exchange	exchange_bonus	lead	Where do I open an account? I make it @a.
+en	exchange	exchange_bonus	turn	And they pay interest in @b?
+en	exchange	exchange_bonus	turn	Is that the dividend — @b?
+en	exchange	exchange_bonus	turn	Do all the good accounts come with @b?
+en	exchange	exchange_load	lead	So much for travelling light — @a.
+en	exchange	exchange_load	lead	That's one way to clear some space — @a.
+en	exchange	exchange_load	turn	Another trip like that and you'll be looking for @b.
+en	exchange	exchange_load	turn	Should I turn up with @b for the next round?
+ru	exchange	exchange_next	lead	Давай прикинем. Пока что @a.
+ru	exchange	exchange_next	lead	Погоди, считаю — @a.
+ru	exchange	exchange_next	turn	Если снова добавят столько же, принесёшь уже @b. Они размножаются?
+ru	exchange	exchange_next	turn	Ещё разок с такой же прибавкой, и их будет @b. Это точно возврат?
+en	exchange	exchange_next	lead	Let me do the maths — @a.
+en	exchange	exchange_next	lead	Hang on, I count @a.
+en	exchange	exchange_next	turn	If they add the same number next visit, you’ll come home with @b. Are they breeding?
+en	exchange	exchange_next	turn	One more trip with the same bonus puts you at @b. Are you returning them or collecting them?

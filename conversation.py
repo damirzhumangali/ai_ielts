@@ -132,7 +132,7 @@ def _clean(text):
 def _memory(value):
     if value is None:
         value = {}
-    if not isinstance(value, dict) or set(value) - {"facts", "reasons", "attributes", "entity", "topic", "awaiting", "last", "unanswered", "wordings", "relations", "focus"}:
+    if not isinstance(value, dict) or set(value) - {"facts", "reasons", "attributes", "entity", "topic", "awaiting", "last", "unanswered", "wordings", "relations", "focus", "banter", "webTopic"}:
         raise ValueError("Неверная история разговора.")
     facts, topic, waiting, last = (value.get(k, default) for k, default in
                                    (("facts", {}), ("topic", ""), ("awaiting", ""), ("last", "")))
@@ -161,13 +161,30 @@ def _memory(value):
             or not isinstance(waiting, str) or waiting not in (*FIELDS, "detail", "weekend_company", "learning_reason", "travel_destination", "pet_age", "practice_word", "word_sentence", "discuss", "discuss_reason", "teach_answer", "")
             or not isinstance(last, str) or len(last) > 600 or (last and not last.isprintable())):
         raise ValueError("Неверная история разговора.")
+    scene = value.get("banter")
+    web = value.get("webTopic")
+    if web is not None and (not isinstance(web, dict) or set(web) != {"subject", "kind", "language"}
+            or web["language"] not in ("ru", "en") or web["kind"] not in ("ielts", "definition", "search", "author", "capital", "country", "mechanism", "purpose")
+            or not isinstance(web["subject"], str) or not web["subject"].isprintable() or not 1 <= len(web["subject"]) <= 200):
+        raise ValueError("Неверная тема поиска.")
+    if "banter" in value and (not isinstance(scene, dict) or set(scene) != {"scene", "beat", "image"} or
+            scene["scene"] not in ("wealth", "gotham", "stage", "object", "gadget", "tease", "heckle") or
+            type(scene["beat"]) is not int or not 1 <= scene["beat"] <= 3 or
+            not isinstance(scene["image"], str) or len(scene["image"]) > 70 or
+            (scene["image"] and not scene["image"].isprintable())):
+        raise ValueError("Неверное состояние диалога с Сэмом.")
     return {"facts": dict(facts), "reasons": dict(reasons), "attributes":dict(attributes), "entity":entity, "wordings":dict(wordings),
             "relations": session_reasoning.validate(value.get("relations", [])), "focus": dict(focus),
-            "topic": topic, "awaiting": waiting, "last": last, "unanswered":unanswered}
+            "topic": topic, "awaiting": waiting, "last": last, "unanswered":unanswered,
+            **({"banter": dict(scene)} if scene is not None else {}),
+            **({"webTopic": dict(web)} if web is not None else {})}
 
 
-def _reply(memory, text, hint="", *, source="dialogue", understood=True, topic=None, awaiting=None, unanswered=""):
+def _reply(memory, text, hint="", *, source="dialogue", understood=True, topic=None, awaiting=None, unanswered="", keep_banter=False):
     memory["focus"] = {}
+    memory.pop("webTopic", None)
+    if not keep_banter:
+        memory.pop("banter", None)
     if topic is not None:
         memory["topic"] = topic
     if awaiting is not None:

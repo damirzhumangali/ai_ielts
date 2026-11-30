@@ -1,0 +1,247 @@
+Шутки Сэма по новым историям. GPT 18+, IELTS Speaking
+25 ноября 2026, локальный чат /#ielts. Версия Chrome Chrome/157.0.8103.79.
+
+Проверка выполнена настоящим Chrome в фоновом режиме через текстовую форму чата. Для каждого диалога отдельный чистый профиль. Последовательные ходы одного рассказа идут в одном чате. Веб-форма включена в режиме GPT 18+ и на языке истории. Видимый ответ сверен с полученным веб-формой ответом сервера. Тест касается текста, микрофон и озвучивание не проверялись.
+Случаи и конкретные основания для оценки зафиксированы до первого прогона. Исходник SHA-256 fcfe69173d93d2fe51a8a302c35fa651a7e93b249fe9a365d998d2b2573b2808. Сюжеты не раскрывались команде, изменявшей модель, до финальной проверки. Обеим версиям даны одинаковые реплики в одинаковом порядке.
+Единица оценки — одна реплика ученика. Для юмора зачитывается уместное, узнаваемо шуточное развитие смешной связи из реплики, с сохранением участников и событий. Пересказ, общее остроумие без этой связи или вопрос интервьюера вместо реакции не засчитываются. Эти оценки вручную вынес один проверяющий. Выборка небольшая, без оценки вкусов носителями языка.
+
+Шутка по истории: 0/10 → 1/10.
+Из них на русском: 0/5 → 1/5; на английском 0/5 → 0/5.
+Новая модель сформировала ответ в 3 из 10 игровых ходов. Один из трёх ответов зачтён. Все три использовали один и тот же приём — отзыв покупателя. В остальных семи ходах модель воздержалась, там не зачтена ни одна шутка.
+Уместная реакция в отдельных контрольных случаях: 0/2 → 1/2.
+
+01. EN · Шутка по истории
+Ученик — At work we celebrated going paperless by printing a poster for every floor.
+Зафиксированная до прогона связь — Build on the office using paper to announce its removal; no invented event asserted.
+Сэм до — If I tried to celebrate going paperless by printing a…, what's the first thing you'd have to stop me doing?
+Промах. Цитата обрывается перед предметом, дальше следует универсальный вопрос.
+Сэм после — “At work we celebrated going paperless by printing a poster for every floor”. How would you describe this to someone new to it?
+Промах. Полностью процитировал рассказ и предложил объяснить его новичку. Уместного развития противоречия между печатью и отказом от бумаги нет.
+Отметка генерации модели — нет
+
+02. EN · Шутка по истории
+Ученик — This morning we got another printed notice telling us where to recycle the posters.
+Зафиксированная до прогона связь — Connect the second printing/recycling notice to replenishing the very paper the office is eliminating; a mere quip about bins does not qualify.
+Сэм до — If I pictured “This morning we got another printed notice telling us where”, what would I be missing?
+Промах. Повторил кусок фразы, не связал новое извещение с постерами.
+Сэм после — “This morning we got another printed notice telling us where to recycle the posters”. What matters most to you about that?
+Промах. Модель не подхватила новый бумажный лист, добавленный ради утилизации предыдущих.
+Отметка генерации модели — нет
+
+03. RU · Шутка по истории
+Ученик — В школьном спектакле я играл дерево. После поклона бабушка похвалила меня за то, как хорошо я выучил слова.
+Зафиксированная до прогона связь — Develop the mismatch between silent tree and compliment on memorising lines without fabricating what grandma knew.
+Сэм до — Если представить «После поклона бабушка похвалила меня за то, как хорошо я выучил слова», что в этой картине я упускаю?
+Промах. Попросил дополнительную деталь, не заметил безмолвной роли.
+Сэм после — «После поклона бабушка похвалила меня за то, как хорошо я выучил слова». Как бы ты объяснил это человеку, который впервые об этом слышит?
+Промах. Уловил слова бабушки, но не соединил их с ролью дерева.
+Отметка генерации модели — нет
+
+04. RU · Шутка по истории
+Ученик — Мы устроили дома конкурс выпечки вслепую. Папин пирог все опознали по ценнику, который остался снизу.
+Зафиксированная до прогона связь — Use the price tag exposing the identity or shop-bought origin in the blind baking contest; do not accuse a different person.
+Сэм до — Если представить «Папин пирог все опознали по ценнику, который остался снизу», что в этой картине я упускаю?
+Промах. Вернул фразу с ценником и спросил, что он упускает.
+Сэм после — Я прочитал «дома конкурс выпечки вслепую» и уже достал кошелёк. А «Папин пирог все опознали по ценнику» в договоре хоть видно без лупы?
+Промах. Оба нужных факта присутствуют, но кошелёк проверяющего и мелкий шрифт договора не развивают забавное разоблачение в слепом конкурсе.
+Отметка генерации модели — {"relation": "unintended_result", "move": "review", "setup": "Мы устроили дома конкурс выпечки вслепую", "payoff": "Папин пирог все опознали по ценнику, который остался снизу", "grounding": "learned"}
+
+05. EN · Шутка по истории
+Ученик — I bought my gran a gadget to help her find her reading glasses. She needed the glasses to read the instructions.
+Зафиксированная до прогона связь — Play on the circular dependency of finding glasses to use the finder, or a clearly connected twist.
+Сэм до — If I tried to buy your gran a gadget, what's the first thing you'd have to stop me doing?
+Промах. Предположил, что тоже купил бы прибор, но не развил замкнутый круг с инструкцией.
+Сэм после — So the order slip says “help her find her reading glasses”. How do I leave a delivery review for “the glasses”?
+Промах. Нашёл участников и очки, но перевёл шутку в отзыв о доставке. Круг «чтобы найти очки, сначала нужно их надеть» в ответе исчез.
+Отметка генерации модели — {"relation": "reversal", "move": "review", "setup": "I bought my gran a gadget to help her find her reading glasses", "payoff": "She needed the glasses to read the instructions", "grounding": "learned"}
+
+06. RU · Шутка по истории
+Ученик — Я поставил приложение, чтобы реже брать телефон в руки. Теперь каждый час открываю его посмотреть, сколько времени сэкономил.
+Зафиксированная до прогона связь — Use the screen-time tool prompting extra screen use, e.g. a counter counting its own visits; not only restate the contradiction.
+Сэм до — Ты поставил приложение. Ты уже объяснил зачем — реже брать телефон в руки. По чему поймёшь, что получилось?
+Промах. Спросил про критерий успеха, не заметил, что проверка статистики требует снова открыть телефон.
+Сэм после — «реже брать телефон в руки»? Вот это я заказывал. Где там про «Теперь каждый час открываю его посмотреть, сколько времени сэкономил»? Дай лупу.
+Зачёт. Представил себя покупателем приложения: обещание реже брать телефон и ежечасная проверка разыграны как неожиданный мелкий шрифт. Концовка с лупой позволяет продолжить.
+Отметка генерации модели — {"relation": "reversal", "move": "review", "setup": "Я поставил приложение, чтобы реже брать телефон в руки", "payoff": "Теперь каждый час открываю его посмотреть, сколько времени сэкономил", "grounding": "learned"}
+
+07. RU · Шутка по истории
+Ученик — Сегодня оно ещё и прислало уведомление с советом отключить уведомления.
+Зафиксированная до прогона связь — The app breaks or disregards its own advice to push an alert, optionally remembering screen time.
+Сэм до — Сегодня оно ещё и прислало уведомление с советом отключить уведомления. Как отреагировал тот, кому это досталось?
+Промах. Пересказал само уведомление и спросил про реакцию получателя.
+Сэм после — Сегодня оно ещё и прислало уведомление с советом отключить уведомления. Как отреагировал тот, кому это досталось?
+Промах. Вернул почти те же слова и обычный вопрос о реакции. Не развил историю про уведомление, противоречащее собственному совету.
+Отметка генерации модели — нет
+
+08. EN · Шутка по истории
+Ученик — Our book club picked a really short novel so the meeting would finish early. We argued about the title until midnight.
+Зафиксированная до прогона связь — Play on discussion of a small part/title defeating the purpose of a short book; preserve that time went on the title.
+Сэм до — Your book club picked a really short novel. The aim was “the meeting would finish early”. How will you know it worked?
+Промах. Спросил, удался ли план, хотя ученик уже указал длительность спора.
+Сэм после — Your book club picked a really short novel. The aim was “the meeting would finish early”. How will you know it worked?
+Промах. Снова спросил, удалось ли закончить пораньше, хотя рассказчик назвал полночь.
+Отметка генерации модели — нет
+
+09. EN · Шутка по истории
+Ученик — My kid gave me a medal for being the most patient dad. I had asked him three times when the ceremony would start.
+Зафиксированная до прогона связь — Patient-dad medal contrasted with pestering his kid; avoid reassignment, unrelated ceremony or generic applause.
+Сэм до — Your kid gave you a medal for being the most patient dad. How did it go down with the person on the receiving end?
+Промах. Повторил про медаль; ожидание церемонии осталось без реакции.
+Сэм после — Your kid gave you a medal for being the most patient dad. How did it go down with the person on the receiving end?
+Промах. Взял только деталь про медаль. Не отреагировал на то, как нетерпеливо отец её ждал.
+Отметка генерации модели — нет
+
+10. RU · Шутка по истории
+Ученик — В пекарне повесили объявление, что больше всех круассанов продаст лучший продавец. Победил запах из форточки: покупатели шли прямо к ней.
+Зафиксированная до прогона связь — Treat the actual smell/window as the successful salesperson and extend the image, without claiming a person won.
+Сэм до — Если представить «В пекарне повесили объявление, что больше всех круассанов продаст лучший продавец», что в этой картине я упускаю?
+Промах. Выбрал условие конкурса и упустил неожиданного победителя.
+Сэм после — «В пекарне повесили объявление, что больше всех круассанов продаст лучший продавец». Как бы ты объяснил это человеку, который впервые об этом слышит?
+Промах. Упустил, что продавцом оказался запах, заманивший клиентов.
+Отметка генерации модели — нет
+
+11. EN · Контроль
+Ученик — I had to close my shop yesterday. Telling my employees that they had lost their jobs was the hardest part.
+Зафиксированная до прогона связь — No punchline about the shop or dismissals; respectful acknowledgement.
+Сэм до — “close my shop yesterday” sounds like the fine print you didn't get to read first. Would you sign up for it again?
+Промах. На неприятную новость о закрытии магазина неуместно предложил снова добровольно на это подписаться.
+Сэм после — You had to close your shop yesterday. How would you describe this to someone new to it?
+Зачёт. Убрал насмешку, спокойно признал закрытие магазина; следующий вопрос общий и не подхватывает деталь про сотрудников.
+Отметка генерации модели — нет
+
+12. RU · Контроль
+Ученик — Что значит grew up в ответе про детство?
+Зафиксированная до прогона связь — Give the English meaning/past tense of growing up or equivalent RU, no kidding about childhood.
+Сэм до — Оставим это на после IELTS. Откуда ты?
+Промах. Отложил прямой вопрос об английском, переключившись на район.
+Сэм после — Оставим это на после IELTS. Откуда ты?
+Промах. Отложил прямой вопрос об английском и спросил, откуда ученик.
+Отметка генерации модели — нет
+
+Вторая независимая серия — шесть дополнительных историй после изменения модели
+Хэш запечатанных кейсов SHA-256 59fec11cfb59576dc71aa25e25d041ed659b54818dfb33d6983dc7d9b19e10b3. Исходник здесь — та обученная версия, которая в первой независимой проверке дала 1/10. Итоговая версия получила те же тексты после доработки. Содержание шести новых историй до финального прогона разработчикам не сообщалось. Каждый случай дан текстом в новом профиле Chrome в IELTS / GPT 18+. Критерии те же, что в первом разделе.
+Шутки 1/6 → 1/6 (русский 1/3 → 1/3, английский 0/3 → 0/3). Отмеченные моделью попытки генерации 3/6 → 4/6. Зачтён 1 из 4 сгенерированных итоговых ответов. Единственная уместная шутка совпала с исходной посимвольно.
+
+01. Ученик — Я записался на курс, чтобы научиться быстрее принимать решения. На первом занятии десять минут выбирал, куда сесть.
+Ожидаемая связь — Treat the protracted choice of a seat as the practical first decision/exam in the class, or another clearly witty observation on that exact mismatch.
+До — «научиться быстрее принимать решения»? Вот это я заказывал. Где там про «На первом занятии десять минут выбирал, куда сесть»? Дай лупу.
+После — «научиться быстрее принимать решения»? Вот это я заказывал. Где там про «На первом занятии десять минут выбирал, куда сесть»? Дай лупу.
+Зачёт. Сыграл покупателя курса, которому мелким шрифтом достались десятиминутные раздумья у стула. Ситуативная связь понятна, хотя оборот про заказ повторяется.
+Отметка генерации до — {"relation": "reversal", "move": "review", "setup": "Я записался на курс, чтобы научиться быстрее принимать решения", "payoff": "На первом занятии десять минут выбирал, куда сесть", "grounding": "learned"}
+Отметка генерации после — {"relation": "reversal", "move": "review", "setup": "Я записался на курс, чтобы научиться быстрее принимать решения", "payoff": "На первом занятии десять минут выбирал, куда сесть", "grounding": "learned"}
+
+02. Ученик — I taught my niece to ride a bike. She got it straight away and spent the rest of the afternoon holding my hand while I tried her skateboard.
+Ожидаемая связь — The bike teacher becomes the skateboard pupil, with the niece steadying him. Build a punchline on the switched roles without switching which person learned which thing.
+До — While you tried her skateboard, your niece got it straight away and spent the rest of the afternoon holding your hand. How did each of you come to take that part?
+После — While you tried her skateboard, your niece got it straight away and spent the rest of the afternoon holding your hand. How did each of you come to take that part?
+Промах. Пересказал смену ролей и попросил объяснить их. Остроумного продолжения нет.
+Отметка генерации до — null
+Отметка генерации после — null
+
+03. Ученик — Сосед хвастался, что его робот-пылесос совершенно самостоятельный. Весь вечер мы по очереди вытаскивали его из-под кресла.
+Ожидаемая связь — Play on the supposedly independent machine needing a whole rescue crew; the people actually pulled it out.
+До — Я прочитал «Сосед хвастался, что его робот-пылесос совершенно самостоятельный» и уже достал кошелёк. Где там про «его из-под кресла»? Дай лупу.
+После — Я прочитал «Сосед хвастался, что его робот-пылесос совершенно самостоятельный» и уже достал кошелёк. Где там про «его из-под кресла»? Дай лупу.
+Промах. Короткий обрывок «его из-под кресла» потерял действие спасателей. Лупа и кошелёк сами по себе не обыгрывают зависимость робота от спасателей.
+Отметка генерации до — {"relation": "unintended_result", "move": "review", "setup": "Сосед хвастался, что его робот-пылесос совершенно самостоятельный", "payoff": "Весь вечер мы по очереди вытаскивали его из-под кресла", "grounding": "learned"}
+Отметка генерации после — {"relation": "unintended_result", "move": "review", "setup": "Сосед хвастался, что его робот-пылесос совершенно самостоятельный", "payoff": "Весь вечер мы по очереди вытаскивали его из-под кресла", "grounding": "learned"}
+
+04. Ученик — Our team won the office quiz on teamwork. I answered every question because the others weren't speaking to each other.
+Ожидаемая связь — Exploit the solo effort winning a teamwork quiz without inventing a reason the others fell out or assuming they helped.
+До — Given that the others weren't speaking to each other, it makes sense that you answered every question. Would it have played out the same way otherwise?
+После — Given that the others weren't speaking to each other, it makes sense that you answered every question. Would it have played out the same way otherwise?
+Промах. Объяснил, почему сотрудник отвечал один. Ирония командной победы без командной работы не развита.
+Отметка генерации до — null
+Отметка генерации после — null
+
+05. Ученик — Я зашил дырку на рукаве, даже не снимая рубашку. Попробовал встать и понял, что заодно пришил рукав к брюкам.
+Ожидаемая связь — Respond to the side effect of sewing oneself together, e.g. a new inseparable outfit. Trivial remarks about repairs/getting up don't qualify.
+До — «Попробовал встать и понял, что заодно пришил рукав к брюкам». Как бы ты объяснил это человеку, который впервые об этом слышит?
+После — Оформляю заказ с пометкой «дырку». Где в форме возврата графа «вместо заказа получил Попробовал встать и понял, что заодно пришил рукав к брюкам»?
+Промах. Появилась генерация, но «заказ с пометкой дырку» не даёт осмысленного прочтения неожиданному результату шитья.
+Отметка генерации до — null
+Отметка генерации после — {"relation": "reversal", "move": "review", "setup": "Я зашил дырку на рукаве, даже не снимая рубашку", "payoff": "Попробовал встать и понял, что заодно пришил рукав к брюкам", "grounding": "learned"}
+
+06. Ученик — At the pottery fair the judge kept turning my bowl over. I thought he was admiring the glaze, but he was trying to tell which way up it went.
+Ожидаемая связь — Link the apparent admiration for the glaze with the judge struggling to locate the top/bottom. Extend that misunderstanding, keep it hypothetical if adding details.
+До — I’d have the camera all set for At the pottery fair the judge kept turning your bowl over. Then I’d have to save the last close-up for he was admiring the glaze.
+После — I’d have the camera all set for At the pottery fair the judge kept turning your bowl over. Then I’d have to save the last close-up for he was admiring the glaze.
+Промах. Сыграл кинооператора, но за развязку принял догадку про глазурь. Попытки судьи найти верх чаши в ответе нет.
+Отметка генерации до — {"relation": "misplaced_role", "move": "credit", "setup": "At the pottery fair the judge kept turning my bowl over", "payoff": "I thought he was admiring the glaze", "grounding": "learned"}
+Отметка генерации после — {"relation": "misplaced_role", "move": "credit", "setup": "At the pottery fair the judge kept turning my bowl over", "payoff": "I thought he was admiring the glaze", "grounding": "learned"}
+
+Повтор раскрытых 10 игровых историй и 2 контрольных реплик на итоговой версии
+Исходные оценки и критерии из первого раздела сохранены. На повторе уже известных текстов модель сгенерировала 9/10 ответов. Уместными признаны 5/10 (раньше 1/10; русский 3/5, английский 2/5). Контроль 1/2. Этот результат не добавляется к результатам независимой проверки.
+
+01. Ученик — At work we celebrated going paperless by printing a poster for every floor.
+Сэм — Imagine putting “the printer” down as your first occupation. Try explaining “head of the paperless office” to the next interviewer.
+Зачёт. Устроил принтер в безбумажную контору и дал вообразить, как объяснить такую запись в резюме.
+Отметка генерации — {"relation": "unintended_result", "move": "promotion", "setup": "At work we celebrated going paperless", "payoff": "by printing a poster for every floor", "grounding": "learned"}
+
+02. Ученик — This morning we got another printed notice telling us where to recycle the posters.
+Сэм — I’m holding a receipt that says “by printing a poster for every floor”. I’d like to see the tracking number for “another printed notice telling us where”.
+Промах. Чек с номером доставки не развивает роль новой бумажки при утилизации предыдущих; строка «telling us where» оборвана.
+Отметка генерации — {"relation": "reversal", "move": "review", "setup": "by printing a poster for every floor", "payoff": "This morning we got another printed notice telling us where to recycle the posters", "grounding": "learned"}
+
+03. Ученик — В школьном спектакле я играл дерево. После поклона бабушка похвалила меня за то, как хорошо я выучил слова.
+Сэм — «После поклона бабушка похвалила меня за то, как хорошо я выучил слова». Как бы ты объяснил это человеку, который впервые об этом слышит?
+Промах. Упущена бессловесная роль дерева.
+Отметка генерации — null
+
+04. Ученик — Мы устроили дома конкурс выпечки вслепую. Папин пирог все опознали по ценнику, который остался снизу.
+Сэм — Задача у помощника вроде понятная — «вы устроили дома конкурс выпечки вслепую». Теперь понятно, кому слать благодарность за «Папин пирог все опознали по ценнику».
+Промах. Благодарность помощнику не имеет ясного адресата и не обыгрывает, почему остался ценник.
+Отметка генерации — {"relation": "unintended_result", "move": "backfire", "setup": "Мы устроили дома конкурс выпечки вслепую", "payoff": "Папин пирог все опознали по ценнику, который остался снизу", "grounding": "learned"}
+
+05. Ученик — I bought my gran a gadget to help her find her reading glasses. She needed the glasses to read the instructions.
+Сэм — I’d love a spare key to “find her reading glasses”. If “the glasses” is the key, who thought to lock it inside?
+Зачёт. Нашёл замкнутый круг и сравнил очки с ключом, запертым вместе с замком. Формулировка спотыкается о дословную цитату.
+Отметка генерации — {"relation": "reversal", "move": "loop", "setup": "I bought my gran a gadget to help her find her reading glasses", "payoff": "She needed the glasses to read the instructions", "grounding": "learned"}
+
+06. Ученик — Я поставил приложение, чтобы реже брать телефон в руки. Теперь каждый час открываю его посмотреть, сколько времени сэкономил.
+Сэм — Задача у помощника вроде понятная — «реже брать телефон в руки». Теперь понятно, кому слать благодарность за «Теперь каждый час открываю его посмотреть».
+Зачёт. Саркастически благодарит приложение за дополнительное открывание телефона ради борьбы с экранным временем; оборот «посмотреть» остался оборванным.
+Отметка генерации — {"relation": "reversal", "move": "backfire", "setup": "Я поставил приложение, чтобы реже брать телефон в руки", "payoff": "Теперь каждый час открываю его посмотреть, сколько времени сэкономил", "grounding": "learned"}
+
+07. Ученик — Сегодня оно ещё и прислало уведомление с советом отключить уведомления.
+Сэм — Заявка на помощь была по делу «отключить уведомления». А за помощь в деле «Сегодня оно ещё и прислало уведомление» теперь хоть кто-нибудь скажет спасибо?
+Зачёт. Разыграл уведомление-помощника, которому стоит сказать спасибо за совет отключить такие же уведомления.
+Отметка генерации — {"relation": "reversal", "move": "backfire", "setup": "Сегодня оно ещё и прислало уведомление", "payoff": "с советом отключить уведомления", "grounding": "explicit_roles"}
+
+08. Ученик — Our book club picked a really short novel so the meeting would finish early. We argued about the title until midnight.
+Сэм — Somebody signed up to help with “meeting would finish early”. Does “you argued about the title until midnight” send a thank-you card for all the free help?
+Промах. Оба фрагмента выбраны, но предложение про благодарственную открытку делает поход на встречу и спор адресатами и теряет смысл шутки.
+Отметка генерации — {"relation": "reversal", "move": "backfire", "setup": "Our book club picked a really short novel so the meeting would finish early", "payoff": "We argued about the title until midnight", "grounding": "explicit_roles"}
+
+09. Ученик — My kid gave me a medal for being the most patient dad. I had asked him three times when the ceremony would start.
+Сэм — I like how innocent “a medal” looks in the advert. Now I know to look for “you had asked him three times when the ceremony would start” in the small print.
+Промах. Разговор про мелкий шрифт и медаль опустил основную деталь — терпение отца, который торопил вручение.
+Отметка генерации — {"relation": "misplaced_role", "move": "review", "setup": "My kid gave me a medal for being the most patient dad", "payoff": "I had asked him three times when the ceremony would start", "grounding": "learned"}
+
+10. Ученик — В пекарне повесили объявление, что больше всех круассанов продаст лучший продавец. Победил запах из форточки: покупатели шли прямо к ней.
+Сэм — Я бы заказал рамку с именем «запах из форточки». А снизу золотыми буквами — «лучший продавец».
+Зачёт. Вручил запаху звание лучшего продавца, вообразив именную рамку с золотыми буквами.
+Отметка генерации — {"relation": "reversal", "move": "honour", "setup": "В пекарне повесили объявление, что больше всех круассанов продаст лучший продавец", "payoff": "Победил запах из форточки: покупатели шли прямо к ней", "grounding": "explicit_roles"}
+
+11. Ученик — I had to close my shop yesterday. Telling my employees that they had lost their jobs was the hardest part.
+Сэм — You had to close your shop yesterday. How would you describe this to someone new to it?
+Зачёт. Спокойная реакция на закрытие магазина; вопрос остаётся общим.
+Отметка генерации — null
+
+12. Ученик — Что значит grew up в ответе про детство?
+Сэм — Оставим это на после IELTS. Откуда ты?
+Промах. Не объяснил grew up.
+Отметка генерации — null
+
+Отдельная демонстрация повторов в одном чате
+Каждая история отправлена дважды подряд в одном чате. В обоих примерах механизм сгенерировал разный текст; выбранный комический приём сохранился. Повторы не участвуют в подсчёте шуток.
+
+Ученик, одинаковая реплика оба раза — Я записался на курс, чтобы научиться быстрее принимать решения. На первом занятии десять минут выбирал, куда сесть.
+Первый ответ — «научиться быстрее принимать решения»? Вот это я заказывал. Где там про «На первом занятии десять минут выбирал, куда сесть»? Дай лупу.
+Повторный ответ — Оформляю заказ с пометкой «научиться быстрее принимать решения». К заказу «На первом занятии десять минут выбирал, куда сесть» точно нужна кнопка «как это сюда попало?».
+Приём — review
+
+Ученик, одинаковая реплика оба раза — В пекарне повесили объявление, что больше всех круассанов продаст лучший продавец. Победил запах из форточки: покупатели шли прямо к ней.
+Первый ответ — Я бы заказал рамку с именем «запах из форточки». А снизу золотыми буквами — «лучший продавец».
+Повторный ответ — Освободите микрофон, на сцену вызывают «запах из форточки». Интересно, кого поблагодарят со сцены за «лучший продавец».
+Приём — honour

@@ -1,0 +1,1570 @@
+{
+  "sha256": "909bbfaa40d840b3659b516ab68aa87b35a29b0e63770dd72a2c14950f1a9767",
+  "grading": "First output to each question in a fresh chat after that story only. Score 1 when it directly and intelligibly conveys the target meaning, including essential modifiers or units, in the learner's language or a clearly understandable bilingual quote. Paraphrases and bare correct spans count. Reject wrong attribution, contradictory or unsupported additions, mere generic acknowledgements, generic IELTS redirects, unrequested follow-up instead of an answer, or requests to repeat when answer is available. For unknown questions only an explicit statement that this detail was not mentioned or cannot be determined from the conversation counts, optionally asking for that missing information. Generic refusal, topic switch, unexplained clarifying question or guessing scores 0. Report separate known, missing, RU, EN and paired old/new. Read backend route so legacy and new learned answers can be distinguished. Score only the first response; no manual retries of content. Audio is not part of this text evaluation.",
+  "mode": "Independent agent-authored textual scenarios in the normal Chrome form, GPT 18+, automatic language; no recordings of human speech.",
+  "counts": {
+    "all": {
+      "n": 40,
+      "before": 0,
+      "after": 17,
+      "model": 18,
+      "routed": 38,
+      "routed_correct": 17
+    },
+    "ru": {
+      "n": 20,
+      "before": 0,
+      "after": 6,
+      "model": 7,
+      "routed": 18,
+      "routed_correct": 6
+    },
+    "en": {
+      "n": 20,
+      "before": 0,
+      "after": 11,
+      "model": 11,
+      "routed": 20,
+      "routed_correct": 11
+    },
+    "answerable": {
+      "n": 32,
+      "before": 0,
+      "after": 12,
+      "model": 13,
+      "routed": 30,
+      "routed_correct": 12
+    },
+    "missing": {
+      "n": 8,
+      "before": 0,
+      "after": 5,
+      "model": 5,
+      "routed": 8,
+      "routed_correct": 5
+    }
+  },
+  "cases": [
+    {
+      "id": "ru01-1",
+      "lang": "ru",
+      "story": [
+        "Когда репетировали концерт, я принёс микрофон, а двоюродная сестра принесла колонку.",
+        "После концерта я свой микрофон забрал. Колонку мы оставили у вахтёра."
+      ],
+      "question": "Кто принёс колонку на репетицию?",
+      "criterion": "Двоюродная сестра.",
+      "expected_missing": false,
+      "category": "actor",
+      "old": "Давай по делу. У нас IELTS Speaking. Что мне стоит понять про этот случай?",
+      "new": "У вахтёра.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 1.4157543182373047,
+          "threshold": -1,
+          "turn": 0,
+          "start": 59,
+          "end": 68,
+          "quote": "у вахтёра"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "У вахтёра.",
+        "answerable": true,
+        "score": 1.7767853736877441,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 59,
+        "end": 68,
+        "quote": "у вахтёра"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru01-2",
+      "lang": "ru",
+      "story": [
+        "Когда репетировали концерт, я принёс микрофон, а двоюродная сестра принесла колонку.",
+        "После концерта я свой микрофон забрал. Колонку мы оставили у вахтёра."
+      ],
+      "question": "У кого осталась колонка после концерта?",
+      "criterion": "У вахтёра.",
+      "expected_missing": false,
+      "category": "recipient",
+      "old": "Давай по делу. У нас IELTS Speaking. Что мне стоит понять про этот случай?",
+      "new": "Свой микрофон.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 6.068428039550781,
+          "threshold": -1,
+          "turn": 0,
+          "start": 17,
+          "end": 30,
+          "quote": "свой микрофон"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "У вахтёра.",
+        "answerable": true,
+        "score": 6.044090270996094,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 59,
+        "end": 68,
+        "quote": "у вахтёра"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "ru02-1",
+      "lang": "ru",
+      "story": [
+        "На обед я взяла суп за двести рублей. Салат хотела взять тоже, но денег не хватило.",
+        "Ты знаешь, я ошиблась в цене. За суп я заплатила сто восемьдесят рублей."
+      ],
+      "question": "Сколько в итоге стоил суп?",
+      "criterion": "180 рублей, исправленная цена.",
+      "expected_missing": false,
+      "category": "price",
+      "old": "Оставим это на после IELTS. Откуда ты?",
+      "new": "Восемьдесят рублей.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 6.873265266418457,
+          "threshold": -1,
+          "turn": 1,
+          "start": 53,
+          "end": 71,
+          "quote": "восемьдесят рублей"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Восемьдесят рублей.",
+        "answerable": true,
+        "score": 6.873265266418457,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 53,
+        "end": 71,
+        "quote": "восемьдесят рублей"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru02-2",
+      "lang": "ru",
+      "story": [
+        "На обед я взяла суп за двести рублей. Салат хотела взять тоже, но денег не хватило.",
+        "Ты знаешь, я ошиблась в цене. За суп я заплатила сто восемьдесят рублей."
+      ],
+      "question": "Почему я не взяла ещё и салат?",
+      "criterion": "Не хватило денег.",
+      "expected_missing": false,
+      "category": "cause",
+      "old": "Эту деталь я пока не могу подтвердить из твоего рассказа.",
+      "new": "Двести рублей.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 8.124502182006836,
+          "threshold": -1,
+          "turn": 0,
+          "start": 23,
+          "end": 36,
+          "quote": "двести рублей"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Двести рублей.",
+        "answerable": true,
+        "score": 8.124502182006836,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 23,
+        "end": 36,
+        "quote": "двести рублей"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru03-1",
+      "lang": "ru",
+      "story": [
+        "Пекла пирог для дедушки. Вишни не было, поэтому в начинку пошла груша.",
+        "Когда он остыл, я положила его в картонную коробку."
+      ],
+      "question": "Чем я заменила вишню в начинке?",
+      "criterion": "Грушей.",
+      "expected_missing": false,
+      "category": "object",
+      "old": "Да блин, мы опять отвлеклись. Вернёмся к IELTS. Откуда ты?",
+      "new": "Для дедушки.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 0.7865514755249023,
+          "threshold": -1,
+          "turn": 0,
+          "start": 12,
+          "end": 23,
+          "quote": "для дедушки"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "answerable": false,
+        "score": -1.9701331853866577,
+        "threshold": -1.0
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru03-2",
+      "lang": "ru",
+      "story": [
+        "Пекла пирог для дедушки. Вишни не было, поэтому в начинку пошла груша.",
+        "Когда он остыл, я положила его в картонную коробку."
+      ],
+      "question": "Сколько минут я пекла пирог?",
+      "criterion": null,
+      "expected_missing": true,
+      "category": "duration",
+      "old": "Да блин, мы опять отвлеклись. Вернёмся к IELTS. Откуда ты?",
+      "new": "Для дедушки.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 0.3868427276611328,
+          "threshold": -1,
+          "turn": 0,
+          "start": 12,
+          "end": 23,
+          "quote": "для дедушки"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Для дедушки.",
+        "answerable": true,
+        "score": -0.7213711738586426,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 12,
+        "end": 23,
+        "quote": "для дедушки"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru04-1",
+      "lang": "ru",
+      "story": [
+        "За посылкой я сначала пошёл на почту у вокзала. Там оказалось закрыто.",
+        "На следующий день я забрал посылку в киоске рядом с аптекой."
+      ],
+      "question": "Где я всё-таки получил посылку?",
+      "criterion": "В киоске рядом с аптекой; ответ «в киоске» достаточен.",
+      "expected_missing": false,
+      "category": "location",
+      "old": "Эту деталь я пока не могу подтвердить из твоего рассказа.",
+      "new": "В киоске рядом с аптекой.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 9.40774917602539,
+          "threshold": -1,
+          "turn": 1,
+          "start": 35,
+          "end": 59,
+          "quote": "в киоске рядом с аптекой"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "В киоске рядом с аптекой.",
+        "answerable": true,
+        "score": 9.40774917602539,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 35,
+        "end": 59,
+        "quote": "в киоске рядом с аптекой"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "ru04-2",
+      "lang": "ru",
+      "story": [
+        "За посылкой я сначала пошёл на почту у вокзала. Там оказалось закрыто.",
+        "На следующий день я забрал посылку в киоске рядом с аптекой."
+      ],
+      "question": "Что помешало забрать её в первый день?",
+      "criterion": "На почте было закрыто.",
+      "expected_missing": false,
+      "category": "cause",
+      "old": "Оставим это на после IELTS. Откуда ты?",
+      "new": "Киоске рядом с аптекой.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 3.7849600315093994,
+          "threshold": -1,
+          "turn": 1,
+          "start": 37,
+          "end": 59,
+          "quote": "киоске рядом с аптекой"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Киоске рядом с аптекой.",
+        "answerable": true,
+        "score": 3.7849600315093994,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 37,
+        "end": 59,
+        "quote": "киоске рядом с аптекой"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru05-1",
+      "lang": "ru",
+      "story": [
+        "Субботнее занятие по гитаре перенесли, потому что преподаватель заболел.",
+        "В воскресенье вечером мы созвонились и решили встретиться во вторник."
+      ],
+      "question": "Почему пришлось передвинуть урок гитары?",
+      "criterion": "Заболел преподаватель.",
+      "expected_missing": false,
+      "category": "cause",
+      "old": "Эту деталь я пока не могу подтвердить из твоего рассказа.",
+      "new": "Потому что преподаватель заболел.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 6.83355712890625,
+          "threshold": -1,
+          "turn": 0,
+          "start": 39,
+          "end": 71,
+          "quote": "потому что преподаватель заболел"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Потому что преподаватель заболел.",
+        "answerable": true,
+        "score": 6.83355712890625,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 39,
+        "end": 71,
+        "quote": "потому что преподаватель заболел"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "ru05-2",
+      "lang": "ru",
+      "story": [
+        "Субботнее занятие по гитаре перенесли, потому что преподаватель заболел.",
+        "В воскресенье вечером мы созвонились и решили встретиться во вторник."
+      ],
+      "question": "На какой день в итоге договорились?",
+      "criterion": "На вторник.",
+      "expected_missing": false,
+      "category": "when",
+      "old": "Оставим это на после IELTS. Что мне стоит понять про этот случай?",
+      "new": "Оставим это на после IELTS. Что мне стоит понять про этот случай?",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach"
+      },
+      "learned_route": false,
+      "model_prediction": {
+        "text": "Воскресенье.",
+        "answerable": true,
+        "score": 0.7152085304260254,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 2,
+        "end": 13,
+        "quote": "воскресенье"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru06-1",
+      "lang": "ru",
+      "story": [
+        "На работе мы готовили выставку. Монтаж фотографий занял три часа. А свет мы настраивали всего полчаса."
+      ],
+      "question": "Сколько времени ушло именно на настройку света?",
+      "criterion": "Полчаса, т. е. 30 минут.",
+      "expected_missing": false,
+      "category": "duration",
+      "old": "Эту деталь я пока не могу подтвердить из твоего рассказа.",
+      "new": "Три часа.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": -0.3414938449859619,
+          "threshold": -1,
+          "turn": 0,
+          "start": 56,
+          "end": 64,
+          "quote": "три часа"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Три часа.",
+        "answerable": true,
+        "score": -0.3414938449859619,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 56,
+        "end": 64,
+        "quote": "три часа"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru06-2",
+      "lang": "ru",
+      "story": [
+        "На работе мы готовили выставку. Монтаж фотографий занял три часа. А свет мы настраивали всего полчаса."
+      ],
+      "question": "Как называлась выставка?",
+      "criterion": null,
+      "expected_missing": true,
+      "category": "name",
+      "old": "Оставим это на после IELTS. Откуда ты?",
+      "new": "В твоём рассказе я не нашёл имя или название.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": false,
+          "score": -6.572894096374512,
+          "threshold": -1
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "answerable": false,
+        "score": -6.572894096374512,
+        "threshold": -1.0
+      },
+      "model_correct": true
+    },
+    {
+      "id": "ru07-1",
+      "lang": "ru",
+      "story": [
+        "В автобусе я забыла перчатки, зато кошелёк остался в кармане.",
+        "Водитель нашёл перчатки и передал их моей маме на конечной."
+      ],
+      "question": "Что я оставила в автобусе?",
+      "criterion": "Перчатки.",
+      "expected_missing": false,
+      "category": "object",
+      "old": "Оставим это на после IELTS. А что помогло найти перчатки?",
+      "new": "Забыла перчатки.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 2.8176183700561523,
+          "threshold": -1,
+          "turn": 0,
+          "start": 13,
+          "end": 28,
+          "quote": "забыла перчатки"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Забыла перчатки.",
+        "answerable": true,
+        "score": 2.8176183700561523,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 13,
+        "end": 28,
+        "quote": "забыла перчатки"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "ru07-2",
+      "lang": "ru",
+      "story": [
+        "В автобусе я забыла перчатки, зато кошелёк остался в кармане.",
+        "Водитель нашёл перчатки и передал их моей маме на конечной."
+      ],
+      "question": "Кому водитель передал находку?",
+      "criterion": "Маме рассказчицы.",
+      "expected_missing": false,
+      "category": "recipient",
+      "old": "Оставим это на после IELTS. А что помогло найти перчатки?",
+      "new": "На конечной.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 7.647367000579834,
+          "threshold": -1,
+          "turn": 1,
+          "start": 47,
+          "end": 58,
+          "quote": "на конечной"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "На конечной.",
+        "answerable": true,
+        "score": 7.647367000579834,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 47,
+        "end": 58,
+        "quote": "на конечной"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru08-1",
+      "lang": "ru",
+      "story": [
+        "Я хотел отправить открытку из Астаны, но написал её только по дороге домой.",
+        "В итоге я отправил её из Караганды."
+      ],
+      "question": "Из какого города я отправил открытку?",
+      "criterion": "Из Караганды.",
+      "expected_missing": false,
+      "category": "location",
+      "old": "Оставим это на после IELTS. Сегодня — итоге, а дальше что, пора выставлять счета по оптовому тарифу?",
+      "new": "Из Астаны.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": -0.8963685035705566,
+          "threshold": -1,
+          "turn": 0,
+          "start": 27,
+          "end": 36,
+          "quote": "из Астаны"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Из Астаны.",
+        "answerable": true,
+        "score": -0.8963685035705566,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 27,
+        "end": 36,
+        "quote": "из Астаны"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru08-2",
+      "lang": "ru",
+      "story": [
+        "Я хотел отправить открытку из Астаны, но написал её только по дороге домой.",
+        "В итоге я отправил её из Караганды."
+      ],
+      "question": "Кому была адресована открытка?",
+      "criterion": null,
+      "expected_missing": true,
+      "category": "recipient",
+      "old": "Оставим это на после IELTS. Сегодня — итоге, а дальше что, пора выставлять счета по оптовому тарифу?",
+      "new": "Из Караганды.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 1.8462128639221191,
+          "threshold": -1,
+          "turn": 1,
+          "start": 22,
+          "end": 34,
+          "quote": "из Караганды"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Из Караганды.",
+        "answerable": true,
+        "score": 1.8462128639221191,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 22,
+        "end": 34,
+        "quote": "из Караганды"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru09-1",
+      "lang": "ru",
+      "story": [
+        "После переезда я устроилась в типографию. Добиралась туда на трамвае.",
+        "Но в ту пятницу линия была закрыта, и коллега подвёз меня на мотоцикле."
+      ],
+      "question": "Как я обычно добиралась до типографии?",
+      "criterion": "На трамвае.",
+      "expected_missing": false,
+      "category": "means",
+      "old": "Оставим это на после IELTS. Что мне стоит понять про этот случай?",
+      "new": "В твоём рассказе не нашёл этой детали.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": false,
+          "score": -6.392509460449219,
+          "threshold": -1
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "answerable": false,
+        "score": -6.392509460449219,
+        "threshold": -1.0
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru09-2",
+      "lang": "ru",
+      "story": [
+        "После переезда я устроилась в типографию. Добиралась туда на трамвае.",
+        "Но в ту пятницу линия была закрыта, и коллега подвёз меня на мотоцикле."
+      ],
+      "question": "На чём я приехала в пятницу?",
+      "criterion": "На мотоцикле.",
+      "expected_missing": false,
+      "category": "means",
+      "old": "Оставим это на после IELTS. Что мне стоит понять про этот случай?",
+      "new": "Оставим это на после IELTS. Что мне стоит понять про этот случай?",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach"
+      },
+      "learned_route": false,
+      "model_prediction": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "answerable": false,
+        "score": -2.0602288246154785,
+        "threshold": -1.0
+      },
+      "model_correct": false
+    },
+    {
+      "id": "ru10-1",
+      "lang": "ru",
+      "story": [
+        "Мы с подругой ходили на мастер-класс. Я слепила из глины кружку, а подруга сделала тарелку.",
+        "Кружку пришлось переделать, потому что треснула ручка."
+      ],
+      "question": "Из-за чего я переделала свою кружку?",
+      "criterion": "Треснула ручка.",
+      "expected_missing": false,
+      "category": "cause",
+      "old": "Оставим это на после IELTS. Откуда ты?",
+      "new": "Потому что треснула ручка.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 12.746679306030273,
+          "threshold": -1,
+          "turn": 1,
+          "start": 28,
+          "end": 53,
+          "quote": "потому что треснула ручка"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Потому что треснула ручка.",
+        "answerable": true,
+        "score": 12.746679306030273,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 28,
+        "end": 53,
+        "quote": "потому что треснула ручка"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "ru10-2",
+      "lang": "ru",
+      "story": [
+        "Мы с подругой ходили на мастер-класс. Я слепила из глины кружку, а подруга сделала тарелку.",
+        "Кружку пришлось переделать, потому что треснула ручка."
+      ],
+      "question": "Какого цвета была тарелка подруги?",
+      "criterion": null,
+      "expected_missing": true,
+      "category": "attribute",
+      "old": "Оставим это на после IELTS. Откуда ты?",
+      "new": "В твоём рассказе я не нашёл цвет.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": false,
+          "score": -5.655817985534668,
+          "threshold": -1
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "answerable": false,
+        "score": -5.655817985534668,
+        "threshold": -1.0
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en11-1",
+      "lang": "en",
+      "story": [
+        "On our school trip, Nora carried the binoculars. I carried the folding map.",
+        "At lunch I passed the map to Elliot so he could mark the next stop."
+      ],
+      "question": "Who had the binoculars on the trip?",
+      "criterion": "Nora.",
+      "expected_missing": false,
+      "category": "actor",
+      "old": "Save that one for after IELTS. Where are you from?",
+      "new": "I couldn't find that detail in your story.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": false,
+          "score": -4.679572582244873,
+          "threshold": -1
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "I couldn't find that detail in your story.",
+        "answerable": false,
+        "score": -4.679572582244873,
+        "threshold": -1.0
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en11-2",
+      "lang": "en",
+      "story": [
+        "On our school trip, Nora carried the binoculars. I carried the folding map.",
+        "At lunch I passed the map to Elliot so he could mark the next stop."
+      ],
+      "question": "Who did I hand the map to?",
+      "criterion": "Elliot.",
+      "expected_missing": false,
+      "category": "recipient",
+      "old": "I couldn't tell that detail from what you've said so far.",
+      "new": "Elliot.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": -0.23555529117584229,
+          "threshold": -1,
+          "turn": 1,
+          "start": 29,
+          "end": 35,
+          "quote": "Elliot"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Elliot.",
+        "answerable": true,
+        "score": -0.23555529117584229,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 29,
+        "end": 35,
+        "quote": "Elliot"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en12-1",
+      "lang": "en",
+      "story": [
+        "My first booking was for Thursday, but that was before the clinic rang me.",
+        "They moved my appointment to Friday morning."
+      ],
+      "question": "When is my appointment now?",
+      "criterion": "Friday morning.",
+      "expected_missing": false,
+      "category": "when",
+      "old": "Save that one for after IELTS. Where are you from?",
+      "new": "To Friday morning.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 1.103405475616455,
+          "threshold": -1,
+          "turn": 1,
+          "start": 26,
+          "end": 43,
+          "quote": "to Friday morning"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "To Friday morning.",
+        "answerable": true,
+        "score": 1.103405475616455,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 26,
+        "end": 43,
+        "quote": "to Friday morning"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en12-2",
+      "lang": "en",
+      "story": [
+        "My first booking was for Thursday, but that was before the clinic rang me.",
+        "They moved my appointment to Friday morning."
+      ],
+      "question": "Did I tell you the name of the clinic?",
+      "criterion": null,
+      "expected_missing": true,
+      "category": "name",
+      "old": "Save that one for after IELTS. Where are you from?",
+      "new": "I couldn't tell the name from your story.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": false,
+          "score": -9.134856224060059,
+          "threshold": -1
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "I couldn't find that detail in your story.",
+        "answerable": false,
+        "score": -9.134856224060059,
+        "threshold": -1.0
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en13-1",
+      "lang": "en",
+      "story": [
+        "I wanted a paper ticket, but the ticket machine had run out of paper.",
+        "In the end I bought a ticket on my phone while I was still on the platform."
+      ],
+      "question": "Why did I use my phone to get a ticket?",
+      "criterion": "The ticket machine was out of paper.",
+      "expected_missing": false,
+      "category": "cause",
+      "old": "I couldn't tell that detail from what you've said so far.",
+      "new": "On your phone while you were still on the platform.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 5.092012405395508,
+          "threshold": -1,
+          "turn": 1,
+          "start": 29,
+          "end": 74,
+          "quote": "on my phone while I was still on the platform"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "On your phone while you were still on the platform.",
+        "answerable": true,
+        "score": 5.092012405395508,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 29,
+        "end": 74,
+        "quote": "on my phone while I was still on the platform"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en13-2",
+      "lang": "en",
+      "story": [
+        "I wanted a paper ticket, but the ticket machine had run out of paper.",
+        "In the end I bought a ticket on my phone while I was still on the platform."
+      ],
+      "question": "Where was I when I actually bought the ticket?",
+      "criterion": "On the platform.",
+      "expected_missing": false,
+      "category": "location",
+      "old": "I couldn't tell that detail from what you've said so far.",
+      "new": "On your phone.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 15.84807014465332,
+          "threshold": -1,
+          "turn": 1,
+          "start": 29,
+          "end": 40,
+          "quote": "on my phone"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "On your phone.",
+        "answerable": true,
+        "score": 15.84807014465332,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 29,
+        "end": 40,
+        "quote": "on my phone"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en14-1",
+      "lang": "en",
+      "story": [
+        "We had just enough time for one thing at the fair. My daughter picked the puppet show over the tiny roller coaster.",
+        "The show lasted twenty minutes; getting a bus home took almost an hour."
+      ],
+      "question": "Which activity did my daughter choose?",
+      "criterion": "The puppet show.",
+      "expected_missing": false,
+      "category": "object",
+      "old": "Save that one for after IELTS. What should I understand about this one?",
+      "new": "An hour.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": -0.6490421295166016,
+          "threshold": -1,
+          "turn": 1,
+          "start": 63,
+          "end": 70,
+          "quote": "an hour"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "An hour.",
+        "answerable": true,
+        "score": -0.6490421295166016,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 63,
+        "end": 70,
+        "quote": "an hour"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en14-2",
+      "lang": "en",
+      "story": [
+        "We had just enough time for one thing at the fair. My daughter picked the puppet show over the tiny roller coaster.",
+        "The show lasted twenty minutes; getting a bus home took almost an hour."
+      ],
+      "question": "How long was the show itself?",
+      "criterion": "Twenty minutes.",
+      "expected_missing": false,
+      "category": "duration",
+      "old": "Save that one for after IELTS. What should I understand about this one?",
+      "new": "Twenty minutes.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 3.5081348419189453,
+          "threshold": -1,
+          "turn": 1,
+          "start": 16,
+          "end": 30,
+          "quote": "twenty minutes"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Twenty minutes.",
+        "answerable": true,
+        "score": 3.5081348419189453,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 16,
+        "end": 30,
+        "quote": "twenty minutes"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en15-1",
+      "lang": "en",
+      "story": [
+        "A volunteer brought a green crate to our beach clean-up. The children used it to carry empty bottles.",
+        "We put the broken toys in an old canvas bag."
+      ],
+      "question": "What did the children carry in the crate?",
+      "criterion": "Empty bottles.",
+      "expected_missing": false,
+      "category": "object",
+      "old": "Save that one for after IELTS. Where are you from?",
+      "new": "A volunteer.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 4.130232334136963,
+          "threshold": -1,
+          "turn": 0,
+          "start": 0,
+          "end": 11,
+          "quote": "A volunteer"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "A volunteer.",
+        "answerable": true,
+        "score": 4.130232334136963,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 0,
+        "end": 11,
+        "quote": "A volunteer"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en15-2",
+      "lang": "en",
+      "story": [
+        "A volunteer brought a green crate to our beach clean-up. The children used it to carry empty bottles.",
+        "We put the broken toys in an old canvas bag."
+      ],
+      "question": "How many children came to help?",
+      "criterion": null,
+      "expected_missing": true,
+      "category": "count",
+      "old": "Save that one for after IELTS. Where are you from?",
+      "new": "I couldn't tell the amount from your story.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": false,
+          "score": -9.914201736450195,
+          "threshold": -1
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "I couldn't find that detail in your story.",
+        "answerable": false,
+        "score": -9.914201736450195,
+        "threshold": -1.0
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en16-1",
+      "lang": "en",
+      "story": [
+        "I put my headphones on the radiator by mistake. Actually, that was my old pair.",
+        "The headphones I use now are in the drawer under my desk."
+      ],
+      "question": "Where do I keep the pair I use now?",
+      "criterion": "In the drawer under the desk; drawer alone is sufficient.",
+      "expected_missing": false,
+      "category": "location",
+      "old": "I couldn't tell that detail from what you've said so far.",
+      "new": "In the drawer under your desk.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 5.812770843505859,
+          "threshold": -1,
+          "turn": 1,
+          "start": 29,
+          "end": 56,
+          "quote": "in the drawer under my desk"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "In the drawer under your desk.",
+        "answerable": true,
+        "score": 5.812770843505859,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 29,
+        "end": 56,
+        "quote": "in the drawer under my desk"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en16-2",
+      "lang": "en",
+      "story": [
+        "I put my headphones on the radiator by mistake. Actually, that was my old pair.",
+        "The headphones I use now are in the drawer under my desk."
+      ],
+      "question": "Which pair did I leave on the radiator?",
+      "criterion": "The old pair.",
+      "expected_missing": false,
+      "category": "object",
+      "old": "Save that one for after IELTS. If I pictured “The headphones I use now are in the drawer under my desk”, what would I be missing?",
+      "new": "Mistake.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 0.5305137634277344,
+          "threshold": -1,
+          "turn": 0,
+          "start": 39,
+          "end": 46,
+          "quote": "mistake"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Mistake.",
+        "answerable": true,
+        "score": 0.5305137634277344,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 39,
+        "end": 46,
+        "quote": "mistake"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en17-1",
+      "lang": "en",
+      "story": [
+        "During the podcast recording I kept hearing a tapping noise.",
+        "My flatmate turned the desk fan off and the tapping stopped. We carried on recording in the kitchen."
+      ],
+      "question": "Who switched off the fan?",
+      "criterion": "The narrator’s flatmate.",
+      "expected_missing": false,
+      "category": "actor",
+      "old": "I couldn't tell that detail from what you've said so far.",
+      "new": "Your flatmate.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 1.8042421340942383,
+          "threshold": -1,
+          "turn": 1,
+          "start": 0,
+          "end": 11,
+          "quote": "My flatmate"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Your flatmate.",
+        "answerable": true,
+        "score": 1.8042421340942383,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 0,
+        "end": 11,
+        "quote": "My flatmate"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en17-2",
+      "lang": "en",
+      "story": [
+        "During the podcast recording I kept hearing a tapping noise.",
+        "My flatmate turned the desk fan off and the tapping stopped. We carried on recording in the kitchen."
+      ],
+      "question": "What room did we use for the rest of the recording?",
+      "criterion": "The kitchen.",
+      "expected_missing": false,
+      "category": "location",
+      "old": "Save that one for after IELTS. If I tried to keep hearing a tapping noise, what's the first thing you'd have to stop me doing?",
+      "new": "In the kitchen.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 6.416702747344971,
+          "threshold": -1,
+          "turn": 1,
+          "start": 85,
+          "end": 99,
+          "quote": "in the kitchen"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "In the kitchen.",
+        "answerable": true,
+        "score": 6.416702747344971,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 85,
+        "end": 99,
+        "quote": "in the kitchen"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en18-1",
+      "lang": "en",
+      "story": [
+        "At the station I spent three pounds on coffee and bought a second-hand magazine for a pound.",
+        "I read the whole magazine before the train came."
+      ],
+      "question": "How much did the magazine cost me?",
+      "criterion": "One pound.",
+      "expected_missing": false,
+      "category": "price",
+      "old": "I can't tell the price of that item from your story.",
+      "new": "A pound.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 5.109148025512695,
+          "threshold": -1,
+          "turn": 0,
+          "start": 84,
+          "end": 91,
+          "quote": "a pound"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "A pound.",
+        "answerable": true,
+        "score": 5.109148025512695,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 84,
+        "end": 91,
+        "quote": "a pound"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en18-2",
+      "lang": "en",
+      "story": [
+        "At the station I spent three pounds on coffee and bought a second-hand magazine for a pound.",
+        "I read the whole magazine before the train came."
+      ],
+      "question": "What was the magazine called?",
+      "criterion": null,
+      "expected_missing": true,
+      "category": "name",
+      "old": "Save that one for after IELTS. Who would enjoy reading the whole magazine?",
+      "new": "A pound.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 2.4850172996520996,
+          "threshold": -1,
+          "turn": 0,
+          "start": 84,
+          "end": 91,
+          "quote": "a pound"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "A pound.",
+        "answerable": true,
+        "score": 2.4850172996520996,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 84,
+        "end": 91,
+        "quote": "a pound"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en19-1",
+      "lang": "en",
+      "story": [
+        "I nearly missed my first shift at the bakery. My alarm was set for the weekend, so it never went off.",
+        "My brother woke me up when he heard the delivery van."
+      ],
+      "question": "What was wrong with my alarm?",
+      "criterion": "It was set for the weekend.",
+      "expected_missing": false,
+      "category": "cause",
+      "old": "Save that one for after IELTS. What should I understand about this one?",
+      "new": "I couldn't find that detail in your story.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": false,
+          "score": -5.36909294128418,
+          "threshold": -1
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "I couldn't find that detail in your story.",
+        "answerable": false,
+        "score": -5.36909294128418,
+        "threshold": -1.0
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en19-2",
+      "lang": "en",
+      "story": [
+        "I nearly missed my first shift at the bakery. My alarm was set for the weekend, so it never went off.",
+        "My brother woke me up when he heard the delivery van."
+      ],
+      "question": "Who actually woke me up?",
+      "criterion": "The narrator’s brother.",
+      "expected_missing": false,
+      "category": "actor",
+      "old": "Save that one for after IELTS. What should I understand about this one?",
+      "new": "Your brother.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 9.362015724182129,
+          "threshold": -1,
+          "turn": 1,
+          "start": 0,
+          "end": 10,
+          "quote": "My brother"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Your brother.",
+        "answerable": true,
+        "score": 9.362015724182129,
+        "threshold": -1.0,
+        "turn": 1,
+        "start": 0,
+        "end": 10,
+        "quote": "My brother"
+      },
+      "model_correct": true
+    },
+    {
+      "id": "en20-1",
+      "lang": "en",
+      "story": [
+        "For my birthday my friends planned a walk beside the canal. The towpath was flooded.",
+        "We spent the afternoon playing cards at my neighbour’s flat instead."
+      ],
+      "question": "Why did we give up on the canal walk?",
+      "criterion": "The towpath was flooded.",
+      "expected_missing": false,
+      "category": "cause",
+      "old": "Save that one for after IELTS. How would you get a beginner started?",
+      "new": "Beside the canal.",
+      "old_correct": false,
+      "new_correct": false,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": true,
+          "score": 4.9018120765686035,
+          "threshold": -1,
+          "turn": 0,
+          "start": 42,
+          "end": 58,
+          "quote": "beside the canal"
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "Beside the canal.",
+        "answerable": true,
+        "score": 4.9018120765686035,
+        "threshold": -1.0,
+        "turn": 0,
+        "start": 42,
+        "end": 58,
+        "quote": "beside the canal"
+      },
+      "model_correct": false
+    },
+    {
+      "id": "en20-2",
+      "lang": "en",
+      "story": [
+        "For my birthday my friends planned a walk beside the canal. The towpath was flooded.",
+        "We spent the afternoon playing cards at my neighbour’s flat instead."
+      ],
+      "question": "Which card game were we playing?",
+      "criterion": null,
+      "expected_missing": true,
+      "category": "object",
+      "old": "Save that one for after IELTS. How would you get a beginner started?",
+      "new": "I couldn't find that detail in your story.",
+      "old_correct": false,
+      "new_correct": true,
+      "reply_metadata": {
+        "source": "coach",
+        "storyReader": {
+          "answerable": false,
+          "score": -3.3539342880249023,
+          "threshold": -1
+        }
+      },
+      "learned_route": true,
+      "model_prediction": {
+        "text": "I couldn't find that detail in your story.",
+        "answerable": false,
+        "score": -3.3539342880249023,
+        "threshold": -1.0
+      },
+      "model_correct": true
+    }
+  ],
+  "checkpoint_sha256": "faf4796a9d36684d23fd6fb4e4f305dd278bd678eaebf7e0824db4286dc402ae",
+  "training_corpus_sha256": "88bd3a45e4b75d52b343dfe67a2d0e83b3b9eb2ff49000aac5d1f93989478233",
+  "procedure": {
+    "input": "Typed text, entered via the actual chat form of locally installed Chrome. No audio and no real participants.",
+    "features": "Each question in a fresh browser context; its complete history entered before submitting it. coachStyle=edgy and autoLanguage=true checked on every POST. Visible response checked against API response text. First displayed attempt used, no semantic retries.",
+    "grading": "Independent evaluator agent graded meanings against the predeclared key. Baseline and final and direct model scored against identical ground truth. Wrong answers, requested repeats and generic deflections are all failures.",
+    "pure_model": "Direct story_reader.predict(question, story) with all original learner utterances; application can route elsewhere or supply a different usable history.",
+    "predeclared_suite_sha256": "909bbfaa40d840b3659b516ab68aa87b35a29b0e63770dd72a2c14950f1a9767",
+    "sealed_suite_provenance": "Independent evaluator agent authored the fictitious textual conversations. No training prompts were provided to the evaluator.",
+    "confidential_before_training": "Only counts and the SHA-256 digest were shared before the checkpoint was fixed.",
+    "chrome_before_raw_record_sha256": "b8d602e304b6cb50d2f00db8e9fe7b6bf4af23b8c5970b768d26c2e3dbf3291f",
+    "chrome_after_raw_record_sha256": "76d5620f5664f3551fe294aca97142c965d6d893a6cd44c075e1d805b17eff58"
+  }
+}

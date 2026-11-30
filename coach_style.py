@@ -1,13 +1,53 @@
 """Sam's optional informal delivery for an IELTS lesson."""
 import re
 
+import coach_anecdote
+import humor_planner
+from humor_wording import leave_the_floor
+from humor_grounding import is_narrative_turn
+import story_scale
+from coach_banter import react as banter
 from conversation import _vary
+from ielts_support import grammar_note
 
 
 def validate(value):
     if value not in ("standard", "edgy"):
         raise ValueError("Выбери стиль «Экзаменатор» или «GPT 18+».")
     return value
+
+
+_TONE_NOUN = r"(?:шуток|шуточек|подшучиваний|подкол(?:ов|ок)|приколов|ст[её]ба|сарказма|насмешек)"
+_TONE_DIRECTIVE = re.compile(
+    r"^(?:(?:sam|сэм|давай(?:те)?|можно|слушай|поговорим|обойд[её]мся|обойтись|хочу|please|пожалуйста|"
+    r"(?:на )?сегодня|сейчас|пока|теперь|ладно|ok(?:ay)?)[ ,]+)*"
+    rf"(?P<calm>без {_TONE_NOUN}|не (?:шути|подкалывай|стеби|стебись)(?: (?:пока|сейчас|меня))*|"
+    r"(?:(?:можно|можешь|шути) )?(?:чуть |немного )?(?:посерь[её]знее|всерь[её]з|серь[её]зно|помягче|поспокойнее)|"
+    r"(?:можно |давай )?не (?:так |слишком )(?:ж[её]стко|резко)|(?:хватит|прекрати) (?:шутить|подкалывать)(?: меня)?|"
+    r"(?:no|enough|stop (?:the )?) (?:more )?(?:jokes|teasing|roasting)(?: me)?|"
+    r"(?:please )?(?:stop|quit) (?:joking|teasing|roasting)(?: me)?|(?:can|could) (?:you|we) "
+    r"(?:please )?(?:be|keep (?:it|this|(?:the |your )?(?:jokes?|teasing|humou?r))) "
+    r"(?:a (?:bit|little) )?(?:serious|gentler|gentle|light|kind)|(?:go|take it) easy on me|"
+    r"(?:can|could) (?:we|you) (?:please )?(?:skip|drop|stop) (?:the )?(?:teasing|jokes?))"
+    r"|^(?:(?:sam|сэм|пожалуйста|давай|можешь|please)[ ,]+)*(?P<play>"
+    r"(?:шути|подкалывай)(?: (?:меня|снова|дальше|по ситуации))*|верни (?:шутки|подколы)|"
+    r"(?:bring (?:the )?jokes back|you can (?:tease me|joke) again|keep (?:teasing me|joking)))", re.I)
+
+
+def tone_directive(text):
+    """Keep a learner's story when a request about tone precedes it."""
+    match = _TONE_DIRECTIVE.match(text.strip())
+    if not match:
+        return None
+    rest = text.strip()[match.end():]
+    if rest and rest[0] not in ",.!?:; —–":
+        return None
+    rest = rest.strip(" ,.!?:;—–")
+    if match["calm"]:
+        rest = re.sub(rf"^(?:пока |сегодня )?без {_TONE_NOUN}\b", "", rest, flags=re.I).strip(" ,.!?:;—–")
+    if re.fullmatch(r"(?:пока|сейчас|сегодня|пожалуйста|for (?:now|a moment)|please)", rest, re.I):
+        rest = ""
+    return ("standard" if match["calm"] else "edgy"), rest
 
 
 def style_request(text):
@@ -60,6 +100,44 @@ _LOSS = re.compile(r"\b(?:funeral|grie(?:f|ving)|bereavement|passed away|cancer|
                    r"(?:friend|wife|husband|mother|father|mum|mom|dad|sister|brother|cat|dog|pet|grand\w+|someone) (?:had |has )?died|"
                    r"suicid\w*|depress(?:ed|ion)|panic attacks?|"
                    r"похорон\w*|горюю|умер(?:ла|ли)?|болеет раком|тяжело бол\w*|депресс\w*|паническ\w+ атак\w*)\b", re.I)
+_LOST_PERSON = re.compile(
+    r"\b(?:lost (?:my|our|his|her|their) (?:best |close |only )?(?:mother|father|parents?|mom|mum|dad|"
+    r"grandparents?|grandmother|grandfather|brother|sister|friend|son|daughter|wife|husband|partner|baby)(?!['’]s\b)|"
+    r"(?:потерял[аи]?|лишил(?:ся|ась)) (?:своего |свою |моего |близк\w+ |любим\w+ )*"
+    r"(?:мать|маму|папу|отца|родител\w*|бабушку|дедушку|друга|подругу|сестру|брата|жену|мужа|сына|дочь|реб[её]нка)|"
+    r"скончал(?:ся|ась|ись))\b", re.I)
+_DISTRESS = re.compile(
+    r"\b(?:тяжело (?:об этом )?говорить|(?:не хочу|не могу) (?:сейчас |снова )?(?:говорить|вспоминать) об этом|"
+    r"(?:больно|трудно) (?:вспоминать|об этом говорить)|(?:hard|painful|difficult) (?:for me )?to talk about|"
+    r"(?:can't|cannot|don't want to) talk about (?:it|that) (?:yet|right now))\b", re.I)
+_WORRIED = re.compile(r"\b(?:i (?:was|am|felt) (?:really |so )?(?:afraid|anxious|ashamed|scared)|"
+                      r"я (?:очень |снова )?(?:боюсь|боял(?:ся|ась)|переживал[аи]?)|мне (?:из-за этого |очень )?стыдно)\b", re.I)
+_HOSPITAL = re.compile(r"\b(?:hospital|having surgery|operation|больниц\w*|операци\w*)\b", re.I)
+
+
+def sensitive_reply(answer, language):
+    loss = _LOST_PERSON.search(answer)
+    if loss:
+        clause = re.split(r"[.,;!?]", answer[:loss.start()])[-1]
+        ambiguous = re.search(r"\b(?:never|almost|nearly|if|едва не|чуть не|не|если бы)\b[^.!?,;]{0,28}$", clause, re.I)
+        temporary = re.match(r"\s+(?:in (?:the|a) (?:crowd|shop|mall)|из виду|в толпе)\b", answer[loss.end():], re.I)
+        if ambiguous or temporary:
+            loss = None
+    if not (_LOSS.search(answer) or loss or _DISTRESS.search(answer)):
+        if not _WORRIED.search(answer):
+            return ""
+        if _HOSPITAL.search(answer):
+            return ("Как тревожно ехать в больницу в такой момент. Я слушаю." if language == 'ru' else
+                    "That sounds like an anxious trip to the hospital. Take your time. I’m listening.")
+        if re.search(r"\b(?:interviews?|собеседован\w*|экзамен\w*|exams?)\b", answer, re.I):
+            return ("Понимаю, почему тяжело решиться попробовать ещё раз. Если захочешь, можем спокойно разобрать одну фразу вместе."
+                    if language == 'ru' else "It sounds hard to face that again. If you’d like, we can practise one phrase together at your pace.")
+        return ""
+    if loss or re.search(r"похорон|умер|скончал|\bdied\b|passed away|funeral|bereavement", answer, re.I):
+        return ("Сочувствую твоей потере. Можем помолчать или выбрать другую тему, как тебе удобнее."
+                if language == "ru" else "I'm sorry for your loss. We can leave it there, or talk about something else when you're ready.")
+    return ("Не спеши. Расскажи столько, сколько тебе удобно. Можем и сменить тему."
+            if language == "ru" else "Take your time. Share as much or as little as you like. We can change the subject, too.")
 _UNCERTAIN = re.compile(r"\b(?:never|not|didn't|wasn't|weren't|haven't|wouldn't|no one|nobody|"
                         r"if|unless|hypothetic\w*|suppose|imagine|almost|nearly|might|could have|may have|"
                         r"не|никто|никогда|едва не|чуть не|если|якобы|представ\w*)\b", re.I)
@@ -130,7 +208,7 @@ def _stolen_object(sentence):
 
 
 def _scene(answer):
-    if _LOSS.search(answer):
+    if _LOSS.search(answer) or _LOST_PERSON.search(answer) or _DISTRESS.search(answer):
         return "sensitive", ""
     mishap = appraisal = None
     for sentence in re.split(r"(?<=[.!?;])\s+", answer.replace("’", "'")):
@@ -286,7 +364,90 @@ def _join(reaction, question):
     return reaction + " " + question if reaction else question
 
 
-def followup(line, memory, language, *, answer):
+# A question can itself be the punchline ("Do I need a ticket for tea?").
+# Only separate out a question that actually invites an examiner-style reply.
+_INTERVIEW_QUESTION = re.compile(
+    r"^(?:how (?:did|do|would|could) you|what (?:made|changed|makes|would|happened|was|did you|do you)|"
+    r"which (?:part|detail|option)|why did you|can you (?:tell|describe)|"
+    r"как (?:ты|вы)|что (?:ты|вы|помогло|изменилось|запомнилось)|"
+    r"какая деталь|почему (?:ты|вы)|по чему ты|чем (?:вс[её]|тебе|вам))\b", re.I)
+
+
+def before_followup(line, note):
+    if not note:
+        return line
+    # Keep a final examiner question (including a quoted question) after the feedback.
+    parts = re.split(r'(?<=[.!?])\s+(?=[A-ZА-ЯЁ«“])', line)
+    if parts[-1].rstrip('”»"').endswith("?"):
+        parts.insert(-1, note)
+    else:
+        parts.append(note)
+    return " ".join(parts)
+
+
+def followup(line, memory, language, *, answer, conversational=False, previous_answer="", previous_question="", story_history=None, humor_info=None, recent_replies=()):
+    if conversational:
+        # In conversation the learner's story supplies the next move. Only the
+        # formal examiner keeps an outstanding question from the topic bank.
+        line = "Расскажешь подробнее?" if language == "ru" else "Can you tell me more?"
+        scene, _ = _scene(answer)
+        if (story_history is not None and scene not in {"sensitive", "deposit", "credit", "theft", "unfair", "frustration"}
+                and not coach_anecdote._SENSITIVE.search(answer)
+                and not coach_anecdote._story_correction(answer, previous_answer)):
+            generated = humor_planner.generate(answer, story_history, language, memory)
+            if generated:
+                reply, evidence = generated
+                if humor_info is not None:
+                    humor_info.update(evidence)
+                note = grammar_note(answer, language)
+                return (reply + " " + note if note else reply), "playful"
+            # An uncertain reading of a new anecdote should not trigger an unrelated
+            # joke from the preference or examiner-prompt repertoire.
+            if is_narrative_turn(answer, story_history):
+                calm = coach_anecdote.calm_followup(answer, memory, language, previous_answer=previous_answer,
+                                                    previous_question=previous_question, story_history=story_history)
+                if calm:
+                    spoken = leave_the_floor(calm[0], answer, language, memory, history=story_history,
+                                             recent=(*recent_replies, previous_question))
+                    return before_followup(spoken, grammar_note(answer, language)), "neutral"
+    reply, tone = _personal_followup(line, memory, language, answer, conversational, previous_answer, previous_question, story_history)
+    if conversational and previous_answer and tone in {"neutral", "playful"}:
+        words = re.findall(r"[\w']+", answer.casefold().replace("’", "'"))
+        if len(words) >= 3 and words == re.findall(r"[\w']+", previous_answer.casefold().replace("’", "'")):
+            from coach_focus_model import select
+            detail = select(answer).strip(" .?!")
+            if len(detail) > 115:
+                detail = detail[:112].rsplit(" ", 1)[0] + "…"
+            choices = ((f"«{detail}» — это я уже могу сдать за тебя на IELTS.", f"Теперь «{detail}» мы оба знаем наизусть.")
+                       if language == "ru" else
+                       (f"“{detail}” — I've heard it twice. I could sit that bit of the exam for you.",
+                        f"We both know “{detail}” by heart now."))
+            return before_followup(_vary(memory, *choices, key="IELTS repeated story"), grammar_note(answer, language)), "playful"
+    if tone == "playful":
+        # Sometimes a reaction completes the exchange. Give the learner room to
+        # continue, while keeping one-line punchlines and the first prompt intact.
+        if conversational and previous_answer and memory["last"].endswith("?") and len(answer.split()) >= 6:
+            ending = re.search(r"(?<=[.!…])\s+[^.!?]+\?$", reply)
+            if ending and _INTERVIEW_QUESTION.match(ending[0].lstrip()):
+                remark = reply[:ending.start()]
+                # Keep a follow-up if that is where we first mention, for
+                # example, who found the missing item or where it turned up.
+                terms = set(re.findall(r"\b\w{4,}\b", answer.casefold()))
+                question_terms = set(re.findall(r"\b\w{4,}\b", ending[0].casefold()))
+                grounded_only_in_question = (terms & question_terms) - set(re.findall(r"\b\w{4,}\b", remark.casefold()))
+                if not grounded_only_in_question and len(remark.split()) >= 8 and not remark.endswith(("— понял.", "— got it.")):
+                    if _vary(memory, "listen", "ask", key="IELTS conversational pace") == "listen":
+                        reply = remark
+        note = grammar_note(answer, language)
+        last = re.split(r'(?<=[.!?])\s+', reply)[-1]
+        if conversational and note and last.endswith("?") and not _INTERVIEW_QUESTION.match(last):
+            reply += " " + note
+        else:
+            reply = before_followup(reply, note)
+    return reply, tone
+
+
+def _personal_followup(line, memory, language, answer, conversational, previous_answer, previous_question, story_history):
     ru = language == "ru"
     scene, detail = _scene(answer)
     question = _follow_question(line)
@@ -357,6 +518,8 @@ def followup(line, memory, language, *, answer):
             question = ("Что именно тебя так рассмешило?" if ru else "What was the moment that set you off?")
         return _join(_vary(memory, *choices), question), "playful"
     if scene in {"ride", "missed", "kitchen"}:
+        if conversational and (contrast := story_scale.aside(answer, language, memory)):
+            return contrast, "playful"
         if scene == "ride":
             choices = ((f'«{detail}» — похоже, расписание у них в жанре фантастики.', f'После «{detail}» я бы на расписание смотрел с подозрением.',
                         "И где тут в расписании пункт «ну хрен его знает»?", "С таким транспортом быстро учишься терпению.")
@@ -377,6 +540,28 @@ def followup(line, memory, language, *, answer):
                        if ru else ("What did you do next?", "How did the story end?", "How did you deal with it at the time?"))
             question = _vary(memory, *prompts, key="IELTS mishap followup " + language)
         return _join(_vary(memory, *choices, key="IELTS scene " + scene + language), question), "playful"
+    school_ferry = re.search(r"\b(?:i|we) (?:used to take|took|take|caught|catch) (?:a|the) ferry to school\b|"
+                             r"\b(?:я|мы) (?:ездил[аи]?|доби(?:рался|ралась|рались)|плавал[аи]?) "
+                             r"(?:в школу на пароме|на пароме в школу)\b", answer, re.I)
+    if school_ferry:
+        choices = (("У тебя дорога в школу — уже маленькое плавание. Чем ты занимался на пароме между берегами?",
+                    "Я бы на пароме всю дорогу смотрел на воду. А как обычно проходило твоё утро на борту?")
+                   if ru else ("My school bus suddenly sounds pretty dull. What did you do on the ferry between stops?",
+                               "I think I'd spend the whole crossing looking at the water. What was a normal morning on that ferry like?"))
+        return _vary(memory, *choices), "playful"
+    if re.fullmatch(r"(?:my (?:favou?rite (?:hobby|sport)|hobby) is (?:sleeping|napping|lying on (?:the|my) (?:sofa|couch))|"
+                    r"мо[ей] (?:любим\\w+ )?(?:спорт|хобби) (?:это )?(?:спать|сон|лежать на диване)|я чемпион по (?:сну|лежанию на диване))",
+                    answer.casefold().replace("ё", "е").strip(" .!?").replace(" — ", " ")):
+        choices = (("Соперник у тебя серьёзный — будильник. Сколько раз ты сегодня отправил его в нокаут?",
+                    "Есть шанс на золото. Как выглядит твой тренировочный день?")
+                   if ru else ("You've got one serious rival. The alarm clock. Who won this morning?",
+                               "Finally, a sport I might qualify for! What's your training schedule like?"))
+        return _vary(memory, *choices), "playful"
+    if conversational:
+        grounded = coach_anecdote.followup(answer, memory, language, previous_answer=previous_answer,
+                                           previous_question=previous_question, story_history=story_history)
+        if grounded:
+            return grounded
     preference = _NEGATED_PREFERENCE.fullmatch(answer.strip().replace("’", "'"))
     if preference:
         subject = preference["object"].strip()
@@ -402,6 +587,20 @@ def followup(line, memory, language, *, answer):
                    if ru else ("Where did you grow up after that?", "What town did you spend your childhood in?"))
         return _vary(memory, *choices), "encouraging"
     if kind == "place":
+        origin = _ORIGIN.search(answer)
+        if origin and origin.start() < 4 and len(answer.split()) <= 9 and len(focus.split()) <= 4:
+            if ru and origin[0].strip().endswith("в"):
+                choices = (f"Представь, мы встретились в {focus}. До моего поезда два часа. Куда ты меня поведёшь?",
+                           f"У тебя в {focus} наверняка был свой обычный маршрут. Что попадалось по дороге?",
+                           f"А какое место в {focus} ты узнал бы с закрытыми глазами?")
+            elif ru:
+                choices = (f"Ты говоришь «{focus}», и мне интересно, что за этим стоит. По чему ты сразу узнаёшь свой город?",
+                           f"Если бы про «{focus}» снимали фильм о твоей жизни, где бы ты начал первую сцену?")
+            else:
+                choices = (f"Say I turn up in {focus} with two hours before my train. Where are you taking me?",
+                           f"If I walked to school with you in {focus}, what would we pass on the way?",
+                           f"What sound would give {focus} away even if I had my eyes closed?")
+            return _vary(memory, *choices, key="IELTS hometown visit " + language), "encouraging"
         choices = ((f'«{focus}» на открытке и в жизни — разные вещи. Что осталось бы за кадром?',
                     f'«{focus}» на карте уместится в одну строчку. Что из своего опыта ты бы туда дописал?',
                     f'Представим, что я впервые слышу «{focus}». Что мне стоит представить?',

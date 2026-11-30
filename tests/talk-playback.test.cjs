@@ -14,17 +14,19 @@ test("history highlights only the playing rendition of a repeated question", () 
   }));
   const elements = {
     "talk-messages": {querySelectorAll: () => buttons},
-    "coach-replay-label": {}
+    "coach-stop-voice": {}
   };
   const source = readFileSync(require.resolve("../static/talk.js"), "utf8");
   const talk = runInNewContext(source + "\nTalkPane", {byId: id => elements[id]});
   const labels = () => buttons.map(button => button.textContent);
 
   talk.setReplyPlaying(text, "angry");
+  assert.equal(elements["coach-stop-voice"].hidden, false);
   assert.deepEqual(labels(), ["Слушать", "Остановить озвучку"]);
   assert.equal(buttons[0]["aria-label"], "Слушать ответ «" + text + "»");
   talk.setReplyPlaying(text);
   assert.deepEqual(labels(), ["Остановить озвучку", "Слушать"]);
   talk.setReplyPlaying();
+  assert.equal(elements["coach-stop-voice"].hidden, true);
   assert.deepEqual(labels(), ["Слушать", "Слушать"]);
 });

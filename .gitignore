@@ -7,6 +7,7 @@ __pycache__/
 recordings/
 models/voice*.npz
 models/f5_russian/.cache/
+/models/whisper/*.bin
 models/f5_russian/F5TTS_v1_Base/model_240000_inference.safetensors
 /elevenlabs_key.txt
 /nurlan_voice_id.txt
@@ -14,5 +15,7 @@ models/f5_russian/F5TTS_v1_Base/model_240000_inference.safetensors
 /nurlan_sample.wav
 /nurlan_ref.wav
 /data/sam-angry-reference.wav
+/data/sam-video-voice/
+/data/sam-extra-voice/
 /data/reference-greetings/
 corpus/

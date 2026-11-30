@@ -1,0 +1,373 @@
+Сэм · понимание истории в текстовом диалоге IELTS Speaking
+
+Проверка в Google Chrome в режиме GPT 18+. В каждой версии введены одни и те же 20 реплик в пяти отдельных чатах. Голос и озвучка не оценивались.
+Исходная версия — 3 из 20. Обновлённая версия — 7 из 20.
+По языкам. RU 1/8 → 3/8 · EN 2/12 → 4/12
+Зачёт означает, что реплика Сэма подхватила конкретное действие, его участника или следствие либо задала связанный с ними вопрос, на который ученик ещё не ответил. Дословная цитата с общим вопросом сама по себе зачёта не даёт. Шутки отдельно не оценивались.
+До начала изменений были зафиксированы все реплики и отдельные критерии для каждого хода. Оценка смысловая, выполнена одним проверяющим. Серию использовали один раз для сравнения версий. Обобщать её результат на любые темы или пользователей нельзя.
+Набор реплик и критериев, SHA-256 8fb61d9aca9573233cb34030d63d3a6cf081a0aabb9750c836cf0b152a7cfb64
+
+Диалог 1 · EN
+01. Ученик — I help backstage at a theatre. Last winter I shortened a pirate coat for a very small actor.
+    До — If I pictured “Last winter I shortened a pirate coat for a very small actor”, what would I be missing?
+    После — If I pictured “Last winter I shortened a pirate coat for a very small actor”, what would I be missing?
+    До, не зачтено. Повторил фразу про пальто и задал общий вопрос.
+    После, не зачтено. Та же цитата с общим вопросом. Зачем пришлось укоротить костюм, Сэм не обсуждает.
+
+02. Ученик — He grew taller before opening night, so I had to put the missing strip back.
+    До — “put the missing strip back” sounds like the fine print you didn't get to read first.
+    После — So the reason you had to put the missing strip back was that He grew taller before opening night. Was that the outcome you expected?
+    До, не зачтено. Не связал увеличение роста актёра с возвращённой полосой ткани.
+    После, зачёт. Связал рост актёра с тем, почему полоску пришлось вернуть. Необычная заглавная He внутри фразы.
+
+03. Ученик — Actually it was his understudy who wore it in the end.
+    До — After “Actually it was his understudy who wore it in the end”, I'd like to hear how it turned out.
+    После — Just so I follow: do you mean backstage or the pirate coat?
+    До, не зачтено. Спросил, чем кончилось дело, хотя конечный исполнитель уже назван.
+    После, не зачтено. Без нужды предложил выбор между закулисьем и пальто, не распознав уточнение о дублёре.
+
+04. Ученик — The understudy kept the strip as a bookmark after the final show.
+    До — “The understudy kept the strip as a bookmark after the final show”. How did you feel about that?
+    После — After “The understudy kept the strip as a bookmark after the final show”, I'd like to hear how it turned out.
+    До, не зачтено. Процитировал новое применение и задал общий вопрос о чувствах.
+    После, не зачтено. Снова спрашивает об исходе после сообщённого превращения полоски в закладку.
+
+Диалог 2 · RU
+05. Ученик — Я каждую осень сажаю луковицы тюльпанов у нашего подъезда. В прошлом году их выкопали белки.
+    До — Если представить «Я каждую осень сажаю луковицы тюльпанов у нашего подъезда», что в этой картине я упускаю?
+    После — Если представить «Я каждую осень сажаю луковицы тюльпанов у нашего подъезда», что в этой картине я упускаю?
+    До, не зачтено. Выбрал общую информацию о посадке и упустил роль белок.
+    После, не зачтено. Процитировал только посадку и снова задал общий вопрос о картине.
+
+06. Ученик — Поэтому этой осенью я накрыл клумбу старой сеткой от ворот.
+    До — После «Поэтому этой осенью я накрыл клумбу старой сеткой от ворот» хочется услышать, чем всё закончилось.
+    После — В прошлом году их выкопали белки — вот почему в итоге этой осенью ты накрыл клумбу старой сеткой от ворот. Ты такого исхода ожидал?
+    До, не зачтено. Попросил продолжить рассказ, не отреагировав на цель сетки.
+    После, зачёт. Связал поступок белок в предыдущем сообщении с новой защитой клумбы.
+
+07. Ученик — Не я её нашёл, это дворник принёс сетку со стадиона.
+    До — «Не я её нашёл, это дворник принёс сетку со стадиона». Что тебе подошло бы лучше?
+    После — «Не я её нашёл, это дворник принёс сетку со стадиона». Что тебе подошло бы лучше?
+    До, не зачтено. Воспринял поправку о дворнике как вопрос предпочтения.
+    После, не зачтено. Поправку о том, кто нашёл сетку, принял за предпочтение.
+
+08. Ученик — Весной под ней выросли даже те красные тюльпаны, которые я уже считал пропавшими.
+    До — «Весной под ней выросли даже те красные тюльпаны». Как тебе самому такой поворот?
+    После — После «Весной под ней выросли даже те красные тюльпаны» хочется услышать, чем всё закончилось.
+    До, не зачтено. Процитировал красные тюльпаны и задал общий вопрос; защиту и результат не связал.
+    После, не зачтено. Спросил, чем закончилось дело, хотя ученик уже рассказал о появлении цветов.
+
+Диалог 3 · EN
+09. Ученик — When my bus route changed, I started crossing the river by rowing boat instead.
+    До — “When my bus route changed”. Mind if I tag along? I promise not to ask if we're there yet every two minutes. What would I miss along the way if I kept looking at my phone?
+    После — “When my bus route changed”. Mind if I tag along? I promise not to ask if we're there yet every two minutes. What would I miss along the way if I kept looking at my phone?
+    До, не зачтено. Подхватил саму поездку, но ответ подошёл бы любому маршруту.
+    После, не зачтено. Подхватил общую тему поездки, но не греблю и не замену маршрута.
+
+10. Ученик — Not every day. Only on Tuesdays, when I finish my shift before dark.
+    До — “Only on Tuesdays, when I finish my shift before dark”. I'd like a backstage pass to that working day. I'd bring both a tie and coffee, just in case. You mentioned “on Tuesdays”.
+    После — “Only on Tuesdays, when I finish my shift before dark”. I'd like a backstage pass to that working day. I'd bring both a tie and coffee, just in case. You mentioned “on Tuesdays”.
+    До, не зачтено. Перешёл к работе по вторникам вместо условия переправы.
+    После, не зачтено. Перешёл к рабочему дню и не связал вторник с возможностью переправы засветло.
+
+11. Ученик — My supervisor swapped shifts with me yesterday, so I missed the crossing and walked the long way home.
+    До — Your supervisor swapped shifts with you yesterday. I'd come along. With my sense of direction you'd get a slightly longer walk than planned. What makes you stop along the way?
+    После — So the reason you missed the crossing and walked the long way home was that your supervisor swapped shifts with you yesterday. Was that the outcome you expected?
+    До, зачёт. Подхватил вынужденно длинный пеший путь и пошутил про ещё более длинную прогулку.
+    После, зачёт. Явно связал обмен сменами с пропущенной переправой и долгой дорогой пешком.
+
+12. Ученик — An hour and a half, but I finally saw the old tower from the other bank.
+    До — “An hour and a half” and “I finally saw the old tower from the other bank”. You're a risky person to write a one-line introduction for. What tipped the balance for you?
+    После — “An hour and a half” and “I finally saw the old tower from the other bank”. You're a risky person to write a one-line introduction for. What tipped the balance for you?
+    До, не зачтено. Назвал обе части, но не подхватил прогулку или вид на башню и спросил о неописанном выборе.
+    После, не зачтено. Сопоставил две цитаты, но не передал, за что стоила того долгая прогулка.
+
+Диалог 4 · RU
+13. Ученик — На новоселье сестра подарила мне чайник, который свистел громче нашего домофона.
+    До — Если представить «На новоселье сестра подарила мне чайник, который свистел громче нашего домофона», что в этой картине я упускаю?
+    После — Если представить «На новоселье сестра подарила мне чайник, который свистел громче нашего домофона», что в этой картине я упускаю?
+    До, не зачтено. Процитировал весь ответ, после чего задал общий вопрос.
+    После, не зачтено. Повторил исходную фразу про подарок и задал общий вопрос.
+
+14. Ученик — Однажды курьер нажал на звонок, а я пошёл выключать плиту.
+    До — После «Однажды курьер нажал на звонок, а я пошёл выключать плиту» хочется услышать, чем всё закончилось.
+    После — После «Однажды курьер нажал на звонок, а я пошёл выключать плиту» хочется услышать, чем всё закончилось.
+    До, не зачтено. Попросил рассказать дальше, не заметив путаницу между звонком и свистком.
+    После, не зачтено. Не разобрал путаницу со звонком и попросил просто продолжить.
+
+15. Ученик — Нет, посылку забрал мой сосед. Я всё ещё искал на кухне источник звука.
+    До — Тогда поправлюсь — «посылку забрал мой сосед. Я всё ещё искал на кухне источник звука».
+    После — Тогда поправлюсь — «посылку забрал мой сосед. Я всё ещё искал на кухне источник звука».
+    До, зачёт. Принял поправку и назвал соседа получателем посылки.
+    После, зачёт. Принял поправку и подтвердил, что посылку забрал сосед.
+
+16. Ученик — После этого я повесил в прихожей записку: сначала проверь дверь.
+    До — «После этого я повесил в прихожей записку: сначала проверь дверь». Как тебе самому такой поворот?
+    После — Ты всё ещё искал на кухне источник звука. Ты повесил в прихожей записку: сначала проверь дверь. Чем вам подошло именно это место?
+    До, не зачтено. Процитировал содержание записки и задал общий вопрос.
+    После, зачёт. Удержал предыдущий поиск звука, передал решение с запиской и задал новый вопрос о её размещении.
+
+Диалог 5 · EN
+17. Ученик — My cousin and I run a seed exchange. She labels the packets while I answer people's questions.
+    До — If I pictured “She labels the packets while I answer people's questions”, what would I be missing?
+    После — Your cousin and you run a seed exchange. your cousin labels the packets while you answer people's questions.
+    До, не зачтено. Процитировал распределение обязанностей и задал общий вопрос.
+    После, зачёт. Верно раскрыл she как двоюродную сестру и отделил её обязанность от обязанности ученика. После точки оставил строчную your.
+
+18. Ученик — Last Saturday I did both jobs because she was taking her driving test.
+    До — “Last Saturday I did both jobs”. Would your choice change without that part about “she was taking her driving test”?
+    После — Given that your cousin was taking her driving test, it makes sense that Last Saturday you did both jobs. Would you have chosen differently without that constraint?
+    До, зачёт. Связал две обязанности с экзаменом родственницы и предложил рассмотреть ситуацию без этого условия.
+    После, зачёт. Уточнил, что на экзамене была именно родственница, а ученик в этот раз выполнил обе задачи.
+
+19. Ученик — I mixed up the mint and the basil. A customer spotted it before anything was planted.
+    До — “A customer spotted it before anything was planted”. I'd like a backstage pass to that working day. I'd bring both a tie and coffee, just in case.
+    После — “A customer spotted it before anything was planted”. I'd like a backstage pass to that working day. I'd bring both a tie and coffee, just in case.
+    До, не зачтено. Перешёл к шутке про рабочий день вместо путаницы с семенами.
+    После, не зачтено. Выбрал шутку о рабочем дне вместо того, как покупатель заметил ошибку.
+
+20. Ученик — He recognised my cousin's tiny drawing on the basil packet. That's how we fixed the labels.
+    До — “He recognised my cousin's tiny drawing on the basil packet”. I should probably stick to being your assistant. I can do a very convincing impression of someone holding still.
+    После — That's how you fixed the labels. How did you test whether the repair had held?
+    До, не зачтено. Пошутил о позировании, хотя рисунок помог опознать семена.
+    После, не зачтено. Смысл исправленных этикеток свёл к ремонту и не подхватил рисунок семян.
+
+ВТОРАЯ НЕЗАВИСИМАЯ СЕРИЯ
+12 новых реплик в трёх чатах. Сравнение старого 8765 и следующего выпуска 8765. По этим примерам правила до проверки не менялись. Первоначальная версия — 3/12. Выпуск после первого этапа — 5/12. Языки: EN 2/8 → 3/8; RU 1/4 → 2/4.
+Набор реплик и критериев, SHA-256 cbcdb2a967bd134fb22407abf55dc2b45c66c505df6d70de50d44f9a3553db0e
+
+01. Ученик — I sometimes bring my telescope up to the roof, since the streetlights spoil the view from my window.
+    До — If I tried to bring your telescope up to the roof, what's the first thing you'd have to stop me doing?
+    После — If I tried to bring your telescope up to the roof, what's the first thing you'd have to stop me doing?
+    До: не зачтено. Включил телескоп и крышу в общий вопрос без связи с условиями наблюдения.
+    После: не зачтено. Включил телескоп и крышу в общий вопрос без связи с условиями наблюдения.
+
+02. Ученик — On Thursday the cleaners locked the roof door early. We watched the moon from the fire escape instead.
+    До — I've volunteered to watch the moon from the fire escape instead.
+    После — I've volunteered to watch the moon from the fire escape instead.
+    До: не зачтено. Предложил сам смотреть с лестницы, не отреагировав на вынужденную смену места.
+    После: не зачтено. Предложил сам смотреть с лестницы, не отреагировав на вынужденную смену места.
+
+03. Ученик — Not the cleaners, sorry. The caretaker had the key.
+    До — Right, “The caretaker had the key”.
+    После — Right, “The caretaker had the key”.
+    До: зачтено. Подтвердил, что ключ был у смотрителя.
+    После: зачтено. Подтвердил, что ключ у смотрителя.
+
+04. Ученик — My little cousin drew what she saw. Now the drawing hangs over my desk.
+    До — Your little cousin drew what she saw. I should probably stick to being your assistant. I can do a very convincing impression of someone holding still.
+    После — Your little cousin drew what she saw. I should probably stick to being your assistant. I can do a very convincing impression of someone holding still.
+    До: не зачтено. Собрался позировать художнице, хотя она рисовала увиденное в небе.
+    После: не зачтено. Собрался позировать художнице, хотя она рисовала увиденное в небе.
+
+05. Ученик — В нашей команде я считаю очки, а друг следит за временем на турнирах по настольному теннису.
+    До — Очки? Я бы присоединился. У тебя хоть дают фору тем, кто пока читает правила? Как бы ты посоветовал мне начать?
+    После — «В нашей команде я считаю очки», а в это время друг следит за временем на турнирах по настольному теннису.
+    До: не зачтено. Пошутил про игру и правила, не отреагировав на обязанности.
+    После: зачтено. Отделил подсчёт очков учеником от учёта времени другом.
+
+06. Ученик — Вчера у него села батарейка, поэтому мы засекали время по настенным часам.
+    До — Если представить «Вчера у него села батарейка, поэтому мы засекали время по настенным часам», что в этой картине я упускаю?
+    После — Вчера у него села батарейка — вот почему в итоге вы засекали время по настенным часам. Ты такого исхода ожидал?
+    До: не зачтено. Процитировал предложение про батарейку, затем задал общий вопрос.
+    После: зачтено. Связал разряженную батарейку с использованием настенных часов.
+
+07. Ученик — Они отставали на три минуты. Заметила это одна из участниц.
+    До — «Заметила это одна из участниц» — вот что меня заинтересовало. Как ты на это отреагировал?
+    После — Очки отставали на три минуты. Заметила это одна из участниц.
+    До: не зачтено. Выделил участницу, но не связал её открытие с ходом часов.
+    После: не зачтено. Решил, что «отставали очки». В истории отставали настенные часы.
+
+08. Ученик — На счёт это не повлияло. Мы просто позже начали следующий матч.
+    До — После «Мы просто позже начали следующий матч» я бы не сразу ожидал продолжения «На счёт это не повлияло».
+    После — «На счёт это не повлияло» — вот что меня заинтересовало. Как ты на это отреагировал?
+    До: зачтено. Сопоставил более позднее начало матча с отсутствием влияния на счёт.
+    После: не зачтено. Выбрал утверждение про счёт и задал общий вопрос, проигнорировав последствие для старта матча.
+
+09. Ученик — I record the sounds on my street at dawn. Last month a baker asked if he could use one in his shop.
+    До — You record the sounds on your street at dawn. Even your alarm clock needs an alarm clock. Does breakfast go by the clock or by how it feels?
+    После — You record the sounds on your street at dawn. Even your alarm clock needs an alarm clock. Does breakfast go by the clock or by how it feels?
+    До: зачтено. Пошутил про ранний час записи звуков; вопрос про завтрак был слабее.
+    После: зачтено. Заметил раннее время записи звуков; вопрос про завтрак был слабее.
+
+10. Ученик — He chose the squeaky gate, although I thought he'd go for the birds.
+    До — If I pictured “He chose the squeaky gate”, what would I be missing?
+    После — He chose the squeaky gate, although you thought he'd go for the birds. What was the closest alternative when that choice was made?
+    До: не зачтено. Процитировал выбор и задал общий вопрос.
+    После: не зачтено. Почти дословно повторил ворота и птиц, а затем переспросил об альтернативе.
+
+11. Ученик — I left the bird track out entirely. The gate now plays whenever a customer steps inside.
+    До — “The gate now plays whenever a customer steps inside”. I'd like a backstage pass to that working day. I'd bring both a tie and coffee, just in case.
+    После — “The gate now plays whenever a customer steps inside”. I'd like a backstage pass to that working day. I'd bring both a tie and coffee, just in case.
+    До: не зачтено. Сместил разговор к рабочему дню вместо роли записи.
+    После: не зачтено. Сместил разговор к рабочему дню вместо роли записи.
+
+12. Ученик — Just the first week. After that the staff turned it off during the busiest hour.
+    До — “Just the first week” caught my ear. How did you feel about that?
+    После — I’ve got the order now. First Just the first week, and then the staff turned it off during the busiest hour.
+    До: не зачтено. Выделил первую неделю, но не отреагировал на изменение режима.
+    После: зачтено. Связал первую неделю с последующим изменением режима воспроизведения, хотя формулировка First Just the first week неестественна.
+
+ПОВТОР 20 РАСКРЫТЫХ ПРИМЕРОВ
+После доработки те же 20 реплик из первой серии повторили на 8765. Критерии выполнены в 20 из 20. Вся эта серия уже была доступна разработчикам. Ни один из этих успехов не входит в итог по отложенным историям. Номера ниже соответствуют первой серии.
+
+01. You help backstage at a theatre. So in practice, last winter you shortened a pirate coat for a very small actor. Which part of that particular job took the most care?
+02. So the reason you had to put the missing strip back was that he grew taller before opening night. Was that the outcome you expected?
+03. Ah, it was his understudy who wore it in the end. Thanks, that changes who the story is about.
+04. The understudy kept the strip as a bookmark after the final show. What made it work so well as a bookmark?
+05. «Я каждую осень сажаю луковицы тюльпанов у нашего подъезда». Вот как это выглядело на деле — в прошлом году их выкопали белки. Чем именно этот случай тебе запомнился?
+06. В прошлом году их выкопали белки — вот почему в итоге этой осенью ты накрыл клумбу старой сеткой от ворот. Ты такого исхода ожидал?
+07. Тогда поправлюсь. Дворник принёс сетку со стадиона. Теперь понятно, кто за это отвечал.
+08. Весной под ней выросли даже те красные тюльпаны, которые ты уже считал пропавшими. Что тебя больше удивило — сам результат или то, как вы к нему пришли?
+09. Once your bus route changed, you started crossing the river by rowing boat instead. How has the switch worked out for you?
+10. So “when your bus route changed, you started crossing the river by rowing boat instead” applies only on Tuesdays, when you finish your shift before dark. What works for you the rest of the time?
+11. So the reason you missed the crossing and walked the long way home was that your supervisor swapped shifts with you yesterday. Was that the outcome you expected?
+12. An hour and a half, and the payoff was that you finally saw the old tower from the other bank. Was it worth the extra time for that alone?
+13. На новоселье сестра подарила тебе чайник, который свистел громче вашего домофона. Такое сравнение легко представить. Как отреагировали, когда впервые это заметили?
+14. Однажды курьер нажал на звонок, а ты в этот момент пошёл выключать плиту. Что навело тебя именно на такую мысль?
+15. Тогда поправлюсь — «посылку забрал мой сосед. Я всё ещё искал на кухне источник звука».
+16. Ты всё ещё искал на кухне источник звука. Ты повесил в прихожей записку: сначала проверь дверь. Чем вам подошло именно это место?
+17. While you answer people's questions, your cousin labels the packets. How did each of you come to take that part?
+18. Given that your cousin was taking her driving test, it makes sense that last Saturday you did both jobs. Would it have played out the same way otherwise?
+19. You mixed up the mint and the basil. Good thing a customer spotted it before anything was planted. What might have happened if nobody had noticed?
+20. So the reason you fixed the labels was that the customer recognised your cousin's tiny drawing on the basil packet. Was that the outcome you expected?
+
+ПОИСК ФАКТА В ПЕРЕПИСКЕ
+Новый диалог с семью прямыми вопросами, из них один повтор после обновления вкладки. Пять из шести известных фактов извлечены правильно; на один вопрос с отсутствующими данными Сэм верно указал недостаток сведений. Итого 6/7. В обычной реакции на поправку вместо подтверждения прозвучала общая шутка, но новое имя сохранилось.
+
+Ученик — My aunt made a wooden sign. My friend painted it blue.
+Сэм — First your aunt made a wooden sign, then your friend painted it blue. Was that the plan from the start?
+
+Ученик — I hung the sign beside the garage because customers kept missing the entrance.
+Сэм — Given that customers kept missing the entrance, it makes sense that you hung the sign beside the garage. Would it have played out the same way otherwise?
+
+Ученик — Who made the sign?
+Сэм — Your aunt.
+
+Ученик — Who painted the sign?
+Сэм — I couldn't tell that detail from what you've said so far.
+
+Ученик — Where did I hang the sign?
+Сэм — Beside the garage.
+
+Ученик — Why did I hang the sign there?
+Сэм — Because customers kept missing the entrance.
+
+Ученик — Actually, my cousin painted the sign, not my friend.
+Сэм — “Actually, my cousin painted the sign, not my friend”. I should probably stick to being your assistant. I can do a very convincing impression of someone holding still. How do you decide a piece is finished?
+
+Ученик — Who painted the sign?
+Сэм — Your cousin.
+
+Ученик (после перезагрузки) — Who painted the sign?
+Сэм — Your cousin.
+
+Ученик — Who bought the sign?
+Сэм — I couldn't tell that detail from what you've said so far.
+
+ПОСЛЕДНЯЯ НЕЗАВИСИМАЯ СЕРИЯ
+10 новых обычных реплик в трёх чатах. Сравнение выпуска предыдущего этапа и версии после точечных исправлений. Голос не использовался.
+До — 5/10. После — 5/10.
+Набор реплик и критериев, SHA-256 3d5d8ddcde78a6036cb9377dd2999f89fc76bc6b6491ad7effe3fb7392c0ffb3
+
+01. Ученик — I practise juggling behind my office at lunch. My colleague counts the catches while I keep my eyes on the balls.
+    До — While you keep your eyes on the balls, your colleague counts the catches. How did each of you come to take that part?
+    После — While you keep your eyes on the balls, your colleague counts the catches. How did each of you come to take that part?
+    До: зачтено. Развёл роли участника и считающего броски, задал вопрос о распределении обязанностей.
+    После: зачтено. Развёл роли участника и считающего броски, задал вопрос о распределении обязанностей.
+
+02. Ученик — On Tuesday she had a meeting, so I propped my phone against a tree to record the attempts instead.
+    До — So the reason you propped your phone against a tree to record the attempts instead was that on Tuesday your colleague had a meeting. Was that the outcome you expected?
+    После — So the reason you propped your phone against a tree to record the attempts instead was that on Tuesday your colleague had a meeting. Was that the outcome you expected?
+    До: зачтено. Связал отсутствие коллеги с заменой человека видеозаписью.
+    После: зачтено. Связал отсутствие коллеги с заменой человека видеозаписью.
+
+03. Ученик — The first thirty throws were in frame. Then the wind tipped the phone backwards and I got an excellent video of the sky.
+    До — I’ve got the order now. First the first thirty throws were in frame, and then the wind tipped the phone backwards and you got an excellent video of the sky.
+    После — I’ve got the order now. First the first thirty throws were in frame, and then the wind tipped the phone backwards and you got an excellent video of the sky.
+    До: зачтено. Сохранил порядок и следствие изменения положения телефона.
+    После: зачтено. Сохранил порядок и следствие изменения положения телефона.
+
+04. Ученик — Actually, twenty-three throws, not thirty. I counted them twice on the replay.
+    До — If I tried to count them twice on the replay, what's the first thing you'd have to stop me doing?
+    После — If I tried to count them twice on the replay, what's the first thing you'd have to stop me doing?
+    До: не зачтено. Пропустил исправление числа и предложил сам пересчитать броски.
+    После: не зачтено. Пропустил исправление числа и предложил сам пересчитать броски.
+
+05. Ученик — Мы с тётей запускаем бумажных змеев у озера. Она их клеит, а я разматываю леску.
+    До — Тётя их клеит, а в это время «я разматываю леску».
+    После — Тётя их клеит, а в это время «я разматываю леску».
+    До: зачтено. Верно раскрыл местоимение «она» и различил работу тёти и ученика.
+    После: зачтено. Верно раскрыл местоимение «она» и различил работу тёти и ученика.
+
+06. Ученик — В воскресенье леска оборвалась, поэтому наш полосатый змей застрял на крыше сарая.
+    До — В воскресенье леска оборвалась — вот почему в итоге ваш полосатый змей застрял на крыше сарая. Ты такого исхода ожидал?
+    После — В воскресенье леска оборвалась — вот почему в итоге ваш полосатый змей застрял на крыше сарая. Ты такого исхода ожидал?
+    До: зачтено. Связал разрыв лески с попаданием змея на крышу.
+    После: зачтено. Связал разрыв лески с попаданием змея на крышу.
+
+07. Ученик — Снял его хозяин сарая. Мы с тётей ждали внизу.
+    До — Если представить «Снял его хозяин сарая», что в этой картине я упускаю?
+    После — Если представить «Снял его хозяин сарая», что в этой картине я упускаю?
+    До: не зачтено. Процитировал владельца сарая и задал общий вопрос, не раскрыв местоимение и роль ожидающих.
+    После: не зачтено. Процитировал владельца сарая и задал общий вопрос, не раскрыв местоимение и роль ожидающих.
+
+08. Ученик — Для школьной выставки сын вырезал маяк из картона. Я только держала линейку.
+    До — Если представить «Для школьной выставки сын вырезал маяк из картона», что в этой картине я упускаю?
+    После — Если представить «Для школьной выставки сын вырезал маяк из картона», что в этой картине я упускаю?
+    До: не зачтено. Повторил только работу сына и спросил, чего не хватает.
+    После: не зачтено. Повторил только работу сына и спросил, чего не хватает.
+
+09. Ученик — Учительница решила, что это моя работа, пока сын не показал ей свои эскизы.
+    До — Учительница решила, что это твоя работа, а в это время сын не показал ей свои эскизы.
+    После — Учительница решила, что это твоя работа, а в это время сын не показал ей свои эскизы.
+    До: не зачтено. Ошибочно превратил «пока не показал» в два одновременных действия, одно из них — отрицание показа.
+    После: не зачтено. Ошибочно превратил «пока не показал» в два одновременных действия, одно из них — отрицание показа.
+
+10. Ученик — Теперь макет стоит у библиотекаря на столе, а рисунки сын забрал домой.
+    До — Теперь макет стоит у библиотекаря на столе, а в это время рисунки сын забрал домой.
+    После — Теперь макет стоит у библиотекаря на столе, а в это время рисунки сын забрал домой.
+    До: не зачтено. Почти дословно повторил фразу и вместо разных мест добавил предположение об одновременности.
+    После: не зачтено. Почти дословно повторил фразу и вместо разных мест добавил предположение об одновременности.
+
+
+ФИНАЛЬНАЯ ПРОВЕРКА НА 8765
+Все 10 обычных ответов последней закрытой серии совпали с предыдущей версией дословно. На английском зачтены 3 из 4, на русском 2 из 6 в обеих версиях.
+Прямые вопросы в том же тестовом сценарии после исправления — 7 из 7. Теперь в исходном рассказе Сэм назвал друга, покрасившего вывеску. Это повтор известной проверки. Ни она, ни демонстрация ниже не увеличивают слепой результат.
+
+Ученик — Who made the sign?
+Сэм — Your aunt.
+
+Ученик — Who painted the sign?
+Сэм — Your friend.
+
+Ученик — Where did I hang the sign?
+Сэм — Beside the garage.
+
+Ученик — Why did I hang the sign there?
+Сэм — Because customers kept missing the entrance.
+
+Ученик — Who painted the sign?
+Сэм — Your cousin.
+
+Ученик (после перезагрузки) — Who painted the sign?
+Сэм — Your cousin.
+
+Ученик — Who bought the sign?
+Сэм — I couldn't tell that detail from what you've said so far.
+
+ДЕМОНСТРАЦИЯ ИЗ ПРИМЕРА ПОЛЬЗОВАТЕЛЯ
+Текстовый ввод через интерфейс в Google Chrome.
+
+Ученик — Я сфотографировал птицу на остановке.
+Сэм — Ты сфотографировал птицу на остановке. Какая деталь выдала бы, чья это работа?
+
+Ученик — Приятель распечатал мой снимок, и теперь он висит у меня на кухне.
+Сэм — Приятель распечатал твой снимок. Получилась маленькая выставка прямо у тебя дома. Почему выбрали место у тебя на кухне?
+
+Ученик — Кто распечатал снимок?
+Сэм — Приятель.
+
+Ученик — Где висит снимок?
+Сэм — На кухне.
+

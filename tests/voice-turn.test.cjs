@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {SpeechEndpoint, nextAction, confirmation, talkAction, referenceVoiceParts} = require("../static/voice-turn.js");
-const {referencePlaybackSamples, voiceClips} = require("../static/voice-turn.js");
+const {referencePlaybackSamples, playReferenceClips, voiceClips} = require("../static/voice-turn.js");
 
 test("F5 clip boundaries preserve weak consonants, internal silence and the final ending", () => {
   const rate = 16000, samples = new Float32Array(rate * 2);
@@ -13,12 +13,48 @@ test("F5 clip boundaries preserve weak consonants, internal silence and the fina
   samples.fill(.003, 20000, 22080);
   const join = referencePlaybackSamples(samples, rate, true);
   const last = referencePlaybackSamples(samples, rate, false);
-  const removedStart = 4000 - 1280;
-  assert.equal(join.length, samples.length - .45 * rate - removedStart);
-  assert.deepEqual(join.slice(1280, 22080 - removedStart), samples.slice(4000, 22080));
+  const removedStart = 4000 - .03 * rate;
+  assert.equal(join.length, 22080 + .07 * rate - removedStart);
+  assert.deepEqual(join.slice(.03 * rate, 22080 - removedStart), samples.slice(4000, 22080));
   assert.equal(last.length, samples.length - removedStart);
   const quiet = samples.map(v => v / 10);
   assert.equal(referencePlaybackSamples(quiet, rate, true), quiet);
+});
+
+test("F5 shortens long punctuation gaps and keeps short pauses, quiet consonants and the final release", () => {
+  const rate = 24000, samples = new Float32Array(rate * 2);
+  samples.fill(.12, 0, 3600);
+  samples.fill(.003, 3600, 4800);
+  samples.fill(.003, 19200, 20400);
+  samples.fill(.12, 20400, 24000);
+  samples.fill(.12, 26400, 36000);
+  const afterComma = referencePlaybackSamples(samples, rate, false, "That afternoon, we got home.");
+  const afterPeriod = referencePlaybackSamples(samples, rate, false, "We got there. Then we left.");
+  assert.deepEqual(afterComma.slice(0, 4800), samples.slice(0, 4800));
+  const spokenEnd = 36000 + .18 * rate;
+  assert.deepEqual(afterComma.slice(4800 + .14 * rate), samples.slice(19200, spokenEnd));
+  assert.equal(afterPeriod.length - afterComma.length, .06 * rate);
+  assert.deepEqual(referencePlaybackSamples(samples, rate, false, "Just one phrase."), samples.slice(0, spokenEnd));
+});
+
+test("a quiet final fricative survives trimming a long vocoder tail", () => {
+  const rate = 24000, samples = new Float32Array(rate);
+  samples.fill(.1, 0, 7200);
+  for (let i = 7200; i < 10800; i++) samples[i] = i % 2 ? .0017 : -.0017;
+  const result = referencePlaybackSamples(samples, rate, false, "Both of us.");
+  assert.deepEqual(result, samples.slice(0, 10800 + .18 * rate));
+});
+
+test("a pause before a softly spoken final syllable does not delete the syllable", () => {
+  const rate = 24000, samples = new Float32Array(rate);
+  samples.fill(.15, 0, .25 * rate);
+  for (let i = .55 * rate; i < .75 * rate; i++) {
+    samples[i] = .0011 * Math.sin(2 * Math.PI * 250 * i / rate);
+  }
+  for (const hasNext of [true, false]) {
+    const output = referencePlaybackSamples(samples, rate, hasNext, "I agree.");
+    assert.deepEqual(output.slice(.55 * rate, .75 * rate), samples.slice(.55 * rate, .75 * rate));
+  }
 });
 
 test("local synthesis looks two clips ahead in order and drops queued requests on stop", async () => {
@@ -33,6 +69,103 @@ test("local synthesis looks two clips ahead in order and drops queued requests o
   control.abort();
   assert.equal((await clips.next()).done, true);
   assert.equal(calls.includes("four"), false);
+});
+
+test("reference speech schedules a gapless join on the audio clock and cancels the queued source", async () => {
+  const sources = [], starts = [], control = new AbortController();
+  const context = {
+    currentTime: 3, destination: {},
+    decodeAudioData: async () => ({duration: 1.25, numberOfChannels: 2}),
+    createBufferSource: () => {
+      const source = {connect() {}, disconnect() {}, stop() { this.stopped = true; },
+        start(when) { starts.push(when); }};
+      sources.push(source);
+      return source;
+    }
+  };
+  const blob = {arrayBuffer: async () => new ArrayBuffer(1)};
+  const playback = playReferenceClips([blob, blob, blob], ["One.", "Two.", "Three."], context, control.signal, () => {});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(starts, [3, 4.25]);
+  control.abort();
+  await playback;
+  assert.equal(sources.length, 2);
+  assert.ok(sources.every(source => source.stopped));
+});
+
+test("playback preserves a directed pause only on the clip marked by the synthesizer", async () => {
+  const sampleRate = 24000, samples = new Float32Array(sampleRate * 2);
+  samples.fill(.12, 0, .4 * sampleRate);
+  samples.fill(.12, 1.69 * sampleRate);
+  const original = {sampleRate, numberOfChannels: 1, duration: 2, getChannelData: () => samples};
+  const buffers = [];
+  const context = {
+    currentTime: 0, destination: {},
+    decodeAudioData: async () => original,
+    createBuffer: (channels, count, rate) => ({duration: count / rate, copyToChannel() {}}),
+    createBufferSource: () => ({connect() {}, disconnect() {}, stop() {},
+      start() { buffers.push(this.buffer); queueMicrotask(() => this.onended()); }})
+  };
+  const line = "А ты никогда не подумал насчёт… Ну, ты понял.";
+  assert.deepEqual(referenceVoiceParts(line), [line]);
+  const blob = new Blob();
+  await playReferenceClips([{blob, preserveTiming: true}, {blob, preserveTiming: false}], [line, line],
+    context, new AbortController().signal, () => {});
+  assert.equal(buffers[0], original);
+  assert.ok(Math.abs(buffers[1].duration - (2 - 1.29 + .20)) < .001);
+});
+
+test("an error preparing the next clip lets the audible sentence finish before playback reports failure", async () => {
+  const control = new AbortController(), sources = [];
+  const context = {
+    currentTime: 0, destination: {},
+    decodeAudioData: async () => ({duration: 1, numberOfChannels: 2}),
+    createBufferSource() {
+      const source = {connect() {}, disconnect() {}, start() {}, stop() { this.stopped = true; }};
+      sources.push(source);
+      return source;
+    }
+  };
+  async function* clips() {
+    yield {arrayBuffer: async () => new ArrayBuffer(1)};
+    throw new Error("second request failed");
+  }
+  let error;
+  const playback = playReferenceClips(clips(), ["One.", "Two."], context, control.signal, () => {})
+    .catch(reason => { error = reason; })
+    .finally(() => control.abort());
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(error, undefined);
+  assert.ok(!sources[0].stopped);
+  sources[0].onended();
+  await playback;
+  assert.equal(error.message, "second request failed");
+});
+
+test("captions and the facial expression change when each reference clip is audible", async () => {
+  const sources = [], audible = [], control = new AbortController();
+  const context = {
+    currentTime: 0, destination: {},
+    decodeAudioData: async () => ({duration: 1, numberOfChannels: 2}),
+    createBufferSource() {
+      const node = {connect() {}, disconnect() {}, start() {}, stop() {}};
+      sources.push(node);
+      return node;
+    }
+  };
+  const blob = {arrayBuffer: async () => new ArrayBuffer(1)};
+  const playback = playReferenceClips([blob, blob, blob], ["Setup.", "Punchline!", "Try that again."],
+    context, control.signal, index => audible.push(index));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(sources.length, 2);
+  assert.deepEqual(audible, [0]);
+  context.currentTime = 1;
+  sources[0].onended();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(audible, [0, 1]);
+  control.abort();
+  await playback;
+  assert.deepEqual(audible, [0, 1]);
 });
 
 test("F5 can start a long question at a clause boundary and keep a short one in one breath", () => {
@@ -52,6 +185,43 @@ test("speech chunks retain titles, initials, decimal numbers and all the words o
   assert.equal(parts.join(" "), text);
   assert.ok(parts.some(part => part.includes("Dr. Lee in the U.S. did with ChatGPT")));
   assert.ok(parts.some(part => part.includes("7.5 in the speaking test?")));
+});
+
+test("uncached short dialogue plays the first sentence while its follow-up renders", () => {
+  for (const [opening, next] of [
+    ["That was close!", "Who found your keys?"],
+    ["Вот это поворот.", "Кто догадался проверить шкаф?"]
+  ]) {
+    const text = opening + " " + next;
+    assert.deepEqual(referenceVoiceParts(text, "encouraging", true), [opening, next]);
+    assert.deepEqual(referenceVoiceParts(text), [text]);
+  }
+  for (const text of ["Could Dr. Jones remember the way?", "А ты никогда не подумал насчёт… Ну, ты понял.",
+                      "А ты никогда не подумал насчёт... Ну, ты понял."]) {
+    assert.deepEqual(referenceVoiceParts(text, "neutral", true), [text]);
+  }
+  const twoClauses = ["When the wind carried your hat away,", "where did it land?"];
+  assert.deepEqual(referenceVoiceParts(twoClauses.join(" "), "encouraging", true), twoClauses);
+  for (const parts of [["You kept those tickets", "even though the show was postponed."],
+                       ["The library stayed open", "so you could finish the assignment."]]) {
+    assert.deepEqual(referenceVoiceParts(parts.join(" "), "encouraging", true), parts);
+  }
+  const angry = "Я объяснял. Дважды!";
+  assert.deepEqual(referenceVoiceParts(angry, "angry", true), [angry]);
+});
+
+test("an angry reference reading keeps a short emphatic follow-up with its setup", () => {
+  for (const [lead, echo, rest] of [
+    ["Я тебе доверил одно долбанное дело.", "Одно!", "А теперь придётся всё переделывать."],
+    ["Всё, беседа закончена.", "Кончено.", "Я тебе столько раз объяснял, почему для меня это важно."],
+    ["They asked you to do one job.", "One!", "And now someone else has to spend the whole morning fixing it."]
+  ]) {
+    const line = [lead, echo, rest].join(" ");
+    const parts = referenceVoiceParts(line, "angry");
+    assert.equal(parts[0], lead + " " + echo);
+    assert.equal(parts.join(" "), line);
+    assert.equal(referenceVoiceParts(line, "neutral")[0], lead);
+  }
 });
 
 test("a long unpunctuated description can start before a complete prepositional phrase", () => {
@@ -209,6 +379,31 @@ test('a developed English answer stays open for a second clause after three seco
   for (let t=5.125; t<=8; t+=.125) assert.equal(mic.update(t,.0004), null);
   assert.equal(mic.update(8.125,.035), null);
   assert.equal(mic.update(11.5,.0004), "pause");
+});
+
+test('a learner can pause and continue more quietly than the initial speech threshold', () => {
+  const mic = new SpeechEndpoint(true, 90, true, false, true);
+  let seconds = 0;
+  const advance = rms => mic.update(seconds += .125, rms);
+  for (const rms of [...Array(8).fill(.0003), ...Array(8).fill(.045),
+    ...Array(18).fill(.0004), .0012, .0021, .0014,
+    ...Array(23).fill(.0004)]) assert.equal(advance(rms), null);
+  // The first soft onset falls exactly on the nominal three-second deadline.
+  for (const rms of [.0013, .0019, .0012, .0017]) assert.equal(advance(rms), null);
+  for (let i = 0; i < 23; i++) assert.equal(advance(.0004), null);
+  assert.equal(advance(.0004), "pause");
+});
+
+test('steady low room noise after speech can neither start nor indefinitely prolong an answer', () => {
+  const mic = new SpeechEndpoint(true, 90, true, false, true);
+  let seconds = 0;
+  const advance = rms => mic.update(seconds += .125, rms);
+  for (let i = 0; i < 50; i++) assert.equal(advance(.0004), null);
+  assert.equal(mic.hasSpeech, false);
+  for (let i = 0; i < 8; i++) assert.equal(advance(.06), null);
+  const start = seconds;
+  while (seconds - start < 4 && !advance(.0018)) {}
+  assert.ok(seconds - start < 4);
 });
 
 test('44.1 and 48 kHz microphone downsampling preserves speech and rejects aliasing from frequencies above 8 kHz', () => {

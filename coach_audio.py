@@ -14,6 +14,7 @@ import english_phone_ctc
 import english_passage
 from ielts_practice import ANSWER_LIMIT
 import coach_language_id
+import coach_listening
 import learned_dialogue
 import russian_voice
 import speaking_coach
@@ -130,7 +131,9 @@ def _one(wav, language, examples, checking, bilingual, samples=None, *, verify_o
     first = hear(first_lang)
     # When the recording clearly identifies its language, a coincidental match
     # in the other language should never become the learner's answer.
-    if detected or not bilingual or first.get("reason") == "silence" or _ready(first):
+    if detected:
+        return {**first, "heardLanguage": detected}
+    if not bilingual or first.get("reason") == "silence" or _ready(first):
         return first
     second = hear("ru" if language == "en" else "en")
     if _ready(second):
@@ -319,8 +322,42 @@ def _reconcile_english(short, extended, samples=None, examples=()):
     return extended
 
 
-def listen(wav, language, state, *, checking=False, bilingual=False):
+def _whisper_reading(samples, spans, language, bilingual, recognizer):
+    if not spans:
+        return {"text": "", "confidence": 0., "reason": "silence"}
+    # Keep quiet consonants around the first and last detected speech. The
+    # internal pauses are part of the learner's reply and stay in the audio.
+    clip = samples[max(0, spans[0][0] - RATE // 5):spans[-1][1] + RATE // 5]
+    # Some interview microphones deliver speech tens of dB below full scale.
+    # Apply one gain to the entire take so word endings and pauses stay intact.
+    level = float(np.percentile(np.abs(clip), 95))
+    if 0 < level < .05:
+        gain = min(12., .09 / level, .96 / np.max(np.abs(clip)))
+        if gain > 1:
+            clip = clip * gain
+    if len(clip) < RATE + RATE // 10:
+        clip = np.pad(clip, (0, RATE + RATE // 10 - len(clip)))
+    return recognizer(wave_bytes(clip), language, bilingual=bilingual)
+
+
+def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=None):
     samples = starter.read_wav(wav, max_seconds=10 if checking else SHORT_SECONDS)
+    result = None
+    if recognizer is not None and not checking:
+        result = _whisper_reading(samples, activity(samples), language, bilingual, recognizer)
+        if result and len(result["text"]) > ANSWER_LIMIT:
+            result = {**result, "text": "", "draft": result["text"], "firstPass": False,
+                      "confirm": True, "reason": "review_recording"}
+    if result is None:
+        result = _listen(wav, samples, language, state, checking, bilingual)
+    if not checking:
+        cues = coach_listening.voice_cues(wav, samples, result)
+        if cues:
+            result = {**result, "voiceCues": cues}
+    return result
+
+
+def _listen(wav, samples, language, state, checking, bilingual):
     examples = ((*speaking_coach.speech_examples(state, language="en"), "Speak Russian.",
                  "Let's speak Russian.", "Switch to Russian.") if language == "en" or bilingual else ())
     answering = bool(not checking and state and state.get("phase") in ("interview", "discussion")
@@ -337,11 +374,11 @@ def listen(wav, language, state, *, checking=False, bilingual=False):
                                  and state.get("topic") == "home" and state.get("move") == "opening"
                                  and not state.get("goal_type"))
             result = _one(wav, language, examples, checking, bilingual, samples, verify_origin=verify_origin)
-            if (checking or _ready(result) or language != "en" or result.get("heardLanguage") == "ru"
-                    or result.get("reason") == "silence"):
+            heard_language = result.get("heardLanguage", language)
+            if checking or _ready(result) or heard_language != "en" or result.get("reason") == "silence":
                 return result
             if answering and not result.get("partialExcerpt") and len(samples) < 6 * RATE:
-                extended = _continuous_answer(samples, language, bilingual, minimum=1.4)
+                extended = _continuous_answer(samples, heard_language, bilingual, minimum=1.4)
                 if extended and (extended.get("text") or extended.get("partialExcerpt")):
                     continuous = extended
                     result = _reconcile_english(result, extended, samples, examples)
@@ -374,15 +411,17 @@ def listen(wav, language, state, *, checking=False, bilingual=False):
     return {"text": "", "confidence": 0., "reason": "review_recording" if spans else "silence"}
 
 
-def long_turn(wav):
+def long_turn(wav, *, recognizer=None):
     samples = starter.read_wav(wav, max_seconds=LONG_SECONDS)
     spans = activity(samples)
     # Part 2 is an English individual long turn. Only a complete locally supported
     # reading is used for content feedback; timing remains available independently.
-    result = _continuous_answer(samples, "en", False) if spans else None
+    result = _whisper_reading(samples, spans, "en", False, recognizer) if recognizer and spans else None
+    if result is None and spans:
+        result = _continuous_answer(samples, "en", False)
     if result is None and spans:
         result = _passage(samples, spans, "en", (), False)
-    complete = bool(result and _ready(result) and not result.get("partialExcerpt"))
+    complete = bool(result and _ready(result) and not result.get("partialExcerpt") and len(result["text"]) <= 4000)
     report = {**timing(samples, spans), "transcript": result["text"] if complete else "",
               "transcriptComplete": complete}
     if not complete and result:

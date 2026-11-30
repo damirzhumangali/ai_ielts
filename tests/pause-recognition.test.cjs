@@ -8,6 +8,46 @@ const url = "/api/coach/listen?language=en";
 const wav = (...bytes) => new Blob([Uint8Array.from(bytes)], {type:"audio/wav"});
 const speech = lastVoice => ({hasSpeech:true, lastVoice});
 
+test("one optional language probe runs during established speech and never waits on the live turn", async () => {
+  const calls = [];
+  let finish;
+  const early = new PauseRecognition((path, blob, signal) => {
+    calls.push({path, blob, signal});
+    return path.endsWith("/language") ? new Promise(resolve => {finish = resolve;}) : Promise.resolve({text:"full"});
+  });
+  const sample = () => wav(1);
+  early.probeLanguage({...speech(2.375), voicedFrames:19}, 2.375, sample);
+  early.probeLanguage({...speech(2.5), voicedFrames:20}, 2.875, sample);
+  assert.equal(calls.length, 0);
+  const live = {...speech(3), voicedFrames:20};
+  early.probeLanguage(live, 3, sample);
+  early.probeLanguage(live, 3, sample);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].path, "/api/coach/listen/language");
+  early.observe(live, 3.25, 0, () => ({url, blob:sample()}));
+  await early.pending.result;
+  finish({language:"en"});
+  await Promise.resolve();
+  assert.equal(early.recognitionLanguage(), null);
+  assert.deepEqual(await early.take(url, sample()), {text:"full"});
+  // A resumed utterance can use the now available hint for its new snapshot.
+  early.observe(speech(4), 4, .1, null);
+  assert.equal(early.recognitionLanguage(), "en");
+  assert.equal(new PauseRecognition(() => {}).recognitionLanguage(), null);
+});
+
+test("invalid results and a late result from a stopped language probe cannot affect the final reading", async () => {
+  for (const [language, stop] of [["en", true], ["fr", false], ["ru", false]]) {
+    let finish;
+    const engine = new PauseRecognition(() => new Promise(resolve => {finish = resolve;}));
+    engine.probeLanguage({...speech(3), voicedFrames:20}, 3, () => wav(1));
+    if (stop) engine.cancel();
+    finish({language});
+    await Promise.resolve();
+    assert.equal(engine.recognitionLanguage(), language === "ru" ? "ru" : null);
+  }
+});
+
 test("a completed read-only preview is available solely for the identical final recording and context", async () => {
   const result = {text:"I enjoy visiting my parents."};
   const requests = [];
@@ -100,6 +140,57 @@ test("a preview cannot end a protected discussion pause", async () => {
   assert.equal(await early.take(url, wav(1)), null);
 });
 
+test("explicit hesitations keep listening for a bounded pause without preparing a premature reply", async () => {
+  const snapshot = () => ({url, blob:wav(1)});
+  for (const text of ["The reason is…", "Our train stopped because.", "Um, let me think.", "Дай подумать."]) {
+    let started = false;
+    const early = new PauseRecognition(async () => ({text}), null, () => { started = true; });
+    early.observe(speech(1), 1.5, 0, snapshot);
+    await early.pending.result;
+    assert.equal(started, false);
+    assert.equal(early.waitForSpeech("pause", 4), true);
+    assert.equal(early.waitForSpeech("pause", 6.875), true);
+    assert.equal(early.waitForSpeech("pause", 7), false);
+    assert.equal(early.waitForSpeech("limit", 7), false);
+  }
+  for (const text of ["Um, it turned out well.", "Let me think. The blue one.", "I don't know."]) {
+    const early = new PauseRecognition(async () => ({text}));
+    early.observe(speech(1), 1.5, 0, snapshot);
+    await early.pending.result;
+    assert.equal(early.waitForSpeech("pause", 4), false);
+  }
+});
+
+test("a quiet onset during a held pause keeps recording and invalidates the hesitant prefix", async () => {
+  const early = new PauseRecognition(async () => ({text:"Although…"}));
+  const snapshot = () => ({url, blob:wav(1)});
+  early.observe(speech(1), 1.6, 0, snapshot);
+  await early.pending.result;
+  assert.equal(early.waitForSpeech("pause", 4), true);
+  early.observe(speech(1), 4.125, .0003, snapshot);
+  assert.equal(await early.take(url, wav(1)), null);
+  assert.equal(early.waitForSpeech("pause", 4.125), true);
+  assert.equal(early.waitForSpeech("limit", 4.125), false);
+  assert.equal(early.waitForSpeech("pause", 5), false);
+});
+
+test("a late quiet consonant allows one fresh read even when the VAD timestamp does not move", async () => {
+  let reads = 0;
+  const early = new PauseRecognition(async () => ({text: String(++reads)}));
+  const first = () => ({url, blob: wav(1)});
+  const final = () => ({url, blob: wav(1, 2)});
+  early.observe(speech(1), 1.25, 0, first);
+  await early.pending.result;
+  early.observe(speech(1), 1.625, .0004, final);
+  assert.equal(early.candidate, null);
+  early.observe(speech(1), 2.125, 0, final);
+  assert.deepEqual(await early.take(url, final().blob), {text: "2"});
+  early.observe(speech(1), 2.25, .0004, final);
+  early.observe(speech(1), 2.75, 0, final);
+  assert.equal(early.candidate, null);
+  assert.equal(reads, 2);
+});
+
 for (const rate of [16000, 44100, 48000]) {
   test(`stationary device dither at ${rate} Hz preserves a quiet final syllable and all internal pauses`, async () => {
     let seed = 42;
@@ -161,4 +252,68 @@ test("an uncalibrated or loud room never qualifies for noise-tail trimming", () 
   assert.equal(early.candidate, null);
   const blocks = [input, input];
   assert.equal(early.floor.recognitionChunks(blocks), blocks);
+});
+
+test("a mid-answer pause cancels its unheard reply and a later stable pause can prepare the full answer", async () => {
+  const jobs = [];
+  const engine = new PauseRecognition(async (_url, blob) => ({text: await blob.text()}), null,
+    (heard, controller) => { const job = {heard, controller}; jobs.push(job); return job; });
+  const first = () => ({url, blob: new Blob(["I moved"])});
+  engine.observe(speech(1), 1.6, 0, first);
+  await engine.pending.result;
+  assert.equal(jobs.length, 1);
+  engine.observe(speech(1.8), 1.8, .09, first);
+  assert.equal(jobs[0].controller.signal.aborted, true);
+  assert.equal(await engine.take(url, first().blob), null);
+  const full = () => ({url, blob: new Blob(["I moved back home"])});
+  engine.observe(speech(2.4), 3, 0, full);
+  assert.equal(engine.candidate, null);
+  engine.observe(speech(2.4), 3.25, 0, full);
+  const heard = await engine.take(url, full().blob);
+  assert.equal(heard.text, "I moved back home");
+  assert.equal(heard.preparedReply, jobs[1]);
+  engine.observe(speech(3.5), 3.5, .09, full);
+  assert.equal(jobs[1].controller.signal.aborted, true);
+  const final = () => ({url, blob: new Blob(["I moved back home last summer"])});
+  engine.observe(speech(4.5), 5.375, 0, final);
+  assert.deepEqual(await engine.take(url, final().blob), {text:"I moved back home last summer"});
+  assert.equal(jobs.length, 2);
+  engine.cancel();
+});
+
+test("only the final identical recording can hand a prepared reply to its own chat turn", async () => {
+  const {claimReply} = require("../static/voice-turn.js");
+  const chat = {}, live = {}, body = '{"text":"I collect stamps."}';
+  const capture = () => ({url, blob:wav(1, 2, 3)});
+  const engine = new PauseRecognition(async () => ({text:"I collect stamps."}), null,
+    (_, controller) => ({chat, live, body, controller, claimed:false}));
+  engine.observe(speech(1), 1.6, 0, capture);
+  await engine.pending.result;
+  assert.equal(await engine.take(url, wav(1, 3, 2)), null);
+  const {preparedReply} = await engine.take(url, capture().blob);
+  const playback = new AbortController();
+  assert.equal(claimReply(preparedReply, {}, live, body, playback.signal), false);
+  assert.equal(claimReply(preparedReply, chat, {}, body, playback.signal), false);
+  assert.equal(claimReply(preparedReply, chat, live, body + " ", playback.signal), false);
+  assert.equal(claimReply(preparedReply, chat, live, body, playback.signal), true);
+  assert.equal(claimReply(preparedReply, chat, live, body, playback.signal), false);
+  engine.cancel();
+  assert.equal(preparedReply.controller.signal.aborted, false);
+  playback.abort();
+  assert.equal(preparedReply.controller.signal.aborted, true);
+});
+
+test("closing the microphone cancels speculative generation even after recognition completed", async () => {
+  let signal;
+  const early = new PauseRecognition(async () => ({text:"I sang."}), null, (_, controller) => {
+    signal = controller.signal;
+    return {controller, claimed: false};
+  });
+  const capture = () => ({url, blob:wav(2, 4)});
+  early.observe(speech(1), 1.625, 0, capture);
+  await early.pending.result;
+  assert.equal(signal.aborted, false);
+  early.cancel();
+  assert.equal(signal.aborted, true);
+  assert.equal(await early.take(url, capture().blob), null);
 });

@@ -5,6 +5,37 @@ from functools import lru_cache
 from pathlib import Path
 
 
+_EXAMPLES = re.compile(r"""«[^»]*»|“[^”]*”|„[^“]*“|"[^"]*"|(?<!\w)'[^'\n]+'(?!\w)""")
+_TOKENS = re.compile(r"[a-z]+(?:['’][a-z]+)?|[а-яё]+", re.I)
+_SHARED = {"ielts", "gpt", "chatgpt", "sam", "сэм", "ok", "ок"}
+_OPENERS = set(("я ты мы вы как что почему зачем где когда можно объясни переведи подскажи скажи расскажи "
+                "i i'm i've we my you how what when why where who could can please explain translate tell").split())
+
+
+def turn_language(text, previous):
+    """Read the language of the learner's sentence outside quoted examples."""
+    text = re.sub(r"https?://\S+", " ", text, flags=re.I)
+    words = _TOKENS.findall(_EXAMPLES.sub(" ", text)) or _TOKENS.findall(text)
+    words = [w.casefold().replace("’", "'") for w in words if w.casefold() not in _SHARED]
+    if not words:
+        return previous
+    # A question about a phrase often contains more words in the other language.
+    for word in words[:2]:
+        if word in _OPENERS:
+            return "en" if word.isascii() else "ru"
+    english = sum(word.isascii() for word in words)
+    russian = len(words) - english
+    if english == russian:
+        return previous
+    return "en" if english > russian else "ru"
+
+
+def support_language(text, current):
+    if re.search(r"[а-яё]", text, re.I):
+        return turn_language(text, current)
+    return current
+
+
 def _words(text):
     return " ".join(re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?", text.casefold().replace("’", "'").replace("ё", "е")))
 
@@ -59,7 +90,7 @@ _EN_ABILITY = re.compile(r"(?:(?:do|can|could) you|are you able to) (?:speak|tal
 def request(text):
     """Return (language code, 'switch' or 'ability') or None for a different intent."""
     key = _words(text)
-    key = re.sub(r"^(?:(?:сэм|ну|а|кстати|слушай|скажи|подскажи|hey|sam|so|well) )+", "", key)
+    key = re.sub(r"^(?:(?:сэм|ну|а|да|кстати|слушай|скажи|подскажи|hey|sam|so|well) )+", "", key)
     key = re.sub(r"\b(?:с тобой|с вами|пожалуйста|теперь|сейчас|сегодня|please|now|today)\b", "", key)
     words = key.split()
     names = _names()

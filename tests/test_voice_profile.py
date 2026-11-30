@@ -25,6 +25,26 @@ def controlled_recording(blob):
 
 
 class VoiceProfileTests(unittest.TestCase):
+    def test_settled_ending_preserves_the_onset_and_finishes_the_vowel(self):
+        rate = 24000
+        tone = (.12 * np.sin(2 * np.pi * 180 * np.arange(2 * rate) / rate)).astype("float32")
+        result = vp.settle_ending(tone, rate, 3.8)
+        np.testing.assert_array_equal(result[:rate // 2], tone[:rate // 2])
+        self.assertTrue(np.isfinite(result).all())
+        tail = result[-rate // 4:-rate // 20]
+        peak = abs(np.fft.rfft(tail * np.hanning(len(tail)), n=rate)).argmax()
+        self.assertAlmostEqual(peak, 180 * 2 ** (-3.8 / 12), delta=2)
+        silence = np.zeros(rate, np.float32)
+        self.assertIs(vp.settle_ending(silence, rate, 3.8), silence)
+
+    def test_angry_emphasis_does_not_amplify_the_background_after_a_word(self):
+        t = np.arange(2 * vp.RATE) / vp.RATE
+        background = 45 * np.sin(2 * np.pi * 1800 * t)
+        source = background + 10000 * np.sin(2 * np.pi * 160 * t) * (t < 1.)
+        rendered = vp._expressive_delivery(source.astype(np.float32), vp.RATE, "angry")
+        tail = slice(-vp.RATE // 3, -vp.RATE // 12)
+        self.assertLess(np.std(rendered[tail]), 1.10 * np.std(source[tail]))
+
     def test_angry_delivery_accents_then_lowers_pitch_at_both_playback_speeds(self):
         # A steady input makes the added pitch movement directly measurable.
         for sample_rate in (16000, 24000):

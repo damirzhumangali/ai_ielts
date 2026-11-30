@@ -1,21 +1,43 @@
 "use strict";
 
-// The call controller owns the conversation state. This element only draws it.
+// The voice controller sets phase and tone when a clip starts playing.
 if (!customElements.get("tutor-face")) {
   customElements.define("tutor-face", class extends HTMLElement {
+    setSpeechLevel(level) {
+      if (!Number.isFinite(level)) {
+        if (this.speechLevel !== undefined) {
+          this.speechLevel = undefined;
+          this.removeAttribute("data-lipsync");
+          this.style.removeProperty("--sam-mouth-open");
+        }
+        return;
+      }
+      // Small changes between adjacent playback frames produce the same mouth shape.
+      const step = Math.round(Math.max(0, Math.min(1, level)) * 12);
+      if (step === this.speechLevel) return;
+      this.speechLevel = step;
+      this.toggleAttribute("data-lipsync", true);
+      this.style.setProperty("--sam-mouth-open", String(.3 + step * .083));
+    }
+
     connectedCallback() {
-      if (this.querySelector(".tutor-face-head")) return;
+      if (this.querySelector(".sam-actor")) return;
       this.setAttribute("aria-hidden", "true");
       this.innerHTML = `
-        <span class="tutor-face-halo"></span>
-        <span class="tutor-face-head">
-          <span class="tutor-face-features">
-            <span class="tutor-face-eye tutor-face-eye-left"></span>
-            <span class="tutor-face-mouth"></span>
-            <span class="tutor-face-eye tutor-face-eye-right"></span>
+        <span class="sam-glow"></span>
+        <span class="sam-shadow"></span>
+        <span class="sam-actor">
+          <span class="sam-fire"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="sam-shell">
+            <span class="sam-screen">
+              <span class="sam-features">
+                <span class="sam-eye left"></span><span class="sam-eye right"></span>
+                <span class="sam-brow left"></span><span class="sam-brow right"></span>
+                <span class="sam-mouth"></span>
+              </span>
+            </span>
           </span>
-        </span>
-        <span class="tutor-face-shadow"></span>`;
+        </span>`;
     }
   });
 }

@@ -537,6 +537,16 @@ def translation_reply(translated, state, language):
     return reply
 
 
+_WHEN_MAIN_CLAUSE = re.compile(
+    r"^when (?!did\b|does\b|do\b|is\b|was\b|were\b|will\b|can\b|could\b|should\b|has\b|have\b|had\b)"
+    r"[^.!?;]{2,140}?[, ]+(?:i|we|she|he|they|it) (?:[a-z']+\b)|"
+    r"^когда [^.!?;]{2,140}?,\s*(?!ты (?:знаешь|помнишь)|вы (?:знаете|помните))"
+    r"[^,.!?;]{0,60}\b[а-яё]{2,}л(?:а|и|о)?(?:ся|сь)?\b"
+)
+_WHEN_INVERSION = re.compile(r"\b(?:did|does|do|is|was|were|will|can|could|should|has|have|had) "
+                             r"(?:i|we|she|he|they|it)\b")
+
+
 def is_question(answer):
     # A question quoted inside an account belongs to the original speaker.
     # Leave any question to Sam after the closing quotation mark in the text.
@@ -560,11 +570,12 @@ def is_question(answer):
         direct = re.match(r"(?:do|did|does|is|are|was|were|can|could|would|should|have|has)\s+(?:you|we|i)\b", rest, re.I)
         if not direct:
             embedded = None
-    return ("?" in answer or bool(_QUESTION.match(body) and not statement) or
+    temporal_account = _WHEN_MAIN_CLAUSE.match(body) and not _WHEN_INVERSION.search(body)
+    return ("?" in answer or bool(_QUESTION.match(body) and not (statement or temporal_account)) or
             bool(embedded) or russian_tutor_action(answer) is not None)
 
 
-def continue_session(message, state, *, language="en", max_length=400, exam=False):
+def continue_session(message, state, *, language="en", max_length=400, exam=False, follow_story=False):
     """Return (coach speech or None, state). A None turn belongs to the general tutor."""
     state = _state(state)
     topics = _pick(language, TOPICS, RU_TOPICS)
@@ -632,6 +643,10 @@ def continue_session(message, state, *, language="en", max_length=400, exam=Fals
         return prefix + _goal_prompt(state, language), state
     move = state["move"]
     if move == "compare":
+        if follow_story:
+            state["kind"], state["detail"] = _detail(answer)
+            state["move"] = "reason"
+            return _ask(state, language), state
         state = _new_topic(state)
         return _pick(language, "Let's try another topic. ", "Перейдём к другой теме. ") + _ask(state, language), state
     if move == "opening":

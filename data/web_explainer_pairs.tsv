@@ -1,0 +1,89 @@
+language	family	split	source	target
+ru	description	train	@@ :: водный путь между островами.	@@ — это водный путь между островами.
+ru	description	train	@@ :: прибор для наблюдения за звёздами.	@@ — это прибор для наблюдения за звёздами.
+ru	description	train	@@ :: группа учёных XIX века.	@@ — это группа учёных XIX века.
+ru	description	test	@@ :: солёное озеро на юге пустыни.	@@ — это солёное озеро на юге пустыни.
+ru	definition	train	@@ — тёплое течение, которое проходит вдоль берега.	@@ — это тёплое течение. Оно проходит вдоль берега.
+ru	definition	train	@@ — быстрое животное, которое меняет окраску.	@@ — это быстрое животное. Оно меняет окраску.
+ru	definition	train	@@ — старинное приспособление, которое поддерживает крышу.	@@ — это старинное приспособление. Оно поддерживает крышу.
+ru	definition	test	@@ — редкое явление, которое длится 14 минут.	@@ — это редкое явление. Оно длится 14 минут.
+ru	allows	train	@@ даёт возможность измерять высоту.	С помощью «@@» можно измерять высоту.
+ru	allows	train	@@ даёт возможность увидеть звёзды.	С помощью «@@» можно увидеть звёзды.
+ru	allows	train	@@ даёт возможность найти путь домой.	С помощью «@@» можно найти путь домой.
+ru	allows	test	@@ даёт возможность отличить 7 оттенков.	С помощью «@@» можно отличить 7 оттенков.
+ru	plain	train	@@ — озеро на юге страны.	@@ — это озеро на юге страны.
+ru	plain	train	@@ — процесс теплообмена.	@@ — это процесс теплообмена.
+ru	plain	train	@@ — группа молодых островов.	@@ — это группа молодых островов.
+ru	plain	test	@@ — архитектурный стиль конца XIX века.	@@ — это архитектурный стиль конца XIX века.
+ru	current	train	@@ — быстрое морское течение в Карибском море.	В Карибском море проходит быстрое морское течение под названием «@@».
+ru	current	train	@@ — холодное морское течение в Южной Атлантике.	В Южной Атлантике проходит холодное морское течение под названием «@@».
+ru	current	train	@@ — глубинное морское течение в Индийском океане.	В Индийском океане проходит глубинное морское течение под названием «@@».
+ru	current	test	@@ — поверхностное морское течение в проливе Дрейка.	В проливе Дрейка проходит поверхностное морское течение под названием «@@».
+ru	consequence	train	Оно возникает из-за сильного ветра.	Причина — воздействие сильного ветра.
+ru	consequence	train	Оно возникает из-за дождей.	Причина — воздействие дождей.
+ru	consequence	train	Оно возникает из-за движения воздуха.	Причина — воздействие движения воздуха.
+ru	consequence	test	Оно возникает из-за волн прибоя.	Причина — воздействие волн прибоя.
+ru	duration	train	Он существует с 1781 года.	Он появился в 1781 году.
+ru	duration	train	Он существует с 1904 года.	Он появился в 1904 году.
+ru	duration	train	Он существует с 1627 года.	Он появился в 1627 году.
+ru	duration	test	Он существует с 1986 года.	Он появился в 1986 году.
+ru	kind	train	@@ относится к группе силикатов.	@@ входит в группу силикатов.
+ru	kind	train	@@ относится к группе струнных инструментов.	@@ входит в группу струнных инструментов.
+ru	kind	train	@@ относится к группе болотных растений.	@@ входит в группу болотных растений.
+ru	kind	test	@@ относится к группе романо-германских языков.	@@ входит в группу романо-германских языков.
+en	description	train	@@ :: noun an island in the Atlantic.	@@ is an island in the Atlantic.
+en	description	train	@@ :: noun an ocean current near the equator.	@@ is an ocean current near the equator.
+en	description	train	@@ :: noun a scientific method from Japan.	@@ is a scientific method from Japan.
+en	description	test	@@ :: noun a musical instrument with strings.	@@ is a musical instrument with strings.
+en	purpose	train	@@ is used to measure distance.	People use @@ to measure distance.
+en	purpose	train	@@ is used to record sound.	People use @@ to record sound.
+en	purpose	train	@@ is used to identify different minerals.	People use @@ to identify different minerals.
+en	purpose	test	@@ is used to check the pressure in a pipe.	People use @@ to check the pressure in a pipe.
+en	tool	train	@@ is a device used to trace faults.	People use @@ to trace faults.
+en	tool	train	@@ is a device used to measure speed.	People use @@ to measure speed.
+en	tool	train	@@ is a device used to calculate height.	People use @@ to calculate height.
+en	tool	test	@@ is a device used to monitor air quality.	People use @@ to monitor air quality.
+en	relative	train	@@ is a machine that measures speed.	@@ is a machine. It measures speed.
+en	relative	train	@@ is a language that uses gestures.	@@ is a language. It uses gestures.
+en	relative	train	@@ is a stream that flows through valleys.	@@ is a stream. It flows through valleys.
+en	relative	test	@@ is a bridge that carries 200 trains daily.	@@ is a bridge. It carries 200 trains daily.
+en	located	train	@@ is located in Chile.	You can find @@ in Chile.
+en	located	train	@@ is located in central France.	You can find @@ in central France.
+en	located	train	@@ is located in northern Kenya.	You can find @@ in northern Kenya.
+en	located	test	@@ is located in southern Peru.	You can find @@ in southern Peru.
+en	type	train	@@ is a type of stone.	@@ is one kind of stone.
+en	type	train	@@ is a type of dance.	@@ is one kind of dance.
+en	type	train	@@ is a type of sailing boat.	@@ is one kind of sailing boat.
+en	type	test	@@ is a type of wetland.	@@ is one kind of wetland.
+en	origin	train	It originates in the highlands.	It starts in the highlands.
+en	origin	train	It originates in western Scotland.	It starts in western Scotland.
+en	origin	train	It originates in distant glaciers.	It starts in distant glaciers.
+en	origin	test	It originates in central Algeria.	It starts in central Algeria.
+en	negative	train	It does not require electricity.	It does not need electricity.
+en	negative	train	It does not require sunlight.	It does not need sunlight.
+en	negative	train	It does not require moving parts.	It does not need moving parts.
+en	negative	test	It does not require chemical fuel.	It does not need chemical fuel.
+en	energy	train	@@ :: chemical process to convert hydrogen into fuel.	This chemical process, called @@, converts hydrogen into fuel.
+en	energy	train	@@ :: industrial process to convert steam into electricity.	This industrial process, called @@, converts steam into electricity.
+en	energy	train	@@ :: physical process to convert heat into motion.	This physical process, called @@, converts heat into motion.
+en	energy	test	@@ :: mechanical process to convert rotation into thrust.	This mechanical process, called @@, converts rotation into thrust.
+en	place	train	@@ is a city in western Canada.	The city of @@ is in western Canada.
+en	place	train	@@ is a city in southern Brazil.	The city of @@ is in southern Brazil.
+en	place	train	@@ is a city in Japan.	The city of @@ is in Japan.
+en	place	test	@@ is a city in eastern Turkey.	The city of @@ is in eastern Turkey.
+en	general	train	@@ is a material woven from reeds.	You can describe @@ as a material woven from reeds.
+en	general	train	@@ is a tree native to India.	You can describe @@ as a tree native to India.
+en	general	train	@@ is a village above a river.	You can describe @@ as a village above a river.
+en	general	test	@@ is a dance with two steps.	You can describe @@ as a dance with two steps.
+ru	function	train	@@ позволяет находить ошибки.	Благодаря «@@» можно находить ошибки.
+ru	function	train	@@ позволяет измерять влажность.	Благодаря «@@» можно измерять влажность.
+ru	function	train	@@ позволяет сравнивать тексты.	Благодаря «@@» можно сравнивать тексты.
+ru	function	test	@@ позволяет замечать 3 вида помех.	Благодаря «@@» можно замечать 3 вида помех.
+en	gloss	train	@@ :: gloss music from northern islands.	The term “@@” refers to music from northern islands.
+en	gloss	train	@@ :: gloss a stone tool.	The term “@@” refers to a stone tool.
+en	gloss	train	@@ :: gloss small boats built of wood.	The term “@@” refers to small boats built of wood.
+en	gloss	test	@@ :: gloss an orbit near Earth.	The term “@@” refers to an orbit near Earth.
+en	label	train	@@ :: label Early modern art in Japan.	The source describes @@ as “Early modern art in Japan”.
+en	label	train	@@ :: label Marshland near a river.	The source describes @@ as “Marshland near a river”.
+en	label	train	@@ :: label British rail infrastructure.	The source describes @@ as “British rail infrastructure”.
+en	label	test	@@ :: label Quartzite from a quarry.	The source describes @@ as “Quartzite from a quarry”.

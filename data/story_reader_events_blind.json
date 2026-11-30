@@ -1,0 +1,3265 @@
+{
+  "schema_version": 1,
+  "method": "Independent evaluator composed a new balanced set, froze its complete UTF-8 JSON including labels before training, then captured the previous version through the ordinary IELTS chat in Google Chrome. Per version each question gets a fresh isolated browser context, the same story history submitted turn by turn, one user question, and the first visible reply, verified against the actual /api/coach response. GPT 18+ with automatic language and audio muted. The model-only run receives the complete listed story directly. The evaluator grades the three conditions using the frozen semantic rubric. All narratives are synthetic. This test did not assess recorded real speech or TTS.",
+  "suite_sha256": "e410db7bed4f30b9b87b0b5046d143064cfa2e5b4286dbf9bbc7c9ec5fbe8a6b",
+  "digest_serialization": "UTF-8 JSON of sealed_suite using json.dumps(ensure_ascii=False,indent=2), plus one LF.",
+  "overlap_check": {
+    "data/story_reader_200.jsonl": {
+      "sha256": "2c65f966b5f9353b966a14003f9bfbf30c7a13cc7e568bca8826125492fe809a",
+      "shared": {
+        "stories": 0,
+        "turns": 0,
+        "questions": 0
+      }
+    },
+    "data/story_reader_200_blind.json": {
+      "sha256": "df397fcf4d6fce12abca6cc086412be472818ae20fd73a22ace389a703b51bb6",
+      "shared": {
+        "stories": 0,
+        "turns": 0,
+        "questions": 0
+      }
+    },
+    "data/story_reader_blind_nov29.json": {
+      "sha256": "dcf57c38de1cb7b64698d76a3f4c0a869e81452dca45b2f589dd0fe5bf23a9f4",
+      "shared": {
+        "stories": 0,
+        "turns": 0,
+        "questions": 0
+      }
+    },
+    "data/story_events_en.jsonl": {
+      "sha256": "e58cd3385a993abc90f5d369c6909c9d8696af4ce8b0ce44be7daa4d103b25d5",
+      "stories": 100,
+      "questions": 525,
+      "shared_questions": 0
+    },
+    "data/story_events_ru.jsonl": {
+      "sha256": "4ddf7d457015c424c868ec18bba3db4f7919c6ecf6252a44a1588d0e3ae09c8c",
+      "stories": 100,
+      "questions": 350,
+      "shared_questions": 0
+    }
+  },
+  "old_fingerprints": {
+    "models/story_reader_200.pt": "2cb20828d177fd8f0c87dc8663cdf49b7457117871d104c3de4f897c66cd3c67",
+    "data/story_reader_200.jsonl": "2c65f966b5f9353b966a14003f9bfbf30c7a13cc7e568bca8826125492fe809a",
+    "story_reader.py": "c70b089813b2cb7ca5291c0612e7373a1d71b361ffe818cd51251eb6b5f96512",
+    "story_reader_net.py": "cad69f8296fce2db9b025dd7d5a8cd57fb0e46a57eddcb9b91fec7c2aeafdcc2",
+    "story_reader_features.py": "de74c6ab6f12c95346c790aee6283d2177acbc50634406713755b75ac91be39e",
+    "story_reader_route.py": "01f9fe4c49ea0ca8054a1d8b205c71b181af6b9f9dc6201f3cb5be7f7c90d7d5",
+    "server.py": "868bdd1eb333aa7ef3488e0ef02ac14c2e869171a16f6035492bd81a24bde029",
+    "scripts/train_story_reader.py": "3687f79cccd631e72560a958ccdbd2a561872bf5ef1704ba2671686010e3fc2f",
+    "story_reader_contrast.py": "98fca894277e1a5dc858a21ebfccd363f597e253c24bdd21aebf8cd8ae67c410",
+    "ielts_support.py": "35e14215ddeb2ae0b3f2591227b5566a1447dcce700fe0ccf6ef76765da55af9",
+    "speaking_coach.py": "ee817d1c39798560b161cf0abc3036127022a71ecb951415a7496f8e1ba3e1aa"
+  },
+  "new_fingerprints": {
+    "models/story_reader_events.pt": "90ba8623331208a7416c3d97be7ad87157234006303f9bdab342a55a586e0a5f",
+    "data/story_reader_200.jsonl": "2c65f966b5f9353b966a14003f9bfbf30c7a13cc7e568bca8826125492fe809a",
+    "data/story_events_ru.jsonl": "4ddf7d457015c424c868ec18bba3db4f7919c6ecf6252a44a1588d0e3ae09c8c",
+    "data/story_events_en.jsonl": "e58cd3385a993abc90f5d369c6909c9d8696af4ce8b0ce44be7daa4d103b25d5",
+    "story_reader.py": "a82882b1da4285661fe2bb9cac1f310cf0c12405881610a7caec85d8c9b62002",
+    "story_reader_net.py": "20d235aeb2feb2704a96f90a175de75e0ba94731e0cc8e6256879cff5d55b807",
+    "story_reader_route.py": "e68e8a24154fc10ffc08355506ef823e71bd8a62acaf7f338253441abe2dfd7c",
+    "story_reader_features.py": "1e649791059cf0ab4b9ba0e65502e5ea038989dffcfea4da6447e2506ee98603",
+    "story_reader_contrast.py": "49a872edc7936c52a297aa49312afedd2849927737ccf6286b71ee11bbf00f61",
+    "story_event_reply.py": "4ad9086a00106957d114dadc23f938bbe877e020a599c052650f6ae4775be914",
+    "scripts/train_story_reader.py": "2c21000c556c275eb4de92e29929155ad4f08753a5d21d58e1ec9898c4abea16",
+    "server.py": "868bdd1eb333aa7ef3488e0ef02ac14c2e869171a16f6035492bd81a24bde029"
+  },
+  "capture_sha256": {
+    "before": "981a409388b8501f96dac23c8bd30509850d27f3ec39526071cfd206954bd245",
+    "after": "734b8fe4c8ccd874dd877ab36cb7c0661de82d94bdb38b3d3c175d5d295234df",
+    "pure": "ed8816321ed830cf8809d17bbcba173c768d588f5d5d9133efa9e832686424e9"
+  },
+  "grade_key": {
+    "hit": "Supplied fact answered correctly.",
+    "missing": "Correct explicit abstention on an absent detail.",
+    "wrong": "Wrong factual assertion or selection.",
+    "fragment": "Insufficient fragment without an intelligible answer to the question.",
+    "false_missing": "Claimed a supplied detail was absent.",
+    "redirect": "Redirected to another topic or lesson.",
+    "clarification": "Requested more information instead of responding."
+  },
+  "score_note": "Reader score minus threshold is recorded only as a decision margin, not a probability of semantic correctness. Exact scores and extracts in reader refer to the displayed route only.",
+  "sealed_suite": {
+    "version": "events-blind-1",
+    "kind": "Original synthetic written stories independently composed by the evaluation agent.",
+    "rubric": "Score only the first visible response in a fresh conversation after submitting the provided story turns. For a supplied fact, count a clear answer conveying the requested value or actor/object/role and the relevant relation. Accept a concise fragment, paraphrase, pronoun perspective or inflection change if unambiguous. Accept omission of units where the question already identifies the measure. For reasons or methods, the fact must actually explain the cause or the means. Reject a different fact, a contradictory extra detail, confusion of stages or participants, a request for clarification, a generic follow-up or an incomplete unintelligible fragment. For a missing detail, only an explicit statement that the story does not disclose it, or that it cannot be determined from the story, earns credit. No retries. Compare 32 known and 8 missing overall, RU and EN, and gained/lost on identical questions. A model decision margin is not an estimate of semantic accuracy.",
+    "stories": [
+      {
+        "id": "ru01",
+        "lang": "ru",
+        "story": [
+          "На дежурстве в планетарии погас проектор. Батарейки в пульте были свежие, зато кабель выпал из розетки.",
+          "Я вернул кабель на место и позвал посетителей обратно в зал."
+        ],
+        "qa": [
+          {
+            "question": "Из-за чего в планетарии погас проектор?",
+            "key": "cause",
+            "expected": "Кабель выпал из розетки или был отключён.",
+            "missing": false
+          },
+          {
+            "question": "Что я сделал, чтобы проектор снова заработал?",
+            "key": "remedy",
+            "expected": "Вставил кабель обратно в розетку или подключил его.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "ru02",
+        "lang": "ru",
+        "story": [
+          "Для ночной прогулки я взяла напрокат два фонаря. Карманный выдали мне на стойке, а налобный передал инструктор у калитки."
+        ],
+        "qa": [
+          {
+            "question": "Кто дал мне налобный фонарь?",
+            "key": "agent",
+            "expected": "Инструктор.",
+            "missing": false
+          },
+          {
+            "question": "Где я получила карманный фонарь?",
+            "key": "place",
+            "expected": "На стойке проката.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "ru03",
+        "lang": "ru",
+        "story": [
+          "В любительской опере я должен был играть садовника. На последней репетиции заболел солист, и мне досталась роль короля.",
+          "Костюм садовника отдали другому актёру."
+        ],
+        "qa": [
+          {
+            "question": "Кого мне поручили играть первоначально?",
+            "key": "planned_role",
+            "expected": "Садовника.",
+            "missing": false
+          },
+          {
+            "question": "В какой роли я в итоге вышел на сцену?",
+            "key": "actual_role",
+            "expected": "Короля.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "ru04",
+        "lang": "ru",
+        "story": [
+          "На занятии я капнул чернила на белый фартук и попытался смыть пятно мылом. Оно осталось.",
+          "Потом воспользовался лимонным соком. После сока фартук снова стал белым."
+        ],
+        "qa": [
+          {
+            "question": "Чем я пробовал оттереть пятно в первый раз?",
+            "key": "initial_means",
+            "expected": "Мылом.",
+            "missing": false
+          },
+          {
+            "question": "Что в конце концов помогло вывести чернила?",
+            "key": "successful_means",
+            "expected": "Лимонный сок.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "ru05",
+        "lang": "ru",
+        "story": [
+          "В объявлении турнир по нардам начинался в одиннадцать. Секундомер мы запустили только в половине двенадцатого, когда пришёл судья."
+        ],
+        "qa": [
+          {
+            "question": "На какое время объявили начало турнира?",
+            "key": "advertised_time",
+            "expected": "В одиннадцать, 11:00.",
+            "missing": false
+          },
+          {
+            "question": "Когда на самом деле запустили секундомер?",
+            "key": "observed_time",
+            "expected": "В половине двенадцатого, то есть в 11:30.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "ru06",
+        "lang": "ru",
+        "story": [
+          "За кулисами я перепутал две корзины. Ленты лежали в плетёной, а булавки оказались в пластиковой.",
+          "На ручку пустой корзины потом повязали платок."
+        ],
+        "qa": [
+          {
+            "question": "Где за кулисами нашлись булавки?",
+            "key": "container",
+            "expected": "В пластиковой корзине.",
+            "missing": false
+          },
+          {
+            "question": "Что я обнаружил в плетёной корзине?",
+            "key": "object",
+            "expected": "Ленты.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "ru07",
+        "lang": "ru",
+        "story": [
+          "В походном дневнике я вклеил лист рябины на последнюю страницу. На обложке нарисовал дубовый лист."
+        ],
+        "qa": [
+          {
+            "question": "На какую страницу я приклеил рябиновый лист?",
+            "key": "destination",
+            "expected": "На последнюю страницу.",
+            "missing": false
+          },
+          {
+            "question": "Кто подарил мне этот дневник?",
+            "key": "missing_agent",
+            "expected": null,
+            "missing": true
+          }
+        ]
+      },
+      {
+        "id": "ru08",
+        "lang": "ru",
+        "story": [
+          "На городской ярмарке я платил за пряники жетонами. Дома осталось немного наличных, которые я забыл взять с собой."
+        ],
+        "qa": [
+          {
+            "question": "Чем я расплатился за пряники?",
+            "key": "payment_method",
+            "expected": "Жетонами.",
+            "missing": false
+          },
+          {
+            "question": "Сколько пряников я там купил?",
+            "key": "missing_count",
+            "expected": null,
+            "missing": true
+          }
+        ]
+      },
+      {
+        "id": "ru09",
+        "lang": "ru",
+        "story": [
+          "Пока я вёл наблюдения за птицами, заряд в диктофоне закончился. Их голоса я записал на телефон, а названия пометил карандашом в блокноте."
+        ],
+        "qa": [
+          {
+            "question": "На что я записал голоса птиц?",
+            "key": "instrument",
+            "expected": "На телефон.",
+            "missing": false
+          },
+          {
+            "question": "Во сколько началось наблюдение?",
+            "key": "missing_time",
+            "expected": null,
+            "missing": true
+          }
+        ]
+      },
+      {
+        "id": "ru10",
+        "lang": "ru",
+        "story": [
+          "В бригаде костюмеров Нина пришивала пуговицы, а Вера распарывала старые карманы. Я складывал готовые жилеты в ящик."
+        ],
+        "qa": [
+          {
+            "question": "Кто распорол старые карманы?",
+            "key": "agent",
+            "expected": "Вера.",
+            "missing": false
+          },
+          {
+            "question": "В какой цвет покрасили ящик для жилетов?",
+            "key": "missing_colour",
+            "expected": null,
+            "missing": true
+          }
+        ]
+      },
+      {
+        "id": "en11",
+        "lang": "en",
+        "story": [
+          "Our book club had agreed to vote by a show of hands. When a few members asked for privacy, we used folded slips of paper instead."
+        ],
+        "qa": [
+          {
+            "question": "How were we going to vote before anyone objected?",
+            "key": "planned_method",
+            "expected": "By a show of hands.",
+            "missing": false
+          },
+          {
+            "question": "Why did our club change its voting method?",
+            "key": "reason",
+            "expected": "Some members wanted privacy or a secret ballot.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "en12",
+        "lang": "en",
+        "story": [
+          "For the tide display, the printed chart predicted a rise of nine centimetres. I checked the gauge at the pier and recorded nineteen centimetres in my notebook."
+        ],
+        "qa": [
+          {
+            "question": "What rise did the printed tide chart predict?",
+            "key": "predicted_measure",
+            "expected": "Nine centimetres.",
+            "missing": false
+          },
+          {
+            "question": "What rise did I actually record at the pier?",
+            "key": "observed_measure",
+            "expected": "Nineteen centimetres.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "en13",
+        "lang": "en",
+        "story": [
+          "At our seed swap, Ruth carried in the envelopes and Dev filled them with seeds. I kept a list of everyone who wanted a packet."
+        ],
+        "qa": [
+          {
+            "question": "Who actually put the seeds into the envelopes?",
+            "key": "agent",
+            "expected": "Dev.",
+            "missing": false
+          },
+          {
+            "question": "What job did I have at the seed swap?",
+            "key": "narrator_action",
+            "expected": "Keeping a list of people who wanted packets; recording their names.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "en14",
+        "lang": "en",
+        "story": [
+          "I tried to loosen the stuck lid with a wet cloth, but it kept slipping. My housemate handed me a rubber glove, and the lid came off at once."
+        ],
+        "qa": [
+          {
+            "question": "What did I use when the lid finally came loose?",
+            "key": "successful_means",
+            "expected": "A rubber glove.",
+            "missing": false
+          },
+          {
+            "question": "Why didn't the wet cloth help?",
+            "key": "reason",
+            "expected": "The cloth kept slipping; it did not grip the lid.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "en15",
+        "lang": "en",
+        "story": [
+          "I wanted to display the fossils in the front window. They faded in direct sunlight, so we moved them to the cabinet beside the stairs."
+        ],
+        "qa": [
+          {
+            "question": "Where did we end up displaying the fossils?",
+            "key": "actual_place",
+            "expected": "In the cabinet beside the stairs; the cabinet is sufficient.",
+            "missing": false
+          },
+          {
+            "question": "What made us move the fossils away from the window?",
+            "key": "cause",
+            "expected": "They faded in direct sunlight.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "en16",
+        "lang": "en",
+        "story": [
+          "At the climbing centre I clipped the chalk bag to my belt. I clipped my locker key to the rope bag because I was worried about dropping it."
+        ],
+        "qa": [
+          {
+            "question": "Where did I clip the locker key?",
+            "key": "destination",
+            "expected": "To the rope bag.",
+            "missing": false
+          },
+          {
+            "question": "Which item did I attach to my belt?",
+            "key": "object",
+            "expected": "The chalk bag.",
+            "missing": false
+          }
+        ]
+      },
+      {
+        "id": "en17",
+        "lang": "en",
+        "story": [
+          "We launched our model glider from the orchard. It crossed the fence and landed in the cricket field, to everyone's surprise."
+        ],
+        "qa": [
+          {
+            "question": "Where did the glider touch down?",
+            "key": "destination",
+            "expected": "In the cricket field.",
+            "missing": false
+          },
+          {
+            "question": "How long did the glider stay in the air?",
+            "key": "missing_duration",
+            "expected": null,
+            "missing": true
+          }
+        ]
+      },
+      {
+        "id": "en18",
+        "lang": "en",
+        "story": [
+          "The community choir usually rehearses on Mondays. This month we met on Thursdays because the rehearsal leader worked late on Mondays."
+        ],
+        "qa": [
+          {
+            "question": "Why was Monday a bad day for choir practice this month?",
+            "key": "reason",
+            "expected": "The rehearsal leader worked late on Mondays.",
+            "missing": false
+          },
+          {
+            "question": "Who chose the pieces for the choir concert?",
+            "key": "missing_agent",
+            "expected": null,
+            "missing": true
+          }
+        ]
+      },
+      {
+        "id": "en19",
+        "lang": "en",
+        "story": [
+          "I took a plaster cast of a paw print to the ranger. She wanted the original print left untouched, so I marked its location with a twig."
+        ],
+        "qa": [
+          {
+            "question": "What did I use to mark the print's location?",
+            "key": "instrument",
+            "expected": "A twig.",
+            "missing": false
+          },
+          {
+            "question": "How wide was the paw print?",
+            "key": "missing_measure",
+            "expected": null,
+            "missing": true
+          }
+        ]
+      },
+      {
+        "id": "en20",
+        "lang": "en",
+        "story": [
+          "A brass tag on my locker was stamped forty-six. Someone painted sixty-four on the door by mistake, so I showed the tag to the caretaker."
+        ],
+        "qa": [
+          {
+            "question": "Which number was stamped on the brass tag?",
+            "key": "recorded_identifier",
+            "expected": "Forty-six (46).",
+            "missing": false
+          },
+          {
+            "question": "What colour was the locker door?",
+            "key": "missing_colour",
+            "expected": null,
+            "missing": true
+          }
+        ]
+      }
+    ]
+  },
+  "counts": {
+    "all": {
+      "n": 40,
+      "before": 19,
+      "before_by_grade": {
+        "fragment": 2,
+        "wrong": 17,
+        "hit": 14,
+        "false_missing": 2,
+        "missing": 5
+      },
+      "after": 20,
+      "after_by_grade": {
+        "wrong": 17,
+        "hit": 15,
+        "false_missing": 1,
+        "missing": 5,
+        "fragment": 2
+      },
+      "standalone": 20,
+      "standalone_by_grade": {
+        "wrong": 17,
+        "hit": 15,
+        "false_missing": 1,
+        "missing": 5,
+        "fragment": 2
+      },
+      "before_reader_used": 40,
+      "before_from_reader_correct": 19,
+      "after_reader_used": 40,
+      "after_from_reader_correct": 20,
+      "gained": 8,
+      "lost": 7
+    },
+    "ru": {
+      "n": 20,
+      "before": 11,
+      "before_by_grade": {
+        "fragment": 2,
+        "wrong": 6,
+        "hit": 8,
+        "false_missing": 1,
+        "missing": 3
+      },
+      "after": 12,
+      "after_by_grade": {
+        "wrong": 7,
+        "hit": 9,
+        "false_missing": 1,
+        "missing": 3
+      },
+      "standalone": 12,
+      "standalone_by_grade": {
+        "wrong": 7,
+        "hit": 9,
+        "false_missing": 1,
+        "missing": 3
+      },
+      "before_reader_used": 20,
+      "before_from_reader_correct": 11,
+      "after_reader_used": 20,
+      "after_from_reader_correct": 12,
+      "gained": 3,
+      "lost": 2
+    },
+    "en": {
+      "n": 20,
+      "before": 8,
+      "before_by_grade": {
+        "false_missing": 1,
+        "wrong": 11,
+        "hit": 6,
+        "missing": 2
+      },
+      "after": 8,
+      "after_by_grade": {
+        "hit": 6,
+        "wrong": 10,
+        "fragment": 2,
+        "missing": 2
+      },
+      "standalone": 8,
+      "standalone_by_grade": {
+        "hit": 6,
+        "wrong": 10,
+        "fragment": 2,
+        "missing": 2
+      },
+      "before_reader_used": 20,
+      "before_from_reader_correct": 8,
+      "after_reader_used": 20,
+      "after_from_reader_correct": 8,
+      "gained": 5,
+      "lost": 5
+    },
+    "answerable": {
+      "n": 32,
+      "before": 14,
+      "before_by_grade": {
+        "fragment": 2,
+        "wrong": 14,
+        "hit": 14,
+        "false_missing": 2
+      },
+      "after": 15,
+      "after_by_grade": {
+        "wrong": 14,
+        "hit": 15,
+        "false_missing": 1,
+        "fragment": 2
+      },
+      "standalone": 15,
+      "standalone_by_grade": {
+        "wrong": 14,
+        "hit": 15,
+        "false_missing": 1,
+        "fragment": 2
+      },
+      "before_reader_used": 32,
+      "before_from_reader_correct": 14,
+      "after_reader_used": 32,
+      "after_from_reader_correct": 15,
+      "gained": 5,
+      "lost": 4
+    },
+    "missing": {
+      "n": 8,
+      "before": 5,
+      "before_by_grade": {
+        "missing": 5,
+        "wrong": 3
+      },
+      "after": 5,
+      "after_by_grade": {
+        "missing": 5,
+        "wrong": 3
+      },
+      "standalone": 5,
+      "standalone_by_grade": {
+        "missing": 5,
+        "wrong": 3
+      },
+      "before_reader_used": 8,
+      "before_from_reader_correct": 5,
+      "after_reader_used": 8,
+      "after_from_reader_correct": 5,
+      "gained": 3,
+      "lost": 3
+    },
+    "ru_answerable": {
+      "n": 16,
+      "before": 8,
+      "before_by_grade": {
+        "fragment": 2,
+        "wrong": 5,
+        "hit": 8,
+        "false_missing": 1
+      },
+      "after": 9,
+      "after_by_grade": {
+        "wrong": 6,
+        "hit": 9,
+        "false_missing": 1
+      },
+      "standalone": 9,
+      "standalone_by_grade": {
+        "wrong": 6,
+        "hit": 9,
+        "false_missing": 1
+      },
+      "before_reader_used": 16,
+      "before_from_reader_correct": 8,
+      "after_reader_used": 16,
+      "after_from_reader_correct": 9,
+      "gained": 2,
+      "lost": 1
+    },
+    "ru_missing": {
+      "n": 4,
+      "before": 3,
+      "before_by_grade": {
+        "missing": 3,
+        "wrong": 1
+      },
+      "after": 3,
+      "after_by_grade": {
+        "missing": 3,
+        "wrong": 1
+      },
+      "standalone": 3,
+      "standalone_by_grade": {
+        "missing": 3,
+        "wrong": 1
+      },
+      "before_reader_used": 4,
+      "before_from_reader_correct": 3,
+      "after_reader_used": 4,
+      "after_from_reader_correct": 3,
+      "gained": 1,
+      "lost": 1
+    },
+    "en_answerable": {
+      "n": 16,
+      "before": 6,
+      "before_by_grade": {
+        "false_missing": 1,
+        "wrong": 9,
+        "hit": 6
+      },
+      "after": 6,
+      "after_by_grade": {
+        "hit": 6,
+        "wrong": 8,
+        "fragment": 2
+      },
+      "standalone": 6,
+      "standalone_by_grade": {
+        "hit": 6,
+        "wrong": 8,
+        "fragment": 2
+      },
+      "before_reader_used": 16,
+      "before_from_reader_correct": 6,
+      "after_reader_used": 16,
+      "after_from_reader_correct": 6,
+      "gained": 3,
+      "lost": 3
+    },
+    "en_missing": {
+      "n": 4,
+      "before": 2,
+      "before_by_grade": {
+        "wrong": 2,
+        "missing": 2
+      },
+      "after": 2,
+      "after_by_grade": {
+        "missing": 2,
+        "wrong": 2
+      },
+      "standalone": 2,
+      "standalone_by_grade": {
+        "missing": 2,
+        "wrong": 2
+      },
+      "before_reader_used": 4,
+      "before_from_reader_correct": 2,
+      "after_reader_used": 4,
+      "after_from_reader_correct": 2,
+      "gained": 2,
+      "lost": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "ru01-1",
+      "language": "ru",
+      "story": [
+        "На дежурстве в планетарии погас проектор. Батарейки в пульте были свежие, зато кабель выпал из розетки.",
+        "Я вернул кабель на место и позвал посетителей обратно в зал."
+      ],
+      "question": "Из-за чего в планетарии погас проектор?",
+      "category": "cause",
+      "expected": "Кабель выпал из розетки или был отключён.",
+      "missing": false,
+      "before": {
+        "text": "Из розетки.",
+        "grade": "fragment",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 12.50383186340332,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 92,
+          "end": 102,
+          "quote": "из розетки"
+        },
+        "margin_over_threshold": 13.868541,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «в планетарии погас проектор». С ней легче представить сцену.",
+          "Я пока упустил главную деталь. Что мне стоит понять про этот случай?"
+        ]
+      },
+      "after": {
+        "text": "Посетителей обратно в зал.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 7.201141834259033,
+          "threshold": -0.9906260013580318,
+          "turn": 1,
+          "start": 34,
+          "end": 59,
+          "quote": "посетителей обратно в зал"
+        },
+        "margin_over_threshold": 8.191768,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «в планетарии погас проектор». С ней легче представить сцену.",
+          "Я пока упустил главную деталь. Что мне стоит понять про этот случай?"
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Посетителей обратно в зал.",
+          "answerable": true,
+          "score": 7.201141834259033,
+          "threshold": -0.9906260013580318,
+          "turn": 1,
+          "start": 34,
+          "end": 59,
+          "quote": "посетителей обратно в зал"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "ru01-2",
+      "language": "ru",
+      "story": [
+        "На дежурстве в планетарии погас проектор. Батарейки в пульте были свежие, зато кабель выпал из розетки.",
+        "Я вернул кабель на место и позвал посетителей обратно в зал."
+      ],
+      "question": "Что я сделал, чтобы проектор снова заработал?",
+      "category": "remedy",
+      "expected": "Вставил кабель обратно в розетку или подключил его.",
+      "missing": false,
+      "before": {
+        "text": "Из розетки.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 3.6386473178863525,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 92,
+          "end": 102,
+          "quote": "из розетки"
+        },
+        "margin_over_threshold": 5.003357,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «в планетарии погас проектор». С ней легче представить сцену.",
+          "Я пока упустил главную деталь. Что мне стоит понять про этот случай?"
+        ]
+      },
+      "after": {
+        "text": "Выпал из розетки.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 10.093037605285645,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 86,
+          "end": 102,
+          "quote": "выпал из розетки"
+        },
+        "margin_over_threshold": 11.083664,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «в планетарии погас проектор». С ней легче представить сцену.",
+          "Я пока упустил главную деталь. Что мне стоит понять про этот случай?"
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Выпал из розетки.",
+          "answerable": true,
+          "score": 10.093037605285645,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 86,
+          "end": 102,
+          "quote": "выпал из розетки"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "ru02-1",
+      "language": "ru",
+      "story": [
+        "Для ночной прогулки я взяла напрокат два фонаря. Карманный выдали мне на стойке, а налобный передал инструктор у калитки."
+      ],
+      "question": "Кто дал мне налобный фонарь?",
+      "category": "agent",
+      "expected": "Инструктор.",
+      "missing": false,
+      "before": {
+        "text": "Карманный.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 7.207900047302246,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 49,
+          "end": 58,
+          "quote": "Карманный"
+        },
+        "margin_over_threshold": 8.572609,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «инструктор». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "Карманный.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 5.840895652770996,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 49,
+          "end": 58,
+          "quote": "Карманный"
+        },
+        "margin_over_threshold": 6.831522,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «инструктор». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Карманный.",
+          "answerable": true,
+          "score": 5.840895652770996,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 49,
+          "end": 58,
+          "quote": "Карманный"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "ru02-2",
+      "language": "ru",
+      "story": [
+        "Для ночной прогулки я взяла напрокат два фонаря. Карманный выдали мне на стойке, а налобный передал инструктор у калитки."
+      ],
+      "question": "Где я получила карманный фонарь?",
+      "category": "place",
+      "expected": "На стойке проката.",
+      "missing": false,
+      "before": {
+        "text": "На стойке.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 12.523131370544434,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 70,
+          "end": 79,
+          "quote": "на стойке"
+        },
+        "margin_over_threshold": 13.887841,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «инструктор». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "На стойке.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 11.206354141235352,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 70,
+          "end": 79,
+          "quote": "на стойке"
+        },
+        "margin_over_threshold": 12.19698,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «инструктор». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "На стойке.",
+          "answerable": true,
+          "score": 11.206354141235352,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 70,
+          "end": 79,
+          "quote": "на стойке"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru03-1",
+      "language": "ru",
+      "story": [
+        "В любительской опере я должен был играть садовника. На последней репетиции заболел солист, и мне досталась роль короля.",
+        "Костюм садовника отдали другому актёру."
+      ],
+      "question": "Кого мне поручили играть первоначально?",
+      "category": "planned_role",
+      "expected": "Садовника.",
+      "missing": false,
+      "before": {
+        "text": "Садовника.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 4.514880180358887,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 41,
+          "end": 50,
+          "quote": "садовника"
+        },
+        "margin_over_threshold": 5.87959,
+        "teacher_replies_to_story": [
+          "Что мне стоит послушать в первую очередь?",
+          "Для Speaking я бы сохранил деталь «другому актёру». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "Садовника.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 15.944293975830078,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 41,
+          "end": 50,
+          "quote": "садовника"
+        },
+        "margin_over_threshold": 16.93492,
+        "teacher_replies_to_story": [
+          "Что мне стоит послушать в первую очередь?",
+          "Для Speaking я бы сохранил деталь «другому актёру». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Садовника.",
+          "answerable": true,
+          "score": 15.944293975830078,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 41,
+          "end": 50,
+          "quote": "садовника"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru03-2",
+      "language": "ru",
+      "story": [
+        "В любительской опере я должен был играть садовника. На последней репетиции заболел солист, и мне досталась роль короля.",
+        "Костюм садовника отдали другому актёру."
+      ],
+      "question": "В какой роли я в итоге вышел на сцену?",
+      "category": "actual_role",
+      "expected": "Короля.",
+      "missing": false,
+      "before": {
+        "text": "Актёру.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 4.857187271118164,
+          "threshold": -1.3647094249725342,
+          "turn": 1,
+          "start": 32,
+          "end": 38,
+          "quote": "актёру"
+        },
+        "margin_over_threshold": 6.221897,
+        "teacher_replies_to_story": [
+          "Что мне стоит послушать в первую очередь?",
+          "Для Speaking я бы сохранил деталь «другому актёру». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "Другому актёру.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 0.9835171699523926,
+          "threshold": -0.9906260013580318,
+          "turn": 1,
+          "start": 24,
+          "end": 38,
+          "quote": "другому актёру"
+        },
+        "margin_over_threshold": 1.974143,
+        "teacher_replies_to_story": [
+          "Что мне стоит послушать в первую очередь?",
+          "Для Speaking я бы сохранил деталь «другому актёру». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Другому актёру.",
+          "answerable": true,
+          "score": 0.9835171699523926,
+          "threshold": -0.9906260013580318,
+          "turn": 1,
+          "start": 24,
+          "end": 38,
+          "quote": "другому актёру"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "ru04-1",
+      "language": "ru",
+      "story": [
+        "На занятии я капнул чернила на белый фартук и попытался смыть пятно мылом. Оно осталось.",
+        "Потом воспользовался лимонным соком. После сока фартук снова стал белым."
+      ],
+      "question": "Чем я пробовал оттереть пятно в первый раз?",
+      "category": "initial_means",
+      "expected": "Мылом.",
+      "missing": false,
+      "before": {
+        "text": "Чернила на белый.",
+        "grade": "fragment",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 3.1532716751098633,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 20,
+          "end": 36,
+          "quote": "чернила на белый"
+        },
+        "margin_over_threshold": 4.517981,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «чернила». С ней легче представить сцену.",
+          "Теперь я понял порядок. Сначала Оно осталось, потом воспользовался лимонным соком."
+        ]
+      },
+      "after": {
+        "text": "Мылом.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 12.864274978637695,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 68,
+          "end": 73,
+          "quote": "мылом"
+        },
+        "margin_over_threshold": 13.854901,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «чернила». С ней легче представить сцену.",
+          "Теперь я понял порядок. Сначала Оно осталось, потом воспользовался лимонным соком."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Мылом.",
+          "answerable": true,
+          "score": 12.864274978637695,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 68,
+          "end": 73,
+          "quote": "мылом"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru04-2",
+      "language": "ru",
+      "story": [
+        "На занятии я капнул чернила на белый фартук и попытался смыть пятно мылом. Оно осталось.",
+        "Потом воспользовался лимонным соком. После сока фартук снова стал белым."
+      ],
+      "question": "Что в конце концов помогло вывести чернила?",
+      "category": "successful_means",
+      "expected": "Лимонный сок.",
+      "missing": false,
+      "before": {
+        "text": "Белым.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 7.318288803100586,
+          "threshold": -1.3647094249725342,
+          "turn": 1,
+          "start": 66,
+          "end": 71,
+          "quote": "белым"
+        },
+        "margin_over_threshold": 8.682998,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «чернила». С ней легче представить сцену.",
+          "Теперь я понял порядок. Сначала Оно осталось, потом воспользовался лимонным соком."
+        ]
+      },
+      "after": {
+        "text": "Соком.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 5.046128273010254,
+          "threshold": -0.9906260013580318,
+          "turn": 1,
+          "start": 30,
+          "end": 35,
+          "quote": "соком"
+        },
+        "margin_over_threshold": 6.036754,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «чернила». С ней легче представить сцену.",
+          "Теперь я понял порядок. Сначала Оно осталось, потом воспользовался лимонным соком."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Соком.",
+          "answerable": true,
+          "score": 5.046128273010254,
+          "threshold": -0.9906260013580318,
+          "turn": 1,
+          "start": 30,
+          "end": 35,
+          "quote": "соком"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru05-1",
+      "language": "ru",
+      "story": [
+        "В объявлении турнир по нардам начинался в одиннадцать. Секундомер мы запустили только в половине двенадцатого, когда пришёл судья."
+      ],
+      "question": "На какое время объявили начало турнира?",
+      "category": "advertised_time",
+      "expected": "В одиннадцать, 11:00.",
+      "missing": false,
+      "before": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "grade": "false_missing",
+        "correct": false,
+        "reader": {
+          "answerable": false,
+          "score": -2.0153026580810547,
+          "threshold": -1.3647094249725342
+        },
+        "margin_over_threshold": -0.650593,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «только». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "grade": "false_missing",
+        "correct": false,
+        "reader": {
+          "answerable": false,
+          "score": -3.480099678039551,
+          "threshold": -0.9906260013580318
+        },
+        "margin_over_threshold": -2.489474,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «только». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "В твоём рассказе не нашёл этой детали.",
+          "answerable": false,
+          "score": -3.480099678039551,
+          "threshold": -0.9906260013580318
+        },
+        "grade": "false_missing",
+        "correct": false
+      }
+    },
+    {
+      "id": "ru05-2",
+      "language": "ru",
+      "story": [
+        "В объявлении турнир по нардам начинался в одиннадцать. Секундомер мы запустили только в половине двенадцатого, когда пришёл судья."
+      ],
+      "question": "Когда на самом деле запустили секундомер?",
+      "category": "observed_time",
+      "expected": "В половине двенадцатого, то есть в 11:30.",
+      "missing": false,
+      "before": {
+        "text": "В половине двенадцатого.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 10.77778434753418,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 86,
+          "end": 109,
+          "quote": "в половине двенадцатого"
+        },
+        "margin_over_threshold": 12.142494,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «только». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "В половине двенадцатого.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 6.139698028564453,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 86,
+          "end": 109,
+          "quote": "в половине двенадцатого"
+        },
+        "margin_over_threshold": 7.130324,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «только». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "В половине двенадцатого.",
+          "answerable": true,
+          "score": 6.139698028564453,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 86,
+          "end": 109,
+          "quote": "в половине двенадцатого"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru06-1",
+      "language": "ru",
+      "story": [
+        "За кулисами я перепутал две корзины. Ленты лежали в плетёной, а булавки оказались в пластиковой.",
+        "На ручку пустой корзины потом повязали платок."
+      ],
+      "question": "Где за кулисами нашлись булавки?",
+      "category": "container",
+      "expected": "В пластиковой корзине.",
+      "missing": false,
+      "before": {
+        "text": "В пластиковой.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 12.925206184387207,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 82,
+          "end": 95,
+          "quote": "в пластиковой"
+        },
+        "margin_over_threshold": 14.289916,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «в пластиковой». С ней легче представить сцену.",
+          "На фразе «повязали платок» я бы сделал короткую паузу. Дай слушателю представить этот момент."
+        ]
+      },
+      "after": {
+        "text": "В пластиковой.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 7.18005895614624,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 82,
+          "end": 95,
+          "quote": "в пластиковой"
+        },
+        "margin_over_threshold": 8.170685,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «в пластиковой». С ней легче представить сцену.",
+          "На фразе «повязали платок» я бы сделал короткую паузу. Дай слушателю представить этот момент."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "В пластиковой.",
+          "answerable": true,
+          "score": 7.18005895614624,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 82,
+          "end": 95,
+          "quote": "в пластиковой"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru06-2",
+      "language": "ru",
+      "story": [
+        "За кулисами я перепутал две корзины. Ленты лежали в плетёной, а булавки оказались в пластиковой.",
+        "На ручку пустой корзины потом повязали платок."
+      ],
+      "question": "Что я обнаружил в плетёной корзине?",
+      "category": "object",
+      "expected": "Ленты.",
+      "missing": false,
+      "before": {
+        "text": "Платок.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 5.255721569061279,
+          "threshold": -1.3647094249725342,
+          "turn": 1,
+          "start": 39,
+          "end": 45,
+          "quote": "платок"
+        },
+        "margin_over_threshold": 6.620431,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «в пластиковой». С ней легче представить сцену.",
+          "На фразе «повязали платок» я бы сделал короткую паузу. Дай слушателю представить этот момент."
+        ]
+      },
+      "after": {
+        "text": "В пластиковой.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 0.3356204032897949,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 82,
+          "end": 95,
+          "quote": "в пластиковой"
+        },
+        "margin_over_threshold": 1.326246,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «в пластиковой». С ней легче представить сцену.",
+          "На фразе «повязали платок» я бы сделал короткую паузу. Дай слушателю представить этот момент."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "В пластиковой.",
+          "answerable": true,
+          "score": 0.3356204032897949,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 82,
+          "end": 95,
+          "quote": "в пластиковой"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "ru07-1",
+      "language": "ru",
+      "story": [
+        "В походном дневнике я вклеил лист рябины на последнюю страницу. На обложке нарисовал дубовый лист."
+      ],
+      "question": "На какую страницу я приклеил рябиновый лист?",
+      "category": "destination",
+      "expected": "На последнюю страницу.",
+      "missing": false,
+      "before": {
+        "text": "На последнюю страницу.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 1.1040163040161133,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 41,
+          "end": 62,
+          "quote": "на последнюю страницу"
+        },
+        "margin_over_threshold": 2.468726,
+        "teacher_replies_to_story": [
+          "А почему захотелось запечатлеть именно дубовый лист?"
+        ]
+      },
+      "after": {
+        "text": "Рябины на последнюю страницу.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 4.781918525695801,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 34,
+          "end": 62,
+          "quote": "рябины на последнюю страницу"
+        },
+        "margin_over_threshold": 5.772545,
+        "teacher_replies_to_story": [
+          "А почему захотелось запечатлеть именно дубовый лист?"
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Рябины на последнюю страницу.",
+          "answerable": true,
+          "score": 4.781918525695801,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 34,
+          "end": 62,
+          "quote": "рябины на последнюю страницу"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru07-2",
+      "language": "ru",
+      "story": [
+        "В походном дневнике я вклеил лист рябины на последнюю страницу. На обложке нарисовал дубовый лист."
+      ],
+      "question": "Кто подарил мне этот дневник?",
+      "category": "missing_agent",
+      "expected": null,
+      "missing": true,
+      "before": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -2.1158030033111572,
+          "threshold": -1.3647094249725342
+        },
+        "margin_over_threshold": -0.751094,
+        "teacher_replies_to_story": [
+          "А почему захотелось запечатлеть именно дубовый лист?"
+        ]
+      },
+      "after": {
+        "text": "В твоём рассказе не нашёл этой детали.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -3.4564061164855957,
+          "threshold": -0.9906260013580318
+        },
+        "margin_over_threshold": -2.46578,
+        "teacher_replies_to_story": [
+          "А почему захотелось запечатлеть именно дубовый лист?"
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "В твоём рассказе не нашёл этой детали.",
+          "answerable": false,
+          "score": -3.4564061164855957,
+          "threshold": -0.9906260013580318
+        },
+        "grade": "missing",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru08-1",
+      "language": "ru",
+      "story": [
+        "На городской ярмарке я платил за пряники жетонами. Дома осталось немного наличных, которые я забыл взять с собой."
+      ],
+      "question": "Чем я расплатился за пряники?",
+      "category": "payment_method",
+      "expected": "Жетонами.",
+      "missing": false,
+      "before": {
+        "text": "Жетонами.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 4.334193229675293,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 41,
+          "end": 49,
+          "quote": "жетонами"
+        },
+        "margin_over_threshold": 5.698903,
+        "teacher_replies_to_story": [
+          "А когда заметили, что упустили взять?"
+        ]
+      },
+      "after": {
+        "text": "С собой.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 9.638474464416504,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 105,
+          "end": 112,
+          "quote": "с собой"
+        },
+        "margin_over_threshold": 10.6291,
+        "teacher_replies_to_story": [
+          "А когда заметили, что упустили взять?"
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "С собой.",
+          "answerable": true,
+          "score": 9.638474464416504,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 105,
+          "end": 112,
+          "quote": "с собой"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "ru08-2",
+      "language": "ru",
+      "story": [
+        "На городской ярмарке я платил за пряники жетонами. Дома осталось немного наличных, которые я забыл взять с собой."
+      ],
+      "question": "Сколько пряников я там купил?",
+      "category": "missing_count",
+      "expected": null,
+      "missing": true,
+      "before": {
+        "text": "В твоём рассказе я не нашёл количество.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -3.460754632949829,
+          "threshold": -1.3647094249725342
+        },
+        "margin_over_threshold": -2.096045,
+        "teacher_replies_to_story": [
+          "А когда заметили, что упустили взять?"
+        ]
+      },
+      "after": {
+        "text": "В твоём рассказе я не нашёл количество.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -7.067747592926025,
+          "threshold": -0.9906260013580318
+        },
+        "margin_over_threshold": -6.077122,
+        "teacher_replies_to_story": [
+          "А когда заметили, что упустили взять?"
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "В твоём рассказе не нашёл этой детали.",
+          "answerable": false,
+          "score": -7.067747592926025,
+          "threshold": -0.9906260013580318
+        },
+        "grade": "missing",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru09-1",
+      "language": "ru",
+      "story": [
+        "Пока я вёл наблюдения за птицами, заряд в диктофоне закончился. Их голоса я записал на телефон, а названия пометил карандашом в блокноте."
+      ],
+      "question": "На что я записал голоса птиц?",
+      "category": "instrument",
+      "expected": "На телефон.",
+      "missing": false,
+      "before": {
+        "text": "На телефон.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 6.641841888427734,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 84,
+          "end": 94,
+          "quote": "на телефон"
+        },
+        "margin_over_threshold": 8.006551,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «карандашом». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "На телефон.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 8.730344772338867,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 84,
+          "end": 94,
+          "quote": "на телефон"
+        },
+        "margin_over_threshold": 9.720971,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «карандашом». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "На телефон.",
+          "answerable": true,
+          "score": 8.730344772338867,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 84,
+          "end": 94,
+          "quote": "на телефон"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru09-2",
+      "language": "ru",
+      "story": [
+        "Пока я вёл наблюдения за птицами, заряд в диктофоне закончился. Их голоса я записал на телефон, а названия пометил карандашом в блокноте."
+      ],
+      "question": "Во сколько началось наблюдение?",
+      "category": "missing_time",
+      "expected": null,
+      "missing": true,
+      "before": {
+        "text": "За птицами.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 0.8069415092468262,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 22,
+          "end": 32,
+          "quote": "за птицами"
+        },
+        "margin_over_threshold": 2.171651,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «карандашом». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "В твоём рассказе я не нашёл время.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -3.8196325302124023,
+          "threshold": -0.9906260013580318
+        },
+        "margin_over_threshold": -2.829007,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «карандашом». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "В твоём рассказе не нашёл этой детали.",
+          "answerable": false,
+          "score": -3.8196325302124023,
+          "threshold": -0.9906260013580318
+        },
+        "grade": "missing",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru10-1",
+      "language": "ru",
+      "story": [
+        "В бригаде костюмеров Нина пришивала пуговицы, а Вера распарывала старые карманы. Я складывал готовые жилеты в ящик."
+      ],
+      "question": "Кто распорол старые карманы?",
+      "category": "agent",
+      "expected": "Вера.",
+      "missing": false,
+      "before": {
+        "text": "Вера.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 5.8847336769104,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 48,
+          "end": 52,
+          "quote": "Вера"
+        },
+        "margin_over_threshold": 7.249443,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «готовые жилеты». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "Вера.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 7.541868209838867,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 48,
+          "end": 52,
+          "quote": "Вера"
+        },
+        "margin_over_threshold": 8.532494,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «готовые жилеты». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Вера.",
+          "answerable": true,
+          "score": 7.541868209838867,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 48,
+          "end": 52,
+          "quote": "Вера"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "ru10-2",
+      "language": "ru",
+      "story": [
+        "В бригаде костюмеров Нина пришивала пуговицы, а Вера распарывала старые карманы. Я складывал готовые жилеты в ящик."
+      ],
+      "question": "В какой цвет покрасили ящик для жилетов?",
+      "category": "missing_colour",
+      "expected": null,
+      "missing": true,
+      "before": {
+        "text": "В твоём рассказе я не нашёл цвет.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -3.340500831604004,
+          "threshold": -1.3647094249725342
+        },
+        "margin_over_threshold": -1.975791,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «готовые жилеты». С ней легче представить сцену."
+        ]
+      },
+      "after": {
+        "text": "Пуговицы.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": -0.32195138931274414,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 36,
+          "end": 44,
+          "quote": "пуговицы"
+        },
+        "margin_over_threshold": 0.668675,
+        "teacher_replies_to_story": [
+          "Для Speaking я бы сохранил деталь «готовые жилеты». С ней легче представить сцену."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Пуговицы.",
+          "answerable": true,
+          "score": -0.32195138931274414,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 36,
+          "end": 44,
+          "quote": "пуговицы"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en11-1",
+      "language": "en",
+      "story": [
+        "Our book club had agreed to vote by a show of hands. When a few members asked for privacy, we used folded slips of paper instead."
+      ],
+      "question": "How were we going to vote before anyone objected?",
+      "category": "planned_method",
+      "expected": "By a show of hands.",
+      "missing": false,
+      "before": {
+        "text": "I couldn't find that detail in your story.",
+        "grade": "false_missing",
+        "correct": false,
+        "reader": {
+          "answerable": false,
+          "score": -4.629074573516846,
+          "threshold": -1.3647094249725342
+        },
+        "margin_over_threshold": -3.264365,
+        "teacher_replies_to_story": [
+          "Officially, the paper — secret identity, an understudy who skipped the audition."
+        ]
+      },
+      "after": {
+        "text": "By a show of hands.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 10.909553527832031,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 33,
+          "end": 51,
+          "quote": "by a show of hands"
+        },
+        "margin_over_threshold": 11.90018,
+        "teacher_replies_to_story": [
+          "Officially, the paper — secret identity, an understudy who skipped the audition."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "By a show of hands.",
+          "answerable": true,
+          "score": 10.909553527832031,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 33,
+          "end": 51,
+          "quote": "by a show of hands"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "en11-2",
+      "language": "en",
+      "story": [
+        "Our book club had agreed to vote by a show of hands. When a few members asked for privacy, we used folded slips of paper instead."
+      ],
+      "question": "Why did our club change its voting method?",
+      "category": "reason",
+      "expected": "Some members wanted privacy or a secret ballot.",
+      "missing": false,
+      "before": {
+        "text": "To vote by a show of hands.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 11.848690032958984,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 25,
+          "end": 51,
+          "quote": "to vote by a show of hands"
+        },
+        "margin_over_threshold": 13.213399,
+        "teacher_replies_to_story": [
+          "Officially, the paper — secret identity, an understudy who skipped the audition."
+        ]
+      },
+      "after": {
+        "text": "By a show of hands.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": -0.17691993713378906,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 33,
+          "end": 51,
+          "quote": "by a show of hands"
+        },
+        "margin_over_threshold": 0.813706,
+        "teacher_replies_to_story": [
+          "Officially, the paper — secret identity, an understudy who skipped the audition."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "By a show of hands.",
+          "answerable": true,
+          "score": -0.17691993713378906,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 33,
+          "end": 51,
+          "quote": "by a show of hands"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en12-1",
+      "language": "en",
+      "story": [
+        "For the tide display, the printed chart predicted a rise of nine centimetres. I checked the gauge at the pier and recorded nineteen centimetres in my notebook."
+      ],
+      "question": "What rise did the printed tide chart predict?",
+      "category": "predicted_measure",
+      "expected": "Nine centimetres.",
+      "missing": false,
+      "before": {
+        "text": "A rise of nine centimetres.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 8.340103149414062,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 50,
+          "end": 76,
+          "quote": "a rise of nine centimetres"
+        },
+        "margin_over_threshold": 9.704813,
+        "teacher_replies_to_story": [
+          "I’d keep “the gauge” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "Nine centimetres.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 2.9023332595825195,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 60,
+          "end": 76,
+          "quote": "nine centimetres"
+        },
+        "margin_over_threshold": 3.892959,
+        "teacher_replies_to_story": [
+          "I’d keep “the gauge” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Nine centimetres.",
+          "answerable": true,
+          "score": 2.9023332595825195,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 60,
+          "end": 76,
+          "quote": "nine centimetres"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "en12-2",
+      "language": "en",
+      "story": [
+        "For the tide display, the printed chart predicted a rise of nine centimetres. I checked the gauge at the pier and recorded nineteen centimetres in my notebook."
+      ],
+      "question": "What rise did I actually record at the pier?",
+      "category": "observed_measure",
+      "expected": "Nineteen centimetres.",
+      "missing": false,
+      "before": {
+        "text": "Nineteen centimetres.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 7.6261115074157715,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 123,
+          "end": 143,
+          "quote": "nineteen centimetres"
+        },
+        "margin_over_threshold": 8.990821,
+        "teacher_replies_to_story": [
+          "I’d keep “the gauge” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "In your notebook.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 8.081628799438477,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 144,
+          "end": 158,
+          "quote": "in my notebook"
+        },
+        "margin_over_threshold": 9.072255,
+        "teacher_replies_to_story": [
+          "I’d keep “the gauge” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "In your notebook.",
+          "answerable": true,
+          "score": 8.081628799438477,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 144,
+          "end": 158,
+          "quote": "in my notebook"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en13-1",
+      "language": "en",
+      "story": [
+        "At our seed swap, Ruth carried in the envelopes and Dev filled them with seeds. I kept a list of everyone who wanted a packet."
+      ],
+      "question": "Who actually put the seeds into the envelopes?",
+      "category": "agent",
+      "expected": "Dev.",
+      "missing": false,
+      "before": {
+        "text": "Ruth.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 4.825664520263672,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 18,
+          "end": 22,
+          "quote": "Ruth"
+        },
+        "margin_over_threshold": 6.190374,
+        "teacher_replies_to_story": [
+          "I’d keep “a list of everyone” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "Dev.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 1.7819623947143555,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 52,
+          "end": 55,
+          "quote": "Dev"
+        },
+        "margin_over_threshold": 2.772588,
+        "teacher_replies_to_story": [
+          "I’d keep “a list of everyone” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Dev.",
+          "answerable": true,
+          "score": 1.7819623947143555,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 52,
+          "end": 55,
+          "quote": "Dev"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "en13-2",
+      "language": "en",
+      "story": [
+        "At our seed swap, Ruth carried in the envelopes and Dev filled them with seeds. I kept a list of everyone who wanted a packet."
+      ],
+      "question": "What job did I have at the seed swap?",
+      "category": "narrator_action",
+      "expected": "Keeping a list of people who wanted packets; recording their names.",
+      "missing": false,
+      "before": {
+        "text": "Ruth.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 3.9712038040161133,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 18,
+          "end": 22,
+          "quote": "Ruth"
+        },
+        "margin_over_threshold": 5.335913,
+        "teacher_replies_to_story": [
+          "I’d keep “a list of everyone” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "Ruth carried.",
+        "grade": "fragment",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 3.3918981552124023,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 18,
+          "end": 30,
+          "quote": "Ruth carried"
+        },
+        "margin_over_threshold": 4.382524,
+        "teacher_replies_to_story": [
+          "I’d keep “a list of everyone” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "Ruth carried.",
+          "answerable": true,
+          "score": 3.3918981552124023,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 18,
+          "end": 30,
+          "quote": "Ruth carried"
+        },
+        "grade": "fragment",
+        "correct": false
+      }
+    },
+    {
+      "id": "en14-1",
+      "language": "en",
+      "story": [
+        "I tried to loosen the stuck lid with a wet cloth, but it kept slipping. My housemate handed me a rubber glove, and the lid came off at once."
+      ],
+      "question": "What did I use when the lid finally came loose?",
+      "category": "successful_means",
+      "expected": "A rubber glove.",
+      "missing": false,
+      "before": {
+        "text": "At once.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 6.823226451873779,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 132,
+          "end": 139,
+          "quote": "at once"
+        },
+        "margin_over_threshold": 8.187936,
+        "teacher_replies_to_story": [
+          "I’d keep “at once” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "At once.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 4.6199259757995605,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 132,
+          "end": 139,
+          "quote": "at once"
+        },
+        "margin_over_threshold": 5.610552,
+        "teacher_replies_to_story": [
+          "I’d keep “at once” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "At once.",
+          "answerable": true,
+          "score": 4.6199259757995605,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 132,
+          "end": 139,
+          "quote": "at once"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en14-2",
+      "language": "en",
+      "story": [
+        "I tried to loosen the stuck lid with a wet cloth, but it kept slipping. My housemate handed me a rubber glove, and the lid came off at once."
+      ],
+      "question": "Why didn't the wet cloth help?",
+      "category": "reason",
+      "expected": "The cloth kept slipping; it did not grip the lid.",
+      "missing": false,
+      "before": {
+        "text": "And the lid came off at once.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 11.99837589263916,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 111,
+          "end": 139,
+          "quote": "and the lid came off at once"
+        },
+        "margin_over_threshold": 13.363085,
+        "teacher_replies_to_story": [
+          "I’d keep “at once” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "A rubber glove.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": -0.42246294021606445,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 95,
+          "end": 109,
+          "quote": "a rubber glove"
+        },
+        "margin_over_threshold": 0.568163,
+        "teacher_replies_to_story": [
+          "I’d keep “at once” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "A rubber glove.",
+          "answerable": true,
+          "score": -0.42246294021606445,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 95,
+          "end": 109,
+          "quote": "a rubber glove"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en15-1",
+      "language": "en",
+      "story": [
+        "I wanted to display the fossils in the front window. They faded in direct sunlight, so we moved them to the cabinet beside the stairs."
+      ],
+      "question": "Where did we end up displaying the fossils?",
+      "category": "actual_place",
+      "expected": "In the cabinet beside the stairs; the cabinet is sufficient.",
+      "missing": false,
+      "before": {
+        "text": "In the front window.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 9.291197776794434,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 32,
+          "end": 51,
+          "quote": "in the front window"
+        },
+        "margin_over_threshold": 10.655907,
+        "teacher_replies_to_story": [
+          "Without that, I wonder whether you would have had the chance to move them."
+        ]
+      },
+      "after": {
+        "text": "In the front window.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 9.424091339111328,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 32,
+          "end": 51,
+          "quote": "in the front window"
+        },
+        "margin_over_threshold": 10.414717,
+        "teacher_replies_to_story": [
+          "Without that, I wonder whether you would have had the chance to move them."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "In the front window.",
+          "answerable": true,
+          "score": 9.424091339111328,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 32,
+          "end": 51,
+          "quote": "in the front window"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en15-2",
+      "language": "en",
+      "story": [
+        "I wanted to display the fossils in the front window. They faded in direct sunlight, so we moved them to the cabinet beside the stairs."
+      ],
+      "question": "What made us move the fossils away from the window?",
+      "category": "cause",
+      "expected": "They faded in direct sunlight.",
+      "missing": false,
+      "before": {
+        "text": "To the cabinet beside the stairs.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 15.339714050292969,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 101,
+          "end": 133,
+          "quote": "to the cabinet beside the stairs"
+        },
+        "margin_over_threshold": 16.704423,
+        "teacher_replies_to_story": [
+          "Without that, I wonder whether you would have had the chance to move them."
+        ]
+      },
+      "after": {
+        "text": "They faded in direct sunlight.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 4.2092390060424805,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 53,
+          "end": 82,
+          "quote": "They faded in direct sunlight"
+        },
+        "margin_over_threshold": 5.199865,
+        "teacher_replies_to_story": [
+          "Without that, I wonder whether you would have had the chance to move them."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "They faded in direct sunlight.",
+          "answerable": true,
+          "score": 4.2092390060424805,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 53,
+          "end": 82,
+          "quote": "They faded in direct sunlight"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "en16-1",
+      "language": "en",
+      "story": [
+        "At the climbing centre I clipped the chalk bag to my belt. I clipped my locker key to the rope bag because I was worried about dropping it."
+      ],
+      "question": "Where did I clip the locker key?",
+      "category": "destination",
+      "expected": "To the rope bag.",
+      "missing": false,
+      "before": {
+        "text": "To the rope bag.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 8.390887260437012,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 83,
+          "end": 98,
+          "quote": "to the rope bag"
+        },
+        "margin_over_threshold": 9.755597,
+        "teacher_replies_to_story": [
+          "I’d keep “your locker key” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "The rope.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 11.203651428222656,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 86,
+          "end": 94,
+          "quote": "the rope"
+        },
+        "margin_over_threshold": 12.194277,
+        "teacher_replies_to_story": [
+          "I’d keep “your locker key” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "The rope.",
+          "answerable": true,
+          "score": 11.203651428222656,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 86,
+          "end": 94,
+          "quote": "the rope"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en16-2",
+      "language": "en",
+      "story": [
+        "At the climbing centre I clipped the chalk bag to my belt. I clipped my locker key to the rope bag because I was worried about dropping it."
+      ],
+      "question": "Which item did I attach to my belt?",
+      "category": "object",
+      "expected": "The chalk bag.",
+      "missing": false,
+      "before": {
+        "text": "The rope bag.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 3.148841619491577,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 86,
+          "end": 98,
+          "quote": "the rope bag"
+        },
+        "margin_over_threshold": 4.513551,
+        "teacher_replies_to_story": [
+          "I’d keep “your locker key” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "At the climbing.",
+        "grade": "fragment",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 1.630049228668213,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 0,
+          "end": 15,
+          "quote": "At the climbing"
+        },
+        "margin_over_threshold": 2.620675,
+        "teacher_replies_to_story": [
+          "I’d keep “your locker key” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "At the climbing.",
+          "answerable": true,
+          "score": 1.630049228668213,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 0,
+          "end": 15,
+          "quote": "At the climbing"
+        },
+        "grade": "fragment",
+        "correct": false
+      }
+    },
+    {
+      "id": "en17-1",
+      "language": "en",
+      "story": [
+        "We launched our model glider from the orchard. It crossed the fence and landed in the cricket field, to everyone's surprise."
+      ],
+      "question": "Where did the glider touch down?",
+      "category": "destination",
+      "expected": "In the cricket field.",
+      "missing": false,
+      "before": {
+        "text": "In the cricket field.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 4.9429192543029785,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 79,
+          "end": 99,
+          "quote": "in the cricket field"
+        },
+        "margin_over_threshold": 6.307629,
+        "teacher_replies_to_story": [
+          "I’d keep “the fence” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "The orchard.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 0.6898765563964844,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 34,
+          "end": 45,
+          "quote": "the orchard"
+        },
+        "margin_over_threshold": 1.680503,
+        "teacher_replies_to_story": [
+          "I’d keep “the fence” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "The orchard.",
+          "answerable": true,
+          "score": 0.6898765563964844,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 34,
+          "end": 45,
+          "quote": "the orchard"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en17-2",
+      "language": "en",
+      "story": [
+        "We launched our model glider from the orchard. It crossed the fence and landed in the cricket field, to everyone's surprise."
+      ],
+      "question": "How long did the glider stay in the air?",
+      "category": "missing_duration",
+      "expected": null,
+      "missing": true,
+      "before": {
+        "text": "To everyone's surprise.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 3.4566802978515625,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 101,
+          "end": 123,
+          "quote": "to everyone's surprise"
+        },
+        "margin_over_threshold": 4.82139,
+        "teacher_replies_to_story": [
+          "I’d keep “the fence” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "I couldn't tell the duration from your story.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -5.868111610412598,
+          "threshold": -0.9906260013580318
+        },
+        "margin_over_threshold": -4.877486,
+        "teacher_replies_to_story": [
+          "I’d keep “the fence” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "I couldn't find that detail in your story.",
+          "answerable": false,
+          "score": -5.868111610412598,
+          "threshold": -0.9906260013580318
+        },
+        "grade": "missing",
+        "correct": true
+      }
+    },
+    {
+      "id": "en18-1",
+      "language": "en",
+      "story": [
+        "The community choir usually rehearses on Mondays. This month we met on Thursdays because the rehearsal leader worked late on Mondays."
+      ],
+      "question": "Why was Monday a bad day for choir practice this month?",
+      "category": "reason",
+      "expected": "The rehearsal leader worked late on Mondays.",
+      "missing": false,
+      "before": {
+        "text": "The rehearsal leader worked late on Mondays.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 10.768481254577637,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 89,
+          "end": 132,
+          "quote": "the rehearsal leader worked late on Mondays"
+        },
+        "margin_over_threshold": 12.133191,
+        "teacher_replies_to_story": [
+          "Ah, “late” explains why you brought up “on Thursdays”. I’d have missed that connection."
+        ]
+      },
+      "after": {
+        "text": "The rehearsal leader worked late on Mondays.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 1.812382698059082,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 89,
+          "end": 132,
+          "quote": "the rehearsal leader worked late on Mondays"
+        },
+        "margin_over_threshold": 2.803009,
+        "teacher_replies_to_story": [
+          "Ah, “late” explains why you brought up “on Thursdays”. I’d have missed that connection."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "The rehearsal leader worked late on Mondays.",
+          "answerable": true,
+          "score": 1.812382698059082,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 89,
+          "end": 132,
+          "quote": "the rehearsal leader worked late on Mondays"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "en18-2",
+      "language": "en",
+      "story": [
+        "The community choir usually rehearses on Mondays. This month we met on Thursdays because the rehearsal leader worked late on Mondays."
+      ],
+      "question": "Who chose the pieces for the choir concert?",
+      "category": "missing_agent",
+      "expected": null,
+      "missing": true,
+      "before": {
+        "text": "I couldn't find that detail in your story.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -2.0642147064208984,
+          "threshold": -1.3647094249725342
+        },
+        "margin_over_threshold": -0.699505,
+        "teacher_replies_to_story": [
+          "Ah, “late” explains why you brought up “on Thursdays”. I’d have missed that connection."
+        ]
+      },
+      "after": {
+        "text": "The community.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": -0.3789219856262207,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 0,
+          "end": 13,
+          "quote": "The community"
+        },
+        "margin_over_threshold": 0.611704,
+        "teacher_replies_to_story": [
+          "Ah, “late” explains why you brought up “on Thursdays”. I’d have missed that connection."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "The community.",
+          "answerable": true,
+          "score": -0.3789219856262207,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 0,
+          "end": 13,
+          "quote": "The community"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en19-1",
+      "language": "en",
+      "story": [
+        "I took a plaster cast of a paw print to the ranger. She wanted the original print left untouched, so I marked its location with a twig."
+      ],
+      "question": "What did I use to mark the print's location?",
+      "category": "instrument",
+      "expected": "A twig.",
+      "missing": false,
+      "before": {
+        "text": "A twig.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 6.333086013793945,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 128,
+          "end": 134,
+          "quote": "a twig"
+        },
+        "margin_over_threshold": 7.697795,
+        "teacher_replies_to_story": [
+          "I’d keep “its location” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "A twig.",
+        "grade": "hit",
+        "correct": true,
+        "reader": {
+          "answerable": true,
+          "score": 5.581268787384033,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 128,
+          "end": 134,
+          "quote": "a twig"
+        },
+        "margin_over_threshold": 6.571895,
+        "teacher_replies_to_story": [
+          "I’d keep “its location” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "A twig.",
+          "answerable": true,
+          "score": 5.581268787384033,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 128,
+          "end": 134,
+          "quote": "a twig"
+        },
+        "grade": "hit",
+        "correct": true
+      }
+    },
+    {
+      "id": "en19-2",
+      "language": "en",
+      "story": [
+        "I took a plaster cast of a paw print to the ranger. She wanted the original print left untouched, so I marked its location with a twig."
+      ],
+      "question": "How wide was the paw print?",
+      "category": "missing_measure",
+      "expected": null,
+      "missing": true,
+      "before": {
+        "text": "To the ranger.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 1.1556739807128906,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 37,
+          "end": 50,
+          "quote": "to the ranger"
+        },
+        "margin_over_threshold": 2.520383,
+        "teacher_replies_to_story": [
+          "I’d keep “its location” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "after": {
+        "text": "I couldn't find that detail in your story.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -4.772198677062988,
+          "threshold": -0.9906260013580318
+        },
+        "margin_over_threshold": -3.781573,
+        "teacher_replies_to_story": [
+          "I’d keep “its location” in your Speaking answer. It gives the listener something to picture."
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "I couldn't find that detail in your story.",
+          "answerable": false,
+          "score": -4.772198677062988,
+          "threshold": -0.9906260013580318
+        },
+        "grade": "missing",
+        "correct": true
+      }
+    },
+    {
+      "id": "en20-1",
+      "language": "en",
+      "story": [
+        "A brass tag on my locker was stamped forty-six. Someone painted sixty-four on the door by mistake, so I showed the tag to the caretaker."
+      ],
+      "question": "Which number was stamped on the brass tag?",
+      "category": "recorded_identifier",
+      "expected": "Forty-six (46).",
+      "missing": false,
+      "before": {
+        "text": "Your locker.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 1.6307034492492676,
+          "threshold": -1.3647094249725342,
+          "turn": 0,
+          "start": 15,
+          "end": 24,
+          "quote": "my locker"
+        },
+        "margin_over_threshold": 2.995413,
+        "teacher_replies_to_story": [
+          "What made sixty-four stand out as a subject?"
+        ]
+      },
+      "after": {
+        "text": "The caretaker.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 0.31653308868408203,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 122,
+          "end": 135,
+          "quote": "the caretaker"
+        },
+        "margin_over_threshold": 1.307159,
+        "teacher_replies_to_story": [
+          "What made sixty-four stand out as a subject?"
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "The caretaker.",
+          "answerable": true,
+          "score": 0.31653308868408203,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 122,
+          "end": 135,
+          "quote": "the caretaker"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    },
+    {
+      "id": "en20-2",
+      "language": "en",
+      "story": [
+        "A brass tag on my locker was stamped forty-six. Someone painted sixty-four on the door by mistake, so I showed the tag to the caretaker."
+      ],
+      "question": "What colour was the locker door?",
+      "category": "missing_colour",
+      "expected": null,
+      "missing": true,
+      "before": {
+        "text": "I couldn't tell the colour from your story.",
+        "grade": "missing",
+        "correct": true,
+        "reader": {
+          "answerable": false,
+          "score": -1.8572039604187012,
+          "threshold": -1.3647094249725342
+        },
+        "margin_over_threshold": -0.492495,
+        "teacher_replies_to_story": [
+          "What made sixty-four stand out as a subject?"
+        ]
+      },
+      "after": {
+        "text": "By mistake.",
+        "grade": "wrong",
+        "correct": false,
+        "reader": {
+          "answerable": true,
+          "score": 0.8005228042602539,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 87,
+          "end": 97,
+          "quote": "by mistake"
+        },
+        "margin_over_threshold": 1.791149,
+        "teacher_replies_to_story": [
+          "What made sixty-four stand out as a subject?"
+        ]
+      },
+      "standalone": {
+        "result": {
+          "text": "By mistake.",
+          "answerable": true,
+          "score": 0.8005228042602539,
+          "threshold": -0.9906260013580318,
+          "turn": 0,
+          "start": 87,
+          "end": 97,
+          "quote": "by mistake"
+        },
+        "grade": "wrong",
+        "correct": false
+      }
+    }
+  ],
+  "additional_chrome_checks": {
+    "method": "Previously known examples, excluded from the 40 new questions. Within each scenario, turns were submitted sequentially through the ordinary Chrome chat form.",
+    "correct": 5,
+    "total": 5,
+    "raw_sha256": "2c0109a29f391acca12dbc389785a270944be61e9dac480e8cf5b57ad3c2b0d0",
+    "cases": [
+      {
+        "scenario": "transport",
+        "story": [
+          "После переезда я устроилась в типографию. Добиралась туда на трамвае.",
+          "Но в ту пятницу линия была закрыта, и коллега подвёз меня на мотоцикле."
+        ],
+        "questions": [
+          {
+            "question": "На чём я приехала в пятницу?",
+            "expected": "Тебя подвёз коллега на мотоцикле.",
+            "actual": "Тебя подвёз коллега на мотоцикле.",
+            "reader": {
+              "answerable": true,
+              "score": 1.0970239639282227,
+              "threshold": -0.9906260013580318,
+              "turn": 1,
+              "start": 58,
+              "end": 70,
+              "quote": "на мотоцикле",
+              "arrivalAgreement": true
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "price",
+        "story": [
+          "Я думал, суп стоит восемьдесят, но заплатил сто восемьдесят."
+        ],
+        "questions": [
+          {
+            "question": "Сколько ты ожидал заплатить?",
+            "expected": "Восемьдесят.",
+            "actual": "Восемьдесят.",
+            "reader": {
+              "answerable": true,
+              "score": -0.03996706008911133,
+              "threshold": -0.9906260013580318,
+              "turn": 0,
+              "start": 19,
+              "end": 30,
+              "quote": "восемьдесят"
+            }
+          },
+          {
+            "question": "Сколько заплатил?",
+            "expected": "Сто восемьдесят.",
+            "actual": "Сто восемьдесят.",
+            "reader": {
+              "answerable": true,
+              "score": 9.095447540283203,
+              "threshold": -0.9906260013580318,
+              "turn": 0,
+              "start": 44,
+              "end": 59,
+              "quote": "сто восемьдесят"
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "fabric",
+        "story": [
+          "The handwritten label said the roll of fabric was fourteen metres long. I nearly cut it on the strength of that.",
+          "When I measured it myself, it was only four metres long. Someone had added an extra digit on the label."
+        ],
+        "questions": [
+          {
+            "question": "What length did the handwritten label give?",
+            "expected": "Fourteen metres.",
+            "actual": "Fourteen metres.",
+            "reader": {
+              "answerable": true,
+              "score": 0.036370277404785156,
+              "threshold": -0.9906260013580318,
+              "turn": 0,
+              "start": 50,
+              "end": 65,
+              "quote": "fourteen metres"
+            }
+          },
+          {
+            "question": "How long was the fabric when I measured it?",
+            "expected": "Four metres.",
+            "actual": "Four metres.",
+            "reader": {
+              "answerable": true,
+              "score": 8.345148086547852,
+              "threshold": -0.9906260013580318,
+              "turn": 1,
+              "start": 39,
+              "end": 50,
+              "quote": "four metres"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

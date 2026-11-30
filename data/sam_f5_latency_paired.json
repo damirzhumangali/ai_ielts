@@ -1,0 +1,249 @@
+{
+  "test": "Paired first-audible-sound measurement on identical pre-written teacher replies, separate from end-to-end voice/ASR trial",
+  "conditions": "Actual installed Google Chrome in headless mode, local app on Apple M4. Each run clicks the chat reply Listen button with a fixed previously unsynthesized teacher text, the same Qwen attribution, normal rate, encouraging tone and video2 reference. Same four texts/order. One unrelated warmup click precedes the test. A first sound is the first of two consecutive 10 ms frames with RMS > 0.006 in the actual decoded, scheduled Web Audio output. Muted hardware output. Last sound uses the end of the final such pair. Interclip silence includes waveform edges and any wait for synthesis; measured only where the renderer schedules multiple sources. No learner recordings, ASR or Qwen generation included in these timings. One sample per build per text. The worker also uses packaged recordings for known fixed prompts; none of these four are fixed prompts.",
+  "chrome": "Chrome/158.0.8127.37",
+  "method": "before uses preserved original application snapshot on port 18875; after uses the live application on 8765. stage durations taken on the Chrome performance clock.",
+  "pronunciation_check": "Local whisper.cpp, small-q5_1, specified language EN/RU, no text prompt. Compared all words ignoring punctuation, case and Russian е/ё. Three separate development lines assess 7 vs 5 F5 sampling steps; the four browser outputs are also checked using the sound buffers of the final build.",
+  "f5_steps_qa": [
+    {
+      "expected": "What made you leave the picnic so early?",
+      "transcripts": {
+        "7": "What made you leave the picnic so early?",
+        "5": "What made you leave the picnic so early?"
+      },
+      "both_equal_all_words": true
+    },
+    {
+      "expected": "Расскажи, кто вернул тебе кошелёк.",
+      "transcripts": {
+        "7": "Расскажи, кто вернул тебе кошелек.",
+        "5": "Расскажи, кто вернул тебе кошелек."
+      },
+      "both_equal_all_words": true
+    },
+    {
+      "expected": "Did you finish the painting before the rain started?",
+      "transcripts": {
+        "7": "Did you finish the painting before the rain started?",
+        "5": "Did you finish the painting before the rain started?"
+      },
+      "both_equal_all_words": true
+    }
+  ],
+  "medians": {
+    "before": {
+      "first_sound_ms": 3580.0,
+      "last_sound_ms": 8368.0
+    },
+    "after": {
+      "first_sound_ms": 1814.5,
+      "last_sound_ms": 6436.0
+    }
+  },
+  "trials": [
+    {
+      "text": "Which weekend did you spend repairing the old bicycle?",
+      "before": {
+        "first_sound_ms": 3131,
+        "last_sound_ms": 7881,
+        "sound_clips": 1,
+        "interclip_silence_ms": [],
+        "requests": [
+          {
+            "text": "Which weekend did you spend repairing the old bicycle?",
+            "query": "?preset=video2",
+            "start_ms": 0,
+            "duration_ms": 3123,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          }
+        ]
+      },
+      "after": {
+        "first_sound_ms": 2403,
+        "last_sound_ms": 7153,
+        "sound_clips": 1,
+        "interclip_silence_ms": [],
+        "requests": [
+          {
+            "text": "Which weekend did you spend repairing the old bicycle?",
+            "query": "?preset=video2&dialogue=yes",
+            "start_ms": 1,
+            "duration_ms": 2398,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          }
+        ]
+      },
+      "after_transcription": "Which weekend did you spend repairing the old bicycle?",
+      "all_words_match": true
+    },
+    {
+      "text": "That must have stung. What happened to the invitation?",
+      "before": {
+        "first_sound_ms": 4158,
+        "last_sound_ms": 8918,
+        "sound_clips": 1,
+        "interclip_silence_ms": [],
+        "requests": [
+          {
+            "text": "That must have stung. What happened to the invitation?",
+            "query": "?preset=video2",
+            "start_ms": 1,
+            "duration_ms": 4153,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          }
+        ]
+      },
+      "after": {
+        "first_sound_ms": 1626,
+        "last_sound_ms": 6289,
+        "sound_clips": 2,
+        "interclip_silence_ms": [
+          48
+        ],
+        "requests": [
+          {
+            "text": "That must have stung.",
+            "query": "?preset=video2&dialogue=yes",
+            "start_ms": 1,
+            "duration_ms": 1623,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          },
+          {
+            "text": "What happened to the invitation?",
+            "query": "?preset=video2&dialogue=yes",
+            "start_ms": 1624,
+            "duration_ms": 1768,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          }
+        ]
+      },
+      "after_transcription": "That must have stuck. What happened to the invitation?",
+      "all_words_match": false
+    },
+    {
+      "text": "Расскажи, как вы успели вернуться к началу концерта.",
+      "before": {
+        "first_sound_ms": 2830,
+        "last_sound_ms": 7416,
+        "sound_clips": 1,
+        "interclip_silence_ms": [],
+        "requests": [
+          {
+            "text": "Расскажи, как вы успели вернуться к началу концерта.",
+            "query": "?preset=video2",
+            "start_ms": 1,
+            "duration_ms": 2823,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          }
+        ]
+      },
+      "after": {
+        "first_sound_ms": 2003,
+        "last_sound_ms": 6583,
+        "sound_clips": 1,
+        "interclip_silence_ms": [],
+        "requests": [
+          {
+            "text": "Расскажи, как вы успели вернуться к началу концерта.",
+            "query": "?preset=video2&dialogue=yes",
+            "start_ms": 1,
+            "duration_ms": 1991,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          }
+        ]
+      },
+      "after_transcription": "Расскажи, как вы успели вернуться к началу концерта.",
+      "all_words_match": true
+    },
+    {
+      "text": "Вы приехали как раз вовремя! Кто нашёл свободные места?",
+      "before": {
+        "first_sound_ms": 4029,
+        "last_sound_ms": 8855,
+        "sound_clips": 1,
+        "interclip_silence_ms": [],
+        "requests": [
+          {
+            "text": "Вы приехали как раз вовремя! Кто нашёл свободные места?",
+            "query": "?preset=video2",
+            "start_ms": 1,
+            "duration_ms": 4005,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          }
+        ]
+      },
+      "after": {
+        "first_sound_ms": 1533,
+        "last_sound_ms": 6256,
+        "sound_clips": 2,
+        "interclip_silence_ms": [
+          53
+        ],
+        "requests": [
+          {
+            "text": "Вы приехали как раз вовремя!",
+            "query": "?preset=video2&dialogue=yes",
+            "start_ms": 1,
+            "duration_ms": 1497,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          },
+          {
+            "text": "Кто нашёл свободные места?",
+            "query": "?preset=video2&dialogue=yes",
+            "start_ms": 1499,
+            "duration_ms": 1390,
+            "status": 200,
+            "engine": "local-f5-reference-video2"
+          }
+        ]
+      },
+      "after_transcription": "Вы приехали как раз вовремя. Кто нашел свободные места?",
+      "all_words_match": true
+    }
+  ],
+  "files_sha256": {
+    "before": {
+      "local_voice_clone.py": "96e3249ddd3de956c08fa2b1d0c9ad42cc36aca4fe8d12b1544637da33c1aa9a",
+      "static/app.js": "db63f0d4e2e8534556503cfffc197b81173461fa2b3d1bf04dcaa9ae8bd21013",
+      "static/talk.js": "a5a9ed12b0b9e5445f6c79c5df569f0d8473045a481d7525eaa2da352b1f1242",
+      "static/voice-turn.js": "9481d1dc4111f99940b924fe8e2854a43a5c560e322dab56dd9521b1c9234593"
+    },
+    "after": {
+      "local_voice_clone.py": "6daaf0371f6385ee3a47c865e3a8f83159d276c88ae3fb5c4919f903ac2395cc",
+      "static/app.js": "cda33aa3a6f1c9d08f0b267225fef8fbfa71b194793af029767647d1b0791556",
+      "static/talk.js": "738fe1f64edf734dd7363e7e711cdea0c5f082d4fe1a2f93deca7052e1ba33c2",
+      "static/voice-turn.js": "f96481064a7348178707ba2b6c6c268b25d4309510accd9a14535665c65c6f92"
+    }
+  },
+  "deployed_inference_steps": {
+    "english_or_mixed": 6,
+    "russian": 5,
+    "source_model": "local F5 video2"
+  },
+  "english_step_selection": {
+    "method": "For the two English browser examples, compare 5-step browser audio with 6- and 7-step renders of the same text in the preserved original F5 setup. All tested with small-q5_1, EN, no text prompt. Retain the 6-step setting that recovered the original onset. Russian uses 5.",
+    "trials": [
+      {
+        "text": "Which weekend did you spend repairing the old bicycle?",
+        "five_step_transcript": "Shwikend, did you spend repairing the old bicycle?",
+        "six_step_transcript": "Which weekend did you spend repairing the old bicycle?",
+        "original_seven_step_transcript": "Which weekend did you spend repairing the old bicycle?"
+      },
+      {
+        "text": "That must have stung. What happened to the invitation?",
+        "five_step_transcript": "That must have stuck. What happened to the invitation?",
+        "six_step_transcript": "That must have stuck. What happened to the invitation?",
+        "original_seven_step_transcript": "That must have stuck. What happened to the invitation?"
+      }
+    ]
+  }
+}

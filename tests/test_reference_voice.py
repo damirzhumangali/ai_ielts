@@ -1,7 +1,9 @@
 import unittest
 from hashlib import sha256
+from importlib.util import find_spec
 import tempfile
 import io
+import struct
 import wave
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -14,6 +16,170 @@ import server
 
 
 class ReferenceVoiceTests(unittest.TestCase):
+    def test_tony_question_keeps_one_pause_and_one_connected_ending(self):
+        voice = local_voice_clone
+        variant = "А ты никогда не подумал насчет... ну ты понял?"
+        self.assertTrue(voice._tony_question(variant))
+        self.assertFalse(voice._tony_question(variant + " Или нет?"))
+        take = np.full(4800, 3200, dtype="<i2").tobytes()
+        with patch.object(voice, "_render_chunk", return_value=take) as render:
+            wav = voice._render_spoken(variant, preset="video2")
+            self.assertEqual([call.args[0] for call in render.call_args_list],
+                             ["А ты никогда не подумал насчёт.", "Ну, ты понял."])
+            self.assertTrue(voice.has_reference_timing(wav))
+            self.assertEqual(struct.unpack_from("<I", wav, 4)[0], len(wav) - 8)
+            start, end = (struct.unpack_from("<I", wav, pos)[0] for pos in (len(wav) - 28, len(wav) - 4))
+            with wave.open(io.BytesIO(wav)) as audio:
+                samples = np.frombuffer(audio.readframes(audio.getnframes()), "<i2")
+                self.assertEqual(end - start, round(1.29 * audio.getframerate()))
+                self.assertTrue(samples[:start].any() and samples[end:].any())
+                self.assertFalse(samples[start:end].any())
+            self.assertFalse(voice.has_reference_timing(voice._render_spoken(variant, preset="nurlan")))
+        handler = self.handler("/api/coach/voice?preset=video2&rate=0.8")
+        handler._fields.return_value = {"text": variant, "tone": "neutral"}
+        with patch.object(voice, "synthesize", return_value=wav):
+            server.TutorHandler._dispatch(handler, True)
+        self.assertEqual(handler._send.call_args.kwargs["prosody"], "reference-timing")
+
+    @unittest.skipUnless(find_spec("scipy"), "reference synthesis uses SciPy")
+    def test_stressed_vowel_hold_keeps_consonants_and_other_vowels(self):
+        import ru_ctc
+        import ru_word_acoustic
+
+        rate = 24000
+        audio = np.random.default_rng(12).normal(0., .02, rate).astype("float32")
+        vowel = slice(round(.38 * rate), round(.54 * rate))
+        audio[vowel] = .12 * np.sin(2 * np.pi * 210 * np.arange(len(audio[vowel])) / rate)
+        labels = ru_word_acoustic.LABELS
+        scores = np.zeros((50, len(labels)))
+        for index, phone in zip((9, 12, 15, 20, 27, 30), "кусочк"):
+            scores[index, labels.index(phone)] = 1
+        with patch.object(ru_word_acoustic, "observations", return_value=(None, None)), \
+             patch.object(ru_ctc, "scores", return_value=scores):
+            result = local_voice_clone._hold_stressed_o(audio, rate)
+            extra = len(result) - len(audio)
+            self.assertTrue(round(.040 * rate) <= extra <= round(.050 * rate))
+            np.testing.assert_array_equal(result[:vowel.start], audio[:vowel.start])
+            np.testing.assert_array_equal(result[vowel.stop + extra:], audio[vowel.stop:])
+            scores[20] = 0
+            self.assertIs(local_voice_clone._hold_stressed_o(audio, rate), audio)
+
+    def test_acted_readings_keep_captions_and_regular_voice_cache_separate(self):
+        voice = local_voice_clone
+        opening = '«Слышь, ты, сука охуевшая!'
+        ending = "Тебе повезёт, если я расхурячу старый шкаф."
+        middle = "Всё, беседа закончена. Кончено."
+        with patch.object(voice, "_reference_id", return_value=b"same"):
+            with patch.object(voice, "_using_video", False):
+                older = [voice.greeting_path(line, "angry") for line in (opening, ending, middle)]
+                self.assertIsNone(voice._acted_reading(voice._spoken_form(opening), "angry"))
+            with patch.object(voice, "_using_video", True):
+                spoken = voice._spoken_form(opening)
+                take = voice._acted_reading(spoken, "angry")
+                self.assertEqual(take.timing_text, spoken)
+                self.assertIn("охуе́вшая", take.model_text)
+                self.assertIsNone(voice._acted_reading(spoken, "neutral"))
+                corrected = voice._spoken_form(ending, {"расхурячу": "сломаю"})
+                self.assertIsNone(voice._acted_reading(corrected, "angry"))
+                for line, key in zip((opening, ending), older):
+                    self.assertNotEqual(voice.greeting_path(line, "angry"), key)
+                self.assertEqual(voice.greeting_path(middle, "angry"), older[-1])
+
+    def test_short_emphasis_uses_a_complete_sample_and_its_own_cache(self):
+        voice = local_voice_clone
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            steady, sharp = folder / "angry.wav", folder / "emphasis.wav"
+            with patch.object(voice, "ANGRY_REFERENCE", steady), patch.object(voice, "VIDEO_VOICE", folder), \
+                 patch.object(voice, "EMPHATIC_REFERENCE", sharp), patch.object(voice, "_reference_id", return_value=b"id"):
+                text = "«Ты серьёзно?»"
+                steady_key = voice.greeting_path(text, "angry")
+                sharp.write_bytes(b"sample")
+                self.assertEqual(voice._angry_reference_for(text), steady)
+                sharp.with_suffix(".txt").write_text("Точно.", encoding="utf-8")
+                self.assertEqual(voice._angry_reference_for(text), sharp)
+                self.assertNotEqual(voice.greeting_path(text, "angry"), steady_key)
+                for other in ("Куда.", "Уже всё. Точно?", "Are you serious?", "Ты сказал what?", "Одно!"):
+                    self.assertEqual(voice._angry_reference_for(other), steady, other)
+
+    def test_emphatic_echo_is_rendered_together_with_enough_frames_for_the_last_word(self):
+        first, last = "Я тебе доверил одно дело.", "Одно!"
+        line = first + " " + last
+        next_line = "Расскажи, что случилось дальше."
+        self.assertEqual(list(local_voice_clone._voice_chunks(line + " " + next_line, "angry")), [line, next_line])
+        self.assertEqual(list(local_voice_clone._voice_chunks(line, "neutral")), [first, last])
+        sample, duration = "Я не понимаю, как это вышло.", 1.75
+        old_budget = local_voice_clone._spoken_seconds(line, duration, sample) * 1.08 + .23
+        seconds, boundary = local_voice_clone._render_timing(line, duration, sample, "angry")
+        self.assertGreater(seconds, old_budget)
+        self.assertTrue(0 < boundary < 1)
+        self.assertIsNone(local_voice_clone._render_timing("One job. One!", duration, sample, "angry")[1])
+
+    def test_echo_pause_keeps_quiet_vowels_and_fricatives_and_both_words_intact(self):
+        rate = 24000
+        t = np.arange(rate // 2) / rate
+        word = .15 * np.sin(2 * np.pi * 155 * t)
+        for freq in (150, 4500):
+            gap = .00035 * np.sin(2 * np.pi * freq * t)
+            audio = np.concatenate((word, gap, word))
+            self.assertIs(local_voice_clone._shorten_echo_pause(audio, rate, .5), audio)
+        audio = np.concatenate((word, np.zeros_like(word), word))
+        clipped = local_voice_clone._shorten_echo_pause(audio, rate, .5)
+        self.assertEqual(len(audio) - len(clipped), round(.20 * rate))
+        np.testing.assert_array_equal(clipped[:len(word)], word)
+        np.testing.assert_array_equal(clipped[-len(word):], word)
+
+    def test_video_samples_keep_each_tone_paired_with_its_own_transcript_and_cache(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(local_voice_clone, "VIDEO_VOICE", Path(tmp)):
+            neutral, angry = (Path(tmp) / name for name in ("neutral.wav", "angry.wav"))
+            for path, words in ((neutral, "Всё хорошо."), (angry, "Сколько можно?")):
+                path.write_bytes(b"sample")
+                path.with_suffix(".txt").write_text(words + "\n", encoding="utf-8")
+                self.assertEqual(local_voice_clone._reference_text(path), words)
+            self.assertNotEqual(local_voice_clone._reference_id(neutral), local_voice_clone._reference_id(angry))
+            with self.assertRaises(local_voice_clone.VoiceUnavailable):
+                local_voice_clone._reference_text(Path(tmp) / "missing.wav")
+
+    @unittest.skipUnless(find_spec("scipy"), "stage reference cleanup uses the F5 environment")
+    def test_reference_cleanup_suppresses_a_room_bed_and_keeps_voiced_accents(self):
+        rate = 24000
+        t = np.arange(2 * rate) / rate
+        voiced = ((t > .30) & (t < .70)) | ((t > 1.1) & (t < 1.6))
+        speech = (.10 * np.sin(2 * np.pi * 190 * t) + .04 * np.sin(2 * np.pi * 380 * t)) * voiced
+        room = np.random.default_rng(42).normal(0., .015, len(t))
+        source = (room + speech).astype(np.float32)
+        clean = local_voice_clone._clean_stage_reference(source)
+        self.assertEqual(source.shape, clean.shape)
+        gap = (t > .80) & (t < 1.)
+        self.assertLess(np.std(clean[gap]), .35 * np.std(source[gap]))
+        middle = (t > .37) & (t < .63)
+        self.assertGreater(np.dot(clean[middle], speech[middle]), .85 * np.dot(speech[middle], speech[middle]))
+        quiet_take = speech.astype(np.float32)
+        np.testing.assert_array_equal(local_voice_clone._clean_stage_reference(quiet_take), quiet_take)
+
+    def test_old_noisy_pack_is_invalidated_only_for_angry_lines(self):
+        with patch.object(local_voice_clone, "_reference_id", return_value=b"reference"):
+            text = "Please listen."
+            for previous in (b"angry", b"angry-clean-stage-v1"):
+                old_angry = sha256(b"reference\0" + previous + b"\0reference" + text.encode()).hexdigest()
+                self.assertNotEqual(local_voice_clone.greeting_path(text, "angry").stem, old_angry)
+            self.assertEqual(local_voice_clone.greeting_path(text).stem,
+                             sha256(b"reference" + text.encode()).hexdigest())
+
+    def test_server_restarts_in_installed_voice_environment_with_original_arguments(self):
+        argv = ["python", "-u", "server.py", "--port", "9876"]
+        with patch.object(server.sys, "prefix", "/another/environment"), \
+             patch.object(server.sys, "orig_argv", argv), patch.object(server.os, "access", return_value=True), \
+             patch.object(server.importlib.util, "find_spec", return_value=None), \
+             patch.object(server.subprocess, "run") as probe, patch.object(server.os, "execv") as restart:
+            probe.return_value.returncode = 1
+            server._use_voice_python()
+            restart.assert_not_called()
+            probe.return_value.returncode = 0
+            server._use_voice_python()
+            target = Path(server.__file__).resolve().parent / ".venv311" / "bin" / "python"
+            restart.assert_called_once_with(target, [str(target), *argv[1:]])
+
     def test_russian_city_uses_its_checked_reading_within_speech_and_in_isolation(self):
         plan = local_voice_clone._sampling_inputs
         self.assertEqual(plan("АЛМАТЫ", 7), plan("Алматы.", 7))
@@ -26,7 +192,7 @@ class ReferenceVoiceTests(unittest.TestCase):
 
     def test_phrase_rules_respect_original_lines_after_markdown_cleanup(self):
         with patch.object(reference_pronunciation, "entries", return_value={"grew up": "pair"}), \
-             patch.object(local_voice_clone, "_recent_clip", side_effect=lambda words: words):
+             patch.object(local_voice_clone, "_recent_clip", side_effect=lambda words, tone, preset: words):
             self.assertEqual(local_voice_clone.synthesize("I **grew** up here.\nThey grew\nup too."),
                              "I pair here. They grew up too.")
             self.assertEqual(local_voice_clone.synthesize("I grew. Up the hill."), "I grew. Up the hill.")
@@ -36,7 +202,7 @@ class ReferenceVoiceTests(unittest.TestCase):
              patch.object(local_voice_clone, "GREETINGS", Path(tmp)), \
              patch.object(local_voice_clone, "REF_AUDIO", Path(__file__)), \
              patch.object(local_voice_clone, "_reference_id", return_value=b"test-reference"), \
-             patch.object(local_voice_clone, "_recent_clip", side_effect=lambda words: words.encode()) as render:
+             patch.object(local_voice_clone, "_recent_clip", side_effect=lambda words, tone, preset: words.encode()) as render:
             original = "What about SQL?"
             local_voice_clone.greeting_path(original).write_bytes(b"original")
             reference_pronunciation.save("Almaty", "Al mah tee")
@@ -74,17 +240,95 @@ class ReferenceVoiceTests(unittest.TestCase):
             pool.return_value.submit.assert_called_once_with(local_voice_clone._prepare_worker)
             future.result.assert_not_called()
 
-    def handler(self):
-        handler = Mock(path="/api/coach/voice?preset=nurlan")
+    def handler(self, path="/api/coach/voice?preset=nurlan"):
+        handler = Mock(path=path)
         handler._fields.return_value = {"text": "Where are you from?", "tone": "neutral"}
         return handler
 
-    def test_reference_voice_also_speaks_stock_questions(self):
-        handler = self.handler()
-        with patch.object(local_voice_clone, "synthesize", return_value=b"audio") as synth:
+    def test_stock_questions_use_the_reference_with_every_saved_voice_choice(self):
+        for query in ("", "?preset=nurlan", "?preset=unified", "?preset=andrew", "?preset=dmitry",
+                      "?preset=ryan", "?preset=classic", "?russian=own", "?russian=system"):
+            with self.subTest(query=query):
+                handler = self.handler("/api/coach/voice" + query)
+                with patch.object(local_voice_clone, "synthesize", return_value=b"audio") as synth:
+                    server.TutorHandler._dispatch(handler, True)
+                synth.assert_called_once_with("Where are you from?")
+                handler._send.assert_called_once_with(200, b"audio", "audio/wav", voice_engine="local-f5-reference")
+
+    def test_second_video_selects_its_own_takes_and_does_not_share_the_first_voice_cache(self):
+        voice = local_voice_clone
+        with tempfile.TemporaryDirectory() as tmp:
+            neutral = Path(tmp) / "neutral.wav"
+            expressive = Path(tmp) / "expressive.wav"
+            text = "Where are you from?"
+            for sample, transcript in ((neutral, "Пассажир."), (expressive, "Водитель!")):
+                sample.write_bytes(b"reference")
+                sample.with_suffix(".txt").write_text(transcript, encoding="utf-8")
+            with patch.object(voice, "EXTRA_REFERENCE", neutral), patch.object(voice, "GREETINGS", Path(tmp)), \
+                 patch.object(voice, "REF_AUDIO", Path(__file__)), patch.object(voice, "_pool") as pool:
+                self.assertEqual(voice._sample_for(text, "neutral", "video2"), (neutral, 0., None))
+                self.assertEqual(voice._sample_for(text, "angry", "video2"), (expressive, 0., None))
+                self.assertEqual(voice._reference_text(expressive), "Водитель!")
+                self.assertNotEqual(voice._reference_id(expressive), voice._reference_id(neutral))
+                for tone, data in (("neutral", b"passenger"), ("angry", b"driver")):
+                    path = voice.greeting_path(text, tone, preset="video2")
+                    path.write_bytes(data)
+                    self.assertEqual(voice.synthesize(text, tone=tone, preset="video2"), data)
+                voice.greeting_path(text).write_bytes(b"sam")
+                self.assertEqual(voice.synthesize(text), b"sam")
+                pool.assert_not_called()
+                missing = "This is a new sentence."
+                for preset, tone in (("video2", "neutral"), ("nurlan", "neutral"), ("video2", "angry")):
+                    voice.synthesize(missing, preset=preset, tone=tone)
+                    pool.return_value.submit.assert_called_with(voice._render_spoken, missing, 7, tone, preset)
+                self.addCleanup(voice._recent_clip.cache_clear)
+                expressive.unlink()
+                with patch("voice_profile.change_tempo", return_value=b"shaped") as shape:
+                    self.assertEqual(voice.synthesize(text, tone="angry", preset="video2"), b"shaped")
+                    shape.assert_called_once_with(b"passenger", tone="angry")
+                neutral.unlink()
+                with self.assertRaises(voice.VoiceUnavailable):
+                    voice.synthesize(text, preset="video2")
+
+    def test_fast_dialogue_uses_the_pruned_schedule_only_for_a_fresh_neutral_take(self):
+        voice = local_voice_clone
+        text = "How did the ferry driver help?"
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = Path(tmp) / "neutral.wav"
+            ref.touch()
+            with patch.object(voice, "EXTRA_REFERENCE", ref), patch.object(voice, "GREETINGS", Path(tmp)), \
+                    patch.object(voice, "_reference_id", return_value=b"id"), \
+                    patch.object(reference_pronunciation, "entries", return_value={}), patch.object(voice, "_recent_clip") as render:
+                voice.synthesize(text, preset="video2", fast_dialogue=True)
+                render.assert_called_once_with(text, "neutral", "video2", 6)
+                voice.synthesize("Куда приплыл паром?", preset="video2", fast_dialogue=True)
+                render.assert_called_with("Куда приплыл паром?", "neutral", "video2", 5)
+                voice.synthesize(text, preset="video2")
+                render.assert_called_with(text, "neutral", "video2")
+                voice.greeting_path(text, preset="video2").write_bytes(b"opening")
+                self.assertEqual(voice.synthesize(text, preset="video2", fast_dialogue=True), b"opening")
+                self.assertEqual(render.call_count, 3)
+
+    def test_second_video_route_passes_preset_tone_and_speed(self):
+        handler = self.handler("/api/coach/voice?preset=video2&rate=0.8")
+        handler._fields.return_value["tone"] = "angry"
+        with patch.object(local_voice_clone, "synthesize", return_value=b"driver") as synth, \
+             patch("voice_profile.change_tempo", return_value=b"slow") as tempo:
             server.TutorHandler._dispatch(handler, True)
-        synth.assert_called_once_with("Where are you from?")
-        handler._send.assert_called_once_with(200, b"audio", "audio/wav", voice_engine="local-f5-reference")
+        synth.assert_called_once_with("Where are you from?", tone="angry", preset="video2")
+        tempo.assert_called_once_with(b"driver", .8)
+        handler._send.assert_called_once_with(200, b"slow", "audio/wav", voice_engine="local-f5-reference-video2")
+
+    def test_legacy_talk_route_uses_the_same_voice_with_its_text_only_payload(self):
+        for words in ("Откуда ты?", "Where are you from?"):
+            with self.subTest(words=words):
+                handler = self.handler("/api/talk/voice")
+                handler._fields.return_value = {"text": words}
+                with patch.object(local_voice_clone, "synthesize", return_value=b"audio") as synth, \
+                     patch("neural_tts.synthesize", side_effect=AssertionError("alternate speaker")):
+                    server.TutorHandler._dispatch(handler, True)
+                synth.assert_called_once_with(words)
+                handler._send.assert_called_once_with(200, b"audio", "audio/wav", voice_engine="local-f5-reference")
 
     def test_angry_stock_question_uses_the_selected_voice_and_speed(self):
         for rate in ("1", "0.8"):
@@ -110,8 +354,25 @@ class ReferenceVoiceTests(unittest.TestCase):
              patch.object(local_voice_clone, "_recent_clip", return_value=b"expressive") as render:
             sound = local_voice_clone.synthesize("What about SQL?", tone="angry")
         greeting.assert_not_called()
-        render.assert_called_once_with("What about sequel?", "angry")
+        render.assert_called_once_with("What about sequel?", "angry", "nurlan")
         self.assertEqual(sound, b"expressive")
+
+    def test_fixed_ending_uses_its_own_angry_recording(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(local_voice_clone, "GREETINGS", Path(tmp)), \
+             patch.object(local_voice_clone, "REF_AUDIO", Path(__file__)), \
+             patch.object(local_voice_clone, "ANGRY_REFERENCE", Path(__file__)), \
+             patch.object(reference_pronunciation, "entries", return_value={}), \
+             patch.object(local_voice_clone, "_recent_clip", return_value=b"fresh") as render:
+            line = "What are we selling, boss?"
+            neutral = local_voice_clone.greeting_path(line)
+            neutral.write_bytes(b"flat")
+            self.assertEqual(local_voice_clone.synthesize(line, tone="angry"), b"fresh")
+            render.assert_called_once_with(line, "angry", "nurlan")
+            local_voice_clone.greeting_path(line, "angry").write_bytes(b"fire")
+            self.assertEqual(local_voice_clone.synthesize(line, tone="angry"), b"fire")
+            self.assertEqual(local_voice_clone.synthesize(line), b"flat")
+            self.assertEqual(render.call_count, 1)
 
     def test_slow_reference_keeps_its_pitch_at_the_original_sample_rate(self):
         sample_rate, pitch = 24000, 125
@@ -133,12 +394,13 @@ class ReferenceVoiceTests(unittest.TestCase):
         self.assertEqual(int(spectrum.argmax()), pitch)
 
     def test_failure_keeps_the_selected_voice_local(self):
-        handler = self.handler()
+        handler = self.handler("/api/coach/voice?preset=andrew")
         error = local_voice_clone.VoiceUnavailable("Модель недоступна.")
         with patch.object(local_voice_clone, "synthesize", side_effect=error), \
-             patch.object(server.neural_tts, "synthesize") as online, \
+             patch("neural_tts.synthesize") as online, \
              self.assertRaises(server.RequestError) as result:
             server.TutorHandler._dispatch(handler, True)
         self.assertEqual(result.exception.status, 503)
+        self.assertIn(str(error), str(result.exception))
         handler._send.assert_not_called()
         online.assert_not_called()

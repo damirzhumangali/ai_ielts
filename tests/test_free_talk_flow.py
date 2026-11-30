@@ -13,7 +13,9 @@ import starter_tts
 
 
 class FreeTalkFlow(unittest.TestCase):
-    def test_legacy_http_chat_accepts_its_old_payload_and_continues_an_ielts_session(self):
+    @patch("sam_qwen.prewarm")
+    @patch("sam_qwen.generate", return_value="Who else works at the university?")
+    def test_legacy_http_chat_accepts_its_old_payload_and_continues_an_ielts_session(self, generate, _warm):
         handler = server.TutorHandler.__new__(server.TutorHandler)
         handler.path = "/api/talk"
         handler._check_origin = Mock()
@@ -28,6 +30,7 @@ class FreeTalkFlow(unittest.TestCase):
         redirect = handler._json.call_args.args[0]
         self.assertIn("IELTS", redirect["voiceText"])
         self.assertNotIn("Lima", redirect["text"])
+        generate.assert_not_called()
         self.assertEqual(redirect["coachState"], start["coachState"])
         answer = "I live in Lima because I work at the university."
         handler._body.return_value = json.dumps({
@@ -36,6 +39,7 @@ class FreeTalkFlow(unittest.TestCase):
         }).encode()
         server.TutorHandler._dispatch(handler, True)
         self.assertEqual(handler._json.call_args.args[0]["coachState"]["practice"]["samples"], [answer])
+        generate.assert_called_once()
 
     def test_unknown_question_can_be_taught_in_the_conversation(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"CHAT_DATA_DIR": tmp}):

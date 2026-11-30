@@ -160,8 +160,33 @@ def _preserve_formants(pcm, sample_rate, centers, ratios):
     return out[sl] / np.maximum(weight[sl], 1.e-8)
 
 
-def _firm_delivery(pcm, sample_rate):
-    """Shape pitch accents, articulation and vocal brightness for an angry delivery."""
+def settle_ending(pcm, sample_rate, semitones):
+    """Ease down the end of an acted line while retaining its vowel resonances."""
+    hop = max(1, round(.01 * sample_rate))
+    if len(pcm) < 2 * hop:
+        return pcm
+    frames = pcm[:len(pcm) // hop * hop].reshape(-1, hop)
+    rms = np.sqrt(np.mean(frames ** 2, axis=1))
+    active = np.flatnonzero(rms > max(.0001, np.percentile(rms, 85) * .065))
+    if len(active) < 2 or not semitones:
+        return pcm
+    start, end = active[[0, -1]] * hop
+    centers = np.arange(0, len(pcm) + hop, hop)
+    bend = np.clip(((centers - start) / (end - start) - .48) / .39, 0., 1.)
+    ratios = 2 ** (-semitones * bend ** 2 * (3 - 2 * bend) / 12)
+    # Keep the first half, including the difficult consonants, sample-for-sample.
+    restored = _preserve_formants(pcm * 32768., sample_rate, centers, ratios) / 32768.
+    onset = int(np.ceil(start + .48 * (end - start)))
+    restored[:onset] = pcm[:onset]
+    source_edges = np.append(centers[centers < len(pcm)], len(pcm))
+    midpoint = .5 * (source_edges[1:] + source_edges[:-1])
+    output_edges = np.r_[0., np.cumsum(np.diff(source_edges) / np.interp(midpoint, centers, ratios))]
+    positions = np.interp(np.arange(round(output_edges[-1])), output_edges, source_edges)
+    return np.interp(positions, np.arange(len(pcm)), restored).astype(pcm.dtype)
+
+
+def _expressive_delivery(pcm, sample_rate, tone):
+    """Shape phrase accents while keeping the reference speaker's vowel resonances."""
     hop = max(1, round(.012 * sample_rate))
     edges = np.r_[np.arange(0, len(pcm), hop), len(pcm)]
     rms = np.sqrt(np.add.reduceat(pcm * pcm, edges[:-1]) / np.diff(edges))
@@ -175,8 +200,9 @@ def _firm_delivery(pcm, sample_rate):
     # pitch contour only when an audible pause separates two groups of words.
     for group in np.split(active, np.flatnonzero(np.diff(active) * hop > .18 * sample_rate) + 1):
         first, last = group[0], group[-1]
+        contour = [0., 2.4, 3.8, 1.6, 0., -2.3, -3.25] if tone == "angry" else [0., .5, 1.7, -.5, .3, 2.1, .5]
         pitch[first:last + 1] = np.interp(np.linspace(0, 1, last - first + 1),
-                                          [0, .13, .28, .54, .73, .9, 1], [0., 2.4, 3.8, 1.6, 0., -2.3, -3.25])
+                                          [0, .13, .28, .54, .73, .9, 1], contour)
     local_level = np.convolve(np.pad(rms, 7, mode="edge"), np.ones(15) / 15, mode="valid")
     accents = np.clip((rms - local_level) / np.maximum(35., local_level), -.65, 1.)
     # Let the first word emerge before the pitch accent. Shifting the attack
@@ -194,10 +220,15 @@ def _firm_delivery(pcm, sample_rate):
     source_at = np.interp(np.arange(max(1, round(output_edges[-1]))), output_edges, edges)
     source_samples = np.arange(len(pcm))
     centers = (edges[:-1] + edges[1:]) * .5
-    gain = np.interp(source_samples, centers, 10 ** (.19 * accents))
-    # Parallel soft saturation strengthens existing voiced harmonics. A
-    # smooth presence boost adds edge in the vowel/consonant transition band
-    # without boosting the hiss of sibilants or adding synthetic noise.
+    if tone == "playful":
+        # Keep a conversational timbre. The small pitch lift on the punchline
+        # needs no added rasp or presence boost.
+        light = _preserve_formants(pcm, sample_rate, centers, ratios)
+        return np.interp(source_at, source_samples, light).astype(np.float32)
+    # Add edge only where speech is strong. Applying the same presence boost
+    # and saturation to the incoming room tone makes it audible in pauses.
+    speech_mix = np.clip((rms / max(strong, 8.) - .045) / .12, 0., 1.)
+    gain = np.interp(source_samples, centers, 10 ** (.19 * accents * speech_mix))
     drive = max(1., 1.8 * strong)
     pressed = .60 * pcm + .40 * drive * np.tanh(1.85 * pcm / drive)
     offsets = np.arange(-32, 33)
@@ -205,7 +236,7 @@ def _firm_delivery(pcm, sample_rate):
     band = (high * np.sinc(high * offsets) - low * np.sinc(low * offsets)) * np.hanning(len(offsets))
     pressed += .90 * np.convolve(np.pad(pressed, 32, mode="edge"), band, mode="valid")
     pressed = _preserve_formants(pressed, sample_rate, centers, ratios)
-    mix = np.interp(source_samples, centers, .2 + .8 * attack)
+    mix = np.interp(source_samples, centers, (.2 + .8 * attack) * speech_mix)
     pressed = pcm + mix * (pressed - pcm)
     cutoff = .96 / max(1., ratios.max())
     taps = np.sinc(cutoff * np.arange(-16, 17)) * np.hanning(33)
@@ -214,8 +245,9 @@ def _firm_delivery(pcm, sample_rate):
 
 
 def change_tempo(source_wav: bytes, playback_rate: float = 1., *, tone: str = "neutral") -> bytes:
-    """Apply tempo and an optional firm delivery to mono PCM16 at its native sample rate."""
-    if playback_rate == 1. and tone != "angry":
+    """Apply tempo and optional expressive phrasing to mono PCM16 at its native sample rate."""
+    expressive = tone in ("angry", "playful")
+    if playback_rate == 1. and not expressive:
         return source_wav
     with wave.open(io.BytesIO(source_wav)) as source:
         if source.getnchannels() != 1 or source.getsampwidth() != 2:
@@ -225,11 +257,12 @@ def change_tempo(source_wav: bytes, playback_rate: float = 1., *, tone: str = "n
     if not len(pcm):
         return source_wav
     length = len(pcm) / playback_rate
-    if tone == "angry":
+    if expressive:
         # One stretch combines the brisk delivery with the learner's selected
         # playback speed. Retain the source loudness and headroom.
-        shaped = _firm_delivery(pcm, sample_rate)
-        stretched = _stretch(shaped, max(1, round(length / 1.035)), sample_rate)
+        shaped = _expressive_delivery(pcm, sample_rate, tone)
+        pace = 1.035 if tone == "angry" else 1.015
+        stretched = _stretch(shaped, max(1, round(length / pace)), sample_rate)
         level = np.sqrt(np.mean(pcm * pcm))
         rendered_level = np.sqrt(np.mean(stretched * stretched))
         peak = np.max(np.abs(stretched))

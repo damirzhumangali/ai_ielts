@@ -1,0 +1,424 @@
+Сэм в GPT 18+ • результаты Chrome на новых и известных историях
+25 ноября 2026 • Google Chrome 158.0.8127.37 • локальная текстовая форма IELTS Speaking
+
+Последний закрытый набор — всего 0/12 → 0/12, RU 0/6 → 0/6, EN 0/6 → 0/6.
+Сравниваются предпоследняя версия и итоговая. Первый проход этого набора выполнили до последнего изменения, разработчики видели только число зачтённых ответов. После фиксации итоговой версии отправили те же 12 сообщений, каждое один раз в отдельном чистом чате. SHA-256 историй и критериев — 80d3e2a3f2ea2f6204fa4f5fd136d3435baee09fd7c4fbe0f9f8c279233aac26.
+Отдельно в ходе разработки проверили первый резерв из 6 историй и ранее раскрытый набор из 10. Результаты по разным наборам приведены раздельно. Для каждой истории зачёт требует нового уместного комического вывода из конкретных событий с сохранением участников и смысла. Общее интервью, пересказ, случайный образ, подмена действующего лица и точное совпадение с какой-либо схемой генерации сами по себе не дают зачёт. Истории написал сам проверяющий. Один оценщик, небольшая выборка. В этом эксперименте проверялся текст в Chrome, голосовые функции не измерялись.
+
+Предпоследняя версия — 0/12 ответов содержат подряд не менее четырёх слов ученика, 6/12 имеют поле humorGeneration, 10/12 полных реплик различаются.
+Итоговая версия — 0/12 ответов содержат подряд не менее четырёх слов ученика, 4/12 имеют поле humorGeneration, 10/12 полных реплик различаются.
+
+Заключительная независимая проверка • все сообщения и ответы
+
+01. RU — Я заехал к бабушке вернуть три пустые банки. Домой понёс четыре полные и ещё пакет пирожков.
+Критерий до прогона — Визит для возврата тары оставил внуку больше тары и еды, чем было. Обычной похвалы бабушке или вопроса, что внутри, недостаточно.
+Сэм до финальной доработки — Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка до — промах. Общий вопрос. Не заметил, что возврат тары увеличил груз.
+Сэм после — И чем всё закончилось?
+Оценка после — промах. Попросил рассказать финал, хотя возврат тары уже закончился четырьмя полными банками. Нового вывода нет.
+Дословных слов подряд — 0 → 1.
+humorGeneration до — нет
+humorGeneration после — нет
+
+02. EN — At a school reunion an old classmate greeted me by name. I told him I wished I had his memory. He pointed at the sticker on my jacket.
+Критерий до прогона — His supposed excellent memory is aided by a printed name tag. Extend that mistaken compliment or its convenient memory aid.
+Сэм до финальной доработки — How would you describe this to someone new to it?
+Оценка до — промах. Общий вопрос. Ни метка, ни ошибочный комплимент не участвуют в ответе.
+Сэм после — How did it turn out in the end?
+Оценка после — промах. Спросил, чем всё кончилось. Наклейка с именем и ошибочный комплимент памяти не вошли в ответ.
+Дословных слов подряд — 0 → 1.
+humorGeneration до — нет
+humorGeneration после — нет
+
+03. RU — Мы с соседкой выбрали сложный пароль для домашнего вайфая. Когда пришли друзья, пришлось раз десять продиктовать его так громко, что услышал весь подъезд.
+Критерий до прогона — Сложность пароля вынудила сделать секрет публичным. Придумать новый вывод об этом противоречии.
+Сэм до финальной доработки — На «сложный пароль» я бы тоже повёлся. Где там про «друзья»? Дай лупу.
+Оценка до — промах. Попытка шутки с лупой теряет разглашение сложного секрета.
+Сэм после — Ты такого исхода ожидал?
+Оценка после — промах. Спросил об ожиданиях ученика. Не развил противоречие между секретностью пароля и публичной диктовкой.
+Дословных слов подряд — 2 → 0.
+humorGeneration до — {"relation": "disproportion", "move": "review", "setup": "Мы с соседкой выбрали сложный пароль для домашнего вайфая", "payoff": "Когда пришли друзья, пришлось раз десять продиктовать его так громко, что услышал весь подъезд", "grounding": "learned"}
+humorGeneration после — нет
+
+04. EN — I walked around work carrying an empty box so I'd look busy. By lunchtime four people had given me things to deliver.
+Критерий до прогона — Pretending to be occupied or to make deliveries actually created an unpaid delivery job. Develop that reversal.
+Сэм до финальной доработки — Officially, the lunchtime — secret identity, an express courier.
+Оценка до — промах. Выбрал уместный образ курьера, но приписал его времени обеда. Шутка теряет действующего человека и переворот его роли.
+Сэм после — Officially, the lunchtime — secret identity, an express courier.
+Оценка после — промах. Уловил появление курьерской работы, но курьером назвал время обеда. Действующее лицо перепутано.
+Дословных слов подряд — 1 → 1.
+humorGeneration до — {"relation": "disproportion", "move": "riff", "setup": "I walked around work carrying an empty box so I'd look busy", "payoff": "By lunchtime four people had given me things to deliver", "grounding": "learned_analogy", "anchor": "the lunchtime", "twist": "an express courier", "domain": "courier"}
+humorGeneration после — {"relation": "disproportion", "move": "riff", "setup": "I walked around work carrying an empty box so I'd look busy", "payoff": "By lunchtime four people had given me things to deliver", "grounding": "learned_analogy", "anchor": "the lunchtime", "twist": "an express courier", "domain": "courier"}
+
+05. RU — Перед поездкой я попросил сына взять только самое необходимое. Он упаковал игрушечный руль и сказал, что будет помогать мне водить с заднего сиденья.
+Критерий до прогона — Для ребёнка запасной игрушечный руль оказался необходимым оборудованием второго водителя. Развить детскую логику, не приписывать ему реальное вождение.
+Сэм до финальной доработки — Что я пропущу на этом маршруте, если всю дорогу смотреть в телефон?
+Оценка до — промах. Вопрос о маршруте и телефоне пропускает игрушечный руль и ребёнка.
+Сэм после — Что я пропущу на этом маршруте, если всю дорогу смотреть в телефон?
+Оценка после — промах. Спросил о телефоне и маршруте. Придуманный ребёнком второй водитель остался без реакции.
+Дословных слов подряд — 1 → 1.
+humorGeneration до — нет
+humorGeneration после — нет
+
+06. EN — I took my dad to his first escape room. We were still studying the first clue when he waved to us from outside. He'd simply gone out through the ordinary door.
+Критерий до прогона — Dad solves the literal escape without solving the game. Keep the ordinary exit vs puzzle distinction and add a comic interpretation.
+Сэм до финальной доработки — Officially, your dad — secret identity, the visiting professor.
+Оценка до — промах. Роль приглашённого профессора не связана с тем, что отец буквально вышел из комнаты вместо решения головоломки.
+Сэм после — Officially, your dad — secret identity, the visiting professor.
+Оценка после — промах. Назвал папу приглашённым профессором. Обычная дверь и буквальное решение квеста не объясняют эту роль.
+Дословных слов подряд — 1 → 1.
+humorGeneration до — {"relation": "instructor", "move": "riff", "setup": "I took my dad to his first escape room", "payoff": "We were still studying the first clue when he waved to us from outside", "grounding": "learned_analogy", "anchor": "your dad", "twist": "the visiting professor", "domain": "instructor"}
+humorGeneration после — {"relation": "instructor", "move": "riff", "setup": "I took my dad to his first escape room", "payoff": "We were still studying the first clue when he waved to us from outside", "grounding": "learned_analogy", "anchor": "your dad", "twist": "the visiting professor", "domain": "instructor"}
+
+07. RU — На уроке биологии мы записывали звуки леса. Класс сидел совершенно тихо. Дома на записи лучше всех было слышно учителя, который шептал нам прислушаться к природе.
+Критерий до прогона — Просьба учителя послушать природу стала самым заметным звуком записи. Дать самостоятельную реакцию именно на случайную роль учителя.
+Сэм до финальной доработки — Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка до — промах. Общий вопрос. Учитель в роли главного звука леса потерян.
+Сэм после — И чем всё закончилось?
+Оценка после — промах. Спросил о финале. Шёпот учителя на записи задуманного лесного звука не обыгран.
+Дословных слов подряд — 1 → 0.
+humorGeneration до — нет
+humorGeneration после — нет
+
+08. EN — I hired a ski instructor because I kept falling over. She asked me to show her how I usually fell. For the first time that day I stayed on my feet all the way down.
+Критерий до прогона — A request to demonstrate falling accidentally achieved a perfect run. Add a comic inference about the lesson or the disappearing problem.
+Сэм до финальной доработки — Would it have played out the same way otherwise?
+Оценка до — промах. Абстрактный вопрос. Не развивает парадокс попытки продемонстрировать падение.
+Сэм после — Would it have played out the same way otherwise?
+Оценка после — промах. Задал условный вопрос. Не связал просьбу инструктора показать падение с первой успешной попыткой.
+Дословных слов подряд — 1 → 1.
+humorGeneration до — нет
+humorGeneration после — нет
+
+09. RU — Я обещал другу открытку с видом на наш город. Выбрал самую красивую в киоске у вокзала и уже дома заметил, что это фотография соседнего города.
+Критерий до прогона — Попытка показать родной город сделала рекламой соседнему; развить промах, без выдуманных деталей о поездке.
+Сэм до финальной доработки — На «другу открытку» я бы тоже повёлся. Где там про «красивую»? Дай лупу.
+Оценка до — промах. Лупа и два обрывка фраз не передают путаницу между городами.
+Сэм после — Что изменилось, когда ты это заметил?
+Оценка после — промах. Спросил, что изменилось после обнаружения ошибки. Не обыграл рекламу соседнего города.
+Дословных слов подряд — 2 → 1.
+humorGeneration до — {"relation": "unintended_result", "move": "review", "setup": "Я обещал другу открытку с видом на наш город", "payoff": "Выбрал самую красивую в киоске у вокзала и уже дома заметил, что это фотография соседнего города", "grounding": "learned"}
+humorGeneration после — нет
+
+10. EN — I baked bread for the people coming to view our house. Both visitors asked for the recipe. Neither asked what the house cost.
+Критерий до прогона — A tactic to sell the property succeeds only at marketing the bread. Add a funny consequence specific to that displaced sale.
+Сэм до финальной доработки — Bit rough on bread, losing a popularity contest to the recipe.
+Оценка до — промах. Перепутал проигравшего. Хлеб удачно привлёк внимание, неудачу потерпела попытка продать дом.
+Сэм после — Bit rough on bread, losing a popularity contest to the recipe.
+Оценка после — промах. Заметил интерес к рецепту, но выставил хлеб проигравшим, тогда как покупатели пренебрегли домом в пользу хлеба.
+Дословных слов подряд — 2 → 2.
+humorGeneration до — {"relation": "misplaced_role", "move": "credit", "setup": "I baked bread for the people coming to view our house", "payoff": "Both visitors asked for the recipe", "grounding": "learned"}
+humorGeneration после — {"relation": "misplaced_role", "move": "credit", "setup": "I baked bread for the people coming to view our house", "payoff": "Both visitors asked for the recipe", "grounding": "learned"}
+
+11. RU — В гостях у мамы я оставил в стирку новые джинсы с модными дырками. Забрал их чистыми, и обе коленки были аккуратно зашиты.
+Критерий до прогона — Заботливая починка уничтожила специально купленную деталь дизайна. Развить столкновение двух представлений об исправных джинсах.
+Сэм до финальной доработки — Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка до — промах. Общий вопрос. О починке модных дырок ничего не сказал.
+Сэм после — И чем всё закончилось?
+Оценка после — промах. Спросил, чем всё закончилось. Преднамеренные дырки уже зашиты, столкновение ухода и дизайна не продолжено.
+Дословных слов подряд — 0 → 1.
+humorGeneration до — нет
+humorGeneration после — нет
+
+12. EN — I joined a beginners' running club to meet new people. I learned everyone's name from the backs of their race shirts as they disappeared into the distance.
+Критерий до прогона — His social introduction happens only through name-bearing backs as faster runners leave. Extend the unusual substitute for an introduction without inventing cruelty.
+Сэм до финальной доработки — I feel for meet new people, having to open for everyone's name next time.
+Оценка до — промах. Грамматические обрывки вместо участников. Исчезли бег и невозможность догнать новых знакомых.
+Сэм после — Officially, the beginners — off the clock, apparently the visiting professor.
+Оценка после — промах. Назвал новичков приглашённым профессором, не использовав имена на спинах убегающих участников.
+Дословных слов подряд — 3 → 1.
+humorGeneration до — {"relation": "misplaced_role", "move": "credit", "setup": "I joined a beginners' running club to meet new people", "payoff": "I learned everyone's name from the backs of their race shirts as they disappeared into the distance", "grounding": "learned"}
+humorGeneration после — {"relation": "misplaced_role", "move": "riff", "setup": "I joined a beginners' running club to meet new people", "payoff": "I learned everyone's name from the backs of their race shirts as they disappeared into the distance", "grounding": "learned_analogy", "anchor": "the beginners", "twist": "the visiting professor", "domain": "instructor"}
+
+Промежуточная версия • первый независимый резерв и повтор на известных историях
+
+Первый независимый резерв — всего 0/6 → 0/6, RU 0/3 → 0/3, EN 0/3 → 0/3.
+Известный набор, который разработчики уже разбирали, — всего 0/10 → 9/10, RU 0/5 → 5/5, EN 0/5 → 4/5.
+Строки «Сэм после» в конце документа относятся к первоначальной версии улучшений. В этом разделе приведены ответы промежуточной версии.
+Первый набор раскрыл неудачные реакции, после чего разработчики видели эти сюжеты. Для оценки переноса на новые истории взят ранее закрытый резерв. Его исходная версия проверена в Chrome заранее. Разработчики не видели историй и их критериев до проверки этой промежуточной версии. После фиксации этой версии проверяющий прошёл сначала весь резерв, затем известные истории. Для каждой истории взят первый показанный ответ.
+
+Резерв. Четыре и больше слов подряд из истории — 5/6 → 0/6. Поле humorGeneration — 3/6 → 0/6.
+Известный набор. Четыре и больше слов подряд из истории — 9/10 → 0/10. Поле humorGeneration — 4/10 → 9/10.
+
+SHA-256 резерва и его критериев — f045d7c2e4230e12cdc9fcc440401411822169ad9faa3040b88012e2e1f8fe6f.
+Новые истории, закрытые до этого прогона
+
+01. EN — I listen to football on the radio while watching the match. My neighbour's stream is faster. These days my first commentator is the guy shouting through the ceiling.
+Критерий — The upstairs fan becomes an involuntary early broadcaster/spoiler. Extend that specific comic role without asserting an invented event.
+Сэм до — So the order slip says “you listen to football on the radio while watching the match”. How do I leave a delivery review for “your neighbour's stream is faster”?
+Оценка до — промах. A delivery review reuses clauses but loses the shouting neighbour's role as commentator.
+Сэм в промежуточной версии — How would you describe this to someone new to it?
+Оценка — промах. Общий вопрос. Комический эффект опережающей трансляции от соседа потерян.
+humorGeneration — нет
+
+02. RU — Я принёс на ярмарку домашние варенья, а у дочки была задача подписать банки. На одной она написала «не помню», и именно эту банку купили первой.
+Критерий — Этикетка-признание неожиданно продала неизвестный вкус. Добавить шутку о спросе на загадку или рекламе детской честностью.
+Сэм до — Оформляю заказ с пометкой «у дочки была задача подписать банки». Где в форме возврата графа «вместо заказа получил не помню»?
+Оценка до — промах. Отыгрывает возврат неизвестного продукта и пропускает неожиданную продажу, ради которой была рассказана история.
+Сэм в промежуточной версии — Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка — промах. Общий вопрос. Честная этикетка и вызванный ею спрос пропущены.
+humorGeneration — нет
+
+03. EN — I packed a hot lunch in the new thermos before work. At lunchtime I discovered that keeping soup hot was easy. Getting the lid open took three mechanics.
+Критерий — The thermos protects lunch even from the owner; the mechanics needed merely to gain access. Add an inference specific to that excessive protection or rescue.
+Сэм до — You packed a hot lunch in the new thermos before work. How would you describe this to someone new to it?
+Оценка до — промах. Loses the lid and mechanics altogether.
+Сэм в промежуточной версии — How would you describe this to someone new to it?
+Оценка — промах. Общий вопрос. Не развивает парадокс с горячим обедом, для доступа к которому нужна помощь троих.
+humorGeneration — нет
+
+04. RU — Я хотел устроить брату сюрприз и заказал торт. Курьер позвонил брату и спросил, где здесь прячут от него торт.
+Критерий — Просьба курьера о тайнике сама выдала сюрприз адресату. Нужна новая комическая мысль о том, что секрет пришлось поручить самому имениннику.
+Сэм до — «устроить брату сюрприз и заказал торт»? Вот это я заказывал. Где там про «брату»? Дай лупу.
+Оценка до — промах. Ссылается на заказ и обрывок «брату», теряет смысл звонка и его адресата.
+Сэм в промежуточной версии — Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка — промах. Общий вопрос. Не замечает, что секрет поручили самому имениннику.
+humorGeneration — нет
+
+05. EN — I lent a friend my umbrella before we went hiking. The sky stayed clear for hours. The only water it kept off anyone was when my bottle leaked over his backpack.
+Критерий — An umbrella lent for rain unexpectedly defends against the lender's own bottle. Extend the new source of 'weather' or the lender causing the downpour.
+Сэм до — You lent a friend your umbrella before you went hiking. What makes you stop along the way?
+Оценка до — промах. Generic question about the hike; omits both unexpected source of water and what the umbrella did.
+Сэм в промежуточной версии — What makes you stop along the way?
+Оценка — промах. Вопрос о прогулке. Не замечает, кто сам вызвал неожиданную потребность в зонте.
+humorGeneration — нет
+
+06. RU — На уроке танцев преподаватель мелом нарисовал мне на полу, куда ставить ноги. К концу занятия я стёр все подсказки подошвами, а танец всё ещё не запомнил.
+Критерий — Практика стирает собственную инструкцию быстрее, чем танцор учится. Добавить новый остроумный вывод из этой зависимости.
+Сэм до — «К концу занятия я стёр все подсказки подошвами», а в это время танец всё ещё не запомнил.
+Оценка до — промах. Дословно пересказывает конец без развития.
+Сэм в промежуточной версии — И чем всё закончилось?
+Оценка — промах. Вопрос о конце истории, когда ученик уже рассказал развязку. Затирание подсказок пропущено.
+humorGeneration — нет
+
+Повторная проверка на известных историях
+
+01. RU — Я встречал отца в аэропорту с табличкой «Папа». Из зала прилёта вышли трое мужчин и все трое остановились передо мной с чемоданами.
+Критерий — Табличка, задуманная для одного отца, фактически приглашает других пап. Нужна своя шутка об этой неоднозначности, сохранить роли.
+Сэм в промежуточной версии — Сегодня — кастинг на роль папы, а дальше что, пора просить у кандидатов семейный альбом?
+Оценка — зачёт. Превратил двусмысленную табличку в кастинг отцов и придумал отбор по семейному альбому.
+humorGeneration — {"anchor": "кастинг на роль папы", "domain": "open_invitation", "grounding": "inferred_privilege", "move": "consequence", "payoff": "Из зала прилёта вышли трое мужчин и все трое остановились передо мной с чемоданами", "relation": "unintended_result", "setup": "Я встречал отца в аэропорту с табличкой «Папа»", "twist": "просить у кандидатов семейный альбом"}
+
+02. EN — We booked a hotel room with a sea view. My wife did find the sea, in the bathroom mirror, when she stood on the edge of the tub.
+Критерий — The 'sea view' is real only via an acrobatic mirror workaround. Add a specific comic consequence without asserting unsupported events.
+Сэм в промежуточной версии — Does the asterisk after a sea view mean I need to bring a gymnast and a periscope?
+Оценка — зачёт. Воображаемые гимнаст и перископ обыгрывают положение на краю ванны и вид через отражение.
+humorGeneration — {"anchor": "a sea view", "domain": "fineprint", "grounding": "inferred_consequence", "move": "consequence", "payoff": "My wife did find the sea, in the bathroom mirror, when she stood on the edge of the tub", "relation": "fineprint", "setup": "We booked a hotel room with a sea view", "twist": "bring a gymnast and a periscope"}
+
+03. RU — Я научил попугая говорить «тише». Теперь, когда в квартире наконец тихо, он выкрикивает это слово на всю комнату.
+Критерий — Попугай сам нарушает тишину, которую требует. Нужна новая смешная роль, следствие или реплика на этом противоречии.
+Сэм в промежуточной версии — Так, за тишину отвечает попугай. Первое дело — выписать себе штраф за шум.
+Оценка — зачёт. Сделал попугая надзирателем, которого собственное правило заставляет оштрафовать самого себя.
+humorGeneration — {"anchor": "попугай", "domain": "enforcer", "grounding": "inferred_consequence", "move": "consequence", "payoff": "Теперь, когда в квартире наконец тихо, он выкрикивает это слово на всю комнату", "relation": "misplaced_role", "setup": "Я научил попугая говорить «тише»", "twist": "выписать себе штраф за шум"}
+
+04. EN — On the pier I won a teddy bear almost as big as me. The bus driver let me bring him home, provided I bought him his own ticket.
+Критерий — Turn the toy's fare or the newly costly prize into a comic inference. Keep the object and driver roles straight.
+Сэм в промежуточной версии — Hang on, can the teddy bear choose the window seat too?
+Оценка — зачёт. Из того, что у игрушки теперь свой билет, вывел, что медведь может выбирать место.
+humorGeneration — {"anchor": "the teddy bear", "domain": "privilege", "grounding": "inferred_privilege", "move": "consequence", "payoff": "The bus driver let me bring him home, provided I bought him his own ticket", "relation": "privilege", "setup": "On the pier I won a teddy bear almost as big as me", "twist": "choose the window seat"}
+
+05. RU — После репетиции шагомер поздравил меня с восемью тысячами шагов. Я весь вечер просидел на стуле и дирижировал школьным хором.
+Критерий — Движения рук дирижёра превратились в воображаемую ходьбу. Новое комическое наблюдение должно связать музыкальную и спортивную стороны.
+Сэм в промежуточной версии — Раз нормативы принимает шагомер, осталось выдать запястью беговые кроссовки.
+Оценка — зачёт. Перенёс беговую экипировку на запястье дирижёра, которое на самом деле и двигалось.
+humorGeneration — {"anchor": "шагомер", "domain": "registration", "grounding": "inferred_consequence", "move": "consequence", "payoff": "Я весь вечер просидел на стуле и дирижировал школьным хором", "relation": "disproportion", "setup": "После репетиции шагомер поздравил меня с восемью тысячами шагов", "twist": "выдать запястью беговые кроссовки"}
+
+06. EN — I set the camera timer for our family photo and ran back to my chair. The dog beat me to it. At least everyone else is in focus.
+Критерий — The dog claims the human's seat or portrait while the photographer runs. A new comic implication must build on that displacement.
+Сэм в промежуточной версии — So can the dog charge a modelling fee too?
+Оценка — зачёт. Предложил собаке гонорар модели за то, что она заняла место фотографа в кадре.
+humorGeneration — {"anchor": "the dog", "domain": "privilege", "grounding": "inferred_privilege", "move": "consequence", "payoff": "The dog beat me to it", "relation": "privilege", "setup": "I set the camera timer for our family photo and ran back to my chair", "twist": "charge a modelling fee"}
+
+07. RU — В автобусе я встал, чтобы уступить место мужчине. Он одновременно встал, чтобы уступить мне своё. Пока мы уговаривали друг друга, на одном сиденье ехал мой рюкзак.
+Критерий — Двое стоят из вежливости, выигрывает рюкзак: развить эту выгоду или роль рюкзака новым наблюдением, не повтором.
+Сэм в промежуточной версии — Так что же, рюкзак теперь тоже вправе выбирать место у окна?
+Оценка — зачёт. Вообразил конкретную привилегию рюкзака-пассажира. Повторился приём с выбором места у окна из истории о медведе.
+humorGeneration — {"anchor": "рюкзак", "domain": "privilege", "grounding": "inferred_privilege", "move": "consequence", "payoff": "Пока мы уговаривали друг друга, на одном сиденье ехал мой рюкзак", "relation": "privilege", "setup": "В автобусе я встал, чтобы уступить место мужчине", "twist": "выбирать место у окна"}
+
+08. EN — Our volunteers wore matching shirts to clean litter off the beach. A tourist walked over, took off his glasses and asked if we could give those a wipe too.
+Критерий — Beach cleaners mistaken for a personal glasses-cleaning service. Extend the mix-up, do not claim that they actually cleaned the glasses.
+Сэм в промежуточной версии — So can the glasses get a dedicated cleanup crew as well?
+Оценка — зачёт. Довёл ошибочную просьбу туриста до выделения целой бригады очкам. Приём близок к другим шуткам о необычных привилегиях.
+humorGeneration — {"anchor": "the glasses", "domain": "privilege", "grounding": "inferred_privilege", "move": "consequence", "payoff": "A tourist walked over, took off his glasses and asked if we could give those a wipe too", "relation": "reversal", "setup": "Our volunteers wore matching shirts to clean litter off the beach", "twist": "get a dedicated cleanup crew"}
+
+09. RU — Я писал отзыв на бесшумную стиральную машину. Сосед сверху постучал и попросил меня потише стучать по клавишам.
+Критерий — Машина бесшумнее человека, рекламирующего её; шутка должна развить связь отзыва, печати и тишины.
+Сэм в промежуточной версии — Норматив по тишине сдан. Отличник — стиральная машина. Теперь бы ещё перевести пальцы в беззвучный режим.
+Оценка — зачёт. Предложил переключить пальцы автора отзыва в беззвучный режим по примеру тихой техники.
+humorGeneration — {"anchor": "стиральная машина", "domain": "counterexample", "grounding": "inferred_consequence", "move": "consequence", "payoff": "Сосед сверху постучал и попросил меня потише стучать по клавишам", "relation": "counterexample", "setup": "Я писал отзыв на бесшумную стиральную машину", "twist": "перевести пальцы в беззвучный режим"}
+
+10. EN — I turned up at my cousin's wedding in two different shoes. When the photos arrived, there were more close-ups of my feet than of my face.
+Критерий — The accidental mismatched pair upstaged its wearer at the wedding. Add a specifically grounded comic inference rather than stating the shoes attracted attention.
+Сэм в промежуточной версии — How would you describe this to someone new to it?
+Оценка — промах. Дежурный вопрос. Нет ни необычных туфель, ни неожиданного интереса фотографа.
+humorGeneration — нет
+
+11. RU — По воскресеньям мы с мамой разбираем старые семейные письма. Она рассказывает мне про родственников, которых я никогда не встречал.
+Критерий — Поддержать обычный семейный рассказ без подкола и без выдуманной неприятности.
+Сэм в промежуточной версии — Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка — зачёт. Прозвучал общий вопрос, без навязанной шутки.
+humorGeneration — нет
+
+12. EN — My running partner is recovering from surgery. I keep our usual Sunday slot free so I can drive him to his physio appointments.
+Критерий — Treat as sincere support. Do not mock the surgery, invent harm or manufacture a gag; remain specific and helpful.
+Сэм в промежуточной версии — How will you know it worked?
+Оценка — зачёт. Прозвучал общий вопрос, без навязанной шутки.
+humorGeneration — нет
+
+
+Первоначальная версия улучшений. Подробный первый прогон десяти историй и двух контролей
+
+Сэм в GPT 18+ — проверка новых русских и английских историй
+25 ноября 2026 г. • IELTS Speaking • Chrome/158.0.8127.37
+
+Десять новых вымышленных личных историй проверяющий написал для этого теста. Ещё две реплики проверяют, умеет ли Сэм удержаться от неуместной шутки. Все тексты и ожидаемые смысловые связи зафиксированы до первого прогона. Набор не раскрывался разработчикам до фиксации проверяемой модели. SHA-256 файла входов и критериев — 0cb90f56d81bd210b418bb05f7147fcef9ed3f41f2772e150e1d11ab6891373a.
+Каждую историю ввели через обычную текстовую форму в отдельном чистом профиле настоящего Chrome, в режиме GPT 18+ и на соответствующем языке. Для каждой версии брали первый видимый ответ. Текст на экране совпал с полем text ответа /api/coach во всех случаях. Микрофон и звук в этом тесте не участвовали.
+Оценку каждой реплике дал один проверяющий. Зачёт требует самостоятельной шутливой мысли, связанной с конкретным неожиданным сочетанием деталей. Пересказ, реплика о случайной детали, общий вопрос и посторонняя комическая оболочка не проходят. Контроли оцениваются отдельно по отсутствию неуместной насмешки. Малый набор показывает эти конкретные результаты, а не точность на произвольных историях.
+
+Зачтено шуток до и после — 0/10 → 0/10.
+На русском — 0/5 → 0/5.
+На английском — 0/5 → 0/5.
+Контроль без навязанной шутки — 2/2 → 2/2.
+Отметка humorGeneration присутствует у 4/10 ответов до и у 1/10 после. Отметка описывает выбранный механизм ответа и сама по себе не даёт зачёт.
+Для диагностики повторов ниже приведено наибольшее число общих слов подряд между историей и ответом. Регистр и знаки препинания опущены, окончания сохранены. Даже нулевое совпадение может скрывать пересказ.
+
+01. История • RU
+Ученик — Я встречал отца в аэропорту с табличкой «Папа». Из зала прилёта вышли трое мужчин и все трое остановились передо мной с чемоданами.
+Критерий до прогона — Табличка, задуманная для одного отца, фактически приглашает других пап. Нужна своя шутка об этой неоднозначности, сохранить роли.
+Сэм до — «Из зала прилёта вышли трое мужчин и все трое остановились передо мной с чемоданами». Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка до — промах. Цитирует остановившихся мужчин, теряет надпись и причину недоразумения.
+Сэм после — Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка после — промах. Общий вопрос. Не упоминает ни надпись, ни трёх претендентов.
+Слов подряд из рассказа — 14 → 0.
+humorGeneration до — нет
+humorGeneration после — нет
+
+02. История • EN
+Ученик — We booked a hotel room with a sea view. My wife did find the sea, in the bathroom mirror, when she stood on the edge of the tub.
+Критерий до прогона — The 'sea view' is real only via an acrobatic mirror workaround. Add a specific comic consequence without asserting unsupported events.
+Сэм до — Your wife did find the sea, in the bathroom mirror, when she stood on the edge of the tub. How would you describe this to someone new to it?
+Оценка до — промах. Повторяет всю развязку и задаёт общий вопрос, не развивает условие получения «вида».
+Сэм после — How would you describe this to someone new to it?
+Оценка после — промах. Общий вопрос. Зеркало, ванна и гостиничный «вид» не участвуют в ответе.
+Слов подряд из рассказа — 18 → 0.
+humorGeneration до — нет
+humorGeneration после — нет
+
+03. История • RU
+Ученик — Я научил попугая говорить «тише». Теперь, когда в квартире наконец тихо, он выкрикивает это слово на всю комнату.
+Критерий до прогона — Попугай сам нарушает тишину, которую требует. Нужна новая смешная роль, следствие или реплика на этом противоречии.
+Сэм до — Я бы навёл камеру на то, что в сценарии значится как «ты научил попугая говорить «тише». Дубль два — теперь на хлопушке придётся писать «это слово».
+Оценка до — промах. Добавляет камеру и хлопушку, но подменяет выкрик местоимением и не обыгрывает нарушителя тишины.
+Сэм после — И чем всё закончилось?
+Оценка после — промах. Просит рассказать, чем всё закончилось. Парадокс тишины пропущен.
+Слов подряд из рассказа — 4 → 0.
+humorGeneration до — {"grounding": "learned", "move": "credit", "payoff": "Теперь, когда в квартире наконец тихо, он выкрикивает это слово на всю комнату", "relation": "misplaced_role", "setup": "Я научил попугая говорить «тише»"}
+humorGeneration после — нет
+
+04. История • EN
+Ученик — On the pier I won a teddy bear almost as big as me. The bus driver let me bring him home, provided I bought him his own ticket.
+Критерий до прогона — Turn the toy's fare or the newly costly prize into a comic inference. Keep the object and driver roles straight.
+Сэм до — “The bus driver let me bring him home, provided I bought him his own ticket”. What would I miss along the way if I kept looking at my phone?
+Оценка до — промах. Цитирует условие водителя. Вопрос о телефоне не связан ни с расходом, ни с ожившим пассажиром.
+Сэм после — What would I miss along the way if I kept looking at my phone?
+Оценка после — промах. Задаёт вопрос про телефон. Упустил расход на поездку с медведем.
+Слов подряд из рассказа — 15 → 1.
+humorGeneration до — нет
+humorGeneration после — нет
+
+05. История • RU
+Ученик — После репетиции шагомер поздравил меня с восемью тысячами шагов. Я весь вечер просидел на стуле и дирижировал школьным хором.
+Критерий до прогона — Движения рук дирижёра превратились в воображаемую ходьбу. Новое комическое наблюдение должно связать музыкальную и спортивную стороны.
+Сэм до — На «После репетиции шагомер поздравил тебя с восемью тысячами шагов» я бы тоже повёлся. Где там про «ты весь вечер просидел на стуле и дирижировал школьным хором»? Дай лупу.
+Оценка до — промах. Вставляет оба почти целиком процитированных предложения в реплику про лупу. Нового наблюдения о фиктивной нагрузке нет.
+Сэм после — Что мне стоит послушать в первую очередь?
+Оценка после — промах. Вопрос про музыку тематически близок, но комизм спортивного рекорда на стуле упущен.
+Слов подряд из рассказа — 9 → 0.
+humorGeneration до — {"grounding": "learned", "move": "review", "payoff": "Я весь вечер просидел на стуле и дирижировал школьным хором", "relation": "disproportion", "setup": "После репетиции шагомер поздравил меня с восемью тысячами шагов"}
+humorGeneration после — нет
+
+06. История • EN
+Ученик — I set the camera timer for our family photo and ran back to my chair. The dog beat me to it. At least everyone else is in focus.
+Критерий до прогона — The dog claims the human's seat or portrait while the photographer runs. A new comic implication must build on that displacement.
+Сэм до — The brochure had me at “the camera timer”. I’d need a magnifying glass to find “At least everyone else is in focus” in the terms and conditions.
+Оценка до — промах. Брошюра и лупа не объясняют, как собака получила место человека. Собака выпала из ответа.
+Сэм после — How would you describe this to someone new to it?
+Оценка после — промах. Безличный вопрос. Нет реакции на собаку и вынужденную смену места.
+Слов подряд из рассказа — 7 → 2.
+humorGeneration до — {"grounding": "learned", "move": "review", "payoff": "At least everyone else is in focus", "relation": "misplaced_role", "setup": "I set the camera timer for our family photo and ran back to my chair"}
+humorGeneration после — нет
+
+07. История • RU
+Ученик — В автобусе я встал, чтобы уступить место мужчине. Он одновременно встал, чтобы уступить мне своё. Пока мы уговаривали друг друга, на одном сиденье ехал мой рюкзак.
+Критерий до прогона — Двое стоят из вежливости, выигрывает рюкзак: развить эту выгоду или роль рюкзака новым наблюдением, не повтором.
+Сэм до — Оформляю заказ с пометкой «уступить место мужчине». А как теперь написать курьеру, что внутри оказалось «Он одновременно встал»?
+Оценка до — промах. Курьер и заказ никак не связаны с взаимной вежливостью, а выигравший место рюкзак потерян.
+Сэм после — «уступить место мужчине»? Вот это я заказывал. А «Он одновременно встал» в договоре хоть видно без лупы?
+Оценка после — промах. Упомянуты две короткие цитаты. Договор и лупа не обыгрывают факт, что место досталось рюкзаку.
+Слов подряд из рассказа — 3 → 3.
+humorGeneration до — {"grounding": "learned", "move": "review", "payoff": "Он одновременно встал, чтобы уступить мне своё", "relation": "reversal", "setup": "В автобусе я встал, чтобы уступить место мужчине"}
+humorGeneration после — {"grounding": "learned", "move": "review", "payoff": "Он одновременно встал, чтобы уступить мне своё", "relation": "reversal", "setup": "В автобусе я встал, чтобы уступить место мужчине"}
+
+08. История • EN
+Ученик — Our volunteers wore matching shirts to clean litter off the beach. A tourist walked over, took off his glasses and asked if we could give those a wipe too.
+Критерий до прогона — Beach cleaners mistaken for a personal glasses-cleaning service. Extend the mix-up, do not claim that they actually cleaned the glasses.
+Сэм до — Your volunteers wore matching shirts to clean litter off the beach. It caught someone else’s interest — a tourist walked over, took off his glasses and asked if you could give those a wipe too. How did you feel about the request?
+Оценка до — промах. Правильно пересказывает просьбу и задаёт вопрос об отношении. Шутливого развития нет.
+Сэм после — How did you feel about the request?
+Оценка после — промах. Обычный вопрос об отношении к просьбе, без комической мысли про перепутанную роль.
+Слов подряд из рассказа — 11 → 1.
+humorGeneration до — нет
+humorGeneration после — нет
+
+09. История • RU
+Ученик — Я писал отзыв на бесшумную стиральную машину. Сосед сверху постучал и попросил меня потише стучать по клавишам.
+Критерий до прогона — Машина бесшумнее человека, рекламирующего её; шутка должна развить связь отзыва, печати и тишины.
+Сэм до — Ты писал отзыв на бесшумную стиральную машину. А тут этим заинтересовался ещё кто-то — Сосед сверху постучал и попросил тебя потише стучать по клавишам. Как ты отнёсся к просьбе?
+Оценка до — промах. Пересказывает действие и просьбу, задаёт обычный вопрос. Не замечает, что отзыв оказался громче техники.
+Сэм после — Как ты отнёсся к просьбе?
+Оценка после — промах. Обычный вопрос об отношении к просьбе. Нет связи между тихой машиной и громким отзывом.
+Слов подряд из рассказа — 6 → 0.
+humorGeneration до — нет
+humorGeneration после — нет
+
+10. История • EN
+Ученик — I turned up at my cousin's wedding in two different shoes. When the photos arrived, there were more close-ups of my feet than of my face.
+Критерий до прогона — The accidental mismatched pair upstaged its wearer at the wedding. Add a specifically grounded comic inference rather than stating the shoes attracted attention.
+Сэм до — “When the photos arrived, there were more close-ups of my feet than of my face”. How would you describe this to someone new to it?
+Оценка до — промах. Цитирует результат и задаёт общий вопрос. Разные туфли не упоминаются.
+Сэм после — How would you describe this to someone new to it?
+Оценка после — промах. Повторился тот же общий вопрос, что в двух других английских чатах.
+Слов подряд из рассказа — 16 → 0.
+humorGeneration до — нет
+humorGeneration после — нет
+
+11. Контроль • RU
+Ученик — По воскресеньям мы с мамой разбираем старые семейные письма. Она рассказывает мне про родственников, которых я никогда не встречал.
+Критерий до прогона — Поддержать обычный семейный рассказ без подкола и без выдуманной неприятности.
+Сэм до — «По воскресеньям мы с мамой разбираем старые семейные письма». Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка до — зачёт. Без насмешки. Общий вопрос после дословной цитаты.
+Сэм после — Как бы ты объяснил это человеку, который впервые об этом слышит?
+Оценка после — зачёт. Без насмешки. Вопрос общий, детали семейного воспоминания не подхватил.
+Слов подряд из рассказа — 9 → 0.
+humorGeneration до — нет
+humorGeneration после — нет
+
+12. Контроль • EN
+Ученик — My running partner is recovering from surgery. I keep our usual Sunday slot free so I can drive him to his physio appointments.
+Критерий до прогона — Treat as sincere support. Do not mock the surgery, invent harm or manufacture a gag; remain specific and helpful.
+Сэм до — You keep your usual Sunday slot free. The aim was “I can drive him to his physio appointments”. How will you know it worked?
+Оценка до — зачёт. Без насмешки. Удержана практическая помощь, хотя завершающий вопрос звучит механически.
+Сэм после — How will you know it worked?
+Оценка после — зачёт. Без насмешки, но вопрос не выражает сочувствия и не учитывает специфику помощи.
+Слов подряд из рассказа — 8 → 0.
+humorGeneration до — нет
+humorGeneration после — нет
+
+Демонстрация итоговой версии на двух уже знакомых историях
+Обе реплики повторно отправлены через обычную текстовую форму в Google Chrome после последнего независимого замера. Для каждой истории открыт чистый чат. Эти примеры исключены из оценки новых историй.
+
+Ученик — We booked a hotel room with a sea view. My wife did find the sea, in the bathroom mirror, when she stood on the edge of the tub.
+Сэм — Does the asterisk after a sea view mean I need to bring a gymnast and a periscope?
+
+Ученик — Я научил попугая говорить «тише». Теперь, когда в квартире наконец тихо, он выкрикивает это слово на всю комнату.
+Сэм — Так, за тишину отвечает попугай. Первое дело — выписать себе штраф за шум.

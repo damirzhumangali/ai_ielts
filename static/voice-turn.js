@@ -18,6 +18,9 @@
       this.loudFrames = [0, 0, 0];
       this.lastForeground = null;
       this.backgroundFrames = 0;
+      this.quietLevels = [];
+      this.pauseFloor = null;
+      this.softFrames = 0;
     }
 
     // The recorder supplies RMS every 125 ms. Without a meter the time limit
@@ -27,7 +30,24 @@
         const quietRoom = this.englishAnswer && (this.quietRoom || (!this.hasSpeech && seconds >= .375 && this.noiseFloor < .0008));
         this.quietRoom = quietRoom;
         const audible = quietRoom ? Math.max(.0025, 3.2 * this.noiseFloor) : Math.max(.006, 2.7 * this.noiseFloor);
-        if (rms >= audible) {
+        // A speaker can drop their level while thinking. Measure half a second
+        // of steady room tone, then follow softer syllables above that floor.
+        // Keep the stronger threshold for the initial onset and isolated ticks.
+        if (this.englishAnswer && rms < audible) {
+          this.quietLevels.push(rms);
+          if (this.quietLevels.length > 4) this.quietLevels.shift();
+          if (this.quietLevels.length === 4) {
+            const high = Math.max(...this.quietLevels);
+            const low = Math.min(...this.quietLevels);
+            if (high <= Math.max(1 / 32768, 1.25 * low)) this.pauseFloor = high;
+          }
+        } else this.quietLevels.length = 0;
+        const aboveFloor = this.hasSpeech && this.pauseFloor !== null &&
+          rms >= Math.max(.00085, 2.5 * this.pauseFloor);
+        this.softFrames = aboveFloor ? this.softFrames + 1 : 0;
+        const softSpeech = this.softFrames >= 2 && rms < audible;
+        const softOnset = this.softFrames === 1 && rms < audible;
+        if (rms >= audible || softSpeech) {
           if (this.lastVoice === null || seconds - this.lastVoice > .4) {
             this.activeFrames = 0;
             if (!this.hasSpeech) this.voicedFrames = 0;
@@ -49,7 +69,7 @@
         }
         // Give the learner time to think between clauses of a developed answer.
         const finalPause = !this.englishAnswer ? 1.6 : this.voicedFrames >= 28 ? 3.2 : 3;
-        if (this.hasSpeech && seconds - this.lastVoice >= finalPause) return "pause";
+        if (this.hasSpeech && !softOnset && seconds - this.lastVoice >= finalPause) return "pause";
         if (this.detectBackgroundPause && this.hasSpeech) {
           // Use the third loudest frame so a single click cannot set the speech level.
           if (rms > this.loudFrames[0]) {
@@ -57,7 +77,7 @@
             this.loudFrames.sort((a, b) => a - b);
           }
           const foreground = Math.min(.04, this.loudFrames[0] * .22);
-          if (rms >= Math.max(audible, foreground)) {
+          if (rms >= Math.max(audible, foreground) || softSpeech) {
             this.lastForeground = seconds;
             this.backgroundFrames = 0;
           } else if (rms >= audible) {
@@ -65,7 +85,7 @@
           }
           // Steady sound below the speaker's level can otherwise hold the
           // microphone open through the next person's entire turn.
-          if (this.backgroundFrames >= 4 && this.lastForeground !== null &&
+          if (!softOnset && this.backgroundFrames >= 4 && this.lastForeground !== null &&
               seconds - this.lastForeground >= (this.englishAnswer ? finalPause : 1.25)) return "pause";
         }
         if (!this.waitForSpeech && !this.hasSpeech && seconds >= 6) return "quiet";
@@ -141,13 +161,16 @@
     }
     return out;
   }
-  function referenceVoiceParts(text) {
+  function referenceVoiceParts(text, tone = "neutral", dynamicReply = false) {
     // Keep short questions in one breath. On longer replies send the first
     // complete thought to F5 while the server prepares the following clause.
-    if (text.length <= 72) return [text];
+    // F5 already renders each sentence separately. An uncached reply can
+    // play its opening sentence before the next waveform is ready.
+    if (text.length <= 72 && !dynamicReply) return [text];
     const sentenceEnd = /[.!?…][”’"»)]*$/u;
     const abbreviation = /^(?:[\p{L}]\.(?:[\p{L}]\.)*|(?:mr|mrs|ms|dr|prof|sr|jr|st|vs|г|см|напр)\.)$/iu;
-    const clauseStart = /^(?:but|because|although|when|while|unless|before|after|which|whether|and\s+(?:then|you|we|they|i|tell|explain|give)|so\s+that|но|когда|пока|чтобы|котор(?:ый|ая|ое|ые)|если|потому\s+что)\s/iu;
+    const shortFollowup = /^(?:[\p{L}’'-]+\s+)?[\p{L}’'-]+[.!?…]+[”’"»)]*(?=\s|$)/u;
+    const clauseStart = /^(?:but|because|although|even\s+though|when|while|whereas|unless|until|before|after|which|whether|and\s+(?:then|you|we|they|i|tell|explain|give)|so\s+(?:that|you|we|they|it|he|she|i)|но|когда|пока|чтобы|котор(?:ый|ая|ое|ые)|если|потому\s+что)\s/iu;
     const preposition = /^(?:in|on|with|without|during|for|among|from|near|across|around|throughout|using|according\s+to|для|перед|после|через|рядом\s+с|во\s+время|вместе\s+с|между)\s/iu;
     const parts = [];
     let start = 0;
@@ -157,14 +180,27 @@
       const word = text.slice(boundary.index, end);
       const length = end - start;
       const remaining = text.slice(next);
-      if (remaining.length < 18) break;
+      if (remaining.length < (dynamicReply ? 2 : 18)) break;
       const bareWord = word.replace(/^[“«"(]+|[”»")]+$/gu, "");
       const sentence = sentenceEnd.test(word) && !abbreviation.test(bareWord);
+      if (tone === "angry" && sentence && length <= 72) {
+        // Keep the emphatic echo with the setup, e.g. "One job. One!"
+        const followup = remaining.match(shortFollowup)?.[0];
+        if (followup && followup.length <= 16 && !abbreviation.test(followup)) continue;
+      }
       const punctuation = /[,;:—–][”’"»)]*$/u.test(word);
       const clause = clauseStart.test(remaining);
       const minPhrase = parts.length ? 48 : 26;
+      // Two substantial clauses can fit into a single short question. Wait
+      // for a natural break so a name or a two-word ending stays connected.
+      const englishBreath = dynamicReply && !parts.length && length >= 20 &&
+        /^(?:[a-z’'-]+\s+){3,}[a-z’'-]+[,;:]?$/iu.test(text.slice(start, end));
+      const shortClause = dynamicReply && !parts.length && (length >= minPhrase || englishBreath) &&
+        /^(?:\S+\s+){3}\S+/u.test(remaining) && (punctuation || clause);
       const longPhrase = text.length - start > 155 && length >= 58 && preposition.test(remaining);
-      if ((sentence && length >= 16) || (length >= minPhrase && (punctuation || clause)) || longPhrase) {
+      const quickSentence = dynamicReply && /[.!?][”’"»)]*$/u.test(word) && !/\.\.\.[”’"»)]*$/u.test(word);
+      if ((sentence && (quickSentence || (text.length > 72 && length >= 16))) ||
+          shortClause || (text.length > 72 && length >= minPhrase && (punctuation || clause)) || longPhrase) {
         parts.push(text.slice(start, end));
         start = next;
       }
@@ -173,10 +209,13 @@
     return parts;
   }
 
-  // Only the outside of a generated reference clip can be shortened. Keep
-  // low-energy consonants and a natural pause on each side of a sentence join.
-  function referencePlaybackSamples(samples, sampleRate, hasNext) {
+  // F5 can put silence inside a clip as well as on both sides of a clip join.
+  // Only cut quiet frames, leaving room for a breath and weak consonants.
+  function referencePlaybackSamples(samples, sampleRate, hasNext, text = "") {
     const frame = Math.max(1, Math.round(sampleRate * .01));
+    const punctuation = text.match(/[.!?…,;:][”’"»)]*\s+(?=\S)/gu) || [];
+    const quietToKeep = punctuation.some(mark => /[.!?…]/u.test(mark)) ? 20 * frame : 14 * frame;
+    const longPauses = [];
     let first = -1, last = 0, loudest = 0;
     for (let i = 0; i < samples.length; i += frame) {
       const end = Math.min(samples.length, i + frame);
@@ -187,23 +226,97 @@
       }
       const rms = Math.sqrt(energy / (end - i));
       loudest = Math.max(loudest, rms);
-      if (rms > .0018 || peak > .007) {
+      // Only shorten near-silence. Quiet voiced endings can have little
+      // high-frequency energy even when a listener can still hear the word.
+      if (peak > 2 / 32768) {
+        if (punctuation.length && last && i - last >= quietToKeep + 16 * frame)
+          longPauses.push({start: last, end: i});
         if (first < 0) first = i;
         last = end;
       }
     }
     if (first < 0 || loudest < .035) return samples;
-    const start = Math.min(Math.round(.3 * sampleRate), Math.max(0, first - 8 * frame));
-    const end = hasNext ? Math.min(samples.length, Math.max(last + 12 * frame,
-      samples.length - Math.round(.45 * sampleRate))) : samples.length;
-    if (!start && end === samples.length) return samples;
-    const cropped = samples.slice(start, end);
-    const fade = Math.min(cropped.length, Math.max(1, Math.round(sampleRate * .004)));
-    for (let i = 0; i < fade; i++) {
-      if (start) cropped[i] *= i / fade;
-      if (end < samples.length) cropped[cropped.length - 1 - i] *= i / fade;
+    const start = Math.max(0, first - 3 * frame);
+    const tail = hasNext ? (/[,;:—–][”’"»)]*$/u.test(text) ? 4 : 7) : 18;
+    const trimEnd = hasNext || /[.!?…][”’"»)]*$/u.test(text);
+    const end = trimEnd ? Math.min(samples.length, last + tail * frame) : samples.length;
+    const cuts = longPauses.sort((a, b) => (b.end - b.start) - (a.end - a.start))
+      .slice(0, punctuation.length).sort((a, b) => a.start - b.start);
+    if (!start && end === samples.length && !cuts.length) return samples;
+    const removed = cuts.reduce((total, gap) => total + gap.end - gap.start - quietToKeep, 0);
+    const output = new Float32Array(end - start - removed);
+    const fade = Math.max(1, Math.round(sampleRate * .004));
+    let written = 0, from = start;
+    for (const gap of [...cuts, {start: end, end}]) {
+      const internal = gap.start !== end;
+      const until = internal ? gap.start + quietToKeep / 2 : end;
+      const length = until - from;
+      output.set(samples.subarray(from, until), written);
+      for (let j = 0; j < Math.min(fade, length); j++) {
+        if (from > 0) output[written + j] *= j / fade;
+        if (until < samples.length) output[written + length - 1 - j] *= j / fade;
+      }
+      written += length;
+      from = gap.end - quietToKeep / 2;
     }
-    return cropped;
+    return output;
+  }
+
+  async function playReferenceClips(clips, parts, context, signal, onPlaying) {
+    let nextTime = 0, index = 0;
+    const scheduled = [];
+    try {
+      for await (const clip of clips) {
+        if (signal.aborted) return;
+        const blob = clip.blob ?? clip;
+        const audio = await context.decodeAudioData(await blob.arrayBuffer());
+        if (signal.aborted) return;
+        let buffer = audio;
+        // An acted reading already has its pauses and word boundaries set by the synthesizer.
+        if (audio.numberOfChannels === 1 && !clip.preserveTiming) {
+          const samples = audio.getChannelData(0);
+          const trimmed = referencePlaybackSamples(samples, audio.sampleRate, index + 1 < parts.length, parts[index]);
+          if (samples !== trimmed) {
+            buffer = context.createBuffer(1, trimmed.length, audio.sampleRate);
+            buffer.copyToChannel(trimmed, 0);
+          }
+        }
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.connect(context.destination);
+        const start = Math.max(context.currentTime, nextTime);
+        source.start(start);
+        nextTime = start + buffer.duration;
+        const ended = new Promise(resolve => {
+          const finish = () => {
+            signal.removeEventListener("abort", stop);
+            source.onended = null;
+            source.disconnect();
+            resolve();
+          };
+          const stop = () => { source.stop(); finish(); };
+          source.onended = finish;
+          signal.addEventListener("abort", stop, {once: true});
+        });
+        const clipIndex = index++;
+        const previous = scheduled.at(-1);
+        // A source can be queued a full sentence before it becomes audible.
+        // Advance the caption and expression at the join, never at decode time.
+        if (previous && start > context.currentTime) {
+          previous.then(() => { if (!signal.aborted) onPlaying(clipIndex, buffer, start); });
+        } else {
+          onPlaying(clipIndex, buffer, start);
+        }
+        scheduled.push(ended);
+        // Decode and schedule one clip ahead on the audio clock, even while
+        // the preceding sentence is playing. Keep Stop responsive on long replies.
+        if (scheduled.length === 2) await scheduled.shift();
+      }
+    } finally {
+      // A later fetch or decode can fail while an earlier source is still
+      // audible. Let queued speech finish before the caller releases its output.
+      await Promise.all(scheduled);
+    }
   }
 
   // Keep the single local synthesis worker busy even if an intervening clip
@@ -213,10 +326,11 @@
     let tail = Promise.resolve(), next = 0;
     while (queue.length || next < parts.length) {
       while (queue.length <= lookAhead && next < parts.length) {
-        const part = parts[next++];
+        const index = next++;
+        const part = parts[index];
         tail = tail.then(async previous => {
           if (signal.aborted || previous?.error) return previous;
-          try { return {blob: await load(part)}; }
+          try { return {clip: await load(part, index)}; }
           catch (error) { return {error}; }
         });
         queue.push(tail);
@@ -224,7 +338,7 @@
       const result = await queue.shift();
       if (signal.aborted) return;
       if (result.error) throw result.error;
-      yield result.blob;
+      yield result.clip;
     }
   }
 
@@ -297,13 +411,40 @@
   }
 
   class PauseRecognition {
-    constructor(listen, sampleRate) {
+    constructor(listen, sampleRate, prepareReply) {
       this.listen = listen;
+      this.prepareReply = prepareReply;
       this.floor = sampleRate ? new MicrophoneFloor(sampleRate) : null;
       this.candidate = null;
       this.pending = null;
       this.lastAttempt = null;
+      this.retriedTail = null;
+      this.obsoleteReplies = 0;
       this.heldSince = null;
+      this.continuationUntil = 0;
+      this.languageHint = null;
+      this.languageProbe = null;
+    }
+
+    probeLanguage(endpoint, seconds, sample) {
+      // Probe once, while speech is still arriving. A short answer or silence
+      // goes straight through normal bilingual recognition.
+      if (this.languageProbe || this.pending || !endpoint.hasSpeech ||
+          endpoint.voicedFrames < 20 || endpoint.lastVoice !== seconds) return;
+      const controller = new AbortController();
+      this.languageProbe = controller;
+      try {
+        this.listen("/api/coach/listen/language", sample(), controller.signal).then(result => {
+          if (!controller.signal.aborted && (result?.language === "en" || result?.language === "ru"))
+            this.languageHint = result.language;
+        }).catch(() => {});
+      } catch { /* This hint is optional; the full utterance can always be decoded. */ }
+    }
+
+    recognitionLanguage() {
+      // A probe that finishes after tentative ASR has started must not change
+      // the recognition URL when that same waveform is committed.
+      return this.candidate ? this.candidate.languageHint : this.languageHint;
     }
 
     observe(endpoint, seconds, peak, snapshot) {
@@ -313,21 +454,48 @@
       const revision = this.floor?.revision;
       if (this.candidate && (endpoint.lastVoice !== this.candidate.lastVoice ||
           revision !== this.candidate.revision || !gated)) {
+        // A quiet new onset can invalidate the transcript a frame or two
+        // before it reaches the meter's speech threshold.
+        if (this.heldSince !== null) this.continuationUntil = seconds + .5;
+        if (endpoint.lastVoice === this.candidate.lastVoice && this.retriedTail !== endpoint.lastVoice) {
+          // A quiet final consonant can change the waveform without moving the
+          // VAD timestamp. Re-read its stable tail once before turn completion.
+          this.lastAttempt = null;
+          this.retriedTail = endpoint.lastVoice;
+        }
+        if (this.candidate.reply) {
+          this.candidate.controller.abort();
+          this.obsoleteReplies++;
+        }
         this.candidate = null;
         this.heldSince = null;
       }
-      if (!snapshot || !gated || !endpoint.hasSpeech || seconds - endpoint.lastVoice < .375 ||
+      // A quiet quarter-second starts recognition only. The microphone and
+      // final pause deadline stay active. After an interrupted guess, wait
+      // for a more convincing pause before speculating about the whole turn.
+      const previewPause = this.obsoleteReplies ? .75 : .25;
+      if (!snapshot || !gated || !endpoint.hasSpeech || seconds - endpoint.lastVoice < previewPause ||
           this.pending || this.lastAttempt === endpoint.lastVoice) return;
       this.lastAttempt = endpoint.lastVoice;
       let take;
       try { take = snapshot(); } catch { return; }
       const controller = new AbortController();
-      const attempt = {...take, controller, lastVoice: endpoint.lastVoice, revision};
+      const attempt = {...take, controller, lastVoice: endpoint.lastVoice, revision, languageHint: this.languageHint};
       this.candidate = this.pending = attempt;
       const timer = setTimeout(() => controller.abort(), recognitionTimeout(take.blob.size));
       // Discard an obsolete result but let the local worker finish before
       // speculating again. Aborting fetch alone cannot stop Python inference.
       attempt.result = Promise.resolve().then(() => this.listen(take.url, take.blob, controller.signal))
+        .then(heard => {
+          if (heard && this.candidate === attempt && !controller.signal.aborted) {
+            attempt.unfinished = soundsUnfinished(heard.text);
+            try {
+              if (!attempt.unfinished && this.obsoleteReplies < 2) attempt.reply = this.prepareReply?.(heard, controller);
+            }
+            catch { /* Recognition remains valid when reply preparation is unavailable. */ }
+          }
+          return heard;
+        })
         .catch(() => null).finally(() => {
           clearTimeout(timer);
           if (this.pending === attempt) this.pending = null;
@@ -335,14 +503,15 @@
     }
 
     waitForSpeech(ending, seconds) {
-      if (ending !== "pause" || !this.candidate || this.candidate !== this.pending) {
+      if (ending === "pause" && seconds < this.continuationUntil) return true;
+      if (ending !== "pause" || !this.candidate || (!this.candidate.unfinished && this.candidate !== this.pending)) {
         this.heldSince = null;
         return false;
       }
-      // Keep listening while recognition catches up. The next clause can still
-      // invalidate this attempt, even beyond the usual end-of-speech deadline.
+      // A thinking cue or trailing clause gets one bounded extra pause even
+      // after the recognizer finishes. Complete answers keep their deadline.
       this.heldSince ??= seconds;
-      return seconds - this.heldSince < 2;
+      return seconds - this.heldSince < (this.candidate.unfinished ? 3 : 2);
     }
 
     async take(url, blob) {
@@ -354,13 +523,32 @@
       const right = new Uint8Array(final);
       if (!new Uint8Array(original).every((value, i) => right[i] === value)) return null;
       const result = await attempt.result;
-      return this.candidate === attempt ? result : null;
+      if (this.candidate !== attempt || !result) return null;
+      return attempt.reply ? {...result, preparedReply: attempt.reply} : result;
     }
 
     cancel() {
+      this.languageProbe?.abort();
+      if (this.candidate?.reply && !this.candidate.reply.claimed) this.candidate.controller.abort();
       this.candidate = null;
       this.pending?.controller.abort();
     }
+  }
+
+  function soundsUnfinished(text) {
+    if (typeof text !== "string") return false;
+    const line = text.trim().toLowerCase().replace(/[”"'»)]*$/u, "");
+    if (/(?:…|\.{3}|[—–])$/u.test(line)) return true;
+    const words = line.replace(/[.!?,:;]+$/u, "").replaceAll("’", "'");
+    return /(?:^|[^\p{L}])(?:u+h+|u+m+|h+m+|m{2,}|let me (?:think|see)|let's see|how (?:can|do) i put (?:it|this)|because|although|and then|the reason is|and|but|the|э+м+|м{2,}|дай подумать|как бы сказать|потому что|чтобы|но)$/u.test(words);
+  }
+
+  function claimReply(preview, chat, live, body, signal) {
+    if (!preview || preview.claimed || preview.chat !== chat || preview.live !== live ||
+        preview.body !== body || signal.aborted || preview.controller.signal.aborted) return false;
+    preview.claimed = true;
+    signal.addEventListener("abort", () => preview.controller.abort(), {once: true});
+    return true;
   }
 
   function recognitionTimeout(wavBytes) {
@@ -371,7 +559,7 @@
   }
 
   const api = {SpeechEndpoint, nextAction, confirmation, talkAction, speechPCM, referenceVoiceParts,
-    referencePlaybackSamples, voiceClips, recognitionTimeout, PauseRecognition};
+    referencePlaybackSamples, playReferenceClips, voiceClips, recognitionTimeout, PauseRecognition, claimReply};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.VoiceTurn = api;
 })();
