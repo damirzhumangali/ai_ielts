@@ -87,7 +87,7 @@ class CoachStyleTests(PartOneTestCase):
         with patch("sam_qwen.generate", return_value="What do you remember about Almaty?") as model:
             handler._dispatch(True)
         reply = handler._json.call_args.args[0]
-        self.assertEqual(reply["dialogueEngine"], "qwen2.5:3b")
+        self.assertEqual(reply["dialogueEngine"], server.sam_qwen.MODEL)
         self.assertEqual(reply["voiceText"], "What do you remember about Almaty?")
         model.assert_called_once()
         self.assertEqual(reply["coachStyle"], "edgy")
@@ -671,6 +671,12 @@ class UnifiedPracticeTests(PartOneTestCase):
                 self.assertIn("Part 1", result["text"])
                 self.assertEqual(result["coachState"], page["coachState"])
                 self.assertEqual(turn(result, "Repeat the question")["voiceText"], expected)
+
+    def test_feedback_suggests_stronger_lexical_upgrade_without_breaking_tips(self):
+        page = turn(server.start_coach("en"), "It was a very good movie because the ending felt meaningful.")
+        result = turn(page, "Give me feedback")
+        self.assertIn("worthwhile / top-notch", result["text"])
+        self.assertIn("specific occasion", result["text"])
 
 
 if __name__ == "__main__":

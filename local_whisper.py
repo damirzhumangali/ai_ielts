@@ -39,7 +39,7 @@ class _WhisperServer:
         try:
             self.process = subprocess.Popen(
                 [binary, "-m", str(model), "--host", "127.0.0.1", "--port", str(self.port),
-                 "--request-path", self.prefix, "--public", self.public.name,
+                 "--request-path", self.prefix, "--public", self.public.name, "-nt", "-t", "6",
                  "--no-fallback", "--no-language-probabilities", "--best-of", "1", "--beam-size", "1"],
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )

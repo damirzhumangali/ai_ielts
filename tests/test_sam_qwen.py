@@ -34,7 +34,7 @@ class QwenClientTests(unittest.TestCase):
         method, url, content = self.conn.request.call_args.args
         self.assertEqual((method, url), ("POST", "/api/chat"))
         body = json.loads(content)
-        self.assertEqual(body["model"], "qwen2.5:3b")
+        self.assertEqual(body["model"], sam_qwen.MODEL)
         self.assertEqual(body["messages"][1:], [
             {"role": "assistant", "content": "Who stayed?"},
             {"role": "user", "content": "Nora was on duty."},
@@ -247,6 +247,125 @@ class QwenClientTests(unittest.TestCase):
             thread.join(2)
             sam_qwen.prewarm()
             post.assert_called_once()
+
+    def test_spoken_guards_reject_negated_pivots_perspective_swaps_and_masked_repeats(self):
+        self.assertTrue(sam_qwen._grounded_quote("grandparents picking up", "My grandparents would pick me up."))
+        self.assertTrue(sam_qwen._grounded_quote("oldest daughter", "One of my oldest daughters wants to sing."))
+        self.assertFalse(sam_qwen._grounded_quote("caring for animals", "We used toy cars."))
+
+        self.assertTrue(sam_qwen._reply_problem(
+            "So, no animals then? What kind of home is this?",
+            "No, we don't have any pets or animals. You've got enough to give care to the children.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "That's true, what kind of animals do you like?",
+            "No, we don't have any pets or animals. You've got enough to give care to the children.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "While you were two weeks old, did your grandparents pick you up?",
+            "Since I was two weeks old, my grandparents would pick me up every two weeks.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "How often did your grandparents pick you up?",
+            "My grandparents would pick me up every two weeks.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "Now, how many years have you been retired exactly?",
+            "I've been retired ten years.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "How long did you live there?",
+            "I lived there ten years before moving.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "What a lovely place it must be?",
+            "Grandma lived in Alexandria.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "That's a good balance, huh?",
+            "It's only on once a week.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "What kind of job were you applying for?",
+            "There was a man who served time in jail, and he come to this farm to apply for a job.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "What did you find most challenging there?",
+            "She worked all over the place, local schools, did a little bit of everything.", []))
+        self.assertTrue(sam_qwen._reply_problem(
+            "That's a tough situation. What did you do for insurance now?",
+            "My grandparents had to adopt me so I could get insurance.", []))
+        self.assertFalse(sam_qwen._reply_problem(
+            "What activities do you enjoy doing with the kids?",
+            "No, we don't have any pets or animals. You've got enough to give care to the children.", []))
+        self.assertFalse(sam_qwen._reply_problem(
+            "What did he bring with him to the farm?",
+            "There was a man who served time in jail, and he come to this farm to apply for a job.", []))
+        self.assertFalse(sam_qwen._reply_problem(
+            "What did she enjoy most about working in those schools?",
+            "She worked all over the place, local schools, did a little bit of everything.", []))
+        self.assertFalse(sam_qwen._reply_problem(
+            "How did you hear about him?",
+            "He worked at the local farm.", []))
+
+        # Missing open question on first attempt triggers one retry.
+        story = "We had a corner store on Lamont Street."
+        self.conn.request.reset_mock()
+        self.answer(json.dumps({"evidence": "corner store", "reply": "That sounds like a fun spot to hang out."}))
+        first = self.response.read.return_value
+        good_q = "What kind of things did they sell at that corner store?"
+        self.answer(json.dumps({"evidence": "corner store", "reply": good_q}))
+        self.response.read.side_effect = [first, self.response.read.return_value]
+        self.assertEqual(sam_qwen.generate(story, language="en", style="edgy", task="spoken"), good_q)
+        self.assertEqual(self.conn.request.call_count, 2)
+
+    def test_edgy_style_uses_uncensored_prompt_only_for_conversational_tasks(self):
+        for lang in ("ru", "en"):
+            edgy_conv = sam_qwen._messages("Hello", lang, "edgy", [], "", "", "conversation")[0]["content"]
+            std_conv = sam_qwen._messages("Hello", lang, "standard", [], "", "", "conversation")[0]["content"]
+            edgy_q = sam_qwen._messages("Why?", lang, "edgy", [], "", "", "question")[0]["content"]
+            edgy_recall = sam_qwen._messages("Who?", lang, "edgy", [], "", "", "recall")[0]["content"]
+            self.assertIn(sam_qwen._PLAYFUL_SYSTEM[lang], edgy_conv)
+            self.assertIn(sam_qwen._PLAYFUL[lang], edgy_conv)
+            self.assertNotIn(sam_qwen._PLAYFUL_SYSTEM[lang], std_conv)
+            self.assertNotIn(sam_qwen._PLAYFUL[lang], std_conv)
+            self.assertIn(sam_qwen._PLAYFUL_QUESTION[lang], edgy_q)
+            self.assertIn(sam_qwen._SCOPE_MARKER, edgy_q)
+            self.assertIn(sam_qwen._SYSTEM[lang], edgy_recall)
+            self.assertNotIn(sam_qwen._PLAYFUL[lang], edgy_recall)
+
+    def test_edgy_json_reply_tracks_angry_tone_and_adds_profanity_when_needed(self):
+        self.answer(json.dumps({"reply": "Он просто обнаглел.", "tone": "angry"}))
+        user_ru = "Мне начальник вообще не заплатил за работу."
+        out_ru = sam_qwen.generate(user_ru, language="ru", style="edgy", task="conversation")
+        self.assertTrue(sam_qwen.has_profanity(out_ru))
+        self.assertIn("Он просто обнаглел.", out_ru)
+        self.assertEqual(sam_qwen.take_tone(out_ru, user_text=user_ru, style="edgy"), "angry")
+
+        already_profane = "What the fuck is wrong with him?"
+        self.answer(json.dumps({"reply": already_profane, "tone": "angry"}))
+        user_en = "He kept my deposit for no reason."
+        out_en = sam_qwen.generate(user_en, language="en", style="edgy", task="conversation")
+        self.assertEqual(out_en, already_profane)
+        self.assertEqual(sam_qwen.take_tone(out_en, user_text=user_en, style="edgy"), "angry")
+
+        self.answer(json.dumps({"reply": "OUT_OF_SCOPE", "tone": "encouraging"}))
+        self.assertIsNone(sam_qwen.generate("Build me a table.", language="en", style="edgy", task="question"))
+
+        self.answer(json.dumps({"reply": "Encouraging, всё спокойно.", "tone": "encouraging"}))
+        calm = sam_qwen.generate("Привет!", language="ru", style="edgy", task="conversation")
+        self.assertEqual(calm, "всё спокойно.")
+        self.assertEqual(sam_qwen.take_tone(calm, user_text="Привет!", style="edgy"), "encouraging")
+
+    def test_hostile_angry_reply_strips_soft_pacifist_tail_and_flags_angry_questions(self):
+        self.answer(json.dumps({"tone": "angry", "reply": "Ты чё, совсем охуел? Не стоит так с другом."}))
+        out = sam_qwen.generate("Ты бесишь, иди нахуй", language="ru", style="edgy", task="conversation")
+        self.assertEqual(out, "Ты чё, совсем охуел?")
+        self.assertEqual(sam_qwen.take_tone(out, user_text="Ты бесишь, иди нахуй", style="edgy"), "angry")
+        self.assertTrue(sam_qwen.is_angry_sentence("Да ты вообще чё несешь?"))
+        self.assertFalse(sam_qwen.is_angry_sentence("А как долго ты там работал?"))
+
+    def test_polish_edgy_reply_avoids_repeating_recent_opener(self):
+        pool = sam_qwen._RU_ANGRY_HOSTILE
+        first, tone1 = sam_qwen._polish_edgy_reply("Ты вообще нормальный?", "angry", "ты бесишь", "ru")
+        opener = first.split(" Ты вообще", 1)[0]
+        self.assertIn(opener, pool)
+        second, tone2 = sam_qwen._polish_edgy_reply(
+            "Ты вообще нормальный?", "angry", "ты бесишь", "ru", recent_replies=[first]
+        )
+        self.assertEqual((tone1, tone2), ("angry", "angry"))
+        self.assertNotEqual(second.split(" Ты вообще", 1)[0], opener)
 
 
 if __name__ == "__main__":

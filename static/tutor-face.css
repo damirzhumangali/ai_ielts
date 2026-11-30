@@ -8,6 +8,7 @@ tutor-face {
   --gaze-y: 0%;
   position: relative;
   display: block;
+  contain: layout style paint;
   isolation: isolate;
   container-type: inline-size;
   width: 100%;
@@ -26,15 +27,14 @@ tutor-face {
   opacity: .48;
 }
 .sam-shadow {
-  inset: auto 27% 5%;
-  height: 5%;
-  background: #254b45;
-  opacity: .19;
+  inset: auto 24% 4%;
+  height: 7%;
+  background: radial-gradient(ellipse at 50% 50%, #254b4536, #254b4512 52%, transparent 72%);
   border-radius: 50%;
-  filter: blur(1.4cqw);
 }
 .sam-actor {
   inset: 0;
+  will-change: transform;
   transform: rotate(var(--lean));
   transform-origin: 50% 66%;
   transition: transform .32s cubic-bezier(.2,.85,.35,1.15);
@@ -119,6 +119,7 @@ tutor-face {
   border-radius: 0 0 53% 55% / 0 0 90% 95%;
   box-sizing: border-box;
   transform-origin: 50% 30%;
+  will-change: transform;
 }
 .sam-fire {
   left: 22%;
@@ -126,6 +127,8 @@ tutor-face {
   top: 2%;
   height: 49%;
   opacity: 0;
+  contain: layout style;
+  will-change: transform, opacity;
   transform: scale(.7, .22);
   transform-origin: 50% 98%;
   transition: transform .25s ease-out, opacity .18s;

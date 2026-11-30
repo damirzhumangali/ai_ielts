@@ -76,6 +76,8 @@ import voice
 STATIC = Path(__file__).resolve().parent / "static"
 ASSETS = {
     "/": ("lesson.html", "text/html; charset=utf-8"),
+    "/index.html": ("lesson.html", "text/html; charset=utf-8"),
+    "/lesson.html": ("lesson.html", "text/html; charset=utf-8"),
     "/static/style.css": ("style.css", "text/css; charset=utf-8"),
     "/static/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/static/talk.js": ("talk.js", "text/javascript; charset=utf-8"),
@@ -468,8 +470,19 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
         word_note = coach_listening.client_note("needs_glide", language == "ru")
     beats = []
     sensitive = delivery.sensitive_reply(text, help_language) if conversational else ""
+    prior_banter = session.get("banter")
     reaction = None if sensitive else delivery.banter(text, session, language, coach_style, beats=beats,
                                                        delivery_hint=cues.get("delivery"), prompt=previous_question)
+    if (reaction and conversational and coach_style == "edgy" and dialogue_model
+            and isinstance(session.get("banter"), dict) and session["banter"].get("scene") == "heckle"):
+        # Let live 18+ LLM dialogue handle direct insults with unscripted anger/profanity
+        # rather than intercepting with canned mild retorts.
+        if prior_banter is None:
+            session.pop("banter", None)
+        else:
+            session["banter"] = prior_banter
+        beats.clear()
+        reaction = None
     if reaction:
         line, tone = reaction
         if word_note:
@@ -494,9 +507,10 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
             answer = dialogue_model(text, language=help_language, style=coach_style, history=model_history,
                                     question=previous_question, previous_answer=previous_answer, task="question")
             if answer:
+                tone = sam_qwen.take_tone(answer, user_text=text, style=coach_style)
                 reply = conversation._reply(session, answer, source="coach", awaiting="")
                 return _coach_view({**reply, "aside": True, "dialogueEngine": sam_qwen.MODEL},
-                                   state, language, "encouraging", coach_style)
+                                   state, language, tone, coach_style)
         choices = (("Давай вернёмся к IELTS Speaking.", "Продолжим тренировку IELTS Speaking.")
                    if help_language == "ru" else
                    ("Let's get back to IELTS Speaking.", "Let's continue your IELTS Speaking practice."))
@@ -554,7 +568,8 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
     if generated or (conversational and move in ("answer", "language_support")):
         reply_language = "ru" if move == "language_support" else language
         if generated:
-            line, tone = generated, "encouraging"
+            line = generated
+            tone = sam_qwen.take_tone(generated, user_text=text, style=coach_style)
         elif sensitive:
             line, tone = sensitive, "encouraging"
         elif coach_style == "edgy":
@@ -592,7 +607,7 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
                 engine = "local-fallback"
         elif not generated:
             line = coach_history.connect(text, history, old_samples, line, help_language)
-        elif coach_style == "edgy":
+        elif coach_style == "edgy" and not (tone == "angry" and generated and sam_qwen.is_hostile(text)):
             line = delivery.before_followup(line, ielts_support.grammar_note(text, language))
         if word_note:
             line = delivery.before_followup(line, word_note)
@@ -600,11 +615,11 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
             # A corrective example should never inherit the delivery of the joke.
             notes = (ielts_support.grammar_note(text, language), word_note)
             boundary = min((line.index(note) for note in notes if note and note in line), default=0)
-            if tone == "angry" and not boundary:
-                # Let the examiner settle back down for the learner's next turn.
-                # A single rhetorical question can itself be the angry reaction.
+            if tone == "angry" and not boundary and not (generated and sam_qwen.is_hostile(text)):
+                # Let the examiner settle back down for a calm follow-up question,
+                # unless the trailing question itself carries angry swearing or confrontation.
                 followup = re.search(r'(?<=[.!?…])\s+([^.!?…]+\?)$', line)
-                if followup:
+                if followup and not (generated and sam_qwen.is_angry_sentence(followup[1])):
                     boundary = followup.start(1)
             if boundary:
                 beats = [{"text": line[:boundary].strip(), "tone": tone},
@@ -950,7 +965,7 @@ class TutorHandler(BaseHTTPRequestHandler):
             options = {"preset": "video2"} if video2 else {}
             if tone == "angry":
                 options["tone"] = "angry"
-            elif video2 and rate == "1" and query.get("dialogue") == ["yes"]:
+            if rate == "1" and query.get("dialogue") == ["yes"] and (video2 or tone != "angry"):
                 options["fast_dialogue"] = True
             try:
                 sound = local_voice_clone.synthesize(utterance, **options)

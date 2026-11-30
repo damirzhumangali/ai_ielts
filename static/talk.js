@@ -402,7 +402,7 @@ const TalkPane = (() => {
   }
 
   function turnBody(text, extra, turnMemory = memory, contextText = text) {
-    return JSON.stringify({text, memory: turnMemory, coachState: currentChat.coachState,
+    return JSON.stringify({text, memory: turnMemory || {}, coachState: currentChat.coachState,
       history: ChatHistory.turnContext(currentChat.entries, contextText), autoLanguage: true, webSelection: "browser",
       ...extra, language: currentChat.language, chatMode: "ielts", coachStyle});
   }
@@ -459,7 +459,7 @@ const TalkPane = (() => {
       const settings = {language: currentChat.language, chatMode: "ielts", coachStyle};
       const options = postTurn ? {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: turnBody(resumePractice ? repeatQuestion : text, extra, resumePractice ? {...memory, awaiting: ""} : memory, text),
+        body: turnBody(resumePractice ? repeatQuestion : text, extra, resumePractice ? {...(memory || {}), awaiting: ""} : (memory || {}), text),
         signal: controller.signal
       } : { signal: controller.signal };
       let reply = null;
@@ -739,12 +739,24 @@ const TalkPane = (() => {
     byId("coach-feedback").onclick = () => exchange(currentChat.language === "ru" ? "Разбор ответа" : "Give me feedback",
       null, {}, "Разбор ответа");
     byId("unheard-edit").onclick = openUnheardDraft;
-    byId("talk-form").onsubmit = event => {
-      event.preventDefault();
-      const text = byId("talk-answer").value.trim();
+    function submitTalkDraft() {
+      const draft = byId("talk-answer");
+      const text = draft.value.trim();
+      if (!text) return;
       const reading = answerTakes.talk.reading;
       const voiceCues = reading?.text === text ? reading.voiceCues : undefined;
-      if (text && memory) exchange(text, null, currentChat.editingUnheard || text.length > 400 || voiceCues ? { spokenAnswer: true, voiceCues } : {});
+      exchange(text, null, currentChat?.editingUnheard || text.length > 400 || voiceCues ? { spokenAnswer: true, voiceCues } : {});
+    }
+    byId("talk-send").onclick = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!byId("talk-send").disabled) submitTalkDraft();
+    };
+    byId("talk-form").onsubmit = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!byId("talk-send").disabled) submitTalkDraft();
+      return false;
     };
     const draft = byId("talk-answer");
     // A restored tab can outlive the server. Warm the voice while the learner types.
@@ -759,7 +771,8 @@ const TalkPane = (() => {
     draft.addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
-        if (!byId("talk-send").disabled) byId("talk-form").requestSubmit();
+        event.stopPropagation();
+        if (!byId("talk-send").disabled) submitTalkDraft();
       }
     });
     const tools = byId("talk-tools");

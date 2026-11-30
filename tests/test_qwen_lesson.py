@@ -27,7 +27,7 @@ class QwenLessonTests(TestCase):
         model = Mock(return_value=question)
         reply = self.send(page, "I ran a relay race on Sunday.", model, history)
         self.assertEqual(model.call_args.kwargs["history"], history)
-        self.assertEqual(reply["dialogueEngine"], "qwen2.5:3b")
+        self.assertEqual(reply["dialogueEngine"], server.sam_qwen.MODEL)
         self.assertEqual(reply["memory"]["last"], question)
         self.assertEqual(reply["voiceText"], question)
         self.assertIn(question, self.send(reply, "Repeat the question", model)["text"])
@@ -68,7 +68,7 @@ class QwenLessonTests(TestCase):
         self.assertEqual(model.call_args.kwargs["task"], "spoken_transition")
         self.assertEqual(page["text"], "Your sister joined you for the longest walk. " + prompt)
         self.assertEqual(page["coachState"]["practice"]["turn"], 0)
-        self.assertEqual(page["dialogueEngine"], "qwen2.5:3b")
+        self.assertEqual(page["dialogueEngine"], server.sam_qwen.MODEL)
         self.assertIn(prompt, self.send(page, "Repeat the question", model)["text"])
 
     def test_recognized_utterance_requests_a_spoken_reply_and_plays_it(self):
@@ -128,3 +128,43 @@ class QwenLessonTests(TestCase):
         self.assertEqual(result["dialogueEngine"], "local-fallback")
         self.assertEqual(result["coachState"], page["coachState"])
         self.assertEqual(model.call_count, 2)
+
+    def test_angry_edgy_ai_reply_reaches_coach_turn_tone_for_voice_and_avatar(self):
+        import sam_qwen
+        page = server.start_coach("ru", coach_style="edgy")
+        angry_reply = "Блядь, ну это полный пиздец. Какого хуя он так сделал?"
+        prompt_text = "Мне начальник не заплатил за месяц работы."
+
+        def fake_model(text, **kwargs):
+            sam_qwen._remember_tone(text, angry_reply, "angry")
+            return angry_reply
+
+        res = server.coach_turn(prompt_text, page["memory"], page["coachState"], "ru",
+                                coach_style="edgy", dialogue_model=fake_model, auto_language=True)
+        self.assertEqual(res["tone"], "angry")
+        self.assertIsNone(res.get("voiceBeats"))
+        self.assertEqual(res["text"], angry_reply)
+
+        calm_question = "А как долго ты там работал?"
+        angry_with_calm_q = "Блядь, ну это полный пиздец. " + calm_question
+
+        def fake_mixed(text, **kwargs):
+            sam_qwen._remember_tone(text, angry_with_calm_q, "angry")
+            return angry_with_calm_q
+
+        mixed = server.coach_turn("Меня снова кинули с оплатой.", page["memory"], page["coachState"], "ru",
+                                  coach_style="edgy", dialogue_model=fake_mixed, auto_language=True)
+        self.assertEqual(mixed["tone"], "angry")
+        self.assertEqual([b["tone"] for b in mixed["voiceBeats"]], ["angry", "encouraging"])
+        self.assertEqual(mixed["voiceBeats"][1]["text"], calm_question)
+
+        hostile_reply = "Да ты охуел, что ли? Да ты вообще чё несешь?"
+
+        def fake_hostile(text, **kwargs):
+            sam_qwen._remember_tone(text, hostile_reply, "angry")
+            return hostile_reply
+
+        confront = server.coach_turn("Ты бесишь, блядь", page["memory"], page["coachState"], "ru",
+                                     coach_style="edgy", dialogue_model=fake_hostile, auto_language=True)
+        self.assertEqual(confront["tone"], "angry")
+        self.assertIsNone(confront.get("voiceBeats"))

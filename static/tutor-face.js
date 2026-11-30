@@ -4,11 +4,12 @@
 if (!customElements.get("tutor-face")) {
   customElements.define("tutor-face", class extends HTMLElement {
     setSpeechLevel(level) {
+      const mouth = this._mouth || (this._mouth = this.querySelector(".sam-mouth"));
       if (!Number.isFinite(level)) {
         if (this.speechLevel !== undefined) {
           this.speechLevel = undefined;
           this.removeAttribute("data-lipsync");
-          this.style.removeProperty("--sam-mouth-open");
+          mouth?.style.removeProperty("--sam-mouth-open");
         }
         return;
       }
@@ -17,7 +18,7 @@ if (!customElements.get("tutor-face")) {
       if (step === this.speechLevel) return;
       this.speechLevel = step;
       this.toggleAttribute("data-lipsync", true);
-      this.style.setProperty("--sam-mouth-open", String(.3 + step * .083));
+      mouth?.style.setProperty("--sam-mouth-open", String(.3 + step * .083));
     }
 
     connectedCallback() {

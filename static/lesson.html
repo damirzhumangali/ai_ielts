@@ -135,12 +135,12 @@
             <div id="messages" role="log" aria-label="Сообщения урока" aria-live="polite" aria-relevant="additions">
             </div>
             <div class="composer">
-              <form id="reply-form">
+              <form id="reply-form" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
                 <label for="answer">Твой ответ</label>
                 <div class="answer-row">
                   <input id="answer" type="text" lang="en" placeholder="Hi, my name is…" maxlength="400"
                     autocomplete="off" spellcheck="false">
-                  <button class="primary" type="submit" id="send">Ответить</button>
+                  <button class="primary" type="button" id="send">Ответить</button>
                 </div>
               </form>
               <div class="mic-row">
@@ -181,7 +181,7 @@
           <details id="grammar" class="panel grammar">
             <summary>Спросить о грамматике</summary>
             <div class="grammar-body">
-              <form id="grammar-form">
+              <form id="grammar-form" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
                 <label for="grammar-query">Вопрос на русском или английском</label>
                 <div class="grammar-input">
                   <input id="grammar-query" name="query" type="text" maxlength="400" autocomplete="off"
@@ -259,7 +259,7 @@
           <div id="talk-heard-options" role="group" aria-label="Предложенная расшифровка" hidden><button
               class="secondary" type="button" id="talk-use-suggestion" hidden></button><span
               id="talk-heard-examples"></span></div>
-          <form id="talk-form" class="chat-compose">
+          <form id="talk-form" class="chat-compose" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
             <label for="talk-answer" class="sr-only">Твой ответ или вопрос по IELTS Speaking</label>
             <textarea id="talk-answer" lang="en" rows="1" maxlength="400" placeholder="Напиши Сэму…"
               autocomplete="off"></textarea>
@@ -278,7 +278,7 @@
                   title="Записать одну реплику"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <use href="#i-mic"></use>
                   </svg></button>
-                <button id="talk-send" class="send-button" type="submit" aria-label="Отправить" title="Отправить"><svg
+                <button id="talk-send" class="send-button" type="button" aria-label="Отправить" title="Отправить"><svg
                     class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <use href="#i-arrow"></use>
                   </svg></button>
@@ -353,12 +353,12 @@
         <div id="review-task" hidden>
           <h2 id="review-skill" tabindex="-1"></h2>
           <p id="review-prompt"></p>
-          <form id="review-form">
+          <form id="review-form" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
             <label for="review-answer">Твой ответ на английском</label>
             <div class="answer-row">
               <input id="review-answer" type="text" lang="en" maxlength="400" autocomplete="off" spellcheck="false"
                 aria-describedby="review-prompt">
-              <button id="review-send" class="primary" type="submit">Ответить</button>
+              <button id="review-send" class="primary" type="button">Ответить</button>
             </div>
           </form>
           <div class="mic-row"><button id="review-mic" class="secondary" type="button">Записать ответ</button></div>

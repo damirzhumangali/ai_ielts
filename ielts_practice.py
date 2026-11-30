@@ -341,6 +341,28 @@ def feedback_answer(p, *, long_only=False):
     return p["samples"][-1] if p["samples"] else p["longAnswer"]
 
 
+_LEXICAL_UPGRADES = (
+    (re.compile(r"\b(?:very good|really good|pretty good)\b", re.I), "worthwhile / top-notch"),
+    (re.compile(r"\b(?:very bad|really bad)\b", re.I), "frustrating / counterproductive"),
+    (re.compile(r"\b(?:very big|really big)\b", re.I), "substantial / major"),
+    (re.compile(r"\b(?:very important|really important)\b", re.I), "crucial / essential"),
+    (re.compile(r"\b(?:nice place|good place)\b", re.I), "welcoming spot / lively area"),
+    (re.compile(r"\bmake me happy\b", re.I), "lift my mood / give me energy"),
+    (re.compile(r"\ba lot of things\b", re.I), "a wide range of activities"),
+)
+
+
+def _lexical_upgrade(answer, language):
+    for pattern, alternatives in _LEXICAL_UPGRADES:
+        match = pattern.search(answer)
+        if match:
+            used = match[0]
+            return (f"Для более высокого балла по лексике вместо «{used}» попробуй сказать «{alternatives}»."
+                    if language == "ru" else
+                    f"To lift Lexical Resource, try replacing “{used}” with “{alternatives}”.")
+    return ""
+
+
 def _feedback(state, language, *, long_only=False):
     p = state["practice"]
     timing = p["timing"] if long_only else None
@@ -418,6 +440,8 @@ def _feedback(state, language, *, long_only=False):
     register = ielts_support.register_feedback(answer, language)
     if register:
         notes.append(register)
+    if upgrade := _lexical_upgrade(answer, language):
+        notes.append(upgrade)
     notes.append(tip[0] if language == "ru" else tip[1])
     return " ".join(notes)
 

@@ -794,13 +794,23 @@ async function submitLesson(automatic = false) {
     }
   }
 }
-byId("reply-form").onsubmit = event => {
-  event.preventDefault();
+function submitReplyAnswer() {
   if (!byId("send").disabled && byId("answer").value.trim()) {
     cancelVoiceCheck();
     if (liveSession) liveSession.confirming = false;
     submitLesson();
   }
+}
+byId("send").onclick = event => {
+  event.preventDefault();
+  event.stopPropagation();
+  submitReplyAnswer();
+};
+byId("reply-form").onsubmit = event => {
+  event.preventDefault();
+  event.stopPropagation();
+  submitReplyAnswer();
+  return false;
 };
 byId("answer").addEventListener("input", () => { cancelVoiceCheck(); lockControls(); });
 byId("live-talk").onclick = () => {
@@ -915,6 +925,12 @@ byId("review-next").onclick = () => openReview(false, true);
 byId("review-play").onclick = () => speak(reviewCard.example, "practice", "review");
 byId("review-example").ontoggle = () => {
   if (!byId("review-example").open && byId("review-audio-status").textContent) haltPlayer();
+};
+
+byId("review-send").onclick = event => {
+  event.preventDefault();
+  event.stopPropagation();
+  byId("review-form").requestSubmit?.() || byId("review-form").onsubmit(event);
 };
 
 byId("review-form").onsubmit = async event => {

@@ -404,3 +404,34 @@ class ReferenceVoiceTests(unittest.TestCase):
         self.assertIn(str(error), str(result.exception))
         handler._send.assert_not_called()
         online.assert_not_called()
+
+    def test_shape_angry_delivery_adds_punch_without_clipping(self):
+        import numpy as np
+
+        rate = 24000
+        t = np.linspace(0., 1.2, int(rate * 1.2), endpoint=False, dtype=np.float32)
+        low_level = (.05 * np.sin(2 * np.pi * 160 * t) + .025 * np.sin(2 * np.pi * 320 * t)).astype(np.float32)
+        shaped = local_voice_clone._shape_angry_delivery(low_level, rate)
+
+        rms_before = float(np.sqrt(np.mean(low_level * low_level)))
+        rms_after = float(np.sqrt(np.mean(shaped * shaped)))
+        self.assertTrue(np.isfinite(shaped).all())
+        self.assertGreater(rms_after, rms_before * 1.6)
+        self.assertLessEqual(float(np.max(np.abs(shaped))), .925)
+        self.assertLess(len(shaped), len(low_level))
+
+        short = low_level[:200]
+        self.assertEqual(len(local_voice_clone._shape_angry_delivery(short, rate)), 200)
+
+    def test_fast_dialogue_prunes_nurlan_calm_steps(self):
+        voice = local_voice_clone
+        text = "Привет, всё хорошо?"
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = Path(tmp) / "neutral.wav"
+            ref.touch()
+            with patch.object(voice, "REF_AUDIO", ref), patch.object(voice, "GREETINGS", Path(tmp)), \
+                    patch.object(voice, "_reference_id", return_value=b"id"), \
+                    patch.object(reference_pronunciation, "entries", return_value={}), \
+                    patch.object(voice, "_recent_clip", return_value=b"wav") as render:
+                self.assertEqual(voice.synthesize(text, tone="encouraging", preset="nurlan", fast_dialogue=True), b"wav")
+                render.assert_called_once_with(text, "encouraging", "nurlan", 5)
