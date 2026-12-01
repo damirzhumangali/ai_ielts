@@ -129,7 +129,11 @@ def _clean(text):
     return " ".join(unicodedata.normalize("NFKC", text).replace("’", "'").split())
 
 
-def _memory(value):
+def _allowed_text(text):
+    return all(ch.isprintable() or ch in "\n\r\t" for ch in text)
+
+
+def _memory(value, *, allow_multiline=False):
     if value is None:
         value = {}
     if not isinstance(value, dict) or set(value) - {"facts", "reasons", "attributes", "entity", "topic", "awaiting", "last", "unanswered", "wordings", "relations", "focus", "banter", "webTopic"}:
@@ -148,6 +152,7 @@ def _memory(value):
             not isinstance(k, str) or not re.fullmatch(r"[a-f0-9]{32}", k) or type(v) is not int or not 0 <= v <= 100
             for k, v in wordings.items())):
         raise ValueError("Неверная история формулировок.")
+    valid = _allowed_text if allow_multiline else str.isprintable
     if (not isinstance(facts, dict) or not isinstance(reasons, dict) or any(
             k not in FIELDS or not isinstance(v, str) or not v.strip() or len(v) > 120 or not v.isprintable()
             for record in (facts, reasons) for k, v in record.items())
@@ -155,11 +160,11 @@ def _memory(value):
                 not isinstance(k, str) or not re.fullmatch(r"[a-z0-9][a-z0-9 '-]{0,94}", k)
                 or not isinstance(v, str) or not v or not v.isprintable() or len(v) > 96
                 for k, v in attributes.items())
-            or not isinstance(unanswered,str) or len(unanswered) > 400 or (unanswered and not unanswered.isprintable())
+            or not isinstance(unanswered,str) or len(unanswered) > 400 or (unanswered and not valid(unanswered))
             or not isinstance(topic, str) or topic not in (*FIELDS, "")
             or not isinstance(entity, str) or (entity and not re.fullmatch(r"[a-z][a-z -]{0,49}",entity))
             or not isinstance(waiting, str) or waiting not in (*FIELDS, "detail", "weekend_company", "learning_reason", "travel_destination", "pet_age", "practice_word", "word_sentence", "discuss", "discuss_reason", "teach_answer", "")
-            or not isinstance(last, str) or len(last) > 600 or (last and not last.isprintable())):
+            or not isinstance(last, str) or len(last) > 600 or (last and not valid(last))):
         raise ValueError("Неверная история разговора.")
     scene = value.get("banter")
     web = value.get("webTopic")

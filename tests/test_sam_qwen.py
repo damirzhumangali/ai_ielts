@@ -483,6 +483,27 @@ class QwenClientTests(unittest.TestCase):
         }
         self.assertTrue(any("А-а-а-а" not in item for item in openers))
 
+    def test_edgy_stream_escalates_scolding_and_sarcasm_before_emitting_sentences(self):
+        self.assertTrue(sam_qwen.is_hostile("Твои советы мне нужны, как зайцу стоп-сигнал."))
+        self.assertTrue(sam_qwen.is_hostile("Отстань, вали отсюда!"))
+
+        toks = [
+            '{"tone": "playful", "reply": "',
+            "Хватит нести хрень, ",
+            "отстань и займись молчанием! ",
+            "Дошло?\"",
+            "}",
+        ]
+        lines = [json.dumps({"done": False, "message": {"content": t}}).encode() + b"\n" for t in toks]
+        lines.append(json.dumps({"done": True, "done_reason": "stop", "message": {"content": ""}}).encode() + b"\n")
+        self.response.readline.side_effect = [*lines, b""]
+
+        events = list(sam_qwen.generate_stream("Что скажешь?", language="ru", style="edgy", task="assistant"))
+        tones = [data for kind, data in events if kind == "tone"]
+        self.assertEqual(tones[0], "angry")
+        self.assertEqual(events[-1][0], "done")
+        self.assertEqual(events[-1][1]["tone"], "angry")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -139,7 +139,7 @@ def talk_reply(reply):
 def talk_turn(text, memory=None):
     if not isinstance(text, str) or not 1 <= len(text.strip()) <= 400:
         raise ValueError("Введи реплику от 1 до 400 символов.")
-    session = conversation._memory(memory)
+    session = conversation._memory(memory, allow_multiline=True)
     marker = r"(?:remember this answer|запомни (?:этот )?ответ)"
     bare = re.fullmatch(marker, text.strip(" .!?:"), re.I)
     correction = re.fullmatch(r"\s*" + marker + r"(?:\s*[:,]\s*|\s+)(.+?)\s*", text, flags=re.I | re.S)
@@ -281,7 +281,7 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
     if (type(long_turn_transcript) is not bool or type(partial_excerpt) is not bool or type(spoken_answer) is not bool
             or type(grounded_topic) is not bool or type(skip_unclear) is not bool or (grounded_topic and not partial_excerpt)):
         raise ValueError("Проверь тип расшифровки.")
-    session = conversation._memory(memory)
+    session = conversation._memory(memory, allow_multiline=True)
     cues = coach_listening.validate_cues(voice_cues, spoken_answer)
     if pronunciation_trial is not None:
         if (state["practice"].get("pronunciationWord") != "client" or text or not spoken_answer or
@@ -693,7 +693,7 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
     if type(auto_language) is not bool or type(spoken_answer) is not bool:
         raise ValueError("Проверь режим запроса.")
     state = ielts_practice.session_state(state)
-    session = conversation._memory(memory)
+    session = conversation._memory(memory, allow_multiline=True)
     text = text.strip()
     if not 1 <= len(text) <= 4000:
         raise ValueError("Введи реплику от 1 до 4000 символов.")
@@ -880,7 +880,7 @@ class TutorHandler(BaseHTTPRequestHandler):
         memory_key = "memory" if conversation_turn else "talkMemory"
         if (conversation_turn or lesson_turn) and memory_key in supplied:
             supplied.remove(memory_key)
-            payload[memory_key] = conversation._memory(payload[memory_key])
+            payload[memory_key] = conversation._memory(payload[memory_key], allow_multiline=coach_turn)
         if review_level and "level" in supplied:
             supplied.remove("level")
             if type(payload["level"]) is not int or payload["level"] not in (0, 1, 2):

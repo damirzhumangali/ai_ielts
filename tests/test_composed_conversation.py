@@ -58,6 +58,16 @@ class ComposedConversation(unittest.TestCase):
         for invalid in ([['located_in','I','Paris']], [['owns_secret','M', 'N']], [['is_a',1,2]], [[]]*33):
             with self.assertRaises(ValueError):
                 conversation._memory({'relations':invalid})
+        multiline = conversation._reply(conversation._memory(None), "Вот код:\n\n```python\nx = 1\n```")
+        self.assertEqual(
+            conversation._memory(multiline["memory"], allow_multiline=True)["last"],
+            "Вот код:\n\n```python\nx = 1\n```",
+        )
+        self.assertEqual(conversation._memory({"last": "Line 1\n\tLine 2"}, allow_multiline=True)["last"], "Line 1\n\tLine 2")
+        with self.assertRaises(ValueError):
+            conversation._memory({"last": "Line 1\nLine 2"})
+        with self.assertRaises(ValueError):
+            conversation._memory({"last": "bad\x00byte"}, allow_multiline=True)
 
     def test_grounded_action_changes_voice_and_keeps_tense(self):
         result = self.turn_after('Inez repaired the golden compass.', 'Who repaired the golden compass?')

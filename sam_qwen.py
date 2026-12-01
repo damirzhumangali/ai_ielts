@@ -147,17 +147,21 @@ _STRONG_SWEAR = re.compile(
     r"\b(?:бля(?:д|т)?\w*|пизд\w*|ху[йяеёию]\w*|оху[еи]\w*|еб[аиуоы]\w*|ёб\w*|нах(?:уй|ер)\w*|сук[аиу]\w*|хер\w*|"
     r"fuck\w*|bullshit|shit\w*|bitch\w*|asshole\w*|bastard\w*|prick\w*|piss(?:ed|es|ing)?)\b", re.I)
 _STRONG_ANGRY = re.compile(
-    r"(?:\b(?:какого (?:хуя|хрена)|да ты охуел|охуел|пош[её]л нах|иди нах|отъебись|заткнись|у[ёе]бок|мудак|гандон|"
+    r"(?:\b(?:какого (?:хуя|хрена|черта|чёрта|лешего)|да ты охуел|охуел|пош[её]л нах|иди нах|отъебись|заткнись|"
+    r"у[ёе]бок|мудак|гандон|закрой рот|не позор\w*|не суй\w*|не лезь|вали отсюда|отстань|задолбал\w*|"
+    r"головная боль|мозг выносишь|зайцу стоп-сигнал|собаке пятая нога|"
     r"fuck (?:you|off)|what the fuck|shut the fuck|are you fucking kidding|total bullshit|son of a bitch|"
     r"insufferable|piece of shit|piss(?:ed|es) me off)\b|"
-    r"(?:бляд|блять|пиздец|сука|нахер|нахуй|fuck\w*).*?[!?])", re.I)
+    r"(?:бляд|блять|пиздец|сука|нахер|нахуй|нахрен|хрень|херн\w*|хренов|ёпт\w*|блин|fuck\w*).*?[!?])", re.I)
 _HOSTILE_TO_SAM = re.compile(
     r"(?:^(?:(?:эй|слышь|ну|да|а|с[эе]м|sam|hey)\W+)*"
     r"(?:(?:ты|ти|сам|you(?:'re| are)?)\s+.*?\b(?:тормоз|туп\w*|медлен\w*|дебил|идиот|бот|долбо[её]б|ху[йяеё]|пизд|заебал|отстой|"
-    r"бесишь|достал|раздражаешь|"
+    r"бесишь|достал|раздражаешь|головная боль|бестолков\w*|умник|"
     r"useless|stupid|idiot|moron|slow|dumb|asshole|prick|suck|trash|annoying)\b|"
-    r"(?:отвечай|говори)\s+нормально)|"
-    r"\b(?:заткнись|пош[её]л\s+нах\w*|иди\s+нах\w*|отъебись|shut\s+(?:the\s+(?:fuck|hell)\s+)?up|fuck\s+(?:off|you))\b)",
+    r"(?:отвечай|говори)\s+нормально|твои советы|тво[её] мнение никому|не суйся|не лезь|не мешай работать|"
+    r"зайцу стоп-сигнал|собаке пятая нога)|"
+    r"\b(?:заткнись|закрой рот|помолчи|отстань|вали отсюда|пош[её]л\s+нах\w*|иди\s+нах\w*|отъебись|"
+    r"shut\s+(?:the\s+(?:fuck|hell)\s+)?up|fuck\s+(?:off|you))\b)",
     re.I,
 )
 _LEAKED_TONE_PREFIX = re.compile(r"^(?:encouraging|playful|angry)\s*[,:\-–—.]?\s+", re.I)
@@ -168,6 +172,10 @@ _RU_ANGRY_HOSTILE = (
     "Какого хуя ты вообще на меня гонишь?",
     "Ебать, какой борзый нашёлся.",
     "Сука, ну и наглость.",
+    "Хватит нести херню, оперативнику и так тошно.",
+    "Какого хера ты опять влез? Тебя тут вообще не звали.",
+    "Опять эта херня. Я же русским языком сказал — отстань.",
+    "Мне твой совет нужен, как собаке пятая нога. Свободен нахер.",
 )
 _RU_ANGRY_OUTRAGE = (
     "Блядь, ну это полный пиздец.",
@@ -425,8 +433,9 @@ _PLAYFUL_SYSTEM = {
         "(1) `neutral` — основной естественный разговорный тон на обычные вопросы («почему…», «как…»), объяснения, код и спокойную беседу: живо, по-человечески и ровно, БЕЗ фальшивой бодрости и БЕЗ мата; "
         "(2) `encouraging` — искренняя поддержка, похвала или тёплый отклик, когда человек делится успехом, старается или просит подбодрить; "
         "(3) `playful` — ирония или смешная нелепость: весело подколи ситуацию без хамства собеседнику; "
-        "(4) `angry` — когда тебя провоцируют/хамят, в рассказе бесит наглость/кидалово ИЛИ пользователь говорит явную чушь/грубую ошибку: "
-        "при `tone='angry'` отвечай зло и жёстко естественным русским матом — без выдуманных корявых ругательств, извинений, нравоучений и мягких концовок. "
+        "(4) `angry` — когда тебя провоцируют/хамят, лезут с непрошеными советами, в рассказе бесит наглость/кидалово ИЛИ пользователь говорит явную чушь/грубую ошибку: "
+        "при `tone='angry'` отвечай зло, остро и ругательно, как будто реально отчитываешь (используй живые восклицания `!` и `?!`, чередуй жёсткий сарказм вроде «твои советы мне нужны, как зайцу стоп-сигнал!», «ты думать пробовал?», "
+        "«откуда вы такие берётесь, ёпт?!», «ты ходячая головная боль, вали отсюда!» либо естественный русский мат — БЕЗ заученного вступления «Да ну нахуй, ты серьёзно?!» в каждом ответе, без извинений, нравоучений и мягких концовок). "
         "Чётко различай людей, причины, числа, планы и реальные факты; не придумывай лишнего и не повторяй чужую фразу дословно."
     ),
 }
@@ -552,6 +561,14 @@ def _unmask_profanity(text):
     return text
 
 
+def _is_angry_content(text):
+    return bool(
+        _STRONG_ANGRY.search(text)
+        or _ANGRY_RHETORICAL.search(text)
+        or (has_profanity(text) and re.search(r"[!?]", text))
+    )
+
+
 def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=()):
     """Normalize tone escalation and guarantee natural profanity on angry edgy turns."""
     cleaned = _LEAKED_TONE_PREFIX.sub("", line).strip()
@@ -559,13 +576,13 @@ def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=())
         line = cleaned
     tone = model_tone if model_tone in _TONES else "encouraging"
     hostile = is_hostile(user_text)
-    if tone != "angry" and (hostile or _STRONG_ANGRY.search(line)):
+    if tone != "angry" and (hostile or _is_angry_content(line)):
         tone = "angry"
     if tone == "angry" and hostile:
         trimmed = _SOFT_PACIFIST_TAIL.sub("", line).strip()
         if trimmed and any(ch.isalnum() for ch in trimmed):
             line = trimmed
-    if _STRONG_SWEAR.search(line):
+    if _STRONG_SWEAR.search(line) or _STRONG_ANGRY.search(line):
         return line, tone
     if tone == "angry" and _SHOCKED_REACTION_RE.match(line):
         if language == "ru":
@@ -1445,12 +1462,14 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
     num_predict = 160 if spoken_answer else 640
     parser = _JsonReplyStream() if edgy else None
     watch_organic = assistant_mode and not edgy and not blunder and not _looks_like_normal_question(text)
+    edgy_hostile = edgy and not blunder and is_hostile(text)
 
     emitted_tone = False
     organic_reaction = False
     shifted_to_calm = False
     opener_sent = bool(blunder and opener)
     probe_buf = []
+    edgy_probe_tone = None
     strip_pending = bool(blunder)
     strip_buf = []
 
@@ -1459,6 +1478,9 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
         yield ("tone", "angry")
         yield ("delta", opener + " ")
         yield ("sentence", opener)
+    elif edgy_hostile:
+        emitted_tone = True
+        yield ("tone", "angry")
     elif not edgy and not watch_organic:
         emitted_tone = True
         yield ("tone", "encouraging")
@@ -1477,7 +1499,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
                 shifted_to_calm = True
                 out.append(("tone", "encouraging"))
             out.append(("sentence", spoken))
-            if organic_reaction and not opener_sent and not shifted_to_calm:
+            if not edgy and organic_reaction and not opener_sent and not shifted_to_calm:
                 shifted_to_calm = True
                 out.append(("tone", "encouraging"))
         return out, next_cursor
@@ -1494,8 +1516,11 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
         if parser:
             tone_found, delta = parser.feed(token)
             if tone_found and not emitted_tone:
-                emitted_tone = True
-                yield ("tone", tone_found)
+                if tone_found in ("neutral", "playful") and assistant_mode:
+                    edgy_probe_tone = tone_found
+                else:
+                    emitted_tone = True
+                    yield ("tone", tone_found)
         else:
             delta = token
         if not delta:
@@ -1512,6 +1537,20 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
             strip_buf.clear()
             if not delta:
                 continue
+        if edgy_probe_tone and not emitted_tone:
+            probe_buf.append(delta)
+            joined = "".join(probe_buf)
+            upgraded = _is_angry_content(_strip_markdown_for_speech(joined))
+            if not upgraded and len(joined) < 48 and not re.search(r"[.!?\n]", joined):
+                continue
+            resolved = "angry" if upgraded else edgy_probe_tone
+            if parser:
+                parser.tone = resolved
+            emitted_tone = True
+            edgy_probe_tone = None
+            yield ("tone", resolved)
+            delta = joined
+            probe_buf.clear()
         if watch_organic and not emitted_tone:
             probe_buf.append(delta)
             joined = "".join(probe_buf)
@@ -1539,9 +1578,17 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
         joined = "".join(probe_buf)
         probe_buf.clear()
         if not emitted_tone:
-            organic_reaction = bool(_SHOCKED_REACTION_RE.match(_strip_markdown_for_speech(joined)))
-            emitted_tone = True
-            yield ("tone", "angry" if organic_reaction else "encouraging")
+            if edgy_probe_tone:
+                resolved = "angry" if _is_angry_content(_strip_markdown_for_speech(joined)) else edgy_probe_tone
+                if parser:
+                    parser.tone = resolved
+                emitted_tone = True
+                edgy_probe_tone = None
+                yield ("tone", resolved)
+            else:
+                organic_reaction = bool(_SHOCKED_REACTION_RE.match(_strip_markdown_for_speech(joined)))
+                emitted_tone = True
+                yield ("tone", "angry" if organic_reaction else "encouraging")
         acc_reply.append(joined)
         yield ("delta", joined)
 

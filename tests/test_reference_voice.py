@@ -495,3 +495,75 @@ class ReferenceVoiceTests(unittest.TestCase):
             local_voice_clone._spoken_form("Нужно сказать didn't go, а не went — и 2 + 2 = 4!"),
             "Нужно сказать дидэнт гоу, а не уэнт, и два плюс два равно четыре!",
         )
+
+    def test_checkpoint_and_accentizer_handle_english_and_cached_stress_safely(self):
+        with patch.object(local_voice_clone, "_accentizer") as accent:
+            accent.return_value.process_all.side_effect = lambda s: s.replace("привет", "прив+ет")
+            local_voice_clone._accent_ru.cache_clear()
+            self.assertEqual(local_voice_clone._accent_ru("Hello world!"), "Hello world!")
+            accent.assert_not_called()
+            self.assertEqual(local_voice_clone._accent_ru("Скажи привет"), "Скажи прив+ет")
+            self.assertEqual(local_voice_clone._accent_ru("Уже с уда+рением"), "Уже с уда+рением")
+            accent.return_value.process_all.assert_called_once_with("Скажи привет")
+            local_voice_clone._accent_ru.cache_clear()
+
+    def test_fix_slang_stress_corrects_misplaced_accents_and_yo_roots(self):
+        fixed = local_voice_clone._fix_slang_stress("Ты п+издишь, долбо+еб и в+ыебывайся, what the f+ак -> +эсхол!")
+        self.assertEqual(fixed, "Ты пизд+ишь, долбоёб и выёбывайся, what the f+ак -> +эсхол!")
+        self.assertEqual(local_voice_clone._fix_slang_stress("П+издишь, блять, фюк?"), "Пизд+ишь, бл+ять, фюк?")
+        self.assertEqual(local_voice_clone._fix_slang_stress("Ты п+издишь ф+ак буллшит."), "Ты пизд+ишь ф+ак буллшит.")
+        self.assertEqual(local_voice_clone._fix_slang_stress("Своей х+ернью от консультанта хрен+ов."), "Своей хернь+ю от консультанта хр+енов.")
+
+    def test_tighten_angry_cadence_removes_excess_internal_gaps_without_clipping(self):
+        rate = 24000
+        t = np.arange(int(rate * .35)) / rate
+        word = (.18 * np.sin(2 * np.pi * 190 * t)).astype(np.float32)
+        long_gap = np.zeros(int(rate * .30), dtype=np.float32)
+        raw = np.concatenate((word, long_gap, word))
+        tightened = local_voice_clone._tighten_angry_cadence(raw, rate)
+        self.assertLess(len(tightened), len(raw) - int(rate * .22))
+        self.assertGreater(len(tightened), int(len(word) * 1.6))
+        self.assertGreater(float(np.max(np.abs(tightened))), .12)
+
+    def test_normal_angry_timing_avoids_slow_drawl_budget(self):
+        line = "Ты вообще понимаешь что несёшь и зачем лезешь!"
+        sample = "И теперь, блядь, все остальные должны за тобой убирать."
+        seconds, boundary = local_voice_clone._render_timing(line, 2.68, sample, "angry")
+        self.assertIsNone(boundary)
+        slow_legacy = local_voice_clone._spoken_seconds(line, 2.68, sample) * 1.08 + .23
+        self.assertLess(seconds, slow_legacy)
+        with_comma, _ = local_voice_clone._render_timing("Хватит нести хрень, займись молчанием!", 2.77, sample, "angry")
+        self.assertGreater(with_comma, seconds * .72)
+
+    def test_shape_and_trim_keep_steady_volume_across_spikes_and_preserve_soft_onsets(self):
+        rate = 24000
+        soft_nu = (.005 * np.sin(2 * np.pi * 170 * np.arange(int(rate * .08)) / rate)).astype(np.float32)
+        main = (.12 * np.sin(2 * np.pi * 180 * np.arange(int(rate * .60)) / rate)).astype(np.float32)
+        quiet_tail = (.035 * np.sin(2 * np.pi * 160 * np.arange(int(rate * .45)) / rate)).astype(np.float32)
+        spike = (.85 * np.sin(2 * np.pi * 220 * np.arange(int(rate * .01)) / rate)).astype(np.float32)
+        raw = np.concatenate((np.zeros(int(rate * .25), dtype=np.float32), soft_nu, main, quiet_tail, np.zeros(int(rate * .25), dtype=np.float32)))
+        shaped = local_voice_clone._shape_delivery(raw, rate, "playful")
+        # Loudness stays even between main body and softer tail (no dramatic drop-off)
+        body_rms = float(np.sqrt(np.mean(shaped[int(rate * .35):int(rate * .85)] ** 2)))
+        tail_rms = float(np.sqrt(np.mean(shaped[int(rate * .95):int(rate * 1.25)] ** 2)))
+        self.assertGreater(tail_rms, body_rms * .42)
+        # Soft initial word survives silence trim even when a later spike peaks at 0.85
+        with_spike = np.concatenate((np.zeros(int(rate * .25), dtype=np.float32), soft_nu, spike, main, np.zeros(int(rate * .25), dtype=np.float32)))
+        trimmed = local_voice_clone._trim_chunk_silence(with_spike, rate)
+        self.assertGreaterEqual(len(trimmed), len(soft_nu) + len(spike) + len(main))
+
+    def test_angry_coalescing_and_cadence_preserve_consistent_tone_without_wsola_buzz(self):
+        paired = local_voice_clone._coalesced_chunks(
+            "Твои советы мне нужны! Ты думать пробовал?",
+            "angry",
+            "nurlan",
+        )
+        self.assertEqual(paired, ["Твои советы мне нужны! Ты думать пробовал?"])
+        t = np.arange(int(24000 * .8)) / 24000
+        pure = (.18 * np.sin(2 * np.pi * 190 * t)).astype(np.float32)
+        tight = local_voice_clone._tighten_angry_cadence(pure, 24000)
+        self.assertEqual(len(tight), len(pure))
+        # No WSOLA high-frequency buzz injected into voiced audio
+        freqs = np.fft.rfftfreq(len(tight), 1 / 24000)
+        pwr = np.abs(np.fft.rfft(tight * np.hanning(len(tight)))) ** 2
+        self.assertLess(float(pwr[freqs > 6000].sum() / max(1e-12, pwr.sum())), .01)

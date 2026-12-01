@@ -97,3 +97,12 @@ class ReferencePronunciationTests(unittest.TestCase):
             pronunciation.for_russian_f5("Все равно еще разберемся и пойдем вперед!"),
             "Всё равно ещё разберёмся и пойдём вперёд!",
         )
+        # Embedded English profanity, masked swear words, and slang yo-roots render phonetically for F5
+        self.assertEqual(
+            pronunciation.for_russian_f5("Ты долбоеб и не выебывайся! What the fuck, f*ck, bullshit!"),
+            "Ты долбоёб и не выёбывайся! уот зэ фак, фак, булшит!",
+        )
+        self.assertEqual(
+            pronunciation.for_russian_f5("Бл*дь, на х*й этот п*здец!"),
+            "Блядь, на хуй этот пиздец!",
+        )

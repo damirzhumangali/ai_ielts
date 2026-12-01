@@ -21,8 +21,17 @@ import reference_pronunciation
 
 ROOT = Path(__file__).resolve().parent
 MODEL = ROOT / "models" / "f5_russian" / "F5TTS_v1_Base"
+MODEL_V4 = ROOT / "models" / "f5_russian" / "F5TTS_v1_Base_v4_winter" / "model_212000.safetensors"
+RUACCENT_DIR = ROOT / "models" / "ruaccent"
 VIDEO_VOICE = ROOT / "data" / "sam-video-voice"
 EXTRA_REFERENCE = ROOT / "data" / "sam-extra-voice" / "neutral.wav"
+_EXPRESSIVE_TAIL_START = 3.04
+_EXPRESSIVE_TAIL_TEXT = "Представляешь ебанутых неудачников, которые разносят череп по всей ванной?"
+_EMPHATIC_TAIL_START = 3.04
+_EMPHATIC_TAIL_TEXT = "Ты хоть на секунду включи мозги и подумай!"
+_NEUTRAL_TRIM_START = 1.22
+_NEUTRAL_TRIM_SECONDS = 3.08
+_NEUTRAL_TRIM_TEXT = "Давай спокойно обсудим, что нужно сделать дальше."
 _using_video = (VIDEO_VOICE / "neutral.wav").is_file()
 REF_AUDIO = VIDEO_VOICE / "neutral.wav" if _using_video else ROOT / "nurlan_ref.wav"
 REF_TEXT = "Мы год в Москве живём, и вот она весь этот год сидела дома с ребёнком."
@@ -122,20 +131,22 @@ def _acted_reading(text, tone):
 def greeting_path(text, tone="neutral", *, preset="nurlan"):
     if preset == "video2":
         sample = _extra_sample(tone)
-        reference = b"sam-video2-v2\0" + sample.name.encode() + b"\0" + _reference_id(sample) + b"\0" + tone.encode() + b"\0"
+        reference = b"sam-video2-v9\0" + sample.name.encode() + b"\0" + _reference_id(sample) + b"\0" + tone.encode() + b"\0"
         if tone == "neutral" and _tony_question(text):
             reference += b"acted-question-v1\0"
             text = TONY_QUESTION
         return GREETINGS / (sha256(reference + text.strip().encode()).hexdigest() + ".wav")
     reference = _reference_id(REF_AUDIO)
     if tone in ("encouraging", "playful"):
-        reference += f"\0lively-{tone}-v3".encode()
+        reference += f"\0lively-{tone}-v10".encode()
     if tone == "angry":
-        reference += b"\0angry-firm-v10\0" + _reference_id(ANGRY_REFERENCE)
+        reference += b"\0angry-firm-v18\0" + _reference_id(ANGRY_REFERENCE)
         chunks = list(_voice_chunks(_spoken_form(text), tone))
         if any(_SENTENCE_BREAK.search(chunk) for chunk in chunks):
             reference += b"\0connected-followup-v1"
-        if any(_angry_reference_for(chunk) == EMPHATIC_REFERENCE for chunk in chunks):
+        if (any(_angry_reference_for(chunk) == EMPHATIC_REFERENCE for chunk in chunks)
+                or (ANGRY_REFERENCE.parent == VIDEO_VOICE and re.search(r"[а-яё]", text, re.I)
+                    and EMPHATIC_REFERENCE.is_file() and EMPHATIC_REFERENCE.with_suffix(".txt").is_file())):
             reference += b"\0short-emphasis-v1\0" + _reference_id(EMPHATIC_REFERENCE)
         for chunk in chunks:
             reading = _acted_reading(chunk, tone)
@@ -181,8 +192,8 @@ def _clean_stage_reference(samples):
     return (clean * envelope).astype(np.float32)
 
 
-@lru_cache(maxsize=5)
-def _conditioning(path, device, start=0., seconds=None):
+@lru_cache(maxsize=6)
+def _conditioning(path, device, start=0., seconds=None, clean=False):
     import torch
 
     if not path.is_file():
@@ -193,8 +204,11 @@ def _conditioning(path, device, start=0., seconds=None):
         src.setpos(round(start * 24000))
         raw = src.readframes(src.getnframes() if seconds is None else round(seconds * 24000))
     samples = np.frombuffer(raw, "<i2").astype("float32") / 32768
-    if path == ANGRY_REFERENCE and path.parent != VIDEO_VOICE:
+    if clean or (path == ANGRY_REFERENCE and path.parent != VIDEO_VOICE):
         samples = _clean_stage_reference(samples)
+    if len(samples) > 48 and path.parent in (VIDEO_VOICE, EXTRA_REFERENCE.parent):
+        from scipy.signal import butter, sosfiltfilt
+        samples = sosfiltfilt(butter(2, 85., btype="high", fs=24000, output="sos"), samples).astype("float32")
     reference = torch.from_numpy(samples).unsqueeze(0)
     rms = reference.square().mean().sqrt()
     if not len(raw) or not 0 < rms:
@@ -209,9 +223,83 @@ def _conditioning(path, device, start=0., seconds=None):
     return mel, reference.shape[-1], rms
 
 
+def _checkpoint_path():
+    return MODEL_V4 if MODEL_V4.is_file() else MODEL / "model_240000_inference.safetensors"
+
+
+@lru_cache(maxsize=1)
+def _accentizer():
+    if _checkpoint_path() != MODEL_V4 or not RUACCENT_DIR.is_dir():
+        return None
+    try:
+        from ruaccent import RUAccent
+        accent = RUAccent()
+        accent.load(omograph_model_size="tiny2", use_dictionary=True, tiny_mode=False, workdir=str(RUACCENT_DIR))
+        return accent
+    except Exception:
+        return None
+
+
+_SLANG_STRESS_FIXES = {
+    "пиздишь": "пизд+ишь", "пиздит": "пизд+ит", "пиздят": "пизд+ят", "пиздел": "пизд+ел", "пизди": "пизд+и",
+    "блядь": "бл+ядь", "блять": "бл+ять", "пиздец": "пизд+ец", "пиздабол": "пиздаб+ол", "пиздобол": "пиздоб+ол",
+    "нахуй": "н+ахуй", "похуй": "п+охуй", "нехуй": "н+ехуй", "нехер": "н+ехер",
+    "нахуя": "наху+я", "нихуя": "ниху+я", "дохуя": "доху+я", "хуя": "ху+я", "хули": "х+ули",
+    "охуеть": "оху+еть", "ахуеть": "аху+еть", "охуел": "оху+ел", "охуели": "оху+ели",
+    "охуевшая": "оху+евшая", "охуевший": "оху+евший", "охуевает": "охуев+ает",
+    "охуенно": "оху+енно", "охуенный": "оху+енный", "охуенная": "оху+енная", "охуительно": "оху+ительно",
+    "ебать": "еб+ать", "ебаный": "еб+аный", "ебаная": "еб+аная", "ебаное": "еб+аное",
+    "ебанутый": "ебан+утый", "ебанутая": "ебан+утая", "ебануться": "ебан+уться",
+    "заебал": "заеб+ал", "заебала": "заеб+ала", "заебали": "заеб+али", "заебало": "заеб+ало", "заебись": "заеб+ись",
+    "отъебись": "отъеб+ись", "съебись": "съеб+ись", "еблан": "ебл+ан", "мудак": "муд+ак", "мудила": "муд+ила",
+    "гандон": "ганд+он", "пидор": "п+идор", "пидорас": "пидор+ас", "хуесос": "хуес+ос", "выблядок": "в+ыблядок",
+    "хернью": "хернь+ю", "хрень": "хр+ень", "хренов": "хр+енов", "нахрен": "н+ахрен",
+    "ебет": "ебёт", "ебешь": "ебёшь", "долбоеб": "долбоёб", "уебок": "уёбок", "уебище": "уёбище",
+    "выебывайся": "выёбывайся", "выебываться": "выёбываться", "выебывается": "выёбывается",
+    "фак": "ф+ак", "факинг": "ф+акинг", "булшит": "булш+ит", "шит": "ш+ит", "бич": "б+ич",
+    "эсхол": "+эсхол", "мазерфакер": "мазерф+акер", "шат": "ш+ат",
+}
+_SLANG_STRESS_RE = re.compile(
+    r"(?<![а-яё+])(" + "|".join(
+        r"\+?" + r"\+?".join(re.escape(ch) for ch in word)
+        for word in sorted(_SLANG_STRESS_FIXES, key=len, reverse=True)
+    ) + r")(?![а-яё])",
+    re.I,
+)
+
+
+def _preserve_word_case(source, target):
+    if source.isupper():
+        return target.upper()
+    if source[0].isupper():
+        return target[0].upper() + target[1:] if not target.startswith("+") else "+" + target[1].upper() + target[2:]
+    return target
+
+
+def _fix_slang_stress(text):
+    def replace(match):
+        bare = match.group(1).replace("+", "")
+        fixed = _SLANG_STRESS_FIXES.get(bare.lower())
+        return _preserve_word_case(bare, fixed) if fixed else match.group(0)
+    return _SLANG_STRESS_RE.sub(replace, text)
+
+
+@lru_cache(maxsize=256)
+def _accent_ru(text):
+    if not text or "+" in text or not re.search(r"[а-яё]", text, re.I):
+        return text
+    accent = _accentizer()
+    if accent is None:
+        return text
+    try:
+        return _fix_slang_stress(accent.process_all(text))
+    except Exception:
+        return text
+
+
 @lru_cache(maxsize=1)
 def _load():
-    checkpoint = MODEL / "model_240000_inference.safetensors"
+    checkpoint = _checkpoint_path()
     vocab = MODEL / "vocab.txt"
     if not all(path.is_file() for path in (checkpoint, vocab)):
         raise VoiceUnavailable("Не найдены локальные веса F5 или словарь синтезатора.")
@@ -253,6 +341,7 @@ def _load():
 
 
 def _prepare_worker():
+    _accentizer()
     model, _, device, _, _ = _load()
     for preset in ("nurlan", "video2"):
         sample, start, seconds = _sample_for("", "neutral", preset)
@@ -260,9 +349,17 @@ def _prepare_worker():
             _conditioning(sample, device, start, seconds)
     if ANGRY_REFERENCE.is_file():
         _conditioning(ANGRY_REFERENCE, device, 0., None if _using_video else ANGRY_REF_SECONDS)
+    if EMPHATIC_REFERENCE.is_file() and EMPHATIC_REFERENCE.with_suffix(".txt").is_file():
+        _conditioning(EMPHATIC_REFERENCE, device, 0., None)
+        _conditioning(EMPHATIC_REFERENCE, device, _EMPHATIC_TAIL_START, None)
+    expressive = EXTRA_REFERENCE.with_name("expressive.wav")
+    if expressive.is_file() and expressive.with_suffix(".txt").is_file():
+        _conditioning(expressive, device, _EXPRESSIVE_TAIL_START, None, clean=True)
     if getattr(type(model), "__module__", "").startswith("f5_tts") and REF_AUDIO.is_file():
+        if _using_video:
+            _conditioning(REF_AUDIO, device, _NEUTRAL_TRIM_START, _NEUTRAL_TRIM_SECONDS)
         try:
-            _render_chunk("Привет.", 5, "neutral", "nurlan")
+            _render_chunk("Привет.", 10, "neutral", "nurlan")
         except Exception:
             pass
 
@@ -303,18 +400,26 @@ def _spoken_seconds(text, ref_seconds, reference_text=REF_TEXT):
 def _render_timing(text, ref_seconds, reference_text, tone):
     seconds = _spoken_seconds(text, ref_seconds, reference_text)
     boundary = None
+    sentence_breaks = max(0, len(_SENTENCE_BREAK.split(text)) - 1)
+    commas = min(4, text.count(",") + text.count(";") + text.count(":"))
     if tone == "angry":
         sentences = _SENTENCE_BREAK.split(text, maxsplit=1)
+        short_echo = False
         if len(sentences) == 2:
-            # An emphatic echo still needs its own vowel and final consonant.
-            # A shared pass with only a character-based budget can omit the echo.
             first, last = (_spoken_seconds(part, ref_seconds, reference_text) for part in sentences)
             seconds = max(seconds, .97 * (first + last))
             if all(re.search(r"[а-яё]", part, re.I) for part in sentences):
                 boundary = first / (first + last)
-        seconds = seconds * 1.08 + .23
+            short_echo = bool(_SHORT_FOLLOWUP.fullmatch(sentences[1]))
+        if short_echo:
+            seconds = seconds * 1.08 + .23
+        else:
+            # Give F5 comfortable frames for leading breath, commas, and complete final syllables.
+            seconds = seconds * 1.05 + .22 + .12 * commas + (.20 * sentence_breaks if boundary is None else .16)
         if re.search(r"[а-яё]", text, re.I) and len(re.findall(r"[^\W\d_]+", text)) <= 4:
-            seconds += .12
+            seconds += .12 if short_echo else .12
+    else:
+        seconds = max(seconds, seconds * 1.03 + .22 + .11 * commas + .20 * sentence_breaks)
     return seconds, boundary
 
 
@@ -445,29 +550,61 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
     from f5_tts.model.utils import convert_char_to_pinyin
 
     sample, start, seconds = _sample_for(text, tone, preset)
-    reference, ref_samples, rms = _conditioning(sample, device, start, seconds)
-    reference_text = _reference_text(sample)
+    clean_ref = False
+    reference_text = None
+    if (preset == "nurlan" and tone != "angry" and sample == REF_AUDIO
+            and REF_AUDIO.parent == VIDEO_VOICE and _using_video):
+        with wave.open(str(sample), "rb") as probe:
+            if probe.getnframes() > round((_NEUTRAL_TRIM_START + _NEUTRAL_TRIM_SECONDS + .3) * probe.getframerate()):
+                start, seconds = _NEUTRAL_TRIM_START, _NEUTRAL_TRIM_SECONDS
+                reference_text = _NEUTRAL_TRIM_TEXT
+    if (preset == "nurlan" and tone == "angry" and sample == ANGRY_REFERENCE
+            and ANGRY_REFERENCE.parent == VIDEO_VOICE and re.search(r"[а-яё]", text, re.I)
+            and EMPHATIC_REFERENCE.is_file() and EMPHATIC_REFERENCE.with_suffix(".txt").is_file()):
+        sample = EMPHATIC_REFERENCE
+    if (preset == "nurlan" and tone == "angry" and sample == EMPHATIC_REFERENCE
+            and EMPHATIC_REFERENCE.parent == VIDEO_VOICE):
+        with wave.open(str(sample), "rb") as probe:
+            if probe.getnframes() > round((_EMPHATIC_TAIL_START + 2.0) * probe.getframerate()):
+                start, seconds = _EMPHATIC_TAIL_START, None
+                reference_text = _EMPHATIC_TAIL_TEXT
+    if (preset == "video2" and tone == "angry" and sample.name == "expressive.wav"
+            and sample.parent == EXTRA_REFERENCE.parent and sample == EXTRA_REFERENCE.with_name("expressive.wav")):
+        with wave.open(str(sample), "rb") as probe:
+            if probe.getnframes() > round((_EXPRESSIVE_TAIL_START + 2.5) * probe.getframerate()):
+                start, seconds, clean_ref = _EXPRESSIVE_TAIL_START, None, True
+                reference_text = _EXPRESSIVE_TAIL_TEXT
+    reference, ref_samples, rms = _conditioning(sample, device, start, seconds, clean=clean_ref)
+    if reference_text is None:
+        reference_text = _reference_text(sample)
     reading = _acted_reading(text, tone) if preset == "nurlan" else None
     timing_text, steps, seed = _sampling_inputs(reading.timing_text if reading else text, steps)
-    if tone == "angry":
-        steps = max(steps, 12)
     ref_seconds = ref_samples / rate
     # data/sam-extra-voice/neutral.wav contains a long internal pause; pass active
     # speech duration to _render_timing while keeping full ref_seconds for buffer slicing.
     pacing_seconds = min(ref_seconds, 2.75) if preset == "video2" and tone in ("neutral", "encouraging") else ref_seconds
     spoken_seconds, boundary = _render_timing(timing_text, pacing_seconds, reference_text, tone)
-    text = timing_text
+    model_ref_text = _accent_ru(reference_text)
     if reading:
         text = reading.model_text
+        if _checkpoint_path() == MODEL_V4 and "\u0301" in text:
+            text = _accent_ru(text.replace("\u0301", ""))
         steps = max(steps, reading.min_steps)
         spoken_seconds += reading.extra_seconds
+    else:
+        text = _accent_ru(timing_text)
+        steps = max(steps, 12 if tone in ("angry", "playful") else 11)
+        if not _ALMATY_RU.search(timing_text):
+            seed = {"angry": 777, "playful": 505, "encouraging": 313, "neutral": 202}.get(tone, seed)
+    cfg_strength = {"angry": 2.35, "playful": 2.15, "encouraging": 2.05}.get(tone, 2.)
+    sway = -1.
     torch.manual_seed(seed)
     # The reference is a complete transcribed mono 24 kHz clip. Run F5's
     # sampler and Vocos directly without initializing audio transcription.
     with torch.inference_mode():
-        generated, _ = model.sample(cond=reference, text=convert_char_to_pinyin([reference_text + " " + text]),
+        generated, _ = model.sample(cond=reference, text=convert_char_to_pinyin([model_ref_text + " " + text]),
                                     duration=int((ref_seconds + spoken_seconds) * rate / hop), steps=steps,
-                                    cfg_strength=2., sway_sampling_coef=-1.)
+                                    cfg_strength=cfg_strength, sway_sampling_coef=sway)
         spectrogram = generated.float()[:, ref_samples // hop:, :].permute(0, 2, 1)
         waveform = vocoder.decode(spectrogram)
         if rms < .1:
@@ -484,15 +621,17 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
         audio = _hold_stressed_o(audio, rate)
     if not reading:
         audio = _shape_delivery(audio, rate, tone)
+        if tone == "angry":
+            audio = _tighten_angry_cadence(audio, rate)
         audio = _trim_chunk_silence(audio, rate)
     return (np.clip(audio, -1, 1) * 32767).round().astype("<i2").tobytes()
 
 
 _TONE_EQ = {
-    "angry": (.46, .54, .09, .10, .058, 6600.),
-    "playful": (.80, .20, .07, .14, .056, 10000.),
-    "encouraging": (.80, .20, .08, .12, .055, 9800.),
-    "neutral": (.82, .18, .06, .08, .054, 9800.),
+    "angry": (.82, .18, .00, .00, .064, 9500.),
+    "playful": (.84, .16, .00, .00, .064, 9500.),
+    "encouraging": (.86, .14, .00, .00, .064, 9600.),
+    "neutral": (.86, .14, .00, .00, .064, 9600.),
 }
 
 
@@ -501,41 +640,77 @@ def _apply_live_prosody(pcm, rate, tone):
     return pcm
 
 
+def _tighten_angry_cadence(audio, rate):
+    """Trim only overly long dead F5 hangs with clean crossfades and zero WSOLA buzz."""
+    pcm = _trim_chunk_silence(audio, rate)
+    hop = max(1, round(rate * .01))
+    n_frames = len(pcm) // hop
+    if n_frames > 22:
+        frames = pcm[:n_frames * hop].reshape(n_frames, hop)
+        rms = np.sqrt(np.mean(frames * frames, axis=1))
+        thresh = max(.0015, float(np.percentile(rms, 90)) * .035)
+        edges = np.flatnonzero(np.diff(np.r_[False, rms < thresh, False])).reshape(-1, 2)
+        pieces, cursor = [], 0
+        fade = min(round(rate * .005), hop)
+        mix = np.linspace(0., 1., fade, endpoint=False, dtype=np.float32) if fade > 0 else None
+        for start, end in edges:
+            if start == 0 or end == n_frames or (end - start) <= 14:
+                continue
+            left = (start + 3) * hop
+            right = (end - 3) * hop
+            pieces.append(pcm[cursor:left])
+            if fade > 0 and left + fade <= right:
+                pieces.append(pcm[left:left + fade] * (1. - mix) + pcm[right - fade:right] * mix)
+            cursor = right
+        pieces.append(pcm[cursor:])
+        pcm = np.concatenate(pieces)
+    return pcm
+
+
 def _shape_delivery(audio, rate, tone="neutral"):
-    """Shape studio warmth, vocal presence, pause cleanliness, and expressive inflection per tone."""
+    """Remove sub-85Hz rumble, apply clean high smoothing, steady AGC leveling, and pause gating."""
     pcm = np.nan_to_num(np.asarray(audio, dtype=np.float32), nan=0., posinf=1., neginf=-1.)
     if not len(pcm) or len(pcm) < max(1, rate // 10):
         return pcm
 
     pcm = _apply_live_prosody(pcm, rate, tone)
-    raw_mix, hi_mix, low_add, pres_add, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
-
-    win = max(1, int(round(rate * .025)))
-    env = np.convolve(np.abs(pcm), np.ones(win, dtype=np.float32) / float(win), mode="same")
-    peak_env = float(np.max(env)) if len(env) else 0.
+    raw_mix, hi_mix, _, _, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
 
     if rate > 12000 and len(pcm) > 48:
         from scipy.signal import butter, sosfiltfilt
 
-        low_b = sosfiltfilt(butter(2, 260., btype="low", fs=rate, output="sos"), pcm)
-        pres_b = sosfiltfilt(butter(2, [1900., 4800.], btype="band", fs=rate, output="sos"), pcm)
-        hi_b = sosfiltfilt(butter(2, min(hi_cut, rate * .45), btype="low", fs=rate, output="sos"), pcm)
-        speech_mix = np.clip((env - peak_env * .05) / max(1e-4, peak_env * .18), 0., 1.).astype(np.float32)
-        shaped = (raw_mix * pcm + hi_mix * hi_b + (low_add * low_b + pres_add * pres_b) * speech_mix).astype(np.float32)
+        clean_hp = sosfiltfilt(butter(2, 85., btype="high", fs=rate, output="sos"), pcm)
+        hi_b = sosfiltfilt(butter(2, min(hi_cut, rate * .45), btype="low", fs=rate, output="sos"), clean_hp)
+        shaped = (raw_mix * clean_hp + hi_mix * hi_b).astype(np.float32)
     else:
         shaped = pcm.copy()
 
-    active_mask = env >= max(1e-4, peak_env * .20)
+    win = max(1, int(round(rate * .022)))
+    env = np.convolve(np.abs(shaped), np.ones(win, dtype=np.float32) / float(win), mode="same")
+    ref_env = float(np.percentile(env, 92)) if len(env) else 0.
+
+    active_mask = env >= max(1e-4, ref_env * .20)
+    if ref_env > 1e-4 and np.any(active_mask) and len(shaped) >= max(48, round(rate * .25)):
+        slow_win = max(1, int(round(rate * .28)))
+        slow_env = np.convolve(env, np.ones(slow_win, dtype=np.float32) / float(slow_win), mode="same")
+        clause_ref = float(np.median(env[active_mask]))
+        if clause_ref > 1e-4:
+            speech_active = np.clip((env - ref_env * .10) / max(1e-4, ref_env * .16), 0., 1.).astype(np.float32)
+            raw_ratio = np.clip(clause_ref / np.maximum(clause_ref * .28, slow_env), .65, 2.25)
+            agc_gain = (1. - speech_active) + speech_active * (raw_ratio ** .70)
+            shaped = shaped * agc_gain.astype(np.float32)
+
     active_samples = shaped[active_mask] if np.any(active_mask) else shaped
     active_rms = float(np.sqrt(np.mean(active_samples * active_samples))) if len(active_samples) else 0.
     if active_rms > 1e-4:
-        shaped = shaped * min(1.85, max(.85, target_rms / active_rms))
+        max_gain = 2.2 if tone == "angry" else 2.1
+        shaped = shaped * min(max_gain, max(.25, target_rms / active_rms))
 
-    if peak_env > 1e-4:
-        gate_low = max(1e-4, peak_env * .06)
-        gate_high = max(gate_low * 2.0, peak_env * .18)
+    if ref_env > 1e-4:
+        gate_low = max(1e-4, ref_env * .05)
+        gate_high = max(gate_low * 2.2, ref_env * .16)
         gate = np.clip((env - gate_low) / (gate_high - gate_low), 0., 1.)
-        floor = .25 if tone == "angry" else .42
+        floor = .26 if tone == "angry" else .38
         shaped = shaped * (floor + (1. - floor) * gate).astype(np.float32)
 
     peak = float(np.max(np.abs(shaped))) if len(shaped) else 0.
@@ -556,23 +731,25 @@ def _shape_angry_delivery(audio, rate):
 
 
 def _trim_chunk_silence(audio, rate):
-    """Trim dead leading/trailing F5 silence so dialogue clips start and join snappily."""
+    """Trim dead leading/trailing F5 silence while keeping soft initial consonants and final releases."""
     pcm = np.asarray(audio, dtype=np.float32)
     if len(pcm) < max(1, rate // 4):
         return pcm
-    peak = float(np.max(np.abs(pcm)))
-    if peak < 1e-4:
+    win = max(1, round(rate * .012))
+    env = np.convolve(np.abs(pcm), np.ones(win, dtype=np.float32) / float(win), mode="same")
+    ref = float(np.percentile(env, 92))
+    if ref < 1e-4:
         return pcm
-    thresh = max(.0007, peak * .012)
-    active = np.flatnonzero(np.abs(pcm) > thresh)
+    thresh = max(.0006, ref * .016)
+    active = np.flatnonzero(env > thresh)
     if not len(active):
         return pcm
-    start = max(0, int(active[0]) - round(rate * .020))
-    end = min(len(pcm), int(active[-1]) + 1 + round(rate * .055))
+    start = max(0, int(active[0]) - round(rate * .045))
+    end = min(len(pcm), int(active[-1]) + 1 + round(rate * .095))
     if end - start < max(1, rate // 8):
         return pcm
     trimmed = pcm[start:end].copy()
-    fade = min(round(rate * .005), len(trimmed) // 8)
+    fade = min(round(rate * .010), len(trimmed) // 8)
     if fade > 0:
         ramp = np.linspace(0., 1., fade, dtype=np.float32)
         if start > 0:
@@ -686,9 +863,9 @@ def _coalesced_chunks(cleaned, tone, preset):
             merged.append(chunk)
             continue
         prev = merged[-1]
-        prev_expressive = prev.rstrip('"»”’\')').endswith(("?", "!"))
+        prev_expressive = tone in ("neutral", "encouraging") and prev.rstrip('"»”’\')').endswith(("?", "!"))
         echo_split = tone == "angry" and (_SENTENCE_BREAK.search(prev) or _SENTENCE_BREAK.search(chunk))
-        if (len(prev) + 1 + len(chunk) <= 145
+        if (len(prev) + 1 + len(chunk) <= 135
                 and not prev_expressive
                 and not echo_split
                 and _acted_reading(prev, tone) is None
@@ -708,7 +885,8 @@ def _render_spoken(cleaned, steps=10, tone="neutral", preset="nurlan"):
         pcm, pause = _tony_phrasing()
     else:
         frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(cleaned, tone, preset)]
-        pcm = bytes(2 * 3120).join(frames)
+        gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 3120)
+        pcm = gap.join(frames)
     out = io.BytesIO()
     with wave.open(out, "wb") as dest:
         dest.setparams((1, 2, 24000, 0, "NONE", "not compressed"))

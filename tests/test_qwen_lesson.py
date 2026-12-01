@@ -203,3 +203,9 @@ class QwenLessonTests(TestCase):
         self.assertEqual([e[0] for e in events], ["tone", "delta", "sentence", "delta", "sentence", "done"])
         self.assertEqual(events[-1][1]["tone"], "angry")
         self.assertEqual(events[-1][1]["dialogueEngine"], sam_qwen.MODEL)
+        followup_memory = dict(events[-1][1]["memory"], last="Here is code:\n\n```python\nx = 1\n```")
+        followup_events = list(server.coach_stream_events(
+            "Next question", followup_memory, events[-1][1]["coachState"], "en",
+            coach_style="edgy", auto_language=True, stream_model=fake_stream
+        ))
+        self.assertEqual(followup_events[-1][0], "done")

@@ -395,8 +395,7 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
     for (const beat of script) {
       const chunks = coach ? VoiceTurn.referenceVoiceParts(beat.voiceText, beat.tone, dynamicReply) : [text];
       for (const chunk of chunks) {
-        const clipTone = !staged && tone === "playful" && phrases.length ? "neutral" : beat.tone;
-        phrases.push({spoken:chunk, tone:clipTone});
+        phrases.push({spoken:chunk, tone:beat.tone});
       }
     }
     const parts = phrases.map(phrase => phrase.spoken);
@@ -527,16 +526,16 @@ function createCoachSpeechQueue({rate = 1, live = null, initialTone = "neutral",
     }, 120000);
   }
 
-  async function runBatch(batchText, batchTone) {
-    const parts = batchText.length > 145 ? VoiceTurn.referenceVoiceParts(batchText, batchTone, dynamicReply) : [batchText];
-    for (const part of parts) {
-      if (controller.signal.aborted || ticket !== playVersion) return;
-      const clip = await loadCoachClip(replyVoiceUrl, part, batchTone, controller.signal);
-      if (!clip || controller.signal.aborted || ticket !== playVersion) return;
+  function fetchPart(part, batchTone) {
+    return loadCoachClip(replyVoiceUrl, part, batchTone, controller.signal).then(async clip => {
+      if (!clip || controller.signal.aborted || ticket !== playVersion) return null;
+      if (outputContext?.state === "suspended") {
+        await outputContext.resume().catch(() => {});
+      }
       let ready = {blob: clip.blob, audio: null};
       if (outputContext?.state === "running") {
         const decoded = await outputContext.decodeAudioData(await clip.blob.arrayBuffer());
-        if (controller.signal.aborted || ticket !== playVersion) return;
+        if (controller.signal.aborted || ticket !== playVersion) return null;
         const raw = decoded.getChannelData(0);
         const trimmed = VoiceTurn.referencePlaybackSamples(raw, decoded.sampleRate, true, part);
         if (trimmed === raw) {
@@ -547,52 +546,80 @@ function createCoachSpeechQueue({rate = 1, live = null, initialTone = "neutral",
           ready = {blob: clip.blob, audio: buffer};
         }
       }
-      playChain = playChain.then(() => {
-        if (controller.signal.aborted || ticket !== playVersion) return;
-        if (ready.audio && outputContext?.state === "running") {
-          const source = outputContext.createBufferSource();
-          source.buffer = ready.audio;
-          source.connect(outputContext.destination);
-          const now = outputContext.currentTime;
-          const startAt = Math.max(now, nextTime);
-          nextTime = startAt + ready.audio.duration;
-          activeSources.add(source);
-          lastScheduledDone = new Promise(resolve => {
-            source.onended = () => {
-              activeSources.delete(source);
-              source.disconnect();
-              if (bufferedPlayer === source) bufferedPlayer = null;
-              resolve();
-            };
-          });
-          const applyCue = () => {
-            if (controller.signal.aborted || ticket !== playVersion) return;
-            armTimeout();
-            say("talk-audio-status", "Звучит ответ.");
-            bufferedPlayer = source;
-            TalkPane.phase("speaking", batchTone);
-            animateSpokenAudio(byId("coach-face"), ready.audio, outputContext, startAt, controller.signal);
+      return {ready, batchTone};
+    });
+  }
+
+  let fetchChain = Promise.resolve();
+  let pumpTimer = null;
+
+  controller.signal.addEventListener("abort", () => {
+    clearTimeout(pumpTimer);
+    pumpTimer = null;
+  }, {once: true});
+
+  function enqueuePart(part, batchTone) {
+    // Pipeline HTTP synthesis + decoding strictly in order without waiting for playback to finish.
+    const nextReady = fetchChain.then(() => {
+      if (controller.signal.aborted || ticket !== playVersion) return null;
+      return fetchPart(part, batchTone);
+    });
+    fetchChain = nextReady.catch(() => null);
+    playChain = playChain.then(async () => {
+      const item = await nextReady;
+      if (!item || controller.signal.aborted || ticket !== playVersion) return;
+      const {ready} = item;
+      if (ready.audio && outputContext?.state === "running") {
+        const source = outputContext.createBufferSource();
+        source.buffer = ready.audio;
+        source.connect(outputContext.destination);
+        const now = outputContext.currentTime;
+        const startAt = Math.max(now, nextTime);
+        nextTime = startAt + ready.audio.duration;
+        activeSources.add(source);
+        lastScheduledDone = new Promise(resolve => {
+          source.onended = () => {
+            activeSources.delete(source);
+            source.disconnect();
+            if (bufferedPlayer === source) bufferedPlayer = null;
+            resolve();
           };
-          const delayMs = (startAt - now) * 1000;
-          if (delayMs > 12) {
-            const cueId = setTimeout(() => { activeTimers.delete(cueId); applyCue(); }, delayMs);
-            activeTimers.add(cueId);
-          } else {
-            applyCue();
-          }
-          source.start(startAt);
-          return;
-        }
-        lastScheduledDone = lastScheduledDone.then(() => {
+        });
+        const applyCue = () => {
           if (controller.signal.aborted || ticket !== playVersion) return;
           armTimeout();
           say("talk-audio-status", "Звучит ответ.");
-          return playVoiceClip(ready.blob, outputContext, controller.signal, () => {
-            TalkPane.phase("speaking", batchTone);
-          });
+          bufferedPlayer = source;
+          TalkPane.phase("speaking", item.batchTone);
+          animateSpokenAudio(byId("coach-face"), ready.audio, outputContext, startAt, controller.signal);
+        };
+        const delayMs = (startAt - now) * 1000;
+        if (delayMs > 12) {
+          const cueId = setTimeout(() => { activeTimers.delete(cueId); applyCue(); }, delayMs);
+          activeTimers.add(cueId);
+        } else {
+          applyCue();
+        }
+        source.start(startAt);
+        return;
+      }
+      lastScheduledDone = lastScheduledDone.then(() => {
+        if (controller.signal.aborted || ticket !== playVersion) return;
+        armTimeout();
+        say("talk-audio-status", "Звучит ответ.");
+        return playVoiceClip(ready.blob, outputContext, controller.signal, () => {
+          TalkPane.phase("speaking", item.batchTone);
         });
-        return lastScheduledDone;
       });
+      return lastScheduledDone;
+    });
+  }
+
+  function runBatch(batchText, batchTone) {
+    const parts = batchText.length > 145 ? VoiceTurn.referenceVoiceParts(batchText, batchTone, dynamicReply) : [batchText];
+    for (const part of parts) {
+      if (controller.signal.aborted || ticket !== playVersion) return;
+      enqueuePart(part, batchTone);
     }
   }
 
@@ -605,10 +632,10 @@ function createCoachSpeechQueue({rate = 1, live = null, initialTone = "neutral",
         let text = first.text;
         const tone = first.tone;
         while (pendingQueue.length && pendingQueue[0].tone === tone &&
-               text.length + 1 + pendingQueue[0].text.length <= 145) {
+               text.length + 1 + pendingQueue[0].text.length <= 135) {
           text += " " + pendingQueue.shift().text;
         }
-        await runBatch(text, tone);
+        runBatch(text, tone);
       }
     } finally {
       inFlight = false;
@@ -616,8 +643,23 @@ function createCoachSpeechQueue({rate = 1, live = null, initialTone = "neutral",
     }
   }
 
-  function schedulePump() {
+  function schedulePump(holdMs = 0) {
     if (inFlight || pumpScheduled) return;
+    if (holdMs > 0) {
+      if (!pumpTimer) {
+        pumpTimer = setTimeout(() => {
+          pumpTimer = null;
+          if (!controller.signal.aborted && ticket === playVersion && pendingQueue.length) {
+            pumpPromise = pumpPromise.then(drainQueue);
+          }
+        }, holdMs);
+      }
+      return;
+    }
+    if (pumpTimer) {
+      clearTimeout(pumpTimer);
+      pumpTimer = null;
+    }
     pumpScheduled = true;
     queueMicrotask(() => {
       pumpScheduled = false;
@@ -634,7 +676,8 @@ function createCoachSpeechQueue({rate = 1, live = null, initialTone = "neutral",
     push(spoken, toneOverride) {
       if (ended || controller.signal.aborted || ticket !== playVersion) return;
       pendingQueue.push({text: spoken, tone: toneOverride || currentTone});
-      schedulePump();
+      const total = pendingQueue.reduce((sum, item) => sum + item.text.length, 0);
+      schedulePump(pendingQueue.length === 1 && total < 75 ? 240 : 0);
     },
     async finish(finalSpoken = "", finalTone = currentTone) {
       ended = true;
