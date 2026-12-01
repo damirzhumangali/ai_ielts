@@ -106,3 +106,11 @@ class ReferencePronunciationTests(unittest.TestCase):
             pronunciation.for_russian_f5("Бл*дь, на х*й этот п*здец!"),
             "Блядь, на хуй этот пиздец!",
         )
+
+    def test_for_speech_verbalizes_english_math_currency_numbers_and_acronyms(self):
+        self.assertEqual(pronunciation.for_speech("3 + 4 = 7"), "three plus four equals seven")
+        self.assertEqual(pronunciation.for_speech("27 * 14 = 378"), "twenty seven times fourteen equals three hundred seventy eight")
+        self.assertEqual(pronunciation.for_speech("Save 15% on $25.50!"), "Save fifteen percent on twenty five dollars fifty cents!")
+        self.assertEqual(pronunciation.for_speech("Check the API and SQL."), "Check the A P I and S Q L.")
+        self.assertEqual(pronunciation.for_speech("Check SQL.", {"SQL": "sequel"}), "Check sequel.")
+        self.assertEqual(pronunciation.for_speech("What is GPT?"), "What is gee pee tee?")

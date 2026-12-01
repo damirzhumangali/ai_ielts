@@ -29,9 +29,9 @@ _EXPRESSIVE_TAIL_START = 3.04
 _EXPRESSIVE_TAIL_TEXT = "Представляешь ебанутых неудачников, которые разносят череп по всей ванной?"
 _EMPHATIC_TAIL_START = 3.04
 _EMPHATIC_TAIL_TEXT = "Ты хоть на секунду включи мозги и подумай!"
-_NEUTRAL_TRIM_START = 1.22
-_NEUTRAL_TRIM_SECONDS = 3.08
-_NEUTRAL_TRIM_TEXT = "Давай спокойно обсудим, что нужно сделать дальше."
+_NEUTRAL_TRIM_START = 4.20
+_NEUTRAL_TRIM_SECONDS = None
+_NEUTRAL_TRIM_TEXT = "Я рядом и помогу, чем смогу."
 _using_video = (VIDEO_VOICE / "neutral.wav").is_file()
 REF_AUDIO = VIDEO_VOICE / "neutral.wav" if _using_video else ROOT / "nurlan_ref.wav"
 REF_TEXT = "Мы год в Москве живём, и вот она весь этот год сидела дома с ребёнком."
@@ -88,6 +88,8 @@ def _reference_id(path):
     digest = sha256(path.read_bytes())
     if path.parent in (VIDEO_VOICE, EXTRA_REFERENCE.parent):
         digest.update(_reference_text(path).encode("utf-8"))
+        if path == REF_AUDIO and _using_video:
+            digest.update(f"\0trim:{_NEUTRAL_TRIM_START}:{_NEUTRAL_TRIM_SECONDS}:{_NEUTRAL_TRIM_TEXT}".encode("utf-8"))
     return digest.digest()
 
 
@@ -391,9 +393,9 @@ def _spoken_seconds(text, ref_seconds, reference_text=REF_TEXT):
         short_phrase = .48 + .31 * min(5, len(words)) + .22 * min(2, text.count(","))
         spoken_seconds = max(spoken_seconds, short_phrase)
     if words and all(word.isascii() for word in words):
-        spoken_seconds = max(spoken_seconds, .30 * len(words))
+        spoken_seconds = max(spoken_seconds, .34 * len(words) + .22)
     if re.search(r"\b(?:gee pee tee|джи пи ти)\b", text, re.I):
-        spoken_seconds = max(spoken_seconds, .30 * len(words) + .32)
+        spoken_seconds = max(spoken_seconds, .34 * len(words) + .36)
     return spoken_seconds
 
 
@@ -555,7 +557,7 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
     if (preset == "nurlan" and tone != "angry" and sample == REF_AUDIO
             and REF_AUDIO.parent == VIDEO_VOICE and _using_video):
         with wave.open(str(sample), "rb") as probe:
-            if probe.getnframes() > round((_NEUTRAL_TRIM_START + _NEUTRAL_TRIM_SECONDS + .3) * probe.getframerate()):
+            if probe.getnframes() > round((_NEUTRAL_TRIM_START + .8) * probe.getframerate()):
                 start, seconds = _NEUTRAL_TRIM_START, _NEUTRAL_TRIM_SECONDS
                 reference_text = _NEUTRAL_TRIM_TEXT
     if (preset == "nurlan" and tone == "angry" and sample == ANGRY_REFERENCE
@@ -775,7 +777,7 @@ def _stretch_exclamations(text):
 def _spoken_form(text, rules=None):
     # Whitespace cleanup is per line so consecutive list items never turn
     # into a single dictionary phrase.
-    lines = (reference_pronunciation.for_russian_f5(_stretch_exclamations(clean_text_for_speech(line)), rules)
+    lines = (reference_pronunciation.for_speech(_stretch_exclamations(clean_text_for_speech(line)), rules)
              for line in text.splitlines())
     return " ".join(filter(None, lines))
 
@@ -863,7 +865,10 @@ def _coalesced_chunks(cleaned, tone, preset):
             merged.append(chunk)
             continue
         prev = merged[-1]
-        prev_expressive = tone in ("neutral", "encouraging") and prev.rstrip('"»”’\')').endswith(("?", "!"))
+        prev_tail = prev.rstrip('"»”’\')')
+        prev_expressive = tone in ("neutral", "encouraging") and (
+            prev_tail.endswith("?") or (prev_tail.endswith("!") and len(prev_tail) > 32)
+        )
         echo_split = tone == "angry" and (_SENTENCE_BREAK.search(prev) or _SENTENCE_BREAK.search(chunk))
         if (len(prev) + 1 + len(chunk) <= 135
                 and not prev_expressive

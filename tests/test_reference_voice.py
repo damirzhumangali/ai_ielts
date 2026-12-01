@@ -473,6 +473,12 @@ class ReferenceVoiceTests(unittest.TestCase):
             "nurlan",
         )
         self.assertEqual(paired, ["Лондон — столица Великобритании. У Германии столица Берлин."])
+        english_greeting = local_voice_clone._coalesced_chunks(
+            "Hello! How can I help you today?",
+            "encouraging",
+            "nurlan",
+        )
+        self.assertEqual(english_greeting, ["Hello! How can I help you today?"])
         split_question = local_voice_clone._coalesced_chunks(
             "Как дела? Всё хорошо.",
             "neutral",
@@ -494,6 +500,10 @@ class ReferenceVoiceTests(unittest.TestCase):
         self.assertEqual(
             local_voice_clone._spoken_form("Нужно сказать didn't go, а не went — и 2 + 2 = 4!"),
             "Нужно сказать дидэнт гоу, а не уэнт, и два плюс два равно четыре!",
+        )
+        self.assertEqual(
+            local_voice_clone._spoken_form("3 + 4 = 7! Check the API."),
+            "three plus four equals seven! Check the A P I.",
         )
 
     def test_checkpoint_and_accentizer_handle_english_and_cached_stress_safely(self):

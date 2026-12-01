@@ -427,8 +427,8 @@ class QwenClientTests(unittest.TestCase):
         self.assertIsNone(sam_qwen.detect_blunder('Почему нельзя сказать "I drinked"?', "ru"))
         self.assertIsNone(sam_qwen.detect_blunder("def go(): return 1", "ru"))
 
-    def test_assistant_stream_reacts_dramatically_to_blunders_and_stays_calm_on_questions(self):
-        # 1. Explicit English blunder: immediate shocked opener ("angry") + grounded calm explanation ("encouraging")
+    def test_assistant_stream_keeps_standard_calm_and_preserves_edgy_reactions(self):
+        # 1. Normal mode: gentle opener, strips shocked scolding, and never emits angry tone
         toks = [
             "А-а-а-а, ты что говоришь?! ",
             "Не didn't went, а didn't go. ",
@@ -441,14 +441,13 @@ class QwenClientTests(unittest.TestCase):
         events = list(sam_qwen.generate_stream("I didn't went to work yesterday", language="ru", style="standard", task="assistant"))
         tones = [data for kind, data in events if kind == "tone"]
         sentences = [data for kind, data in events if kind == "sentence"]
-        self.assertEqual(tones[:2], ["angry", "encouraging"])
+        self.assertEqual(tones, ["encouraging"])
         self.assertIn(sentences[0], sam_qwen._RU_STD_REACTIONS)
+        self.assertNotIn("А-а-а-а", events[-1][1]["text"])
         self.assertEqual(events[-1][0], "done")
-        self.assertEqual(events[-1][1]["tone"], "angry")
-        self.assertNotIn("А-а-а-а, ты что говоришь?! А-а-а-а", events[-1][1]["text"])
-        self.assertLessEqual(events[-1][1]["text"].count("А-а-а-а"), 1)
+        self.assertEqual(events[-1][1]["tone"], "encouraging")
 
-        # 2. Organic factual claim error emitted by the model shifts tone from angry opener to calm correction
+        # 2. Normal mode: accidental shocked/harsh lead on a factual error is stripped while keeping calm tone
         self.conn.reset_mock()
         organic_toks = [
             "А-а-а-а, ты что говоришь?! ",
@@ -460,11 +459,12 @@ class QwenClientTests(unittest.TestCase):
         self.response.readline.side_effect = [*lines2, b""]
 
         organic_events = list(sam_qwen.generate_stream("Лондон — это столица Германии", language="ru", style="standard", task="assistant"))
-        self.assertEqual([d for k, d in organic_events if k == "tone"], ["angry", "encouraging"])
-        self.assertEqual([d for k, d in organic_events if k == "sentence"][0], "А-а-а-а, ты что говоришь?!")
-        self.assertEqual(organic_events[-1][1]["tone"], "angry")
+        self.assertEqual([d for k, d in organic_events if k == "tone"], ["encouraging"])
+        self.assertEqual([d for k, d in organic_events if k == "sentence"][0], "Лондон — это столица Великобритании.")
+        self.assertEqual(organic_events[-1][1]["tone"], "encouraging")
+        self.assertNotIn("А-а-а-а", organic_events[-1][1]["text"])
 
-        # 3. Normal question emits encouraging immediately without false alarm
+        # 3. Normal question emits encouraging immediately
         lines3 = [
             json.dumps({"done": False, "message": {"content": "Небо голубое из-за рассеяния Рэлея."}}).encode() + b"\n",
             json.dumps({"done": True, "done_reason": "stop", "message": {"content": ""}}).encode() + b"\n",
@@ -472,6 +472,72 @@ class QwenClientTests(unittest.TestCase):
         self.response.readline.side_effect = [*lines3, b""]
         calm_events = list(sam_qwen.generate_stream("Почему небо голубое?", language="ru", style="standard", task="assistant"))
         self.assertEqual(calm_events[0], ("tone", "encouraging"))
+
+        # 4. 18+ mode retains its dramatic blunder reaction and angry tone untouched
+        edgy_toks = [
+            '{"tone": "angry", "reply": "',
+            "Не didn't went, а didn't go. ",
+            'После did бери начальную форму."}',
+        ]
+        lines4 = [json.dumps({"done": False, "message": {"content": t}}).encode() + b"\n" for t in edgy_toks]
+        lines4.append(json.dumps({"done": True, "done_reason": "stop", "message": {"content": ""}}).encode() + b"\n")
+        self.response.readline.side_effect = [*lines4, b""]
+        edgy_events = list(sam_qwen.generate_stream("I didn't went to work yesterday", language="ru", style="edgy", task="assistant"))
+        self.assertEqual([d for k, d in edgy_events if k == "tone"], ["angry"])
+        self.assertIn([d for k, d in edgy_events if k == "sentence"][0], sam_qwen._RU_EDGY_REACTIONS)
+        self.assertEqual(edgy_events[-1][1]["tone"], "angry")
+
+    def test_standard_assistant_filters_profanity_harsh_replies_and_18plus_history_without_false_positives(self):
+        mixed_history = [
+            {"role": "user", "text": "Ты дебил, иди нахуй"},
+            {"role": "assistant", "text": "Да ты охуел, что ли? Вали отсюда!"},
+            {"role": "user", "text": "Лондон столица Германии, блядь"},
+            {"role": "assistant", "text": "Да ну нахуй, ты серьёзно?! Берлин — столица Германии."},
+        ]
+        std_msgs = sam_qwen._messages("Расскажи про цикл for", "ru", "standard", mixed_history, "", "", "assistant")
+        std_blob = "\n".join(m["content"] for m in std_msgs)
+        self.assertIn("без мата", std_msgs[0]["content"])
+        self.assertNotIn("охуел", std_blob)
+        self.assertNotIn("Да ну нахуй", std_blob)
+        self.assertNotIn("нахуй", std_blob)
+        self.assertIn("Берлин — столица Германии.", std_blob)
+
+        edgy_msgs = sam_qwen._messages("Расскажи про цикл for", "ru", "edgy", mixed_history, "", "", "assistant")
+        self.assertIn("Да ну нахуй", "\n".join(m["content"] for m in edgy_msgs))
+
+        # Non-streaming: pure harsh/profane LLM output is replaced cleanly; benign Russian/math is preserved.
+        self.answer("Сам ты дурак! Иди на хуй, б*ять!")
+        safe = sam_qwen.generate("Ты дурак, иди нахуй", language="ru", style="standard", task="assistant")
+        self.assertEqual(safe, sam_qwen._CALM_STANDARD_BOUNDARY["ru"])
+        self.assertEqual(sam_qwen.take_tone(safe, user_text="Ты дурак, иди нахуй", style="standard"), "encouraging")
+
+        benign = "Ребёнок несёт хлеб и саблю под чистым небом.\n\n```python\nres = a * b + c ** 2\n```"
+        self.answer(benign)
+        self.assertEqual(sam_qwen.generate("Напиши пример", language="ru", style="standard", task="assistant"), benign)
+
+        # Streaming: split-token profanity and harsh lines never leak to deltas, TTS sentences, or done payload.
+        bad_toks = ["Б", "лядь, ", "какого ", "хрена?!\n", "Сам ", "заткнись ", "и ", "б***!"]
+        lines = [json.dumps({"done": False, "message": {"content": t}}).encode() + b"\n" for t in bad_toks]
+        lines.append(json.dumps({"done": True, "done_reason": "stop", "message": {"content": ""}}).encode() + b"\n")
+        self.response.readline.side_effect = [*lines, b""]
+
+        bad_events = list(sam_qwen.generate_stream("Ругнись на меня", language="ru", style="standard", task="assistant"))
+        deltas = "".join(data for kind, data in bad_events if kind == "delta")
+        sentences = [data for kind, data in bad_events if kind == "sentence"]
+        self.assertFalse(sam_qwen._has_standard_profanity(deltas))
+        self.assertNotIn("заткнись", deltas.lower())
+        self.assertEqual(deltas, sam_qwen._CALM_STANDARD_BOUNDARY["ru"])
+        self.assertEqual(" ".join(sentences), sam_qwen._CALM_STANDARD_BOUNDARY["ru"])
+        self.assertEqual(bad_events[-1][1]["tone"], "encouraging")
+        self.assertEqual(bad_events[-1][1]["text"], sam_qwen._CALM_STANDARD_BOUNDARY["ru"])
+
+        # Streaming benign multiline code + prose stays byte-for-byte intact.
+        code_toks = ["Вот ", "код:\n\n", "```python\n", "res = a * b\n", "```"]
+        lines2 = [json.dumps({"done": False, "message": {"content": t}}).encode() + b"\n" for t in code_toks]
+        lines2.append(json.dumps({"done": True, "done_reason": "stop", "message": {"content": ""}}).encode() + b"\n")
+        self.response.readline.side_effect = [*lines2, b""]
+        code_events = list(sam_qwen.generate_stream("Умножь a и b", language="ru", style="standard", task="assistant"))
+        self.assertEqual(code_events[-1][1]["text"], "Вот код:\n\n```python\nres = a * b\n```")
 
     def test_polish_edgy_reply_enhances_shocked_opener_without_double_prefix(self):
         polished, tone = sam_qwen._polish_edgy_reply("А-а-а-а, ты что говоришь?! Это же не так.", "angry", "2+2=5", "ru")
@@ -503,6 +569,51 @@ class QwenClientTests(unittest.TestCase):
         self.assertEqual(tones[0], "angry")
         self.assertEqual(events[-1][0], "done")
         self.assertEqual(events[-1][1]["tone"], "angry")
+
+    def test_factual_grounding_prevents_math_counting_calendar_and_live_hallucinations(self):
+        self.assertEqual(sam_qwen._solve_math_fact("сложения трех и четырех"), ("3 + 4", "7"))
+        self.assertEqual(sam_qwen._solve_math_fact("27 * 14 ="), ("27 * 14", "378"))
+        self.assertEqual(sam_qwen._solve_math_fact("Сколько будет 15 процентов от 200?"), ("15% от 200", "30"))
+        self.assertEqual(sam_qwen._solve_math_fact("вычитание трех из десяти"), ("10 - 3", "7"))
+        self.assertEqual(sam_qwen._solve_math_fact("квадратный корень из 144"), ("√144", "12"))
+        self.assertIsNone(sam_qwen._solve_math_fact("Два мира и четыре стены"))
+
+        blunder = sam_qwen.detect_blunder("сложение трех и четырех равно восемь", "ru")
+        self.assertIsNotNone(blunder)
+        self.assertEqual(blunder.right, "7")
+
+        count_note, strict_count = sam_qwen._factual_grounding("Сколько букв р в слове клубника?", "ru")
+        self.assertTrue(strict_count)
+        self.assertIn("exactly 0 time(s)", count_note)
+
+        cal_note, strict_cal = sam_qwen._factual_grounding("Сколько дней в феврале 2024 года?", "ru")
+        self.assertTrue(strict_cal)
+        self.assertIn("29 days", cal_note)
+
+        live_note, strict_live = sam_qwen._factual_grounding("Сколько сейчас градусов в Астане?", "ru")
+        self.assertTrue(strict_live)
+        self.assertIn("нет доступа к интернету", live_note.lower())
+
+        # Grounded requests drop temperature near deterministic in both modes and attach exact verified fact.
+        self.answer(json.dumps({"tone": "neutral", "reply": "Три плюс четыре — это семь."}))
+        out = sam_qwen.generate("сложения трех и четырех", language="ru", style="edgy", task="assistant")
+        self.assertEqual(out, "Три плюс четыре — это семь.")
+        req = json.loads(self.conn.request.call_args.args[2])
+        self.assertIn("3 + 4 = 7", req["messages"][0]["content"])
+        self.assertEqual(req["options"]["temperature"], 0.18)
+
+    def test_auto_language_switch_and_dangling_json_close_cleanup(self):
+        hist = [{"role": "user", "text": "Привет!"}, {"role": "assistant", "text": "Привет! Чем помочь?"}]
+        raw = '{"tone":"neutral","reply":"Deadlock means waiting forever.”}'
+        chunks = [{"message": {"content": raw[:28]}, "done": False}, {"message": {"content": raw[28:]}, "done": True}]
+        with patch.object(sam_qwen, "_stream_post", return_value=iter(chunks)) as mock_stream:
+            events = list(sam_qwen.generate_stream("Explain deadlock", language="en", style="edgy", history=hist))
+        done = dict(events)["done"]
+        self.assertEqual(done["text"], "Deadlock means waiting forever.")
+        sentences = [d for e, d in events if e == "sentence"]
+        self.assertEqual(sentences, ["Deadlock means waiting forever."])
+        sys_prompt = mock_stream.call_args.args[0][0]["content"]
+        self.assertIn("even if earlier conversation messages were in Russian", sys_prompt)
 
 
 if __name__ == "__main__":

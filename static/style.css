@@ -302,7 +302,7 @@ main > section:not(#talk) {width:min(1040px,100%);margin:0 auto;padding:40px cla
 .coaching.show-transcript .chat-scroll {display:flex;flex:1}
 .coaching.show-transcript .coach-stage {flex:0 0 auto;padding:8px 18px 6px;border-bottom:1px solid #e7ece8}
 .coaching.show-transcript .coach-center {flex-direction:row;justify-content:center;gap:12px;padding:2px 0;width:auto}
-.coaching.show-transcript .coach-portrait {width:62px;margin-bottom:0}
+.coaching.show-transcript .coach-portrait {width:80px;margin-bottom:0}
 .coaching.show-transcript #coach-title {font-size:17px}
 .coaching.show-transcript #coach-phase {margin:0 0 0 2px}
 .coaching #talk-welcome {display:none}
@@ -369,8 +369,8 @@ body.nav-open .app-sidebar {visibility:visible;transform:translateX(0)}
 .coach-style button[aria-pressed=true] {background:#e5ede9;color:var(--room-ink);box-shadow:none}
 .coach-style button {white-space:nowrap}
 .coach-style button[data-coach-style=edgy][aria-pressed=true] {background:var(--room-teal);color:white}
-.coach-center {padding:18px 0 12px;max-width:740px;width:100%}
-.coach-portrait {position:relative;display:grid;place-items:center;width:clamp(170px,28vh,240px);aspect-ratio:1.52;margin-bottom:5px}
+.coach-center {padding:12px 0 10px;max-width:740px;width:100%}
+.coach-portrait {position:relative;display:grid;place-items:center;width:min(82vw,clamp(250px,41vh,360px));aspect-ratio:1.28;margin-bottom:2px}
 .coach-portrait tutor-face {width:100%;height:100%;max-width:none}
 #coach-title {color:var(--room-ink);font-size:clamp(23px,3.3vh,36px);font-weight:600;letter-spacing:-.05em}
 #coach-phase {display:flex;align-items:center;gap:6px;margin:7px 0 3px;color:#5c6964;font-size:12px}
@@ -402,7 +402,7 @@ body.nav-open .app-sidebar {visibility:visible;transform:translateX(0)}
   #talk-last-take audio {max-width:100%;min-width:0}
 }
 @media(max-height:680px) {
-  .coach-portrait {width:clamp(113px,20vh,139px);margin-bottom:3px}
+  .coach-portrait {width:min(76vw,clamp(180px,31vh,240px));margin-bottom:2px}
   .coach-center {padding-block:6px}
 }
 @media(prefers-reduced-motion:reduce) {.app-sidebar {transition:none}}

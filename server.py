@@ -205,14 +205,21 @@ def prepare_coach_listening(*, short_answers):
             pass  # The NumPy reader remains available with the base installation.
 
 
+def _safe_style_tone(tone, coach_style):
+    """Ensure normal mode never escalates into angry/scolding delivery."""
+    return "encouraging" if coach_style == "standard" and tone == "angry" else tone
+
+
 def _coach_view(reply, state, language, tone, coach_style, *, beats=None):
+    tone = _safe_style_tone(tone, coach_style)
     examples = list(speaking_coach.speech_examples(state, language=language))
     practice = ielts_practice.view(state, language)
     spoken = reply.get("voiceText") or reply["text"]
     speech = {}
     if beats and " ".join(part["text"] for part in beats) == spoken:
         # Keep wording for the caption paired with the words actually sent to TTS.
-        speech["voiceBeats"] = [{**part, "voiceText": native_lines.coach_wording(part["text"]) if language == "en" else part["text"]}
+        speech["voiceBeats"] = [{**part, "tone": _safe_style_tone(part["tone"], coach_style),
+                                 "voiceText": native_lines.coach_wording(part["text"]) if language == "en" else part["text"]}
                                 for part in beats if part["tone"] != "caption"]
         voice_text = " ".join(part["voiceText"] for part in speech["voiceBeats"])
     else:
@@ -711,7 +718,7 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
     for event, data in streamer(text, language=language, style=coach_style, history=history or [],
                                 task="assistant", spoken_answer=spoken_answer):
         if event == "tone":
-            yield ("tone", data)
+            yield ("tone", _safe_style_tone(data, coach_style))
         elif event == "delta":
             yield ("delta", data)
         elif event == "sentence":
@@ -732,7 +739,7 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         return
     reply = conversation._reply(session, done_payload["text"], source="coach", awaiting="")
     reply["dialogueEngine"] = sam_qwen.MODEL
-    yield ("done", _coach_view(reply, state, language, done_payload["tone"], coach_style))
+    yield ("done", _coach_view(reply, state, language, _safe_style_tone(done_payload["tone"], coach_style), coach_style))
 
 
 def lesson_conversation(body, reply):

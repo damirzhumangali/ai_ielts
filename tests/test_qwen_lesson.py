@@ -209,3 +209,29 @@ class QwenLessonTests(TestCase):
             coach_style="edgy", auto_language=True, stream_model=fake_stream
         ))
         self.assertEqual(followup_events[-1][0], "done")
+
+    def test_standard_mode_never_emits_angry_tone_from_stream_or_turn(self):
+        std_page = server.start_coach("ru", chat_mode="assistant", coach_style="standard")
+
+        def fake_stream(text, **kwargs):
+            yield ("tone", "angry")
+            yield ("delta", "Всё спокойно.")
+            yield ("sentence", "Всё спокойно.")
+            yield ("done", {"text": "Всё спокойно.", "tone": "angry", "doneReason": "stop"})
+
+        events = list(server.coach_stream_events(
+            "Привет", std_page["memory"], std_page["coachState"], "ru",
+            coach_style="standard", auto_language=True, stream_model=fake_stream
+        ))
+        self.assertEqual([d for k, d in events if k == "tone"], ["encouraging"])
+        self.assertEqual(events[-1][1]["tone"], "encouraging")
+
+        def fake_angry_model(text, **kwargs):
+            return "Спокойный ответ."
+
+        with patch("server.sam_qwen.take_tone", return_value="angry"):
+            reply = server.coach_turn(
+                "Привет", std_page["memory"], std_page["coachState"], "ru",
+                chat_mode="assistant", coach_style="standard", dialogue_model=fake_angry_model
+            )
+        self.assertEqual(reply["tone"], "encouraging")

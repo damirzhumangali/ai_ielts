@@ -273,6 +273,71 @@ def _percent_word(n):
     return "процентов"
 
 
+_EN_UNITS = (
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+)
+_EN_TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+_EN_ACRONYMS = {
+    "API": "A P I", "AI": "A I", "UI": "U I", "UX": "U X", "SQL": "S Q L",
+    "HTML": "H T M L", "CSS": "C S S", "JS": "J S", "TS": "T S",
+    "JSON": "J S O N", "HTTP": "H T T P", "HTTPS": "H T T P S",
+    "URL": "U R L", "USB": "U S B", "CPU": "C P U", "GPU": "G P U",
+    "RAM": "R A M", "SSD": "S S D", "PDF": "P D F",
+}
+
+
+def _en_under_1000(n):
+    parts = []
+    if n >= 100:
+        parts.append(f"{_EN_UNITS[n // 100]} hundred")
+        n %= 100
+    if n >= 20:
+        word = _EN_TENS[n // 10]
+        rem = n % 10
+        parts.append(f"{word} {_EN_UNITS[rem]}" if rem else word)
+    elif 1 <= n <= 19 or not parts:
+        parts.append(_EN_UNITS[n])
+    return " ".join(parts)
+
+
+def _en_int(n):
+    if n < 0:
+        return "minus " + _en_int(-n)
+    if n < 1000:
+        return _en_under_1000(n)
+    thousands, rest = divmod(n, 1000)
+    head = f"{_en_under_1000(thousands)} thousand"
+    return f"{head} {_en_under_1000(rest)}" if rest else head
+
+
+def _en_decimal(whole, frac):
+    digits = " ".join(_EN_UNITS[int(ch)] for ch in frac)
+    return f"{_en_int(int(whole))} point {digits}"
+
+
+def _for_english_speech(text):
+    """Expand English currency, math symbols, percentages, decimals, numbers, and acronyms for F5."""
+    out = re.sub(r"\$(\d{1,6})(?:\.(\d{1,2}))?",
+                 lambda m: (f"{_en_int(int(m[1]))} dollars { _en_int(int(m[2])) } cents" if m[2] and int(m[2])
+                            else f"{_en_int(int(m[1]))} {'dollar' if int(m[1]) == 1 else 'dollars'}"), text)
+    out = re.sub(r"(?:No\.?|#)\s*(\d{1,6})\b", lambda m: f"number {_en_int(int(m[1]))}", out, flags=re.I)
+    out = re.sub(r"(\d{1,6})\s*\+(?!\s*\d)", lambda m: f"{_en_int(int(m[1]))} plus", out)
+    out = re.sub(r"(\d{1,6})(?:\.(\d{1,3}))?\s*%",
+                 lambda m: f"{_en_decimal(m[1], m[2]) if m[2] else _en_int(int(m[1]))} percent", out)
+    out = re.sub(r"(?<=\d)\s*\+\s*(?=\d)", " plus ", out)
+    out = re.sub(r"(?<=\d)\s+[-−]\s+(?=\d)", " minus ", out)
+    out = re.sub(r"(?<=\d)\s*[*×]\s*(?=\d)", " times ", out)
+    out = re.sub(r"(?<=\d)\s*/\s*(?=\d)", " divided by ", out)
+    out = re.sub(r"(?<=[\da-zA-Z])\s*=\s*(?=[\da-zA-Z-])", " equals ", out)
+    out = re.sub(r"(?<![A-Za-z\d.])(\d{1,6})\.(\d{1,4})(?![A-Za-z\d.])",
+                 lambda m: _en_decimal(m[1], m[2]), out)
+    out = re.sub(r"(?<![A-Za-z\d.])(-\d{1,6}|\d{1,6})(?![A-Za-z\d.])",
+                 lambda m: _en_int(int(m[1])), out)
+    out = re.sub(r"\b(" + "|".join(_EN_ACRONYMS) + r")\b", lambda m: _EN_ACRONYMS[m[1]], out)
+    return " ".join(out.split())
+
+
 def _en_to_ru_phonetic(word):
     key = word.lower().replace("’", "'")
     if key in _EN_RU_LEXICON:
@@ -342,8 +407,8 @@ def _apply_spoken_text(text, corrections=None, *, mark_personal=False):
     return _matcher(tuple(forms)).sub(expand, text), saved_spans
 
 
-def for_russian_f5(text, corrections=None):
-    """Prepare mixed Russian speech (digits, math operators, common yo-words, English tokens) for Russian F5."""
+def for_speech(text, corrections=None, *, english_numbers=True):
+    """Prepare Russian, English, or mixed speech (numbers, math, symbols, acronyms, and yo-words) for local F5."""
     substituted, saved_spans = _apply_spoken_text(text, corrections, mark_personal=True)
     substituted = _unmask_profanity_f5(substituted)
     if re.search(r"[а-яё]", substituted, re.I):
@@ -386,6 +451,13 @@ def for_russian_f5(text, corrections=None):
             substituted,
         )
         substituted = " ".join(substituted.split())
+    elif english_numbers and (re.search(r"[a-z]", substituted, re.I) or re.search(r"\d", substituted)):
+        substituted = _for_english_speech(substituted)
     for index, replacement in enumerate(saved_spans):
         substituted = substituted.replace(f"\x01P{index}\x01", replacement)
     return substituted
+
+
+def for_russian_f5(text, corrections=None):
+    """Prepare mixed Russian speech for Russian F5 while keeping pure-English lines untouched."""
+    return for_speech(text, corrections, english_numbers=False)
