@@ -486,6 +486,200 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
     }
   }
 }
+
+function createCoachSpeechQueue({rate = 1, live = null, initialTone = "neutral", dynamicReply = true} = {}) {
+  haltPlayer();
+  pausePreviews();
+  const ticket = playVersion;
+  const controller = new AbortController();
+  playbackRequest = controller;
+  const replyVoiceUrl = TalkPane.voiceUrl("/api/coach/voice", rate, dynamicReply);
+  const outputContext = live?.context || talkOutputContext;
+  let currentTone = initialTone;
+  let playChain = Promise.resolve();
+  let lastScheduledDone = Promise.resolve();
+  let ended = false;
+  let nextTime = 0;
+  let inFlight = false;
+  let pumpScheduled = false;
+  let pumpPromise = Promise.resolve();
+  const pendingQueue = [];
+  const activeSources = new Set();
+  const activeTimers = new Set();
+
+  controller.signal.addEventListener("abort", () => {
+    for (const id of activeTimers) clearTimeout(id);
+    activeTimers.clear();
+    for (const source of activeSources) {
+      try { source.stop(); } catch {}
+      source.disconnect();
+    }
+    activeSources.clear();
+    pendingQueue.length = 0;
+    nextTime = 0;
+  }, {once: true});
+
+  function armTimeout() {
+    if (!live) return;
+    clearTimeout(live.timer);
+    live.timer = setTimeout(() => {
+      if (liveSession === live) stopLive("Воспроизведение прервано. Можно снова включить разговор.");
+    }, 120000);
+  }
+
+  async function runBatch(batchText, batchTone) {
+    const parts = batchText.length > 145 ? VoiceTurn.referenceVoiceParts(batchText, batchTone, dynamicReply) : [batchText];
+    for (const part of parts) {
+      if (controller.signal.aborted || ticket !== playVersion) return;
+      const clip = await loadCoachClip(replyVoiceUrl, part, batchTone, controller.signal);
+      if (!clip || controller.signal.aborted || ticket !== playVersion) return;
+      let ready = {blob: clip.blob, audio: null};
+      if (outputContext?.state === "running") {
+        const decoded = await outputContext.decodeAudioData(await clip.blob.arrayBuffer());
+        if (controller.signal.aborted || ticket !== playVersion) return;
+        const raw = decoded.getChannelData(0);
+        const trimmed = VoiceTurn.referencePlaybackSamples(raw, decoded.sampleRate, true, part);
+        if (trimmed === raw) {
+          ready = {blob: clip.blob, audio: decoded};
+        } else {
+          const buffer = outputContext.createBuffer(1, trimmed.length, decoded.sampleRate);
+          buffer.copyToChannel(trimmed, 0);
+          ready = {blob: clip.blob, audio: buffer};
+        }
+      }
+      playChain = playChain.then(() => {
+        if (controller.signal.aborted || ticket !== playVersion) return;
+        if (ready.audio && outputContext?.state === "running") {
+          const source = outputContext.createBufferSource();
+          source.buffer = ready.audio;
+          source.connect(outputContext.destination);
+          const now = outputContext.currentTime;
+          const startAt = Math.max(now, nextTime);
+          nextTime = startAt + ready.audio.duration;
+          activeSources.add(source);
+          lastScheduledDone = new Promise(resolve => {
+            source.onended = () => {
+              activeSources.delete(source);
+              source.disconnect();
+              if (bufferedPlayer === source) bufferedPlayer = null;
+              resolve();
+            };
+          });
+          const applyCue = () => {
+            if (controller.signal.aborted || ticket !== playVersion) return;
+            armTimeout();
+            say("talk-audio-status", "Звучит ответ.");
+            bufferedPlayer = source;
+            TalkPane.phase("speaking", batchTone);
+            animateSpokenAudio(byId("coach-face"), ready.audio, outputContext, startAt, controller.signal);
+          };
+          const delayMs = (startAt - now) * 1000;
+          if (delayMs > 12) {
+            const cueId = setTimeout(() => { activeTimers.delete(cueId); applyCue(); }, delayMs);
+            activeTimers.add(cueId);
+          } else {
+            applyCue();
+          }
+          source.start(startAt);
+          return;
+        }
+        lastScheduledDone = lastScheduledDone.then(() => {
+          if (controller.signal.aborted || ticket !== playVersion) return;
+          armTimeout();
+          say("talk-audio-status", "Звучит ответ.");
+          return playVoiceClip(ready.blob, outputContext, controller.signal, () => {
+            TalkPane.phase("speaking", batchTone);
+          });
+        });
+        return lastScheduledDone;
+      });
+    }
+  }
+
+  async function drainQueue() {
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      while (pendingQueue.length && !controller.signal.aborted && ticket === playVersion) {
+        const first = pendingQueue.shift();
+        let text = first.text;
+        const tone = first.tone;
+        while (pendingQueue.length && pendingQueue[0].tone === tone &&
+               text.length + 1 + pendingQueue[0].text.length <= 145) {
+          text += " " + pendingQueue.shift().text;
+        }
+        await runBatch(text, tone);
+      }
+    } finally {
+      inFlight = false;
+      if (pendingQueue.length && !controller.signal.aborted && ticket === playVersion) schedulePump();
+    }
+  }
+
+  function schedulePump() {
+    if (inFlight || pumpScheduled) return;
+    pumpScheduled = true;
+    queueMicrotask(() => {
+      pumpScheduled = false;
+      if (!controller.signal.aborted && ticket === playVersion && pendingQueue.length) {
+        pumpPromise = pumpPromise.then(drainQueue);
+      }
+    });
+  }
+
+  return {
+    setTone(tone) {
+      if (["neutral", "encouraging", "playful", "angry"].includes(tone)) currentTone = tone;
+    },
+    push(spoken, toneOverride) {
+      if (ended || controller.signal.aborted || ticket !== playVersion) return;
+      pendingQueue.push({text: spoken, tone: toneOverride || currentTone});
+      schedulePump();
+    },
+    async finish(finalSpoken = "", finalTone = currentTone) {
+      ended = true;
+      currentTone = finalTone;
+      if (finalSpoken && !live) TalkPane.setReplyPlaying(finalSpoken, finalTone);
+      try {
+        while (pumpScheduled || inFlight || pendingQueue.length) {
+          schedulePump();
+          await Promise.resolve();
+          await pumpPromise;
+          if (controller.signal.aborted || ticket !== playVersion) return;
+        }
+        await playChain;
+        await lastScheduledDone;
+        if (ticket !== playVersion || controller.signal.aborted) return;
+        say("talk-audio-status", "");
+        if (live && liveSession === live) {
+          TalkPane.afterSpoken(live);
+          clearTimeout(live.timer);
+          live.timer = setTimeout(() => {
+            if (liveSession === live && !document.hidden && !byId("talk").hidden) record("talk", live);
+          }, 350);
+        } else {
+          TalkPane.afterSpoken();
+        }
+      } catch (error) {
+        if (ticket !== playVersion || controller.signal.aborted) return;
+        if (live) endLive();
+        TalkPane.afterSpoken();
+        say("talk-audio-status", error.name === "NotAllowedError" ? "Нажми «Слушать», чтобы включить звук." : error.message, true);
+      } finally {
+        if (playbackRequest === controller) {
+          controller.abort();
+          playbackRequest = null;
+          if (!live) TalkPane.setReplyPlaying();
+        }
+      }
+    },
+    abort() {
+      ended = true;
+      controller.abort();
+      nextTime = 0;
+    },
+  };
+}
 for (const id of previewIds) byId(id).addEventListener("play", () => {
   if (liveSession) stopLive("Разговор остановлен на время прослушивания записи.");
   else haltPlayer();
@@ -516,16 +710,69 @@ function showMessageVoice(article) {
   source.hidden = !natural && !pack;
 }
 
+function appendInlineCode(parent, text) {
+  const parts = text.split(/(`[^`\n]+`)/g);
+  for (const part of parts) {
+    if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+      const code = document.createElement("code");
+      code.textContent = part.slice(1, -1);
+      parent.append(code);
+    } else if (part) {
+      parent.append(document.createTextNode(part));
+    }
+  }
+}
+
+function renderFormattedText(container, text) {
+  container.replaceChildren();
+  const blocks = String(text || "").split(/(```[\s\S]*?```)/g);
+  for (const block of blocks) {
+    if (!block) continue;
+    if (block.startsWith("```") && block.endsWith("```") && block.length >= 6) {
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      const inner = block.slice(3, -3).replace(/^[a-zA-Z0-9_-]{1,20}\n/, "");
+      code.textContent = inner.replace(/^\n+|\n+$/g, "");
+      pre.append(code);
+      container.append(pre);
+      continue;
+    }
+    const paragraphs = block.trim().split(/\n{2,}/);
+    for (const para of paragraphs) {
+      if (!para) continue;
+      const lines = para.split("\n");
+      if (lines.every(l => /^\s*[-*]\s+/.test(l))) {
+        const ul = document.createElement("ul");
+        for (const itemLine of lines) {
+          const li = document.createElement("li");
+          appendInlineCode(li, itemLine.replace(/^\s*[-*]\s+/, ""));
+          ul.append(li);
+        }
+        container.append(ul);
+      } else {
+        const p = document.createElement("p");
+        lines.forEach((lineText, idx) => {
+          if (idx > 0) p.append(document.createElement("br"));
+          appendInlineCode(p, lineText);
+        });
+        container.append(p);
+      }
+    }
+  }
+  if (!container.childElementCount) container.textContent = String(text || "");
+}
+
 function makeMessage(role, text, hint = "") {
   const article = document.createElement("article");
   article.className = "message " + role;
   const author = document.createElement("div");
   author.className = "author";
   author.textContent = role === "student" ? "Ты" : "Преподаватель";
-  const line = document.createElement("p");
+  const line = document.createElement(role === "teacher" ? "div" : "p");
   line.lang = /[а-яё]/i.test(text) ? "ru" : "en";
   line.className = "utterance";
-  line.textContent = text;
+  if (role === "teacher") renderFormattedText(line, text);
+  else line.textContent = text;
   article.append(author, line);
   if (hint) {
     const note = document.createElement("p");
@@ -1683,10 +1930,11 @@ async function record(area, live = null, freeQuestion = false) {
   }
   if (live && !live.check) live.confirming = false;
   const liveTalk = live?.area === "talk";
-  const interviewAnswer = liveTalk && !live.check;
+  const assistantTurn = liveTalk && !live.check && Boolean(TalkPane.isAssistantChat?.());
+  const interviewAnswer = liveTalk && !live.check && !assistantTurn;
   const maxSeconds = area === "talk" && !live?.check ? 90 : 8;
   const session = {area, ticket:++micGeneration, live, freeQuestion, check:live?.check, maxSeconds,
-    endpoint: live ? new VoiceTurn.SpeechEndpoint(liveTalk, maxSeconds, interviewAnswer, false, interviewAnswer) : null};
+    endpoint: live ? new VoiceTurn.SpeechEndpoint(liveTalk, maxSeconds, interviewAnswer, false, interviewAnswer, assistantTurn) : null};
   pendingMic = session;
   const status = area+"-status";
   haltPlayer(); pausePreviews();
@@ -1811,7 +2059,7 @@ function changeView() {
   if (!review && !byId("review").hidden) closeReviewCard();
   if (!byId("talk").hidden && section !== "talk") TalkPane.leave();
   for (const id of ["lesson", "studio", "review", "talk"]) byId(id).hidden = id !== section;
-  const titles = {talk:"IELTS Speaking", lesson:"Уроки", review:"Повторение", studio:"Студия голоса"};
+  const titles = {talk:"AI Ассистент", lesson:"Уроки", review:"Повторение", studio:"Студия голоса"};
   byId("view-name").textContent = titles[section];
   byId("talk-settings").hidden = section !== "talk";
   document.title = "Сэм · " + titles[section];

@@ -74,3 +74,26 @@ class ReferencePronunciationTests(unittest.TestCase):
                                  ("SQL", "-"), ("SQL", "word\nword"), ("SQL", "")):
                 with self.assertRaises(ValueError):
                     pronunciation.save(word, spoken)
+
+    def test_for_russian_f5_verbalizes_math_numbers_and_embedded_english(self):
+        self.assertEqual(
+            pronunciation.for_russian_f5("Вообще-то 2 + 2 = 4, а не 5!"),
+            "Вообще-то два плюс два равно четыре, а не пять!",
+        )
+        self.assertEqual(
+            pronunciation.for_russian_f5("Нужно сказать didn't go, а не went!"),
+            "Нужно сказать дидэнт гоу, а не уэнт!",
+        )
+        self.assertEqual(
+            pronunciation.for_russian_f5("Режим 18+ на 100%, версия № 2."),
+            "Режим восемнадцать плюс на сто процентов, версия номер два.",
+        )
+        # Pure English IELTS lines stay unchanged
+        self.assertEqual(pronunciation.for_russian_f5("What about 2 apples and Python?"), "What about 2 apples and Python?")
+        # Personal pronunciation rules still override
+        self.assertEqual(pronunciation.for_russian_f5("Проверь SQL.", {"SQL": "sequel"}), "Проверь sequel.")
+        # Unambiguous yo-words and phrases get proper stress/vowel quality
+        self.assertEqual(
+            pronunciation.for_russian_f5("Все равно еще разберемся и пойдем вперед!"),
+            "Всё равно ещё разберёмся и пойдём вперёд!",
+        )

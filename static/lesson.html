@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Сэм · IELTS Speaking</title>
+  <title>Сэм · AI Ассистент</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/tutor-face.css">
@@ -76,24 +76,24 @@
     </defs>
   </svg>
   <button id="nav-scrim" class="nav-scrim" type="button" aria-label="Закрыть историю" hidden></button>
-  <aside id="app-sidebar" class="app-sidebar" aria-label="История тренировок" inert>
-    <div class="sidebar-head"><strong>Мои тренировки</strong><button type="button" id="sidebar-close"
+  <aside id="app-sidebar" class="app-sidebar" aria-label="История чатов" inert>
+    <div class="sidebar-head"><strong>Чаты</strong><button type="button" id="sidebar-close"
         class="icon-button" aria-label="Закрыть историю"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
           <use href="#i-close"></use>
         </svg></button></div>
     <button type="button" id="talk-reset" class="new-chat"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
         <use href="#i-compose"></use>
-      </svg><span>Новая тренировка</span></button>
-    <section id="chat-history-section" class="history-section" aria-label="Сохранённые тренировки" hidden>
+      </svg><span>Новый чат</span></button>
+    <section id="chat-history-section" class="history-section" aria-label="Сохранённые чаты" hidden>
       <h2 class="nav-label">История</h2>
       <div id="chat-history"></div>
     </section>
-    <p class="history-empty" id="history-empty">Здесь появятся твои сохранённые тренировки.</p>
+    <p class="history-empty" id="history-empty">Здесь появятся твои чаты с Сэмом.</p>
     <p class="history-empty" id="chat-save-status" role="status" hidden></p>
   </aside>
   <header class="workspace-header">
     <div class="wordmark"><span class="brand-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span
-        id="view-name">IELTS Speaking</span></div>
+        id="view-name">AI Ассистент</span></div>
     <button type="button" id="sidebar-open" class="header-action" aria-controls="app-sidebar" aria-expanded="false"
       aria-label="История тренировок" title="История тренировок"><svg class="ui-icon" viewBox="0 0 24 24"
         aria-hidden="true">
@@ -213,18 +213,18 @@
       </div>
     </section>
 
-    <section id="talk" class="chat-view coaching" aria-label="Тренировка IELTS Speaking с Сэмом">
+    <section id="talk" class="chat-view coaching" aria-label="Чат с ИИ-ассистентом Сэмом">
       <section id="coach-stage" class="coach-stage" aria-labelledby="coach-title">
         <div class="session-bar">
-          <div class="coach-style" role="group" aria-label="Стиль Сэма на тренировке IELTS">
+          <div class="coach-style" role="group" aria-label="Режим общения Сэма">
             <button id="coach-style-standard" type="button" data-coach-style="standard" aria-pressed="false"
-              title="Спокойная речь экзаменатора">Экзаменатор</button>
+              title="Чёткий и дружелюбный ассистент без мата">Обычный</button>
             <button id="coach-style-edgy" type="button" data-coach-style="edgy" aria-pressed="true"
-              title="Неформальная тренировка IELTS с шутками и матом">GPT 18+</button>
+              title="Живой ассистент без цензуры и с характером">GPT 18+</button>
           </div>
           <button id="coach-history" class="header-action" type="button" aria-controls="talk-scroll" aria-expanded="false">
             <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"></use></svg>
-            <span>Переписка</span>
+            <span>Во весь экран</span>
           </button>
         </div>
         <div class="coach-center">
@@ -260,8 +260,8 @@
               class="secondary" type="button" id="talk-use-suggestion" hidden></button><span
               id="talk-heard-examples"></span></div>
           <form id="talk-form" class="chat-compose" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
-            <label for="talk-answer" class="sr-only">Твой ответ или вопрос по IELTS Speaking</label>
-            <textarea id="talk-answer" lang="en" rows="1" maxlength="400" placeholder="Напиши Сэму…"
+            <label for="talk-answer" class="sr-only">Твой вопрос или сообщение для Сэма</label>
+            <textarea id="talk-answer" lang="ru" rows="1" maxlength="4000" placeholder="Спроси о чём угодно…"
               autocomplete="off"></textarea>
             <div class="compose-actions">
               <button id="talk-live" class="voice-button" type="button" aria-pressed="false"

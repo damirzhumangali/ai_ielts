@@ -17,8 +17,27 @@ const TalkPane = (() => {
     idle: "Микрофон выключен", opening: "Включаю микрофон", listening: "Слушаю", hearing: "Слышу тебя",
     thinking: "Обдумываю ответ", speaking: "Говорю", error: "Разговор на паузе"
   };
+  const codeSceneRe = /```|`[^`\n]+`|(?:^|[^\p{L}])(?:code|coding|python|javascript|typescript|react|html|css|sql|bug|debug|function|script|api|server|git|terminal|vscode|код\p{L}*|програм\p{L}*|скрипт\p{L}*|функц\p{L}*|питон\p{L}*|баг\p{L}*|сервер\p{L}*|сайт\p{L}*)(?=$|[^\p{L}])/iu;
+  const studySceneRe = /(?:^|[^\p{L}])(?:ielts|grammar|vocabulary|pronunciation|tense|past\s+simple|present\s+perfect|essay|band\s*\d|exam|english|study|learn|lesson|word|sentence|translate|mistake|грамматик\p{L}*|времен\p{L}*|артикль\p{L}*|словар\p{L}*|произнош\p{L}*|урок\p{L}*|экзамен\p{L}*|английск\p{L}*|перевод\p{L}*|предложен\p{L}*|учи\p{L}*|изуч\p{L}*|задани\p{L}*)(?=$|[^\p{L}])/iu;
+  const ideaSceneRe = /(?:^|[^\p{L}])(?:idea\p{L}*|why|explain\p{L}*|example\p{L}*|tip|hint|brainstorm\p{L}*|suggest\p{L}*|solution\p{L}*|иде\p{L}*|почему|зачем|объясни\p{L}*|пример\p{L}*|совет\p{L}*|подскаж\p{L}*|придумай\p{L}*|предлож\p{L}*|решени\p{L}*|разниц\p{L}*|смысл\p{L}*)(?=$|[^\p{L}])/iu;
 
-  function phase(name, tone) {
+  function detectFaceScene(text = "", replyText = "") {
+    const sample = `${text || ""}\n${replyText || ""}`.trim();
+    if (!sample) return "";
+    if (codeSceneRe.test(sample)) return "code";
+    if (studySceneRe.test(sample)) return "study";
+    if (ideaSceneRe.test(sample)) return "idea";
+    return "";
+  }
+
+  function setFaceScene(scene = "") {
+    if (!coaching()) return;
+    const face = byId("coach-face");
+    if (scene) face.dataset.scene = scene;
+    else face.removeAttribute("data-scene");
+  }
+
+  function phase(name, tone, scene) {
     if (!coaching()) return;
     const face = byId("coach-face");
     if (name !== "speaking") face.setSpeechLevel?.(null);
@@ -28,6 +47,7 @@ const TalkPane = (() => {
       byId("coach-phase").textContent = label;
     }
     if (tone) face.dataset.tone = tone;
+    if (scene !== undefined) setFaceScene(scene);
   }
 
   function setLanguage(value) {
@@ -73,7 +93,7 @@ const TalkPane = (() => {
     return {
       id: chat.id, updatedAt: Date.now(), title: chat.title, entries: chat.entries.slice(),
       memory: chat === currentChat ? memory : chat.memory, coachState: chat.coachState,
-      chatMode: chat.chatMode || "ielts", practice: chat.practice, language: chat.language,
+      chatMode: chat.chatMode || "assistant", practice: chat.practice, language: chat.language,
       spoken: chat.spoken, tone: chat.tone, voiceBeats: chat.voiceBeats, draft: chat.draft,
       showTranscript: chat.showTranscript, lastRepair: chat.lastRepair,
       phrases: chat.phrases, lastHint: chat.lastHint
@@ -233,6 +253,10 @@ const TalkPane = (() => {
     drawHistory();
     lockControls();
     byId("talk-scroll").scrollTop = byId("talk-scroll").scrollHeight;
+    if (!liveSession) {
+      const recent = (next.entries || []).slice(-2).map(entry => entry.text || "").join("\n");
+      phase("idle", "neutral", detectFaceScene(next.draft, recent));
+    }
   }
 
   function requestChat(chat) {
@@ -377,7 +401,7 @@ const TalkPane = (() => {
         drawHistory();
       }
     }
-    if (!reply.listenAgain) {
+    if (!reply.listenAgain && reply.text) {
       const entry = {student: false, text: reply.text, hint: sameHint ? "" : reply.hint,
         voiceText: reply.voiceText, tone: reply.tone, voiceBeats: reply.voiceBeats, sources: reply.sources,
         dialogueEngine: reply.dialogueEngine};
@@ -388,13 +412,19 @@ const TalkPane = (() => {
       currentChat.voiceBeats = reply.voiceBeats;
       if (willSpeak && reply.voiceBeats?.length) phase("thinking", "neutral");
       else phase("idle", reply.tone);
+    } else if (!reply.listenAgain) {
+      currentChat.spoken = "";
+      currentChat.tone = reply.tone || "neutral";
+      currentChat.voiceBeats = null;
+      phase("idle", currentChat.tone);
     }
     currentChat.coachState = reply.coachState;
-    currentChat.chatMode = "ielts";
+    currentChat.chatMode = "assistant";
     setCoachStyle(reply.coachStyle);
     if (reply.language) setLanguage(reply.language);
     currentChat.practice = reply.practice;
     renderPractice();
+    if (currentChat.entries.length > 0 && currentChat.showTranscript !== false) showTranscript(true);
     byId("talk-scroll").scrollTop = byId("talk-scroll").scrollHeight;
     currentChat.phrases = reply.voicePhrases;
     memory = reply.memory;
@@ -404,7 +434,7 @@ const TalkPane = (() => {
   function turnBody(text, extra, turnMemory = memory, contextText = text) {
     return JSON.stringify({text, memory: turnMemory || {}, coachState: currentChat.coachState,
       history: ChatHistory.turnContext(currentChat.entries, contextText), autoLanguage: true, webSelection: "browser",
-      ...extra, language: currentChat.language, chatMode: "ielts", coachStyle});
+      ...extra, language: currentChat.language, chatMode: "assistant", coachStyle});
   }
 
   // Compute a disposable reply for a spoken turn. Chat entries,
@@ -444,30 +474,144 @@ const TalkPane = (() => {
     pending = controller;
     byId("coach-retry").hidden = true;
     if (live) live.exchange = controller;
-    const timer = setTimeout(() => controller.abort(), 20000);
+    let timer = setTimeout(() => controller.abort(), 35000);
+    const bumpTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => controller.abort(), 35000);
+    };
     haltPlayer();
     pausePreviews();
     lockControls();
-    say("talk-status", isTurn ? "Собеседник отвечает…" : "Открываем разговор…");
-    phase("thinking");
+    say("talk-status", isTurn ? "Сэм думает…" : "Подключаемся…");
+    phase("thinking", undefined, isTurn ? detectFaceScene(displayText || text) : "");
+    let speechQueue = null;
+    let optimisticStudent = null;
+    let streamingArticle = null;
     try {
       const path = "/api/coach";
       // Resume a retired exam stage without inserting a learner turn or speaking its old instructions.
       const resumePractice = !isTurn && needsInterview(currentChat) && !!memory;
       const postTurn = isTurn || resumePractice;
       const repeatQuestion = currentChat.language === "ru" ? "Повтори вопрос" : "Repeat the question";
-      const settings = {language: currentChat.language, chatMode: "ielts", coachStyle};
+      const settings = {language: currentChat.language, chatMode: "assistant", coachStyle};
+      const requestBody = postTurn ? turnBody(resumePractice ? repeatQuestion : text, extra,
+        resumePractice ? {...(memory || {}), awaiting: ""} : (memory || {}), text) : null;
       const options = postTurn ? {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: turnBody(resumePractice ? repeatQuestion : text, extra, resumePractice ? {...(memory || {}), awaiting: ""} : (memory || {}), text),
-        signal: controller.signal
+        body: requestBody, signal: controller.signal
       } : { signal: controller.signal };
+
       let reply = null;
-      if (VoiceTurn.claimReply(preview, currentChat, live, options.body, controller.signal)) {
-        reply = await preview.reply;
+      let streamedAudio = false;
+      const canStream = isTurn && !extra.skipUnclear && !extra.pronunciationTrial && !extra.partialExcerpt
+        && !extra.longTurnTranscript && (!preview || !preview.claimed);
+      if (canStream && typeof createCoachSpeechQueue === "function") {
+        const log = byId("talk-messages");
+        if (displayText) {
+          optimisticStudent = makeMessage("student", displayText);
+          log.append(optimisticStudent);
+        }
+        streamingArticle = document.createElement("article");
+        streamingArticle.className = "message teacher streaming";
+        const author = document.createElement("div");
+        author.className = "author";
+        author.textContent = "Сэм";
+        const utterance = document.createElement("div");
+        utterance.className = "utterance";
+        streamingArticle.append(author, utterance);
+        log.append(streamingArticle);
+        if (currentChat.showTranscript !== false) showTranscript(true);
+        const scroll = byId("talk-scroll");
+        scroll.scrollTop = scroll.scrollHeight;
+
+        const wantsAudio = !document.hidden && (live || byId("talk-autoplay").checked);
+        const rate = currentChat.coachState?.practice?.playbackRate || 1;
+        if (wantsAudio) speechQueue = createCoachSpeechQueue({rate, live, initialTone: "neutral", dynamicReply: true});
+
+        const response = await fetch("/api/coach/stream", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: requestBody,
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        const contentType = response.headers.get("content-type") || "";
+        if (response.ok && contentType.includes("text/event-stream") && response.body) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let rawBuf = "";
+          let textBuf = "";
+          let rafId = 0;
+          let streamTone = "encouraging";
+          const flushRender = () => {
+            rafId = 0;
+            utterance.lang = /[а-яё]/i.test(textBuf) ? "ru" : "en";
+            utterance.textContent = textBuf;
+            scroll.scrollTop = scroll.scrollHeight;
+          };
+          const handleFrame = frame => {
+            let event = "message";
+            const dataLines = [];
+            for (const line of frame.split("\n")) {
+              if (line.startsWith("event:")) event = line.slice(6).trim();
+              else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+            }
+            if (!dataLines.length) return;
+            const payload = JSON.parse(dataLines.join("\n"));
+            if (event === "tone") {
+              streamTone = payload;
+              streamingArticle.dataset.tone = payload;
+              phase("thinking", payload);
+              speechQueue?.setTone(payload);
+            } else if (event === "delta") {
+              textBuf += payload;
+              say("talk-status", "");
+              setFaceScene(detectFaceScene(displayText || text, textBuf));
+              if (!rafId) rafId = requestAnimationFrame(flushRender);
+            } else if (event === "sentence" && payload?.voiceText) {
+              if (speechQueue) {
+                streamedAudio = true;
+                speechQueue.push(payload.voiceText, streamTone);
+              }
+            } else if (event === "done") {
+              reply = payload;
+            } else if (event === "error") {
+              throw new Error(payload?.error || "Ошибка потока ответа.");
+            }
+          };
+          while (true) {
+            const {value, done} = await reader.read();
+            if (done) break;
+            bumpTimer();
+            rawBuf += decoder.decode(value, {stream: true}).replace(/\r\n/g, "\n");
+            let sep;
+            while ((sep = rawBuf.indexOf("\n\n")) !== -1) {
+              const frame = rawBuf.slice(0, sep);
+              rawBuf = rawBuf.slice(sep + 2);
+              if (frame.trim()) handleFrame(frame);
+            }
+          }
+          if (rawBuf.trim()) handleFrame(rawBuf);
+          if (rafId) cancelAnimationFrame(rafId);
+        }
+        if (!reply) {
+          streamingArticle.remove();
+          streamingArticle = null;
+          optimisticStudent?.remove();
+          optimisticStudent = null;
+          speechQueue?.abort();
+          speechQueue = null;
+          streamedAudio = false;
+        }
       }
+
       if (!reply) {
-        reply = await (await request(path + (postTurn ? "" : "?" + params(settings)), options)).json();
+        if (VoiceTurn.claimReply(preview, currentChat, live, options.body, controller.signal)) {
+          reply = await preview.reply;
+        }
+        if (!reply) {
+          reply = await (await request(path + (postTurn ? "" : "?" + params(settings)), options)).json();
+        }
       }
       if (postTurn && reply.webLookup) {
         const url = new URL(reply.webLookup);
@@ -498,19 +642,61 @@ const TalkPane = (() => {
       const willSpeak = isTurn && !reply.listenAgain && (live || byId("talk-autoplay").checked) &&
         !document.hidden && (reply.voiceText ?? reply.text);
       if (!willSpeak && preview?.claimed) preview.controller.abort();
-      addReply(reply, displayText, contextText, willSpeak);
+
+      if (streamingArticle) {
+        if (displayText) {
+          currentChat.lastHint = reply.hint;
+          currentChat.entries.push({student: true, text: displayText, contextText});
+          if (!currentChat.title) {
+            currentChat.title = displayText.slice(0, 120);
+            if (!chats.includes(currentChat)) chats.unshift(currentChat);
+            selectChat(currentChat.id);
+            drawHistory();
+          }
+        }
+        const entry = {student: false, text: reply.text, hint: "",
+          voiceText: reply.voiceText, tone: reply.tone, voiceBeats: reply.voiceBeats, sources: reply.sources,
+          dialogueEngine: reply.dialogueEngine};
+        currentChat.entries.push(entry);
+        const completed = replyMessage(entry, "talk");
+        streamingArticle.replaceWith(completed);
+        streamingArticle = null;
+        optimisticStudent = null;
+        currentChat.spoken = reply.voiceText ?? reply.text;
+        currentChat.tone = reply.tone;
+        currentChat.voiceBeats = reply.voiceBeats;
+        currentChat.coachState = reply.coachState;
+        currentChat.chatMode = "assistant";
+        setCoachStyle(reply.coachStyle);
+        if (reply.language) setLanguage(reply.language);
+        currentChat.practice = reply.practice;
+        renderPractice();
+        byId("talk-scroll").scrollTop = byId("talk-scroll").scrollHeight;
+        currentChat.phrases = reply.voicePhrases;
+        memory = reply.memory;
+        listPhrases(reply.voicePhrases);
+      } else {
+        addReply(reply, displayText, contextText, willSpeak);
+      }
+
       if (!live && text && byId("talk-answer").value.trim() === text) {
         if (currentChat.editingUnheard) clearUnclearRecording();
         byId("talk-answer").value = "";
         byId("talk-answer").style.height = "";
         answerTakes.talk.suggestion = null;
       }
+      const turnScene = isTurn ? detectFaceScene(displayText || text, reply.text) : "";
+      setFaceScene(turnScene);
       say("talk-status", "");
-      if (willSpeak) {
+      if (streamedAudio && speechQueue) {
+        speechQueue.finish(currentChat.spoken, reply.tone);
+      } else if (willSpeak) {
+        speechQueue?.abort();
         speak(currentChat.spoken, "talk", "talk", live, "", reply.tone, currentChat.voiceBeats, !!reply.dialogueEngine,
           preview?.claimed ? preview : null);
       } else {
-        phase("idle");
+        speechQueue?.abort();
+        phase("idle", reply.tone || "neutral", turnScene);
         if (reply.listenAgain && live && liveSession === live) {
           live.timer = setTimeout(() => { if (liveSession === live) record("talk", live); }, 250);
         }
@@ -518,6 +704,9 @@ const TalkPane = (() => {
       saveTab();
       return true;
     } catch (error) {
+      streamingArticle?.remove();
+      optimisticStudent?.remove();
+      speechQueue?.abort();
       if (pending === controller && active()) {
         const message = controller.signal.aborted ? "Ответ занял слишком много времени. Попробуй ещё раз." : error.message;
         if (live && liveSession === live) stopLive();
@@ -694,10 +883,9 @@ const TalkPane = (() => {
 
   function renderPractice() {
     const practice = currentChat.coachState?.practice;
-    byId("coach-feedback").hidden = !(practice?.samples?.length || practice?.longAnswer);
+    byId("coach-feedback").hidden = currentChat.chatMode === "assistant" || !(practice?.samples?.length || practice?.longAnswer);
     const answer = byId("talk-answer");
-    const hasTranscript = currentChat.editingUnheard || answer.value.length > 400;
-    answer.maxLength = hasTranscript && !currentChat.coachState?.goal ? 3000 : 400;
+    answer.maxLength = 4000;
     const unclear = byId("unheard-preview");
     byId("unheard-take").hidden = !currentChat.unheardURL;
     byId("unheard-edit").hidden = !!currentChat.unheardReviewOnly;
@@ -706,7 +894,7 @@ const TalkPane = (() => {
   }
 
   function afterSpoken(live = null) {
-    phase(live ? "opening" : "idle", "neutral");
+    phase(live ? "opening" : "idle", "neutral", live ? "" : undefined);
   }
 
   function showTranscript(show) {
@@ -714,7 +902,7 @@ const TalkPane = (() => {
     const button = byId("coach-history");
     button.setAttribute("aria-expanded", String(show));
     button.querySelector("use").setAttribute("href", show ? "#i-waves" : "#i-chat");
-    button.querySelector("span").textContent = show ? "К Сэму" : "Переписка";
+    button.querySelector("span").textContent = show ? "Во весь экран" : "Переписка";
     if (show) byId("talk-scroll").scrollTop = byId("talk-scroll").scrollHeight;
   }
 
@@ -767,6 +955,9 @@ const TalkPane = (() => {
       draft.style.height = Math.min(draft.scrollHeight, 100) + "px";
       saveDraft();
       lockControls();
+      if (!pending && !liveSession && byId("coach-face")?.dataset.phase === "idle") {
+        setFaceScene(detectFaceScene(draft.value));
+      }
     });
     draft.addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -893,7 +1084,7 @@ const TalkPane = (() => {
     const next = requestedChat || restored;
     requestedChat = null;
     if (!currentChat || next) switchChat(next === "new" ? null : next);
-    showTranscript(!!currentChat.showTranscript);
+    showTranscript(currentChat.entries.length > 0 && currentChat.showTranscript !== false);
     setLanguage(currentChat.language);
     const resume = needsInterview(currentChat);
     if (resume) {
@@ -919,6 +1110,7 @@ const TalkPane = (() => {
   }
   return {
     init, lock, open, leave, coaching, russianMic, phase, voiceUrl, prepareReply, replyMessage, setReplyPlaying, afterCapture, cancelExchange, editRecordedDraft, finishPronunciation,
+    isAssistantChat: () => coaching() && currentChat?.chatMode === "assistant",
     afterSpoken, playbackRate: () => currentChat?.coachState?.practice?.playbackRate || 1, isOpen: () => opened, forward(text) { forwardedQuestion = text; },
     listenURL(checking = false, languageHint = null) {
       const { topic, move, goal_type, goal_move } = currentChat.coachState || {};

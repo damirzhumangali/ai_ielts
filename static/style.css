@@ -300,8 +300,20 @@ main > section:not(#talk) {width:min(1040px,100%);margin:0 auto;padding:40px cla
 #coach-phase {font:550 13px/1.4 Inter,"Helvetica Neue",Arial,sans-serif;color:#53558f;margin:10px 0 0}
 .coaching .chat-scroll {display:none}
 .coaching.show-transcript .chat-scroll {display:flex;flex:1}
-.coaching.show-transcript .coach-stage {flex:0 0 auto;padding:8px}
-.coaching.show-transcript .coach-center,.coaching #talk-welcome {display:none}
+.coaching.show-transcript .coach-stage {flex:0 0 auto;padding:8px 18px 6px;border-bottom:1px solid #e7ece8}
+.coaching.show-transcript .coach-center {flex-direction:row;justify-content:center;gap:12px;padding:2px 0;width:auto}
+.coaching.show-transcript .coach-portrait {width:62px;margin-bottom:0}
+.coaching.show-transcript #coach-title {font-size:17px}
+.coaching.show-transcript #coach-phase {margin:0 0 0 2px}
+.coaching #talk-welcome {display:none}
+.utterance p {margin:0 0 9px}
+.utterance p:last-child {margin-bottom:0}
+.utterance ul,.utterance ol {margin:4px 0 9px;padding-left:20px}
+.utterance li {margin:2px 0}
+.utterance code {font:500 13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#eef1ee;padding:1px 5px;border-radius:5px}
+.utterance pre {margin:8px 0;padding:11px 13px;background:#1e2329;color:#eef2f6;border-radius:11px;overflow-x:auto;font:400 13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.utterance pre code {background:none;padding:0;color:inherit;font-size:inherit}
+.message.streaming .utterance::after {content:"▍";display:inline-block;margin-left:2px;color:var(--room-teal);animation:sam-blink 1s infinite}
 .coaching #talk-messages {padding-block:8px;flex:none}
 .transcript-tools {width:min(100%,818px);margin-inline:auto;padding:0 32px;flex:none}
 .transcript-tools > :not([hidden]) {margin-bottom:12px}
@@ -372,7 +384,7 @@ body.nav-open .app-sidebar {visibility:visible;transform:translateX(0)}
 .coaching #talk-live {background:var(--room-ink);border-color:var(--room-ink);font-size:13px;min-height:38px;padding-inline:15px}
 .coaching #talk-live[aria-pressed=true] {background:#f8eae3;border-color:#e9cfc2;color:#873e2b}
 .coaching #talk-send:not(:disabled) {background:var(--room-teal)}
-.coaching.show-transcript .coach-stage {padding:12px 18px 6px}
+.coaching.show-transcript .coach-stage {padding:8px 18px 6px}
 .coaching.show-transcript .chat-scroll {align-items:stretch}
 @media(max-width:760px) {
   :root {--head-height:53px}

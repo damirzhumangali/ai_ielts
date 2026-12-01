@@ -168,3 +168,38 @@ class QwenLessonTests(TestCase):
                                      coach_style="edgy", dialogue_model=fake_hostile, auto_language=True)
         self.assertEqual(confront["tone"], "angry")
         self.assertIsNone(confront.get("voiceBeats"))
+
+    def test_assistant_mode_streams_events_and_accepts_long_general_questions(self):
+        import sam_qwen
+        page = server.start_coach("ru", chat_mode="assistant", coach_style="edgy")
+        self.assertEqual(page["text"], "")
+
+        long_prompt = "Объясни подробно, как работает async/await в Python. " + ("Деталь. " * 90)
+        self.assertGreater(len(long_prompt), 400)
+
+        def fake_assistant(text, **kwargs):
+            self.assertEqual(kwargs["task"], "assistant")
+            sam_qwen._remember_tone(text, "Короче, это цикл событий.", "encouraging")
+            return "Короче, это цикл событий."
+
+        turned = server.coach_turn(long_prompt, page["memory"], page["coachState"], "ru",
+                                   chat_mode="assistant", coach_style="edgy",
+                                   dialogue_model=fake_assistant, auto_language=True)
+        self.assertEqual(turned["text"], "Короче, это цикл событий.")
+        self.assertEqual(turned["tone"], "encouraging")
+
+        def fake_stream(text, **kwargs):
+            yield ("tone", "angry")
+            yield ("delta", "Какого хрена? ")
+            yield ("sentence", "Какого хрена?")
+            yield ("delta", "Вот код.")
+            yield ("sentence", "Вот код.")
+            yield ("done", {"text": "Какого хрена? Вот код.", "tone": "angry", "doneReason": "stop"})
+
+        events = list(server.coach_stream_events(
+            "Explain X", page["memory"], page["coachState"], "en",
+            coach_style="edgy", auto_language=True, stream_model=fake_stream
+        ))
+        self.assertEqual([e[0] for e in events], ["tone", "delta", "sentence", "delta", "sentence", "done"])
+        self.assertEqual(events[-1][1]["tone"], "angry")
+        self.assertEqual(events[-1][1]["dialogueEngine"], sam_qwen.MODEL)

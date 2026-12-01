@@ -26,7 +26,8 @@ _MAX_CACHE_ENTRIES = 150
 
 def clean_text_for_speech(text: str) -> str:
     """Strip markdown formatting, emojis, and symbols that sound awkward in TTS."""
-    # Remove markdown bold, italic, code
+    # Remove markdown headings, bold, italic, code
+    text = re.sub(r"^\s*#{1,6}\s+", "", text, flags=re.MULTILINE)
     text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
     text = re.sub(r"\*([^*]+)\*", r"\1", text)
     text = re.sub(r"`([^`]+)`", r"\1", text)

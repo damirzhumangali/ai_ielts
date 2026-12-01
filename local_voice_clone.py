@@ -128,8 +128,10 @@ def greeting_path(text, tone="neutral", *, preset="nurlan"):
             text = TONY_QUESTION
         return GREETINGS / (sha256(reference + text.strip().encode()).hexdigest() + ".wav")
     reference = _reference_id(REF_AUDIO)
+    if tone in ("encouraging", "playful"):
+        reference += f"\0lively-{tone}-v3".encode()
     if tone == "angry":
-        reference += b"\0angry-firm-v5\0" + _reference_id(ANGRY_REFERENCE)
+        reference += b"\0angry-firm-v10\0" + _reference_id(ANGRY_REFERENCE)
         chunks = list(_voice_chunks(_spoken_form(text), tone))
         if any(_SENTENCE_BREAK.search(chunk) for chunk in chunks):
             reference += b"\0connected-followup-v1"
@@ -256,13 +258,13 @@ def _prepare_worker():
         sample, start, seconds = _sample_for("", "neutral", preset)
         if sample.is_file():
             _conditioning(sample, device, start, seconds)
-    if getattr(type(model), "__module__", "").startswith("f5_tts"):
-        sample, _, _ = _sample_for("", "neutral", "video2")
-        if sample.is_file():
-            try:
-                _render_chunk("Ready.", 6, "neutral", "video2")
-            except Exception:
-                pass
+    if ANGRY_REFERENCE.is_file():
+        _conditioning(ANGRY_REFERENCE, device, 0., None if _using_video else ANGRY_REF_SECONDS)
+    if getattr(type(model), "__module__", "").startswith("f5_tts") and REF_AUDIO.is_file():
+        try:
+            _render_chunk("Привет.", 5, "neutral", "nurlan")
+        except Exception:
+            pass
 
 
 def _pool():
@@ -448,7 +450,7 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
     reading = _acted_reading(text, tone) if preset == "nurlan" else None
     timing_text, steps, seed = _sampling_inputs(reading.timing_text if reading else text, steps)
     if tone == "angry":
-        steps = max(steps, 8)
+        steps = max(steps, 12)
     ref_seconds = ref_samples / rate
     # data/sam-extra-voice/neutral.wav contains a long internal pause; pass active
     # speech duration to _render_timing while keeping full ref_seconds for buffer slicing.
@@ -480,26 +482,62 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
         audio = settle_ending(audio, rate, reading.ending_drop)
     if reading and reading.hold_o:
         audio = _hold_stressed_o(audio, rate)
-    if tone == "angry" and not reading:
-        audio = _shape_angry_delivery(audio, rate)
+    if not reading:
+        audio = _shape_delivery(audio, rate, tone)
+        audio = _trim_chunk_silence(audio, rate)
     return (np.clip(audio, -1, 1) * 32767).round().astype("<i2").tobytes()
 
 
-def _shape_angry_delivery(audio, rate):
-    """Preserve the speaker's true pitch and timbre while giving angry speech crisp punch."""
-    if not len(audio) or len(audio) < max(1, rate // 10):
-        return np.asarray(audio, dtype=np.float32)
-    from voice_profile import _stretch
+_TONE_EQ = {
+    "angry": (.46, .54, .09, .10, .058, 6600.),
+    "playful": (.80, .20, .07, .14, .056, 10000.),
+    "encouraging": (.80, .20, .08, .12, .055, 9800.),
+    "neutral": (.82, .18, .06, .08, .054, 9800.),
+}
 
-    pcm = np.asarray(audio, dtype=np.float32)
-    target = max(1, round(len(pcm) / 1.03))
-    if target != len(pcm):
-        pcm = _stretch(pcm, target, rate)
-    shaped = np.nan_to_num(pcm, nan=0., posinf=1., neginf=-1.)
-    rms = float(np.sqrt(np.mean(shaped * shaped))) if len(shaped) else 0.
-    if rms > 1e-4:
-        gain = min(1.85, max(1.0, .095 / rms))
-        shaped = shaped * gain
+
+def _apply_live_prosody(pcm, rate, tone):
+    """Keep F5's natural Vocos pitch contour untouched instead of warping formants."""
+    return pcm
+
+
+def _shape_delivery(audio, rate, tone="neutral"):
+    """Shape studio warmth, vocal presence, pause cleanliness, and expressive inflection per tone."""
+    pcm = np.nan_to_num(np.asarray(audio, dtype=np.float32), nan=0., posinf=1., neginf=-1.)
+    if not len(pcm) or len(pcm) < max(1, rate // 10):
+        return pcm
+
+    pcm = _apply_live_prosody(pcm, rate, tone)
+    raw_mix, hi_mix, low_add, pres_add, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
+
+    win = max(1, int(round(rate * .025)))
+    env = np.convolve(np.abs(pcm), np.ones(win, dtype=np.float32) / float(win), mode="same")
+    peak_env = float(np.max(env)) if len(env) else 0.
+
+    if rate > 12000 and len(pcm) > 48:
+        from scipy.signal import butter, sosfiltfilt
+
+        low_b = sosfiltfilt(butter(2, 260., btype="low", fs=rate, output="sos"), pcm)
+        pres_b = sosfiltfilt(butter(2, [1900., 4800.], btype="band", fs=rate, output="sos"), pcm)
+        hi_b = sosfiltfilt(butter(2, min(hi_cut, rate * .45), btype="low", fs=rate, output="sos"), pcm)
+        speech_mix = np.clip((env - peak_env * .05) / max(1e-4, peak_env * .18), 0., 1.).astype(np.float32)
+        shaped = (raw_mix * pcm + hi_mix * hi_b + (low_add * low_b + pres_add * pres_b) * speech_mix).astype(np.float32)
+    else:
+        shaped = pcm.copy()
+
+    active_mask = env >= max(1e-4, peak_env * .20)
+    active_samples = shaped[active_mask] if np.any(active_mask) else shaped
+    active_rms = float(np.sqrt(np.mean(active_samples * active_samples))) if len(active_samples) else 0.
+    if active_rms > 1e-4:
+        shaped = shaped * min(1.85, max(.85, target_rms / active_rms))
+
+    if peak_env > 1e-4:
+        gate_low = max(1e-4, peak_env * .06)
+        gate_high = max(gate_low * 2.0, peak_env * .18)
+        gate = np.clip((env - gate_low) / (gate_high - gate_low), 0., 1.)
+        floor = .25 if tone == "angry" else .42
+        shaped = shaped * (floor + (1. - floor) * gate).astype(np.float32)
+
     peak = float(np.max(np.abs(shaped))) if len(shaped) else 0.
     if peak > .90:
         headroom = .90 - .78
@@ -512,15 +550,55 @@ def _shape_angry_delivery(audio, rate):
     return shaped.astype(np.float32)
 
 
-def _render(text, steps=7, tone="neutral", *, preset="nurlan"):
+def _shape_angry_delivery(audio, rate):
+    """Preserve the speaker's true pitch and timbre while removing harsh highs and noise hiss."""
+    return _shape_delivery(audio, rate, "angry")
+
+
+def _trim_chunk_silence(audio, rate):
+    """Trim dead leading/trailing F5 silence so dialogue clips start and join snappily."""
+    pcm = np.asarray(audio, dtype=np.float32)
+    if len(pcm) < max(1, rate // 4):
+        return pcm
+    peak = float(np.max(np.abs(pcm)))
+    if peak < 1e-4:
+        return pcm
+    thresh = max(.0007, peak * .012)
+    active = np.flatnonzero(np.abs(pcm) > thresh)
+    if not len(active):
+        return pcm
+    start = max(0, int(active[0]) - round(rate * .020))
+    end = min(len(pcm), int(active[-1]) + 1 + round(rate * .055))
+    if end - start < max(1, rate // 8):
+        return pcm
+    trimmed = pcm[start:end].copy()
+    fade = min(round(rate * .005), len(trimmed) // 8)
+    if fade > 0:
+        ramp = np.linspace(0., 1., fade, dtype=np.float32)
+        if start > 0:
+            trimmed[:fade] *= ramp
+        if end < len(pcm):
+            trimmed[-fade:] *= ramp[::-1]
+    return trimmed
+
+
+def _render(text, steps=10, tone="neutral", *, preset="nurlan"):
     """Build packaged lesson audio using the default pronunciation."""
     return _render_spoken(_spoken_form(text), steps, tone, preset)
+
+
+_STRETCHED_EXCLAMATION = re.compile(r"(?<![^\W\d_])([аоэ])\1{2,}(?![^\W\d_])", re.I)
+
+
+def _stretch_exclamations(text):
+    """Expand raw repeated exclamation vowels (e.g. 'Ааааа') into hyphenated F5 syllables ('А-а-а-а')."""
+    return _STRETCHED_EXCLAMATION.sub(lambda m: f"{m[1]}-{m[1].lower()}-{m[1].lower()}-{m[1].lower()}", text)
 
 
 def _spoken_form(text, rules=None):
     # Whitespace cleanup is per line so consecutive list items never turn
     # into a single dictionary phrase.
-    lines = (reference_pronunciation.spoken_text(clean_text_for_speech(line), rules)
+    lines = (reference_pronunciation.for_russian_f5(_stretch_exclamations(clean_text_for_speech(line)), rules)
              for line in text.splitlines())
     return " ".join(filter(None, lines))
 
@@ -598,15 +676,39 @@ def has_reference_timing(wav):
     return wav[-60:-48] == _PAUSE_CUES
 
 
-def _render_spoken(cleaned, steps=7, tone="neutral", preset="nurlan"):
+def _coalesced_chunks(cleaned, tone, preset):
+    chunks = list(_voice_chunks(cleaned, tone))
+    if preset != "nurlan" or len(chunks) <= 1:
+        return chunks
+    merged = []
+    for chunk in chunks:
+        if not merged:
+            merged.append(chunk)
+            continue
+        prev = merged[-1]
+        prev_expressive = prev.rstrip('"»”’\')').endswith(("?", "!"))
+        echo_split = tone == "angry" and (_SENTENCE_BREAK.search(prev) or _SENTENCE_BREAK.search(chunk))
+        if (len(prev) + 1 + len(chunk) <= 145
+                and not prev_expressive
+                and not echo_split
+                and _acted_reading(prev, tone) is None
+                and _acted_reading(chunk, tone) is None
+                and _angry_reference_for(prev) == _angry_reference_for(chunk)):
+            merged[-1] = prev + " " + chunk
+        else:
+            merged.append(chunk)
+    return merged
+
+
+def _render_spoken(cleaned, steps=10, tone="neutral", preset="nurlan"):
     if not cleaned or not re.search(r"\w", cleaned):
         raise ValueError("Для озвучки нужны слова.")
     pause = None
     if preset == "video2" and tone == "neutral" and _tony_question(cleaned):
         pcm, pause = _tony_phrasing()
     else:
-        frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _voice_chunks(cleaned, tone)]
-        pcm = bytes(2 * 2400).join(frames)
+        frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(cleaned, tone, preset)]
+        pcm = bytes(2 * 3120).join(frames)
     out = io.BytesIO()
     with wave.open(out, "wb") as dest:
         dest.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
@@ -622,7 +724,7 @@ def _render_spoken(cleaned, steps=7, tone="neutral", preset="nurlan"):
     return out.getvalue()
 
 
-def _render_in_worker(text, tone="neutral", preset="nurlan", steps=7):
+def _render_in_worker(text, tone="neutral", preset="nurlan", steps=10):
     # Torch and F5 import and configure process-wide dependencies (including
     # unittest). Keep them out of the dialogue/recognition server and retain
     # the loaded weights between turns in a single inference process.
@@ -663,12 +765,10 @@ def synthesize(text, *, tone="neutral", preset="nurlan", fast_dialogue=False):
         if greeting.is_file():
             return greeting.read_bytes()
     if fast_dialogue and spoken == defaults and not _tony_question(spoken):
-        if tone in ("neutral", "encouraging") and preset == "video2":
-            # The English onset in rapid clusters needs the intermediate denoising
-            # step. F5 supplies pruned schedules for both budgets.
-            steps = 6 if re.search(r"[a-z]", spoken, re.I) else 5
-            return render(spoken, tone, preset, steps)
+        if tone in ("neutral", "encouraging", "playful") and preset == "video2":
+            return render(spoken, tone, preset, 10)
         if preset == "nurlan" and tone in ("neutral", "encouraging", "playful"):
-            steps = 6 if re.search(r"[a-z]", spoken, re.I) else 5
-            return render(spoken, tone, preset, steps)
+            return render(spoken, tone, preset, 10)
+        if tone == "angry":
+            return render(spoken, tone, preset, 12)
     return render(spoken, tone, preset)

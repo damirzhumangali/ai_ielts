@@ -2,7 +2,7 @@
 
 (() => {
   class SpeechEndpoint {
-    constructor(waitForSpeech = false, maxSeconds = 8, detectBackgroundPause = false, longTurn = false, englishAnswer = false) {
+    constructor(waitForSpeech = false, maxSeconds = 8, detectBackgroundPause = false, longTurn = false, englishAnswer = false, conversational = false) {
       this.waitForSpeech = waitForSpeech;
       this.maxSeconds = maxSeconds;
       this.startedAt = null;
@@ -13,6 +13,7 @@
       this.detectBackgroundPause = detectBackgroundPause;
       this.longTurn = longTurn;
       this.englishAnswer = englishAnswer;
+      this.conversational = conversational;
       this.quietRoom = false;
       this.voicedFrames = 0;
       this.loudFrames = [0, 0, 0];
@@ -68,7 +69,7 @@
           return this.hasSpeech && seconds - this.startedAt >= this.maxSeconds ? "limit" : null;
         }
         // Give the learner time to think between clauses of a developed answer.
-        const finalPause = !this.englishAnswer ? 1.6 : this.voicedFrames >= 28 ? 3.2 : 3;
+        const finalPause = this.conversational ? 1.1 : !this.englishAnswer ? 1.6 : this.voicedFrames >= 28 ? 3.2 : 3;
         if (this.hasSpeech && !softOnset && seconds - this.lastVoice >= finalPause) return "pause";
         if (this.detectBackgroundPause && this.hasSpeech) {
           // Use the third loudest frame so a single click cannot set the speech level.

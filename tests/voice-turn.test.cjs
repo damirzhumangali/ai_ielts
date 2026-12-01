@@ -446,3 +446,11 @@ test("one long recording has time to finish local transcription", () => {
   assert.ok(recognitionTimeout(recording(120)) > recognitionTimeout(recording(60)));
   assert.equal(recognitionTimeout(recording(120)), 270000);
 });
+
+test("conversational ChatGPT turns end quickly after speech pauses instead of waiting 3 seconds", () => {
+  const mic = new SpeechEndpoint(true, 90, false, false, false, true);
+  for (let t = 0; t < .5; t += .125) mic.update(t, .0004);
+  for (let t = .5; t < 1.25; t += .125) assert.equal(mic.update(t, .025), null);
+  for (let t = 1.25; t < 2.15; t += .125) assert.equal(mic.update(t, .0004), null);
+  assert.equal(mic.update(2.25, .0004), "pause");
+});

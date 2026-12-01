@@ -85,14 +85,202 @@ def _matcher(words):
     return re.compile(f"{personal}|{default}", re.I)
 
 
+_RU_UNITS = (
+    "ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять",
+    "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать",
+    "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать",
+)
+_RU_TENS = ("", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто")
+_RU_HUNDREDS = ("", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот")
+
+_RU_YO_STEMS = {
+    "еще": "ещё", "несет": "несёт", "несешь": "несёшь", "несете": "несёте",
+    "принес": "принёс", "принесет": "принесёт", "унес": "унёс",
+    "пошел": "пошёл", "пришел": "пришёл", "нашел": "нашёл", "зашел": "зашёл",
+    "пойдет": "пойдёт", "пойдешь": "пойдёшь", "пойдем": "пойдём",
+    "придет": "придёт", "придешь": "придёшь", "придется": "придётся",
+    "найдет": "найдёт", "найдешь": "найдёшь", "найдем": "найдём",
+    "пройдет": "пройдёт", "дойдет": "дойдёт", "обойдется": "обойдётся", "сойдет": "сойдёт",
+    "идет": "идёт", "идешь": "идёшь", "идем": "идём",
+    "дает": "даёт", "даешь": "даёшь", "дается": "даётся", "остается": "остаётся", "удается": "удаётся",
+    "берет": "берёт", "берешь": "берёшь", "живет": "живёт", "живешь": "живёшь",
+    "поймет": "поймёт", "поймешь": "поймёшь", "поймем": "поймём",
+    "начнет": "начнёт", "начнешь": "начнёшь", "начнем": "начнём",
+    "разберемся": "разберёмся", "разберешься": "разберёшься", "разберется": "разберётся",
+    "зовет": "зовёт", "везет": "везёт", "повезет": "повезёт", "вернет": "вернёт", "вернется": "вернётся",
+    "ждет": "ждёт", "ждешь": "ждёшь", "ждем": "ждём",
+    "врет": "врёт", "врешь": "врёшь", "орет": "орёт", "орешь": "орёшь",
+    "смеется": "смеётся", "спасет": "спасёт",
+    "черт": "чёрт", "серьезно": "серьёзно", "причем": "причём", "вперед": "вперёд",
+    "четко": "чётко", "четкий": "чёткий", "четкая": "чёткая",
+    "легкий": "лёгкий", "легкая": "лёгкая", "тяжелый": "тяжёлый", "тяжелая": "тяжёлая",
+    "черный": "чёрный", "черная": "чёрная", "зеленый": "зелёный", "зеленая": "зелёная",
+    "теплый": "тёплый", "теплая": "тёплая", "темный": "тёмный", "темная": "тёмная",
+    "надежный": "надёжный", "дешевый": "дешёвый",
+    "счет": "счёт", "отчет": "отчёт", "прием": "приём", "подъем": "подъём", "объем": "объём",
+    "трех": "трёх", "четырех": "четырёх",
+}
+_RU_VSYO_PHRASES = re.compile(
+    r"\b(все)(?=(?:-таки|\s+(?:равно|хорошо|отлично|нормально|норм|ок|окей|ясно|понятно|просто|верно|правильно|будет|получится|идет|идёт|работает)))\b",
+    re.I,
+)
+
+_EN_RU_LEXICON = {
+    "didn't": "дидэнт", "don't": "доунт", "doesn't": "дазнт", "can't": "кэнт", "won't": "воунт",
+    "isn't": "изнт", "aren't": "арнт", "wasn't": "вознт", "weren't": "вёрнт", "haven't": "хэвнт",
+    "hasn't": "хэзнт", "hadn't": "хэднт", "wouldn't": "вуднт", "couldn't": "куднт", "shouldn't": "шуднт",
+    "i'm": "айм", "you're": "йор", "he's": "хиз", "she's": "шиз", "it's": "итс",
+    "we're": "уир", "they're": "зэйр", "i've": "айв", "i'll": "айл", "let's": "лэтс",
+    "that's": "зэтс", "what's": "уотс", "there's": "зэрз",
+    "go": "гоу", "went": "уэнт", "gone": "гон", "drink": "дринк", "drank": "дрэнк", "drinked": "дринкд",
+    "eat": "ит", "ate": "эйт", "eated": "итед", "see": "си", "saw": "со", "seed": "сид",
+    "do": "ду", "did": "дид", "done": "дан", "take": "тэйк", "took": "тук", "taked": "тэйкд",
+    "buy": "бай", "bought": "бот", "buyed": "байд", "come": "кам", "came": "кэйм", "comed": "камд",
+    "write": "райт", "wrote": "роут", "writed": "райтд", "make": "мэйк", "made": "мэйд", "maked": "мэйкд",
+    "speak": "спик", "spoke": "споук", "speaked": "спикд", "sleep": "слип", "slept": "слепт",
+    "think": "синк", "thought": "сот", "feel": "фил", "felt": "фелт", "run": "ран", "ran": "рэн",
+    "swim": "суим", "swam": "суэм", "have": "хэв", "has": "хэз", "had": "хэд",
+    "am": "эм", "is": "из", "are": "ар", "was": "воз", "were": "вёр", "be": "би", "been": "бин",
+    "agree": "агри", "better": "бэтэр", "easier": "изиэр", "good": "гуд", "bad": "бэд",
+    "very": "вери", "really": "рили", "like": "лайк", "love": "лав", "work": "вёрк",
+    "yesterday": "естэрдэй", "today": "тудэй", "tomorrow": "тумороу", "people": "пипл",
+    "you": "ю", "she": "ши", "he": "хи", "they": "зэй", "we": "уи", "not": "нот",
+    "groo": "гру", "gee": "джи", "pee": "пи", "tee": "ти", "chat": "чат",
+    "python": "пайтон", "javascript": "джаваскрипт", "typescript": "тайпскрипт",
+    "react": "реакт", "node": "ноуд", "docker": "докер", "git": "гит", "github": "гитхаб",
+    "linux": "линукс", "windows": "виндоуз", "macos": "макось", "chrome": "хром", "safari": "сафари",
+    "ollama": "олама", "whisper": "виспер", "prompt": "промпт", "token": "токен",
+    "backend": "бэкенд", "frontend": "фронтенд", "server": "сервер", "client": "клаент", "file": "файл",
+    "event": "ивент", "loop": "луп", "async": "эйсинк", "await": "эуэйт", "function": "фанкшн",
+    "class": "клас", "error": "эррор", "bug": "баг", "code": "коуд", "hello": "хэллоу", "sorry": "сори",
+    "please": "плиз", "coffee": "кофи", "cool": "кул", "yes": "йес", "no": "ноу", "maybe": "мэйби",
+    "ok": "окей", "okay": "окей", "ielts": "айэлтс", "speaking": "спикинг",
+    "api": "эй пи ай", "ai": "эй ай", "it": "ай ти", "ui": "ю ай", "ux": "ю икс",
+    "js": "джей эс", "ts": "ти эс", "css": "си эс эс", "html": "эйч ти эм эл",
+    "sql": "эс кью эл", "json": "джей сон", "url": "ю эр эл", "http": "эйч ти ти пи",
+    "https": "эйч ти ти пи эс", "usb": "ю эс би", "cpu": "си пи ю", "gpu": "джи пи ю",
+    "ram": "рэм", "ssd": "эс эс ди", "pdf": "пи ди эф", "vs": "ви эс",
+}
+
+_G2P_DIGRAPHS = (
+    ("tion", "шн"), ("sion", "шн"), ("ture", "чер"), ("igh", "ай"), ("ought", "от"),
+    ("aught", "от"), ("sh", "ш"), ("ch", "ч"), ("th", "з"), ("ph", "ф"), ("wh", "у"),
+    ("ck", "к"), ("qu", "кв"), ("ng", "нг"), ("oo", "у"), ("ee", "и"), ("ea", "и"),
+    ("ai", "эй"), ("ay", "эй"), ("ei", "эй"), ("ey", "эй"), ("oa", "оу"), ("ou", "ау"),
+    ("ow", "оу"), ("oi", "ой"), ("oy", "ой"), ("au", "о"), ("aw", "о"),
+    ("ar", "ар"), ("or", "ор"), ("er", "эр"), ("ir", "ёр"), ("ur", "ёр"),
+)
+_G2P_CHARS = {
+    "a": "э", "b": "б", "c": "к", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "х",
+    "i": "и", "j": "дж", "k": "к", "l": "л", "m": "м", "n": "н", "o": "о", "p": "п",
+    "q": "к", "r": "р", "s": "с", "t": "т", "u": "ю", "v": "в", "w": "у", "x": "кс",
+    "y": "и", "z": "з",
+}
+
+
+def _ru_under_1000(n, feminine=False):
+    parts = []
+    if n >= 100:
+        parts.append(_RU_HUNDREDS[n // 100])
+        n %= 100
+    if n >= 20:
+        parts.append(_RU_TENS[n // 10])
+        n %= 10
+    if 1 <= n <= 19:
+        if feminine and n == 1:
+            parts.append("одна")
+        elif feminine and n == 2:
+            parts.append("две")
+        else:
+            parts.append(_RU_UNITS[n])
+    elif n == 0 and not parts:
+        parts.append("ноль")
+    return " ".join(parts)
+
+
+def _ru_int(n):
+    if n < 0:
+        return "минус " + _ru_int(-n)
+    if n < 1000:
+        return _ru_under_1000(n)
+    thousands, rest = divmod(n, 1000)
+    mod100, mod10 = thousands % 100, thousands % 10
+    if 11 <= mod100 <= 19:
+        word = "тысяч"
+    elif mod10 == 1:
+        word = "тысяча"
+    elif mod10 in (2, 3, 4):
+        word = "тысячи"
+    else:
+        word = "тысяч"
+    head = f"{_ru_under_1000(thousands, feminine=True)} {word}"
+    return f"{head} {_ru_under_1000(rest)}" if rest else head
+
+
+def _percent_word(n):
+    mod100, mod10 = n % 100, n % 10
+    if 11 <= mod100 <= 19:
+        return "процентов"
+    if mod10 == 1:
+        return "процент"
+    if mod10 in (2, 3, 4):
+        return "процента"
+    return "процентов"
+
+
+def _en_to_ru_phonetic(word):
+    key = word.lower().replace("’", "'")
+    if key in _EN_RU_LEXICON:
+        return _EN_RU_LEXICON[key]
+    clean = key.replace("'", "")
+    if len(clean) >= 2 and clean.endswith("e") and clean[-2] not in "aeiouy":
+        clean = clean[:-1]
+    out, i = [], 0
+    while i < len(clean):
+        matched = None
+        for seq, ru in _G2P_DIGRAPHS:
+            if clean.startswith(seq, i):
+                matched = (seq, ru)
+                break
+        if matched:
+            out.append(matched[1])
+            i += len(matched[0])
+            continue
+        ch = clean[i]
+        nxt = clean[i + 1] if i + 1 < len(clean) else ""
+        if ch == "c" and nxt in "eiy":
+            out.append("с")
+        elif ch == "g" and nxt in "eiy":
+            out.append("дж")
+        elif ch == "e" and i == 0:
+            out.append("э")
+        elif ch == nxt and ch.isalpha():
+            out.append(_G2P_CHARS.get(ch, ch))
+            i += 1
+        else:
+            out.append(_G2P_CHARS.get(ch, ch))
+        i += 1
+    return "".join(out) or word
+
+
 def spoken_text(text, corrections=None):
     """Apply personal readings or built-in pronunciations once, with word boundaries."""
+    return _apply_spoken_text(text, corrections)[0]
+
+
+def _apply_spoken_text(text, corrections=None, *, mark_personal=False):
     forms = {_term_text(word).casefold(): spoken for word, spoken in (corrections or {}).items()}
+    saved_spans = []
 
     def expand(match):
         name = match.group()
         if match.lastgroup == "personal":
-            return forms.get(_term_text(name).casefold(), name)
+            replacement = forms.get(_term_text(name).casefold(), name)
+            if mark_personal:
+                token = f"\x01P{len(saved_spans)}\x01"
+                saved_spans.append(replacement)
+                return token
+            return replacement
         if match.lastgroup == "grew":
             return "groo"
         before = _BOUNDARY.split(text[max(0, match.start() - 80):match.start()])[-1]
@@ -106,4 +294,51 @@ def spoken_text(text, corrections=None):
             return "чат джи пи ти" if with_chat else "джи пи ти"
         return "Chat gee pee tee" if with_chat else "gee pee tee"
 
-    return _matcher(tuple(forms)).sub(expand, text)
+    return _matcher(tuple(forms)).sub(expand, text), saved_spans
+
+
+def for_russian_f5(text, corrections=None):
+    """Prepare mixed Russian speech (digits, math operators, common yo-words, English tokens) for Russian F5."""
+    substituted, saved_spans = _apply_spoken_text(text, corrections, mark_personal=True)
+    if re.search(r"[а-яё]", substituted, re.I):
+        # 1. Ambiguous missing-ё stems and fixed phrases that change vowel quality.
+        substituted = _RU_VSYO_PHRASES.sub(lambda m: "Всё" if m[1][0].isupper() else "всё", substituted)
+        substituted = re.sub(
+            r"\b(" + "|".join(_RU_YO_STEMS) + r")\b",
+            lambda m: _RU_YO_STEMS[m[1].lower()].capitalize() if m[1][0].isupper() else _RU_YO_STEMS[m[1].lower()],
+            substituted,
+            flags=re.I,
+        )
+        # 2. Math, percentages, ratings (18+), decimals and integers.
+        substituted = re.sub(r"№\s*(\d{1,6})", lambda m: f"номер {_ru_int(int(m[1]))}", substituted)
+        substituted = re.sub(r"(\d{1,6})\s*\+(?!\s*\d)", lambda m: f"{_ru_int(int(m[1]))} плюс", substituted)
+        substituted = re.sub(
+            r"(\d{1,6})(?:[.,](\d{1,3}))?\s*%",
+            lambda m: (f"{_ru_int(int(m[1]))} и {_ru_int(int(m[2]))} процента" if m[2]
+                       else f"{_ru_int(int(m[1]))} {_percent_word(int(m[1]))}"),
+            substituted,
+        )
+        substituted = re.sub(r"(?<=\d)\s*\+\s*(?=\d)", " плюс ", substituted)
+        substituted = re.sub(r"(?<=\d)\s+[-−]\s+(?=\d)", " минус ", substituted)
+        substituted = re.sub(r"(?<=\d)\s*[*×]\s*(?=\d)", " умножить на ", substituted)
+        substituted = re.sub(r"(?<=[\d\w])\s*=\s*(?=[\d\w-])", " равно ", substituted)
+        substituted = re.sub(
+            r"(?<![A-Za-zА-Яа-яЁё\d.-])(\d{1,6})[.,](\d{1,3})(?![A-Za-zА-Яа-яЁё\d.])",
+            lambda m: f"{_ru_int(int(m[1]))} и {_ru_int(int(m[2]))}",
+            substituted,
+        )
+        substituted = re.sub(
+            r"(?<![A-Za-zА-Яа-яЁё\d.])(\d{1,6})(?![A-Za-zА-Яа-яЁё\d.])",
+            lambda m: _ru_int(int(m[1])),
+            substituted,
+        )
+        # 3. Embedded Latin words & acronyms inside Russian sentences.
+        substituted = re.sub(
+            r"(?<![A-Za-z\x01])[A-Za-z]+(?:['’][A-Za-z]+)*(?![A-Za-z])",
+            lambda m: _en_to_ru_phonetic(m[0]),
+            substituted,
+        )
+        substituted = " ".join(substituted.split())
+    for index, replacement in enumerate(saved_spans):
+        substituted = substituted.replace(f"\x01P{index}\x01", replacement)
+    return substituted

@@ -280,7 +280,7 @@ class ReferenceVoiceTests(unittest.TestCase):
                 missing = "This is a new sentence."
                 for preset, tone in (("video2", "neutral"), ("nurlan", "neutral"), ("video2", "angry")):
                     voice.synthesize(missing, preset=preset, tone=tone)
-                    pool.return_value.submit.assert_called_with(voice._render_spoken, missing, 7, tone, preset)
+                    pool.return_value.submit.assert_called_with(voice._render_spoken, missing, 10, tone, preset)
                 self.addCleanup(voice._recent_clip.cache_clear)
                 expressive.unlink()
                 with patch("voice_profile.change_tempo", return_value=b"shaped") as shape:
@@ -300,9 +300,9 @@ class ReferenceVoiceTests(unittest.TestCase):
                     patch.object(voice, "_reference_id", return_value=b"id"), \
                     patch.object(reference_pronunciation, "entries", return_value={}), patch.object(voice, "_recent_clip") as render:
                 voice.synthesize(text, preset="video2", fast_dialogue=True)
-                render.assert_called_once_with(text, "neutral", "video2", 6)
+                render.assert_called_once_with(text, "neutral", "video2", 10)
                 voice.synthesize("Куда приплыл паром?", preset="video2", fast_dialogue=True)
-                render.assert_called_with("Куда приплыл паром?", "neutral", "video2", 5)
+                render.assert_called_with("Куда приплыл паром?", "neutral", "video2", 10)
                 voice.synthesize(text, preset="video2")
                 render.assert_called_with(text, "neutral", "video2")
                 voice.greeting_path(text, preset="video2").write_bytes(b"opening")
@@ -416,22 +416,82 @@ class ReferenceVoiceTests(unittest.TestCase):
         rms_before = float(np.sqrt(np.mean(low_level * low_level)))
         rms_after = float(np.sqrt(np.mean(shaped * shaped)))
         self.assertTrue(np.isfinite(shaped).all())
-        self.assertGreater(rms_after, rms_before * 1.6)
+        self.assertGreater(rms_after, rms_before * 1.3)
         self.assertLessEqual(float(np.max(np.abs(shaped))), .925)
-        self.assertLess(len(shaped), len(low_level))
+        self.assertEqual(len(shaped), len(low_level))
+
+        pause_bed = np.full(int(rate * .4), .004, dtype=np.float32) * np.sin(2 * np.pi * 900 * t[: int(rate * .4)])
+        mixed = np.concatenate((pause_bed, low_level))
+        cleaned = local_voice_clone._shape_angry_delivery(mixed, rate)
+        pause_rms_before = float(np.sqrt(np.mean(pause_bed * pause_bed)))
+        pause_rms_after = float(np.sqrt(np.mean(cleaned[: int(rate * .3)] ** 2)))
+        self.assertLess(pause_rms_after, pause_rms_before)
 
         short = low_level[:200]
         self.assertEqual(len(local_voice_clone._shape_angry_delivery(short, rate)), 200)
+
+    def test_stretch_exclamations_articulates_long_vowels(self):
+        self.assertEqual(
+            local_voice_clone._spoken_form("Аааааааа, ты что говоришь?!"),
+            "А-а-а-а, ты что говоришь?!",
+        )
+        self.assertEqual(local_voice_clone._spoken_form("Зоопарк работает до шести."), "Зоопарк работает до шести.")
 
     def test_fast_dialogue_prunes_nurlan_calm_steps(self):
         voice = local_voice_clone
         text = "Привет, всё хорошо?"
         with tempfile.TemporaryDirectory() as tmp:
             ref = Path(tmp) / "neutral.wav"
+            angry_ref = Path(tmp) / "angry.wav"
             ref.touch()
-            with patch.object(voice, "REF_AUDIO", ref), patch.object(voice, "GREETINGS", Path(tmp)), \
+            angry_ref.touch()
+            with patch.object(voice, "REF_AUDIO", ref), patch.object(voice, "ANGRY_REFERENCE", angry_ref), \
+                    patch.object(voice, "GREETINGS", Path(tmp)), \
                     patch.object(voice, "_reference_id", return_value=b"id"), \
                     patch.object(reference_pronunciation, "entries", return_value={}), \
                     patch.object(voice, "_recent_clip", return_value=b"wav") as render:
                 self.assertEqual(voice.synthesize(text, tone="encouraging", preset="nurlan", fast_dialogue=True), b"wav")
-                render.assert_called_once_with(text, "encouraging", "nurlan", 5)
+                render.assert_called_with(text, "encouraging", "nurlan", 10)
+                self.assertEqual(voice.synthesize("А-а-а-а, ты что говоришь?!", tone="angry", preset="nurlan", fast_dialogue=True), b"wav")
+                render.assert_called_with("А-а-а-а, ты что говоришь?!", "angry", "nurlan", 12)
+
+    def test_shape_delivery_enhances_all_tones_cleanly(self):
+        rate = 24000
+        t = np.linspace(0., .9, int(rate * .9), endpoint=False, dtype=np.float32)
+        base = (.022 * np.sin(2 * np.pi * 165 * t) + .011 * np.sin(2 * np.pi * 330 * t)).astype(np.float32)
+        rms_in = float(np.sqrt(np.mean(base * base)))
+        for tone in ("neutral", "encouraging", "playful", "angry"):
+            shaped = local_voice_clone._shape_delivery(base, rate, tone)
+            self.assertTrue(len(base) * .85 <= len(shaped) <= len(base) * 1.1)
+            self.assertTrue(np.isfinite(shaped).all())
+            self.assertGreater(float(np.sqrt(np.mean(shaped * shaped))), rms_in * 1.4)
+
+    def test_coalesced_chunks_merges_compatible_adjacent_sentences(self):
+        paired = local_voice_clone._coalesced_chunks(
+            "Лондон — столица Великобритании. У Германии столица Берлин.",
+            "encouraging",
+            "nurlan",
+        )
+        self.assertEqual(paired, ["Лондон — столица Великобритании. У Германии столица Берлин."])
+        split_question = local_voice_clone._coalesced_chunks(
+            "Как дела? Всё хорошо.",
+            "neutral",
+            "nurlan",
+        )
+        self.assertEqual(split_question, ["Как дела?", "Всё хорошо."])
+
+    def test_trim_chunk_silence_cuts_long_dead_edges_without_chopping_speech(self):
+        rate = 24000
+        lead_sil = np.zeros(int(rate * .35), dtype=np.float32)
+        speech = (.12 * np.sin(2 * np.pi * 180 * np.arange(int(rate * .4)) / rate)).astype(np.float32)
+        tail_sil = np.zeros(int(rate * .30), dtype=np.float32)
+        raw = np.concatenate((lead_sil, speech, tail_sil))
+        trimmed = local_voice_clone._trim_chunk_silence(raw, rate)
+        self.assertLess(len(trimmed), len(raw) - int(rate * .45))
+        self.assertGreaterEqual(len(trimmed), len(speech))
+
+    def test_spoken_form_handles_mixed_russian_numbers_and_english(self):
+        self.assertEqual(
+            local_voice_clone._spoken_form("Нужно сказать didn't go, а не went — и 2 + 2 = 4!"),
+            "Нужно сказать дидэнт гоу, а не уэнт, и два плюс два равно четыре!",
+        )
