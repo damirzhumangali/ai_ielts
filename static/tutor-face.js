@@ -48,6 +48,11 @@ if (!customElements.get("tutor-face")) {
               <stop offset="45%" stop-color="#ff5b2b"/>
               <stop offset="100%" stop-color="#dc1e1e"/>
             </linearGradient>
+            <radialGradient id="sam-rage-visor-grad" cx=".5" cy=".55" r=".65">
+              <stop offset="0%" stop-color="#380b10"/>
+              <stop offset="65%" stop-color="#22060a"/>
+              <stop offset="100%" stop-color="#4d0d0b"/>
+            </radialGradient>
             <linearGradient id="sam-cap-grad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#3d506b"/>
               <stop offset="100%" stop-color="#1a2536"/>
@@ -74,6 +79,7 @@ if (!customElements.get("tutor-face")) {
             <path class="sam-flame-inner" d="M150 72 C152 54 163 40 170 35 C171 49 166 60 158 72 Z" fill="#ffe175"/>
             <circle class="sam-spark s1" cx="72" cy="58" r="3.5" fill="#ff8438"/>
             <circle class="sam-spark s2" cx="206" cy="52" r="3" fill="#ffcf4d"/>
+            <circle class="sam-spark s3" cx="108" cy="14" r="2.6" fill="#ffae42"/>
           </g>
 
           <!-- Listening soundwave pulses -->
@@ -113,6 +119,36 @@ if (!customElements.get("tutor-face")) {
             <rect x="131" y="52" width="18" height="7" rx="3" fill="#2b4561" stroke="#62dfff" stroke-width="1.4"/>
           </g>
 
+          <!-- Metallic robot hand peeking out from behind Sam to show middle finger (angry mode) -->
+          <g class="sam-bird">
+            <g class="sam-bird-burst" stroke="#ff8640" stroke-width="2.5" stroke-linecap="round" filter="url(#sam-neon)">
+              <line x1="247" y1="77" x2="247" y2="85"/>
+              <line x1="230" y1="84" x2="236" y2="90"/>
+              <line x1="264" y1="84" x2="258" y2="90"/>
+            </g>
+            <!-- Outer neon silhouette glow matching Sam's head rim -->
+            <g stroke="#ff5b35" stroke-width="3" stroke-linejoin="round" fill="none" filter="url(#sam-neon)">
+              <path d="M236 168 L258 168 L256 177 C255 180 251 182 247 182 C243 182 239 180 238 177 Z"/>
+              <path d="M227 151 C226 141 230 134 238 134 L239.5 134 L239.5 100 C239.5 91 254.5 91 254.5 100 L254.5 134 C261 134 265 136 268 140 C272 142 273 147 271 154 C269 164 262 170 247 170 C234 170 227 165 227 157 Z"/>
+            </g>
+            <!-- Compact wrist collar -->
+            <path d="M236 167 L258 167 L256 177 C255 180 251 182 247 182 C243 182 239 180 238 177 Z" fill="url(#sam-shell-grad)" stroke="#ff6a3a" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M239 172 L255 172" fill="none" stroke="#ff884d" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".7"/>
+            <!-- Seamless palm + extended middle finger core -->
+            <path d="M227 151 C226 141 230 134 238 134 L239.5 134 L239.5 100 C239.5 91 254.5 91 254.5 100 L254.5 134 C261 134 265 136 268 140 C272 142 273 147 271 154 C269 164 262 170 247 170 C234 170 227 165 227 157 Z" fill="url(#sam-shell-grad)" stroke="#ff6a3a" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Glossy 3D highlight along middle finger + subtle curved joint lines -->
+            <path d="M243 128 L243 101 C243 97.5 245 96 247 96" fill="none" stroke="#ffffff" stroke-opacity=".24" stroke-width="2" stroke-linecap="round"/>
+            <path d="M242.5 111 Q247 113.5 251.5 111" fill="none" stroke="#ff8a52" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".72"/>
+            <path d="M242 125 Q247 127.5 252 125" fill="none" stroke="#ff8a52" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".72"/>
+            <!-- Clean inner curled finger grooves & knuckles -->
+            <rect x="228.5" y="135" width="11" height="17" rx="5.5" fill="url(#sam-shell-grad)" stroke="#ff7a45" stroke-width="1.35" stroke-opacity=".85"/>
+            <rect x="254.5" y="135.5" width="10.5" height="18.5" rx="5.2" fill="url(#sam-shell-grad)" stroke="#ff7a45" stroke-width="1.35" stroke-opacity=".85"/>
+            <rect x="263" y="141" width="9" height="15.5" rx="4.5" fill="url(#sam-shell-grad)" stroke="#ff7440" stroke-width="1.35" stroke-opacity=".85"/>
+            <!-- Folded thumb tucked cleanly across palm & index knuckle -->
+            <path d="M224 152 C222.5 147 226.5 143.5 232.5 144.5 L245.5 147 C249.5 148 250.5 153 248 156 C245.5 159 240.5 159 235 157.5 L227.5 155.5 C225 155 224.3 154 224 152 Z" fill="url(#sam-shell-grad)" stroke="#ff7e48" stroke-width="1.75" stroke-linejoin="round"/>
+            <path d="M228 148 L242 150.5" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+
           <!-- Main Robot Head -->
           <g class="sam-head">
             <!-- Side earpods -->
@@ -127,6 +163,7 @@ if (!customElements.get("tutor-face")) {
 
             <!-- Glossy visor screen -->
             <rect class="sam-screen" x="78" y="84" width="124" height="86" rx="41" ry="41" fill="url(#sam-visor-grad)" stroke="#23486e" stroke-width="1.6"/>
+            <rect class="sam-screen-rage" x="78" y="84" width="124" height="86" rx="41" ry="41" fill="url(#sam-rage-visor-grad)" opacity="0"/>
             <!-- Diagonal glass glare -->
             <path d="M90 95 C118 88 158 88 186 98 C162 96 122 96 92 110 Z" fill="#ffffff" fill-opacity=".09"/>
 
