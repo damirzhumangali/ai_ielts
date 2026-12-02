@@ -194,3 +194,129 @@ def assess_client(wav_bytes, transcript):
         if not any(english_spelling.SYMBOLS[c] in letter_read for c in "nm"):
             return None
     return winner
+
+
+_FUNCTION_WORDS = frozenset({
+    "a", "an", "and", "are", "as", "at", "be", "been", "by", "do", "for", "from",
+    "had", "has", "have", "he", "her", "his", "i", "i'm", "in", "is", "it", "it's",
+    "its", "me", "my", "no", "not", "of", "on", "or", "our", "she", "so", "that",
+    "the", "their", "them", "they", "this", "to", "us", "was", "we", "were", "you", "your",
+})
+
+
+def _phoneme_hint_for_word(word_lower):
+    """Return a concise CIS articulation tip grounded in the word's phoneme sequence."""
+    import pronunciation as _pron_dict
+    phones = (
+        tuple(_pron_dict.pronunciation(word_lower))
+        if word_lower in _pron_dict._dictionary()
+        else tuple(starter.phones(word_lower))
+    )
+    if not phones:
+        return "clarity", "чуть чётче ударение и гласный в этом слове"
+    if "th" in phones or "dh" in phones:
+        return "th / θ-ð", "межзубный звук th: кончик языка чуть касается верхних зубов, не /s/ и не /z/"
+    if "w" in phones or "v" in phones:
+        return "w / v", "различай /w/ (округлённые губы) и звонкий /v/ (верхние зубы на нижней губе)"
+    if "ng" in phones:
+        return "ng / ŋ", "носовой /ŋ/ в конце без лишнего твёрдого /g/ или /k/"
+    if "er" in phones:
+        return "er / ɜːr", "мягкий английский /ɜːr/ — не заменяй на твёрдый русский «р»"
+    if "ae" in phones:
+        return "æ", "открытый передний гласный /æ/ — открой челюсть шире, чем на русском «э»"
+    if phones[-1] in ("d", "b", "g", "z", "v", "jh"):
+        return f"final /{phones[-1]}/", f"не оглушай звонкий финал /{phones[-1]}/ на конце слова"
+    if "ih" in phones or "iy" in phones:
+        return "ɪ / iː", "следи за долготой гласного (/ɪ/ краткий vs /iː/ долгий)"
+    return "clarity", "выдели ударный слог чуть чётче"
+
+
+def assess_utterance(samples, transcript, *, intervals=None, frames=None):
+    """Score per-word acoustic pronunciation and fluency for an English spoken turn."""
+    if not transcript or re.search(r"[а-яё]", transcript, re.I):
+        return None
+    words = [m.group(0) for m in re.finditer(r"[A-Za-z]+(?:'[A-Za-z]+)?", transcript)]
+    if not 2 <= len(words) <= 45:
+        return None
+    sample_rate = 16000
+    if frames is None:
+        if samples is None or len(samples) < 4800 or not english_phone_model.available():
+            return None
+        audio = np.asarray(samples, dtype=np.float32)
+        if intervals:
+            start = max(0, int(intervals[0][0]) - 1600)
+            end = min(len(audio), int(intervals[-1][1]) + 1600)
+            audio = audio[start:end]
+        if len(audio) < 4800 or float(np.sqrt(np.mean(audio * audio))) < 1e-4:
+            return None
+        spectrum = starter._spectrum(audio)
+        if len(spectrum) < 16:
+            return None
+        frames = english_phone_model.scores(spectrum)
+    else:
+        frames = np.asarray(frames, dtype=np.float32)
+        if len(frames) < 12:
+            return None
+
+    ids = _phone_ids()
+    pau_id = ids.get("pau")
+    argmax = frames.argmax(1)
+    top_phones = set(int(x) for x in argmax if int(x) != pau_id)
+    counts = np.bincount(argmax)
+    if len(top_phones) < min(4, len(words)) or int(counts.max()) > 0.78 * len(frames):
+        return None
+
+    import english_word_evidence
+    path = tuple(w.lower() for w in words)
+    try:
+        matrix = english_word_evidence.phone_words(path, frames)
+    except (KeyError, ValueError, IndexError, RuntimeError):
+        return None
+    if len(matrix) != len(path):
+        return None
+
+    word_items = []
+    weak_words = []
+    for display_word, word_key, row in zip(words, path, matrix):
+        v_mean, v80, v2_mean, crisp_frac = float(row[0]), float(row[1]), float(row[2]), float(row[3])
+        if not (np.isfinite(v_mean) and np.isfinite(v80) and np.isfinite(v2_mean)):
+            continue
+        penalty = 0.45 * v_mean + 0.25 * v80 + 0.20 * min(v2_mean, 4.0) + 0.55 * (1.0 - max(0.0, min(1.0, crisp_frac)))
+        score = int(max(15, min(99, round(100.0 - 24.0 * penalty))))
+        is_func = word_key in _FUNCTION_WORDS
+        item = {"word": display_word, "score": score, "isFunction": is_func}
+        threshold = 58 if is_func else 78
+        if score < threshold:
+            phoneme_hint, tip = _phoneme_hint_for_word(word_key)
+            item["phonemeHint"] = phoneme_hint
+            item["tip"] = tip
+            weak_words.append(item)
+        word_items.append(item)
+
+    if not word_items:
+        return None
+    weak_words.sort(key=lambda entry: entry["score"])
+    content_scores = [w["score"] for w in word_items if not w["isFunction"]] or [w["score"] for w in word_items]
+    mean_score = sum(content_scores) / len(content_scores)
+    min_score = min(content_scores)
+    overall = int(max(15, min(99, round(0.75 * mean_score + 0.25 * min_score))))
+
+    if intervals:
+        active_seconds = round(sum(e - s for s, e in intervals) / sample_rate, 2)
+        pauses = sum(1 for (_, e), (s, _) in zip(intervals, intervals[1:]) if (s - e) >= 12000)
+    else:
+        total_len = len(samples) if samples is not None else len(frames) * 160
+        active_seconds = round(total_len / sample_rate, 2)
+        pauses = 0
+    wpm = int(min(260, round(len(words) * 60.0 / max(0.8, active_seconds))))
+
+    return {
+        "overallScore": overall,
+        "wpm": wpm,
+        "activeSeconds": active_seconds,
+        "pauseCount": pauses,
+        "wordCount": len(words),
+        "words": word_items[:30],
+        "weakWords": weak_words[:5],
+        "tip": weak_words[0]["tip"] if weak_words else "Звучание чистое и разборчивое.",
+    }

@@ -1589,8 +1589,12 @@ async function recognize(area, blob, check = null, freeQuestion = false, liveTal
       await TalkPane.finishPronunciation(result);
       return result;
     }
-    if (area === "talk" && result.text && result.voiceCues) {
-      answerTakes.talk.reading = { text: result.text.trim(), voiceCues: result.voiceCues };
+    if (area === "talk" && result.text && (result.voiceCues || result.pronunciationReport)) {
+      answerTakes.talk.reading = {
+        text: result.text.trim(),
+        voiceCues: result.voiceCues,
+        pronunciationReport: result.pronunciationReport,
+      };
     }
     if (result.text) {
       if (autoSend && area === "talk") {
@@ -1985,7 +1989,7 @@ async function finishRecording(discard = false) {
       lockControls();
       const holdSpoken = (heard?.text || heard?.draft || "").trim();
       if (current.autoSend && holdSpoken && area === "talk" && !current.live) {
-        TalkPane.submitHoldAnalysis?.(holdSpoken, heard.voiceCues);
+        TalkPane.submitHoldAnalysis?.(holdSpoken, heard.voiceCues, heard.pronunciationReport);
         return;
       }
       if (!liveSession?.check && area !== "studio" && !byId(area).hidden && !answerNode(area, "answer").disabled) answerNode(area, "answer").focus();

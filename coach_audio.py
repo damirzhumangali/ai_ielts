@@ -15,6 +15,7 @@ import english_passage
 from ielts_practice import ANSWER_LIMIT
 import coach_language_id
 import coach_listening
+import coach_pronunciation
 import learned_dialogue
 import russian_voice
 import speaking_coach
@@ -343,8 +344,10 @@ def _whisper_reading(samples, spans, language, bilingual, recognizer):
 def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=None):
     samples = starter.read_wav(wav, max_seconds=10 if checking else SHORT_SECONDS)
     result = None
+    spans = None
     if recognizer is not None and not checking:
-        result = _whisper_reading(samples, activity(samples), language, bilingual, recognizer)
+        spans = activity(samples)
+        result = _whisper_reading(samples, spans, language, bilingual, recognizer)
         if result and len(result["text"]) > ANSWER_LIMIT:
             result = {**result, "text": "", "draft": result["text"], "firstPass": False,
                       "confirm": True, "reason": "review_recording"}
@@ -354,6 +357,13 @@ def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=
         cues = coach_listening.voice_cues(wav, samples, result)
         if cues:
             result = {**result, "voiceCues": cues}
+        if (result.get("text") and not result.get("confirm") and not result.get("partialExcerpt")
+                and not result.get("detailOnly") and not result.get("reason")
+                and result.get("heardLanguage", language) == "en"):
+            spans = activity(samples) if spans is None else spans
+            pron_report = coach_pronunciation.assess_utterance(samples, result["text"], intervals=spans)
+            if pron_report:
+                result = {**result, "pronunciationReport": pron_report}
     return result
 
 

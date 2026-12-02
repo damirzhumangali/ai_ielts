@@ -1,6 +1,6 @@
 import json
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import english_trainer
 import server
@@ -380,6 +380,94 @@ class EnglishTrainerTests(unittest.TestCase):
         self.assertEqual(len(lex), 80)
         self.assertTrue(np.isfinite(lex).all())
         self.assertGreater(float(np.max(lex[16:40])), float(np.min(lex[42:62])))
+
+    def test_deep_english_proofreader_and_native_upgrade_api(self):
+        import json
+        import sam_qwen
+
+        # Expanded deterministic ESL rules catch article, -ed/-ing, since/for, and gerund mistakes cleanly.
+        det = sam_qwen.find_english_corrections(
+            "Yesterday I saw a apple and I was very boring because he doesn't has money since 2 years."
+        )
+        wrongs = " | ".join(c["wrong"].lower() for c in det)
+        self.assertIn("a apple", wrongs)
+        self.assertIn("boring", wrongs)
+        self.assertIn("doesn't has", wrongs)
+        self.assertIn("since 2 years", wrongs)
+
+        # Focused proofreader pass rejects hallucinated spans not present in user text and keeps valid catches.
+        def fake_proofread_post(messages, **kwargs):
+            return {
+                "done": True,
+                "message": {
+                    "role": "assistant",
+                    "content": json.dumps({
+                        "corrections": [
+                            {"wrong": "went to store", "right": "went to the store", "rule": "Нужен определённый артикль «the» перед конкретным магазином."},
+                            {"wrong": "nonexistent phantom words", "right": "other words", "rule": "Fake hallucination."},
+                        ]
+                    }),
+                },
+            }
+
+        proofed = sam_qwen.proofread_english("Yesterday I went to store early.", post_fn=fake_proofread_post)
+        self.assertEqual(len(proofed), 1)
+        self.assertEqual(proofed[0]["wrong"], "went to store")
+        self.assertEqual(proofed[0]["right"], "went to the store")
+
+        # Native upgrade returns Casual + C1/IELTS variants via LLM or deterministic fallback.
+        def fake_upgrade_post(messages, **kwargs):
+            user_text = messages[-1]["content"]
+            if "ESL proofreader" in messages[0]["content"]:
+                return {"done": True, "message": {"role": "assistant", "content": json.dumps({"corrections": []})}}
+            return {
+                "done": True,
+                "message": {
+                    "role": "assistant",
+                    "content": json.dumps({
+                        "casual": "Honestly, I think it was awesome.",
+                        "advanced": "From my perspective, it was genuinely remarkable.",
+                        "note": "Убрали лишнее «very» и заменили базовую лексику на более живую и C1.",
+                    }),
+                },
+            }
+
+        upgraded = sam_qwen.native_upgrade("I think it is very good.", post_fn=fake_upgrade_post)
+        self.assertEqual(upgraded["casual"], "Honestly, I think it was awesome.")
+        self.assertEqual(upgraded["advanced"], "From my perspective, it was genuinely remarkable.")
+        self.assertIn("C1", upgraded["note"])
+
+        # Offline deterministic fallback always returns clean non-empty casual & advanced variants.
+        offline = sam_qwen.native_upgrade("I very like this idea because I think it is very good.", post_fn=lambda *a, **kw: None)
+        self.assertIn("really like", offline["casual"])
+        self.assertIn("exceptionally strong", offline["advanced"])
+        self.assertIn("From my perspective", offline["advanced"])
+        self.assertEqual(offline["engine"], "deterministic-fallback")
+
+        # HTTP endpoint and UI wiring checks
+        handler = server.TutorHandler.__new__(server.TutorHandler)
+        handler._check_origin = Mock()
+        handler._json = Mock()
+        handler._send = Mock()
+
+        with patch.object(sam_qwen, "native_upgrade", return_value=upgraded) as mock_upg:
+            handler.path = "/api/english/native-upgrade"
+            handler._body = Mock(return_value=json.dumps({"text": "I think it is very good."}).encode())
+            server.TutorHandler._dispatch(handler, True)
+            body = handler._json.call_args.args[0]
+            self.assertEqual(body["casual"], upgraded["casual"])
+            mock_upg.assert_called_once_with("I think it is very good.")
+
+        handler.path = "/api/status"
+        server.TutorHandler._dispatch(handler, False)
+        status = handler._json.call_args.args[0]
+        self.assertEqual(status["llmModel"], sam_qwen.MODEL)
+        self.assertEqual(status["proofreadModel"], sam_qwen.PROOFREAD_MODEL)
+
+        from pathlib import Path
+        talk_js = (Path(__file__).resolve().parent.parent / "static" / "talk.js").read_text(encoding="utf-8")
+        self.assertIn("native-upgrade-btn", talk_js)
+        self.assertIn("/api/english/native-upgrade", talk_js)
 
 
 if __name__ == "__main__":

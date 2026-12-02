@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import struct
+import sys
 import threading
 import textwrap
 from typing import NamedTuple
@@ -41,6 +42,7 @@ EMPHATIC_REFERENCE = VIDEO_VOICE / "angry-emphasis.wav"
 ANGRY_REF_SECONDS = 2.58
 ANGRY_REF_TEXT = "Ничего. Сука, ненавижу вот это «ничего»."
 GREETINGS = ROOT / "data" / "reference-greetings"
+VOICE_CACHE_DIR = ROOT / "data" / "voice-cache"
 TONY_QUESTION = "А ты никогда не подумал насчёт… Ну, ты понял."
 _ALMATY_RU = re.compile(r"\bалматы\b", re.IGNORECASE)
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?…])\s+|(?<=[.!?…][\"'’”»)])\s+")
@@ -366,11 +368,18 @@ def _prepare_worker():
             pass
 
 
+def _tts_workers():
+    raw = os.environ.get("SAM_TTS_WORKERS", "").strip()
+    if raw.isdigit():
+        return max(1, min(4, int(raw)))
+    return 1
+
+
 def _pool():
     # The caller holds _LOCK while selecting or installing a worker.
     global _worker
     if _worker is None:
-        _worker = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"))
+        _worker = ProcessPoolExecutor(max_workers=_tts_workers(), mp_context=multiprocessing.get_context("spawn"))
     return _worker
 
 
@@ -379,7 +388,10 @@ def prepare():
     global _warmup
     with _LOCK:
         if _warmup is None or (_warmup.done() and _warmup.exception() is not None):
-            _warmup = _pool().submit(_prepare_worker)
+            pool = _pool()
+            _warmup = pool.submit(_prepare_worker)
+            for _ in range(1, _tts_workers()):
+                pool.submit(_prepare_worker)
 
 
 def _is_english_speech(text):
@@ -1224,21 +1236,72 @@ def _render_spoken(cleaned, steps=10, tone="neutral", preset="nurlan"):
     return out.getvalue()
 
 
+def _voice_cache_dir():
+    raw = os.environ.get("SAM_VOICE_CACHE_DIR", "").strip()
+    return Path(raw) if raw else VOICE_CACHE_DIR
+
+
+def _disk_cache_enabled():
+    raw = os.environ.get("SAM_VOICE_CACHE", "").strip()
+    if raw == "0":
+        return False
+    if raw == "1" or "SAM_VOICE_CACHE_DIR" in os.environ:
+        return True
+    return "unittest" not in sys.modules
+
+
+def _disk_cache_path(text, tone, preset, steps):
+    sample, _, _ = _sample_for(text, tone, preset)
+    try:
+        ref_tag = _reference_id(sample).hex()[:16] if sample.is_file() else "noref"
+    except OSError:
+        ref_tag = "noref"
+    key = sha256(f"v2|{preset}|{tone}|{steps}|{ref_tag}|{text}".encode("utf-8")).hexdigest()[:32]
+    return _voice_cache_dir() / f"{key}.wav"
+
+
+def _write_disk_cache(target, data):
+    try:
+        cache_dir = target.parent
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        tmp = cache_dir / f".{target.name}.{os.getpid()}.{threading.get_ident()}.tmp"
+        tmp.write_bytes(data)
+        os.replace(tmp, target)
+        entries = list(cache_dir.glob("*.wav"))
+        if len(entries) > 420:
+            entries.sort(key=lambda p: p.stat().st_mtime)
+            for stale in entries[:-350]:
+                stale.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 def _render_in_worker(text, tone="neutral", preset="nurlan", steps=10):
     # Torch and F5 import and configure process-wide dependencies (including
     # unittest). Keep them out of the dialogue/recognition server and retain
     # the loaded weights between turns in a single inference process.
     global _worker, _warmup
+    cache_path = _disk_cache_path(text, tone, preset, steps) if (_disk_cache_enabled() and len(text) <= 420) else None
+    if cache_path is not None and cache_path.is_file():
+        try:
+            data = cache_path.read_bytes()
+            if len(data) > 44:
+                return data
+        except OSError:
+            pass
     with _LOCK:
         worker = _pool()
     try:
-        return worker.submit(_render_spoken, text, steps, tone, preset).result()
+        audio = worker.submit(_render_spoken, text, steps, tone, preset).result()
     except BrokenProcessPool as error:
         with _LOCK:
             if _worker is worker:
                 worker.shutdown(wait=False, cancel_futures=True)
                 _worker = _warmup = None
         raise VoiceUnavailable("Синтезатор остановился. Нажми «Слушать», чтобы запустить его снова.") from error
+    if cache_path is not None and audio:
+        _write_disk_cache(cache_path, audio)
+    return audio
 
 
 # Replaying a short clip can bypass a worker still synthesizing another answer.

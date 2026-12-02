@@ -281,7 +281,7 @@ const TalkPane = (() => {
     currentChat = next;
     memory = next.memory;
     const transcript = document.createDocumentFragment();
-    for (const entry of next.entries) transcript.append(entry.student ? makeMessage("student", entry.text) : replyMessage(entry, "talk"));
+    for (const entry of next.entries) transcript.append(entry.student ? studentMessage(entry) : replyMessage(entry, "talk"));
     log.replaceChildren(transcript);
     selectChat(next.title || next.draft ? next.id : "new");
     draft.value = next.draft;
@@ -388,6 +388,157 @@ const TalkPane = (() => {
     }));
   }
 
+  function renderNativeUpgradeCard(article, entry) {
+    let card = article.querySelector(".native-upgrade-card");
+    const data = entry?.nativeUpgrade;
+    if (!data || !entry.nativeUpgradeOpen) {
+      if (card) card.hidden = true;
+      return;
+    }
+    if (!card) {
+      card = document.createElement("div");
+      card.className = "native-upgrade-card";
+      article.append(card);
+    }
+    card.hidden = false;
+    card.replaceChildren();
+
+    const addVariant = (badge, phrase) => {
+      if (!phrase) return;
+      const row = document.createElement("div");
+      row.className = "native-upgrade-row";
+      const tag = document.createElement("span");
+      tag.className = "native-upgrade-tag";
+      tag.textContent = badge;
+      const text = document.createElement("span");
+      text.className = "native-upgrade-text";
+      text.lang = "en";
+      text.textContent = phrase;
+      const listen = document.createElement("button");
+      listen.type = "button";
+      listen.className = "play native-upgrade-play";
+      listen.textContent = "Слушать";
+      listen.setAttribute("aria-label", `Слушать вариант: ${phrase}`);
+      listen.onclick = () => {
+        if (isReplyPlaying(phrase, "encouraging")) stopReply();
+        else speak(phrase, "talk", "talk", null, "", "encouraging", null, true);
+      };
+      row.append(tag, text, listen);
+      card.append(row);
+    };
+
+    addVariant("Разговорный", data.casual);
+    addVariant("C1 / IELTS", data.advanced);
+
+    if (Array.isArray(data.corrections) && data.corrections.length) {
+      const fixes = document.createElement("ul");
+      fixes.className = "native-upgrade-fixes";
+      for (const fix of data.corrections.slice(0, 4)) {
+        if (!fix?.wrong && !fix?.rule) continue;
+        const li = document.createElement("li");
+        li.textContent = fix.wrong && fix.right
+          ? `❌ ${fix.wrong} → ✅ ${fix.right}${fix.rule ? ` — ${fix.rule}` : ""}`
+          : String(fix.rule || fix.wrong || "");
+        fixes.append(li);
+      }
+      if (fixes.childElementCount) card.append(fixes);
+    }
+    if (data.note) {
+      const note = document.createElement("p");
+      note.className = "native-upgrade-note";
+      note.textContent = data.note;
+      card.append(note);
+    }
+  }
+
+  function renderPronunciationChip(article, entry) {
+    const report = entry?.pronunciationReport;
+    if (!report || typeof report.overallScore !== "number") return;
+    const box = document.createElement("div");
+    box.className = "pronunciation-chip";
+    const head = document.createElement("div");
+    head.className = "pronunciation-chip-head";
+    const wpmText = report.wpm ? ` · ${report.wpm} WPM` : "";
+    head.textContent = `🎯 Произношение: ${report.overallScore}/100${wpmText}`;
+    box.append(head);
+
+    if (Array.isArray(report.weakWords) && report.weakWords.length) {
+      const row = document.createElement("div");
+      row.className = "pronunciation-words";
+      for (const item of report.weakWords.slice(0, 5)) {
+        if (!item?.word) continue;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pronunciation-word-btn";
+        btn.textContent = `🔊 ${item.word} (${item.score})`;
+        btn.title = item.tip || "Послушать правильное звучание слова";
+        btn.onclick = () => {
+          if (isReplyPlaying(item.word, "encouraging")) stopReply();
+          else speak(item.word, "talk", "talk", null, "", "encouraging", null, true);
+        };
+        row.append(btn);
+      }
+      if (row.childElementCount) box.append(row);
+    }
+    if (report.tip) {
+      const tip = document.createElement("p");
+      tip.className = "pronunciation-tip";
+      tip.textContent = report.tip;
+      box.append(tip);
+    }
+    article.append(box);
+  }
+
+  function studentMessage(entry) {
+    const text = entry?.text || "";
+    const article = makeMessage("student", text);
+    renderPronunciationChip(article, entry);
+    if (text.trim().length >= 2) {
+      const actions = document.createElement("div");
+      actions.className = "student-actions";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "native-upgrade-btn";
+      const syncLabel = () => {
+        btn.textContent = entry.nativeUpgrade && entry.nativeUpgradeOpen
+          ? "Скрыть варианты"
+          : "✨ Как сказал бы носитель";
+      };
+      syncLabel();
+      btn.onclick = async () => {
+        if (entry.nativeUpgrade) {
+          entry.nativeUpgradeOpen = !entry.nativeUpgradeOpen;
+          syncLabel();
+          renderNativeUpgradeCard(article, entry);
+          saveTab();
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "Подбираю…";
+        try {
+          const response = await request("/api/english/native-upgrade", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+          entry.nativeUpgrade = await response.json();
+          entry.nativeUpgradeOpen = true;
+          renderNativeUpgradeCard(article, entry);
+          saveTab();
+        } catch (error) {
+          say("talk-status", error?.message || "Не удалось подобрать вариант.", true);
+        } finally {
+          btn.disabled = false;
+          syncLabel();
+        }
+      };
+      actions.append(btn);
+      article.append(actions);
+    }
+    if (entry?.nativeUpgrade && entry.nativeUpgradeOpen) renderNativeUpgradeCard(article, entry);
+    return article;
+  }
+
   function replyMessage(reply, area) {
     const article = makeMessage("teacher", reply.text, reply.hint);
     if (area === "talk") article.querySelector(".author").textContent = "Сэм";
@@ -431,7 +582,7 @@ const TalkPane = (() => {
     return article;
   }
 
-  function addReply(reply, input = "", contextText = input, willSpeak = false) {
+  function addReply(reply, input = "", contextText = input, willSpeak = false, studentExtra = null) {
     if (typeof reply.text !== "string" || !reply.memory || typeof reply.memory !== "object") {
       throw new Error("Приложение не прислало продолжение диалога. Попробуй ещё раз.");
     }
@@ -439,8 +590,14 @@ const TalkPane = (() => {
     const sameHint = reply.hint && currentChat?.lastHint === reply.hint;
     if (input) {
       currentChat.lastHint = reply.hint;
-      currentChat.entries.push({ student: true, text: input, contextText });
-      log.append(makeMessage("student", input));
+      const studentEntry = {
+        student: true,
+        text: input,
+        contextText,
+        ...(studentExtra?.pronunciationReport ? { pronunciationReport: studentExtra.pronunciationReport } : {}),
+      };
+      currentChat.entries.push(studentEntry);
+      log.append(studentMessage(studentEntry));
       if (!currentChat.title) {
         currentChat.title = input.slice(0, 120);
         if (!chats.includes(currentChat)) chats.unshift(currentChat);
@@ -484,6 +641,7 @@ const TalkPane = (() => {
     return JSON.stringify({
       text, memory: turnMemory || {}, coachState: currentChat.coachState,
       history: ChatHistory.turnContext(currentChat.entries, contextText), autoLanguage: true, webSelection: "browser",
+      sessionId: currentChat?.id || "",
       ...extra, language: currentChat.language, chatMode: wireMode(currentChat), coachStyle: effectiveStyle(currentChat)
     });
   }
@@ -595,7 +753,11 @@ const TalkPane = (() => {
       if (canStream && typeof createCoachSpeechQueue === "function") {
         const log = byId("talk-messages");
         if (displayText) {
-          optimisticStudent = makeMessage("student", displayText);
+          optimisticStudent = studentMessage({
+            student: true,
+            text: displayText,
+            ...(extra.pronunciationReport ? { pronunciationReport: extra.pronunciationReport } : {}),
+          });
           log.append(optimisticStudent);
         }
         streamingArticle = document.createElement("article");
@@ -742,7 +904,14 @@ const TalkPane = (() => {
       if (streamingArticle) {
         if (displayText) {
           currentChat.lastHint = reply.hint;
-          currentChat.entries.push({ student: true, text: displayText, contextText });
+          const studentEntry = {
+            student: true,
+            text: displayText,
+            contextText,
+            ...(extra.pronunciationReport ? { pronunciationReport: extra.pronunciationReport } : {}),
+          };
+          currentChat.entries.push(studentEntry);
+          if (optimisticStudent) optimisticStudent.replaceWith(studentMessage(studentEntry));
           if (!currentChat.title) {
             currentChat.title = displayText.slice(0, 120);
             if (!chats.includes(currentChat)) chats.unshift(currentChat);
@@ -774,7 +943,7 @@ const TalkPane = (() => {
         memory = reply.memory;
         listPhrases(reply.voicePhrases);
       } else {
-        addReply(reply, displayText, contextText, willSpeak);
+        addReply(reply, displayText, contextText, willSpeak, extra);
       }
 
       if (!live && text && byId("talk-answer").value.trim() === text) {
@@ -918,7 +1087,14 @@ const TalkPane = (() => {
       } else {
         const chat = currentChat;
         const voiceCues = check ? check.voiceCues : heard.voiceCues;
-        exchange(text, live, { spokenAnswer: true, voiceCues }, text, heard?.preparedReply).then(accepted => {
+        const pronunciationReport = check ? check.pronunciationReport : heard.pronunciationReport;
+        exchange(
+          text,
+          live,
+          { spokenAnswer: true, voiceCues, ...(pronunciationReport ? { pronunciationReport } : {}) },
+          text,
+          heard?.preparedReply
+        ).then(accepted => {
           if (accepted && currentChat === chat && chat.unheardURL && !chat.unheardReviewOnly) clearUnclearRecording();
         });
       }
@@ -926,7 +1102,12 @@ const TalkPane = (() => {
     }
     if (action === "confirm") {
       keepUnclearRecording(heard.text.trim());
-      live.check = { text: heard.text.trim(), language: heard.heardLanguage || currentChat.language, voiceCues: heard.voiceCues };
+      live.check = {
+        text: heard.text.trim(),
+        language: heard.heardLanguage || currentChat.language,
+        voiceCues: heard.voiceCues,
+        pronunciationReport: heard.pronunciationReport,
+      };
       live.retries = 0;
       const prompt = live.check.language === "ru"
         ? "Сохранить ответ «" + live.check.text + "»? Скажи да или нет."
@@ -1178,8 +1359,13 @@ const TalkPane = (() => {
       const text = draft.value.trim();
       if (!text) return;
       const reading = answerTakes.talk.reading;
-      const voiceCues = reading?.text === text ? reading.voiceCues : undefined;
-      exchange(text, null, currentChat?.editingUnheard || text.length > 400 || voiceCues ? { spokenAnswer: true, voiceCues } : {});
+      const matched = reading?.text === text;
+      const voiceCues = matched ? reading.voiceCues : undefined;
+      const pronunciationReport = matched ? reading.pronunciationReport : undefined;
+      const spokenExtra = currentChat?.editingUnheard || text.length > 400 || voiceCues || pronunciationReport
+        ? { spokenAnswer: true, ...(voiceCues ? { voiceCues } : {}), ...(pronunciationReport ? { pronunciationReport } : {}) }
+        : {};
+      exchange(text, null, spokenExtra);
     }
     byId("talk-send").onclick = event => {
       event.preventDefault();
@@ -1216,7 +1402,36 @@ const TalkPane = (() => {
     byId("talk-settings").onclick = () => {
       tools.showModal();
       if (coaching()) refreshEnrollment();
+      refreshUserProfile();
     };
+    const profilePanel = byId("sam-profile-panel");
+    if (profilePanel) {
+      profilePanel.addEventListener("toggle", () => {
+        if (profilePanel.open) refreshUserProfile();
+      });
+    }
+    const profileForm = byId("sam-profile-form");
+    if (profileForm) {
+      profileForm.onsubmit = async event => {
+        event.preventDefault();
+        const saveBtn = byId("profile-save");
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          const updated = await (await postJSON("/api/profile", {
+            name: byId("profile-name")?.value || "",
+            cefrLevel: byId("profile-cefr")?.value || "B1",
+            targetBand: byId("profile-band")?.value || "7.0",
+            goal: byId("profile-goal")?.value || "",
+          })).json();
+          renderProfileMemory(updated);
+          say("profile-status", "Профиль сохранён.");
+        } catch (e) {
+          say("profile-status", e.message || "Не удалось сохранить профиль.", true);
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      };
+    }
     byId("coach-train-last").onclick = () => {
       if (!russianMic() || !answerTakes.talk.russianSample) return;
       if (liveSession?.area === "talk") stopLive("Разговор на паузе.");
@@ -1282,10 +1497,105 @@ const TalkPane = (() => {
     byId("talk-autoplay").onchange = () => applyAutoplay(byId("talk-autoplay").checked);
   }
 
-  function submitHoldAnalysis(text, voiceCues = undefined) {
+  function submitHoldAnalysis(text, voiceCues = undefined, pronunciationReport = undefined) {
     const clean = String(text || "").trim();
     if (!clean || !active()) return;
-    return exchange(clean, null, { spokenAnswer: true, ...(voiceCues ? { voiceCues } : {}) }, clean);
+    return exchange(
+      clean,
+      null,
+      {
+        spokenAnswer: true,
+        ...(voiceCues ? { voiceCues } : {}),
+        ...(pronunciationReport ? { pronunciationReport } : {}),
+      },
+      clean
+    );
+  }
+
+  function renderProfileMemory(profile) {
+    if (!profile || typeof profile !== "object") return;
+    if (byId("profile-name")) byId("profile-name").value = profile.name || "";
+    if (byId("profile-cefr") && profile.cefrLevel) byId("profile-cefr").value = profile.cefrLevel;
+    if (byId("profile-band") && profile.targetBand) byId("profile-band").value = profile.targetBand;
+    if (byId("profile-goal")) byId("profile-goal").value = profile.goal || "";
+
+    const factsBox = byId("profile-memory-facts");
+    if (factsBox) {
+      factsBox.replaceChildren();
+      const facts = Array.isArray(profile.facts) ? profile.facts : [];
+      if (facts.length) {
+        const heading = document.createElement("p");
+        heading.className = "profile-panel-note";
+        heading.textContent = "Запомненные факты о тебе:";
+        const list = document.createElement("ul");
+        list.className = "profile-memory-list";
+        for (const fact of facts) {
+          const li = document.createElement("li");
+          const span = document.createElement("span");
+          span.textContent = fact;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "secondary";
+          del.textContent = "Удалить";
+          del.onclick = async () => {
+            del.disabled = true;
+            try {
+              const next = await (await postJSON("/api/profile/forget", { fact })).json();
+              renderProfileMemory(next);
+            } catch (e) {
+              del.disabled = false;
+              say("profile-status", e.message || "Не удалось удалить факт.", true);
+            }
+          };
+          li.append(span, del);
+          list.append(li);
+        }
+        factsBox.append(heading, list);
+      }
+    }
+
+    const mistakesBox = byId("profile-memory-mistakes");
+    if (mistakesBox) {
+      mistakesBox.replaceChildren();
+      const mistakes = Array.isArray(profile.topMistakes) ? profile.topMistakes : [];
+      if (mistakes.length) {
+        const heading = document.createElement("p");
+        heading.className = "profile-panel-note";
+        heading.textContent = "Частые ошибки на контроле Сэма:";
+        const list = document.createElement("ul");
+        list.className = "profile-memory-list";
+        for (const m of mistakes.slice(0, 6)) {
+          const li = document.createElement("li");
+          const span = document.createElement("span");
+          const label = m.wrong && m.right ? `❌ ${m.wrong} → ✅ ${m.right}` : (m.rule || m.wrong || "");
+          span.textContent = `${label} (${m.hits}×${m.masteredStreak >= 3 ? ", закреплено" : ""})`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "secondary";
+          del.textContent = "Забыть";
+          del.onclick = async () => {
+            del.disabled = true;
+            try {
+              const next = await (await postJSON("/api/profile/forget", { ruleKey: m.ruleKey })).json();
+              renderProfileMemory(next);
+            } catch (e) {
+              del.disabled = false;
+              say("profile-status", e.message || "Не удалось удалить правило.", true);
+            }
+          };
+          li.append(span, del);
+          list.append(li);
+        }
+        mistakesBox.append(heading, list);
+      }
+    }
+  }
+
+  async function refreshUserProfile() {
+    try {
+      const profile = await (await request("/api/profile")).json();
+      renderProfileMemory(profile);
+    } catch { /* Non-fatal if server profile endpoint is unavailable. */ }
   }
 
   async function refreshEnrollment() {

@@ -70,7 +70,10 @@ import starter
 import starter_tts
 import talk_recognition
 import teacher_pack
+import time
 import tutor_search
+from collections import deque
+import user_profiles
 import voice
 
 
@@ -278,10 +281,113 @@ def _omit_previous_questions(line, earlier):
     return re.sub(r"[^.!?…]+\?", lambda m: "" if key(m[0]) in questions else m[0], line).strip()
 
 
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[str, deque[float]] = {}
+
+
+def _profile_persistence_enabled(user_id=None):
+    if os.environ.get("SAM_DB_PATH", "").strip():
+        return True
+    if user_id and user_id != user_profiles.DEFAULT_USER_ID:
+        return True
+    return "unittest" not in sys.modules
+
+
+def _build_user_context(user_id, language):
+    if not _profile_persistence_enabled(user_id):
+        return ""
+    uid = user_id or user_profiles.DEFAULT_USER_ID
+    return user_profiles.build_prompt_context(uid, language=language)
+
+
+def _record_user_turn(user_id, user_text, corrections=(), *, session_id="", reply_text="", pronunciation=None, preview=False):
+    if preview or not _profile_persistence_enabled(user_id):
+        return None
+    uid = user_id or user_profiles.DEFAULT_USER_ID
+    clean_pron = pronunciation if isinstance(pronunciation, dict) else None
+    prof = user_profiles.record_turn(
+        uid,
+        user_text,
+        corrections,
+        session_id=session_id or "",
+        reply_text=reply_text or "",
+        pronunciation=clean_pron,
+    )
+    return {
+        "name": prof["name"],
+        "cefrLevel": prof["cefrLevel"],
+        "targetBand": prof["targetBand"],
+        "turns": prof["stats"]["turns"],
+    }
+
+
+def _call_dialogue_model(dialogue_model, text, *, language, style, history, task, spoken_answer=False,
+                         question="", previous_answer="", user_context=""):
+    kwargs = {"language": language, "style": style, "history": history, "task": task, "spoken_answer": spoken_answer}
+    if question:
+        kwargs["question"] = question
+    if previous_answer:
+        kwargs["previous_answer"] = previous_answer
+    if user_context:
+        kwargs["user_context"] = user_context
+    try:
+        return dialogue_model(text, **kwargs)
+    except TypeError:
+        kwargs.pop("user_context", None)
+        try:
+            return dialogue_model(text, **kwargs)
+        except TypeError:
+            return dialogue_model(text, language=language, style=style, history=history, task="conversation")
+
+
+def _call_stream_model(streamer, text, *, language, style, history, task, spoken_answer=False, user_context=""):
+    kwargs = {"language": language, "style": style, "history": history, "task": task, "spoken_answer": spoken_answer}
+    if user_context:
+        kwargs["user_context"] = user_context
+    try:
+        return streamer(text, **kwargs)
+    except TypeError:
+        kwargs.pop("user_context", None)
+        return streamer(text, **kwargs)
+
+
+def _configured_origins():
+    raw = os.environ.get("SAM_ALLOWED_ORIGINS", "").strip()
+    return [item.strip().rstrip("/") for item in raw.split(",") if item.strip()] if raw else []
+
+
+def _configured_api_tokens():
+    raw = os.environ.get("SAM_API_TOKENS", "").strip()
+    return {item.strip() for item in raw.split(",") if item.strip()} if raw else set()
+
+
+def _rate_limit_rpm():
+    raw = os.environ.get("SAM_RATE_LIMIT_RPM", "").strip()
+    if not raw or not raw.isdigit():
+        return 0
+    return max(0, int(raw))
+
+
+def _check_rate_limit(key):
+    limit = _rate_limit_rpm()
+    if limit <= 0:
+        return
+    now = time.monotonic()
+    cutoff = now - 60.0
+    with _RATE_LOCK:
+        bucket = _RATE_BUCKETS.setdefault(key, deque())
+        while bucket and bucket[0] <= cutoff:
+            bucket.popleft()
+        if len(bucket) >= limit:
+            raise RequestError(429, "Слишком много запросов. Попробуй через минуту.")
+        bucket.append(now)
+
+
 def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text=None,
                long_turn_transcript=False, partial_excerpt=False, grounded_topic=False, spoken_answer=False,
                skip_unclear=False, chat_mode="ielts", coach_style="standard", history=None,
-               voice_cues=None, pronunciation_trial=None, auto_language=False, web_selection=None, dialogue_model=None, preview=False):
+               voice_cues=None, pronunciation_trial=None, auto_language=False, web_selection=None,
+               dialogue_model=None, preview=False, user_id=None, session_id="", pronunciation=None):
     _coach_language(language)
     delivery.validate(coach_style)
     coach_history.validate(history)
@@ -329,7 +435,8 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
                                                     or spoken_text is not None or pronunciation_trial is not None):
         task_name = "english_tutor" if chat_mode == "tutor" else "assistant"
         return _assistant_turn(text, session, state, language, coach_style, history=history,
-                               spoken_answer=spoken_answer, dialogue_model=dialogue_model, task_name=task_name)
+                               spoken_answer=spoken_answer, dialogue_model=dialogue_model, task_name=task_name,
+                               user_id=user_id, session_id=session_id, pronunciation=pronunciation, preview=preview)
     if partial_excerpt:
         if grounded_topic:
             valid_detail = english_word_segments.describes_topic(text.lower())
@@ -711,34 +818,48 @@ def _offline_fallback_reply(text, language, task_name, coach_style):
 
 
 def _assistant_turn(text, session, state, language, coach_style, *, history=None, spoken_answer=False,
-                    dialogue_model=None, task_name="assistant"):
+                    dialogue_model=None, task_name="assistant", user_id=None, session_id="", pronunciation=None, preview=False):
     if instant := _assistant_preflight(text, session, state, language, coach_style,
                                        history=history, allow_jokes=(task_name == "assistant")):
         return instant
     model_history = history or []
+    user_context = _build_user_context(user_id, "en" if task_name == "english_tutor" and not re.search(r"[а-яё]", text, re.I) else language)
     generated = None
     if dialogue_model:
-        try:
-            generated = dialogue_model(text, language=language, style=coach_style, history=model_history,
-                                       task=task_name, spoken_answer=spoken_answer)
-        except TypeError:
-            generated = dialogue_model(text, language=language, style=coach_style, history=model_history,
-                                       task="conversation")
+        generated = _call_dialogue_model(
+            dialogue_model, text, language=language, style=coach_style, history=model_history,
+            task=task_name, spoken_answer=spoken_answer, user_context=user_context,
+        )
     if generated:
         tone = ("angry" if task_name == "english_tutor" and coach_style == "edgy" and (
                     sam_qwen.find_english_mistakes(text) or sam_qwen.is_hostile(text))
                 else sam_qwen.take_tone(generated, user_text=text, style=coach_style))
         reply = conversation._reply(session, generated, source="coach", awaiting="")
         reply["dialogueEngine"] = sam_qwen.MODEL
+        corrections = sam_qwen.proofread_english(text) if task_name == "english_tutor" else ()
+        if task_name == "english_tutor":
+            reply["corrections"] = corrections
+        summary = _record_user_turn(user_id, text, corrections, session_id=session_id,
+                                    reply_text=generated, pronunciation=pronunciation, preview=preview)
+        if summary:
+            reply["profileSummary"] = summary
         return _coach_view(reply, state, language, tone, coach_style)
     fallback, fallback_tone = _offline_fallback_reply(text, language, task_name, coach_style)
     reply = conversation._reply(session, fallback, source="coach", awaiting="")
     reply["dialogueEngine"] = "local-fallback"
+    corrections = sam_qwen.find_english_corrections(text) if task_name == "english_tutor" else ()
+    if task_name == "english_tutor":
+        reply["corrections"] = corrections
+    summary = _record_user_turn(user_id, text, corrections, session_id=session_id,
+                                reply_text=fallback, pronunciation=pronunciation, preview=preview)
+    if summary:
+        reply["profileSummary"] = summary
     return _coach_view(reply, state, language, fallback_tone, coach_style)
 
 
 def coach_stream_events(text, memory, state, language, *, spoken_answer=False, coach_style="standard",
-                        history=None, auto_language=False, chat_mode="assistant", stream_model=None):
+                        history=None, auto_language=False, chat_mode="assistant", stream_model=None,
+                        user_id=None, session_id="", pronunciation=None):
     """Yield `(event, payload)` SSE messages for live streaming and pipelined TTS."""
     _coach_language(language)
     delivery.validate(coach_style)
@@ -764,9 +885,11 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         yield ("done", instant)
         return
     streamer = stream_model or sam_qwen.generate_stream
+    user_context = _build_user_context(user_id, "en" if task_name == "english_tutor" and not re.search(r"[а-яё]", text, re.I) else language)
     done_payload = None
-    for event, data in streamer(text, language=language, style=coach_style, history=history or [],
-                                task=task_name, spoken_answer=spoken_answer):
+    for event, data in _call_stream_model(streamer, text, language=language, style=coach_style,
+                                          history=history or [], task=task_name,
+                                          spoken_answer=spoken_answer, user_context=user_context):
         if event == "tone":
             yield ("tone", _safe_style_tone(data, coach_style))
         elif event == "delta":
@@ -780,6 +903,13 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         fallback, fallback_tone = _offline_fallback_reply(text, language, task_name, coach_style)
         reply = conversation._reply(session, fallback, source="coach", awaiting="")
         reply["dialogueEngine"] = "local-fallback"
+        corrections = sam_qwen.find_english_corrections(text) if task_name == "english_tutor" else ()
+        if task_name == "english_tutor":
+            reply["corrections"] = corrections
+        summary = _record_user_turn(user_id, text, corrections, session_id=session_id,
+                                    reply_text=fallback, pronunciation=pronunciation)
+        if summary:
+            reply["profileSummary"] = summary
         view = _coach_view(reply, state, language, fallback_tone, coach_style)
         yield ("tone", fallback_tone)
         yield ("delta", fallback)
@@ -788,6 +918,13 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         return
     reply = conversation._reply(session, done_payload["text"], source="coach", awaiting="")
     reply["dialogueEngine"] = sam_qwen.MODEL
+    corrections = sam_qwen.proofread_english(text) if task_name == "english_tutor" else ()
+    if task_name == "english_tutor":
+        reply["corrections"] = corrections
+    summary = _record_user_turn(user_id, text, corrections, session_id=session_id,
+                                reply_text=done_payload["text"], pronunciation=pronunciation)
+    if summary:
+        reply["profileSummary"] = summary
     yield ("done", _coach_view(reply, state, language, _safe_style_tone(done_payload["tone"], coach_style), coach_style))
 
 
@@ -872,6 +1009,79 @@ def teacher_audio(text, mode="native", lesson=None):
     return sound, "audio/wav"
 
 
+def _header_value(handler, name):
+    headers = getattr(handler, "headers", None)
+    if headers is None or not hasattr(headers, "get"):
+        return ""
+    value = headers.get(name)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _allowed_cors_origin(handler):
+    origins = _configured_origins()
+    if not origins:
+        return None
+    origin = _header_value(handler, "Origin").rstrip("/")
+    if "*" in origins:
+        return origin or "*"
+    if origin and origin in origins:
+        return origin
+    return None
+
+
+def _request_session_cookie(handler):
+    cookie = _header_value(handler, "Cookie")
+    if not cookie:
+        return ""
+    for part in cookie.split(";"):
+        name, sep, value = part.strip().partition("=")
+        if sep and name.strip() == "sam_session":
+            return value.strip()
+    return ""
+
+
+def _request_bearer_token(handler):
+    auth = _header_value(handler, "Authorization")
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return ""
+
+
+def _request_user_id(handler):
+    token = _request_bearer_token(handler)
+    if token:
+        uid = user_profiles.verify_session_token(token)
+        if uid:
+            return uid
+        if token in _configured_api_tokens():
+            x_user = _header_value(handler, "X-Sam-User")
+            if x_user:
+                return re.sub(r"[^A-Za-z0-9_.:@-]", "_", x_user)[:80]
+    cookie_token = _request_session_cookie(handler)
+    if cookie_token:
+        uid = user_profiles.verify_session_token(cookie_token)
+        if uid:
+            return uid
+    return user_profiles.DEFAULT_USER_ID
+
+
+def _check_api_access(handler, path, writing):
+    if not path.startswith("/api/"):
+        return
+    api_tokens = _configured_api_tokens()
+    if api_tokens and path not in ("/api/status", "/api/auth/google"):
+        bearer = _request_bearer_token(handler)
+        cookie_tok = _request_session_cookie(handler)
+        valid_session = bool((bearer and user_profiles.verify_session_token(bearer))
+                             or (cookie_tok and user_profiles.verify_session_token(cookie_tok)))
+        if bearer not in api_tokens and not valid_session:
+            raise RequestError(401, "Требуется Bearer-токен доступа или активная сессия.")
+    if writing:
+        client = getattr(handler, "client_address", None)
+        ip = client[0] if isinstance(client, tuple) and client else "local"
+        _check_rate_limit(f"{ip}:{_request_user_id(handler)}")
+
+
 class TutorServer(ThreadingHTTPServer):
     # A cold Chrome page opens several asset connections at the same time.
     request_queue_size = 64
@@ -880,7 +1090,17 @@ class TutorServer(ThreadingHTTPServer):
 class TutorHandler(BaseHTTPRequestHandler):
     timeout = 15
 
-    def _send(self, status, data, content_type, *, voice_engine=None, prosody=None):
+    def _send_cors_headers(self):
+        allowed = _allowed_cors_origin(self)
+        if allowed:
+            self.send_header("Access-Control-Allow-Origin", allowed)
+            self.send_header("Vary", "Origin")
+            if allowed != "*":
+                self.send_header("Access-Control-Allow-Credentials", "true")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Sam-User, X-Spoken-Phrase")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
+    def _send(self, status, data, content_type, *, voice_engine=None, prosody=None, set_cookie=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
@@ -888,6 +1108,9 @@ class TutorHandler(BaseHTTPRequestHandler):
             self.send_header("X-Sam-Voice", voice_engine)
         if prosody:
             self.send_header("X-Sam-Prosody", prosody)
+        if set_cookie:
+            self.send_header("Set-Cookie", set_cookie)
+        self._send_cors_headers()
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -895,8 +1118,8 @@ class TutorHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def _json(self, result, status=200):
-        self._send(status, json.dumps(result, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+    def _json(self, result, status=200, *, set_cookie=None):
+        self._send(status, json.dumps(result, ensure_ascii=False).encode(), "application/json; charset=utf-8", set_cookie=set_cookie)
 
     def _body(self, content_type, maximum):
         if self.headers.get_content_type() != content_type:
@@ -911,6 +1134,15 @@ class TutorHandler(BaseHTTPRequestHandler):
         if len(data) != size:
             raise RequestError(400, "Запрос получен не полностью.")
         return data
+
+    def _optional_fields(self, allowed, *, maximum=8192):
+        try:
+            payload = json.loads(self._body("application/json", maximum).decode("utf-8"))
+        except (ValueError, UnicodeError, RecursionError) as error:
+            raise RequestError(400, "Ожидается объект JSON.") from error
+        if not isinstance(payload, dict) or not set(payload).issubset(allowed):
+            raise RequestError(400, "Проверь поля запроса.")
+        return payload
 
     def _fields(self, *names, lesson_turn=False, review_level=False, conversation_turn=False, coach_turn=False,
                 legacy_talk=False):
@@ -932,7 +1164,7 @@ class TutorHandler(BaseHTTPRequestHandler):
             if "coachState" not in supplied or not ielts_practice.validate_state(payload["coachState"]):
                 raise RequestError(400, "Неверное состояние разговора с учителем.")
             supplied.remove("coachState")
-            supplied.difference_update(("speechTiming", "spokenText", "longTurnTranscript", "partialExcerpt", "groundedTopic", "spokenAnswer", "skipUnclear", "chatMode", "chat_mode", "coachStyle", "history", "voiceCues", "pronunciationTrial", "autoLanguage", "webSelection"))
+            supplied.difference_update(("speechTiming", "spokenText", "longTurnTranscript", "partialExcerpt", "groundedTopic", "spokenAnswer", "skipUnclear", "chatMode", "chat_mode", "coachStyle", "history", "voiceCues", "pronunciationTrial", "autoLanguage", "webSelection", "sessionId", "pronunciationReport"))
         memory_key = "memory" if conversation_turn else "talkMemory"
         if (conversation_turn or lesson_turn) and memory_key in supplied:
             supplied.remove(memory_key)
@@ -955,15 +1187,19 @@ class TutorHandler(BaseHTTPRequestHandler):
         return payload
 
     def _check_origin(self, writing):
+        configured = _configured_origins()
         port = self.server.server_address[1]
         suffix = "" if port == 80 else f":{port}"
         hosts = {name + suffix for name in ("localhost", "127.0.0.1")}
         host_headers = self.headers.get_all("Host", [])
-        if len(host_headers) != 1 or host_headers[0] not in hosts:
+        if len(host_headers) != 1 or (not configured and host_headers[0] not in hosts) or not host_headers[0]:
             raise RequestError(403, "Доступен только локальный адрес приложения.")
         if writing:
             origin = self.headers.get("Origin")
-            if ((origin is not None and origin != f"http://{host_headers[0]}")
+            if configured:
+                if origin is not None and origin != f"http://{host_headers[0]}" and _allowed_cors_origin(self) is None:
+                    raise RequestError(403, "Открой урок с разрешённого адреса приложения.")
+            elif ((origin is not None and origin != f"http://{host_headers[0]}")
                     or self.headers.get("Sec-Fetch-Site") == "cross-site"):
                 raise RequestError(403, "Открой урок с локального адреса приложения.")
 
@@ -973,6 +1209,7 @@ class TutorHandler(BaseHTTPRequestHandler):
         if url.scheme or url.netloc:
             raise RequestError(400, "Неверный адрес.")
         path = url.path
+        _check_api_access(self, path, writing)
         # The bilingual microphone also sends the current goal and its step.
         query = parse_qs(url.query, max_num_fields=8 if path == "/api/coach/listen" else 6, keep_blank_values=True)
 
@@ -1009,6 +1246,12 @@ class TutorHandler(BaseHTTPRequestHandler):
                 self._json({"phrases":russian_voice.enrolled_phrases()})
             elif path == "/api/coach/voice/words":
                 self._json({"words": reference_pronunciation.entries()})
+            elif path == "/api/profile":
+                profile = user_profiles.get_profile(_request_user_id(self))
+                self._json({
+                    **profile,
+                    "googleAuthConfigured": bool(os.environ.get("SAM_GOOGLE_CLIENT_ID", "").strip()),
+                })
             elif path == "/api/english/curriculum":
                 self._json(english_trainer.load_curriculum())
             elif path == "/api/start":
@@ -1039,6 +1282,10 @@ class TutorHandler(BaseHTTPRequestHandler):
                     "trained": {k: snapshot[k]["trained"] for k in voice.KINDS},
                     "starterAvailable": starter.available(),
                     "voiceProfile": voice.profile_status(),
+                    "llmModel": sam_qwen.MODEL,
+                    "proofreadModel": sam_qwen.PROOFREAD_MODEL,
+                    "upgradeModel": sam_qwen.UPGRADE_MODEL,
+                    "googleAuthConfigured": bool(os.environ.get("SAM_GOOGLE_CLIENT_ID", "").strip()),
                 })
             elif path == "/api/voice":
                 mode = query_value("mode") if "mode" in query else "native"
@@ -1082,12 +1329,20 @@ class TutorHandler(BaseHTTPRequestHandler):
             self._json(lesson_reply(lesson_conversation(body, reply)))
         elif path == "/api/coach/stream":
             body = self._fields("text", "language", conversation_turn=True, coach_turn=True)
+            session_id = body.get("sessionId") or ""
+            pronunciation_report = body.get("pronunciationReport")
+            if not isinstance(session_id, str) or len(session_id) > 96:
+                raise RequestError(400, "Неверный идентификатор сессии.")
+            if pronunciation_report is not None and not isinstance(pronunciation_report, dict):
+                raise RequestError(400, "Проверь отчёт по произношению.")
+            uid = _request_user_id(self)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Accel-Buffering", "no")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
+            self._send_cors_headers()
             self.end_headers()
             try:
                 for event, data in coach_stream_events(
@@ -1096,7 +1351,8 @@ class TutorHandler(BaseHTTPRequestHandler):
                         coach_style=body.get("coachStyle", "standard"),
                         history=body.get("history"),
                         auto_language=body.get("autoLanguage", False),
-                        chat_mode=body.get("chatMode", body.get("chat_mode", "assistant"))):
+                        chat_mode=body.get("chatMode", body.get("chat_mode", "assistant")),
+                        user_id=uid, session_id=session_id, pronunciation=pronunciation_report):
                     frame = f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n".encode("utf-8")
                     self.wfile.write(frame)
                     self.wfile.flush()
@@ -1108,6 +1364,12 @@ class TutorHandler(BaseHTTPRequestHandler):
                 self.wfile.flush()
         elif path in ("/api/coach", "/api/talk"):
             body = self._fields("text", "language", conversation_turn=True, coach_turn=True, legacy_talk=path == "/api/talk")
+            session_id = body.get("sessionId") or ""
+            pronunciation_report = body.get("pronunciationReport")
+            if not isinstance(session_id, str) or len(session_id) > 96:
+                raise RequestError(400, "Неверный идентификатор сессии.")
+            if pronunciation_report is not None and not isinstance(pronunciation_report, dict):
+                raise RequestError(400, "Проверь отчёт по произношению.")
             self._json(coach_turn(body["text"], body.get("memory"), body["coachState"], body["language"],
                                   speech_timing=body.get("speechTiming"), spoken_text=body.get("spokenText"),
                                   long_turn_transcript=body.get("longTurnTranscript", False),
@@ -1120,7 +1382,8 @@ class TutorHandler(BaseHTTPRequestHandler):
                                   voice_cues=body.get("voiceCues"), pronunciation_trial=body.get("pronunciationTrial"),
                                   auto_language=body.get("autoLanguage", False), web_selection=body.get("webSelection"),
                                   dialogue_model=sam_qwen.generate,
-                                  preview=path == "/api/coach" and "preview" in query and query_value("preview") == "yes"))
+                                  preview=path == "/api/coach" and "preview" in query and query_value("preview") == "yes",
+                                  user_id=_request_user_id(self), session_id=session_id, pronunciation=pronunciation_report))
         elif path == "/api/coach/listen/prepare":
             self._fields()
             prepare_coach_listening(short_answers=True)
@@ -1232,6 +1495,64 @@ class TutorHandler(BaseHTTPRequestHandler):
             if not 1 <= len(body["prompt"].strip()) <= 2000 or not 1 <= len(body["answer"].strip()) <= 4000:
                 raise RequestError(400, "Введи ответ длиной от 1 до 4000 символов.")
             self._json(english_trainer.evaluate_writing(body["prompt"], body["answer"], mode=body["mode"]))
+        elif path == "/api/english/native-upgrade":
+            body = self._fields("text")
+            if not 1 <= len(body["text"].strip()) <= 1500:
+                raise RequestError(400, "Введи фразу длиной от 1 до 1500 символов.")
+            self._json(sam_qwen.native_upgrade(body["text"]))
+        elif path == "/api/profile":
+            body = self._optional_fields({"name", "goal", "cefrLevel", "targetBand", "addFact", "facts"})
+            if "facts" in body and (not isinstance(body["facts"], list) or len(body["facts"]) > 20):
+                raise RequestError(400, "Проверь список фактов профиля.")
+            for key in ("name", "goal", "cefrLevel", "targetBand", "addFact"):
+                if key in body and body[key] is not None and not isinstance(body[key], str):
+                    raise RequestError(400, "Проверь поля профиля.")
+            updated = user_profiles.update_profile(
+                _request_user_id(self),
+                name=body.get("name"),
+                goal=body.get("goal"),
+                cefr_level=body.get("cefrLevel"),
+                target_band=body.get("targetBand"),
+                add_fact=body.get("addFact"),
+                facts=body.get("facts"),
+            )
+            self._json({
+                **updated,
+                "googleAuthConfigured": bool(os.environ.get("SAM_GOOGLE_CLIENT_ID", "").strip()),
+            })
+        elif path == "/api/profile/forget":
+            body = self._optional_fields({"ruleKey", "fact"})
+            for key in ("ruleKey", "fact"):
+                if key in body and body[key] is not None and not isinstance(body[key], str):
+                    raise RequestError(400, "Проверь параметры удаления памяти.")
+            updated = user_profiles.forget_memory(
+                _request_user_id(self),
+                rule_key=body.get("ruleKey"),
+                fact=body.get("fact"),
+            )
+            self._json({
+                **updated,
+                "googleAuthConfigured": bool(os.environ.get("SAM_GOOGLE_CLIENT_ID", "").strip()),
+            })
+        elif path == "/api/auth/google":
+            body = self._fields("idToken")
+            try:
+                info = user_profiles.verify_google_id_token(body["idToken"])
+            except RuntimeError as error:
+                raise RequestError(503, str(error)) from error
+            except ValueError as error:
+                raise RequestError(401, str(error)) from error
+            profile, token = user_profiles.link_google_user(
+                info["googleSub"],
+                email=info.get("email", ""),
+                name=info.get("name", ""),
+                avatar_url=info.get("avatarUrl", ""),
+            )
+            cookie = f"sam_session={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000"
+            self._json({
+                "profile": {**profile, "googleAuthConfigured": True},
+                "token": token,
+            }, set_cookie=cookie)
         elif path == "/api/listen":
             state = query_value("state") if "state" in query else None
             if state is not None and state not in STATES and state not in review.LISTENING_STATES and state != "voice_confirm":
@@ -1287,6 +1608,17 @@ class TutorHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self._handle(True)
+
+    def do_OPTIONS(self):
+        try:
+            self._check_origin(bool(_header_value(self, "Origin")))
+            self.send_response(204)
+            self._send_cors_headers()
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+        except RequestError as error:
+            self._json({"error": str(error)}, error.status)
 
 
 def main():

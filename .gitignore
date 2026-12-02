@@ -20,4 +20,6 @@ models/ruaccent/
 /data/sam-video-voice/
 /data/sam-extra-voice/
 /data/reference-greetings/
+/data/sam_users.db*
+/data/voice-cache/
 corpus/

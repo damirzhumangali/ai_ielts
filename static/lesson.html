@@ -366,6 +366,46 @@
           <p id="coach-enroll-status" role="status"></p>
           <ul id="coach-enrolled" aria-label="Мои сохранённые фразы"></ul>
         </details>
+        <details id="sam-profile-panel">
+          <summary>Мой профиль и память Сэма</summary>
+          <p class="profile-panel-note">Сэм запоминает имя, уровень, факты из диалога и частые ошибки между сессиями.</p>
+          <form id="sam-profile-form">
+            <label for="profile-name">Имя</label>
+            <input id="profile-name" type="text" maxlength="80" placeholder="Например: Дамир">
+            <div class="profile-row">
+              <div>
+                <label for="profile-cefr">Уровень CEFR</label>
+                <select id="profile-cefr">
+                  <option value="A1">A1</option>
+                  <option value="A2">A2</option>
+                  <option value="B1">B1</option>
+                  <option value="B2">B2</option>
+                  <option value="C1">C1</option>
+                  <option value="C2">C2</option>
+                </select>
+              </div>
+              <div>
+                <label for="profile-band">Цель IELTS</label>
+                <select id="profile-band">
+                  <option value="5.5">5.5</option>
+                  <option value="6.0">6.0</option>
+                  <option value="6.5">6.5</option>
+                  <option value="7.0">7.0</option>
+                  <option value="7.5">7.5</option>
+                  <option value="8.0">8.0</option>
+                  <option value="8.5">8.5</option>
+                  <option value="9.0">9.0</option>
+                </select>
+              </div>
+            </div>
+            <label for="profile-goal">Цель обучения</label>
+            <input id="profile-goal" type="text" maxlength="200" placeholder="Разговорный английский, IELTS 7.5">
+            <button id="profile-save" class="secondary" type="submit">Сохранить профиль</button>
+          </form>
+          <p id="profile-status" role="status"></p>
+          <div id="profile-memory-facts"></div>
+          <div id="profile-memory-mistakes"></div>
+        </details>
       </dialog>
     </section>
 

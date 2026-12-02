@@ -7,6 +7,7 @@ import http.client
 import json
 import os
 import re
+import sys
 import threading
 import time
 from typing import NamedTuple
@@ -19,6 +20,8 @@ from world_reasoning import SMALL, TENS
 
 
 MODEL = os.environ.get("SAM_OLLAMA_MODEL", "gemma3:4b")
+PROOFREAD_MODEL = os.environ.get("SAM_PROOFREAD_MODEL", "").strip() or MODEL
+UPGRADE_MODEL = os.environ.get("SAM_UPGRADE_MODEL", "").strip() or MODEL
 _KEEP_ALIVE = "20m"
 _MAX_CONTEXT_CHARS = 6000
 _ASSISTANT_CONTEXT_CHARS = 12000
@@ -264,94 +267,460 @@ _ENGLISH_TUTOR_SYSTEM = {
 _ESL_EXTRA_RULES = (
     (
         re.compile(r"\bI\s+(?:am\s+having|have)\s+(?P<age>\d{1,2}|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)\s+years(?:\s+old)?\b", re.I),
+        lambda m: f"I am {m['age']} years old",
         "Возраст передаётся через глагол to be: «I am <age> (years old)», а не «I have ... years».",
     ),
     (
-        re.compile(r"\bdid(?:n't| not)\s+(?:went|came|saw|ate|bought|made|took|gave|got|wrote|spoke|had|was|were|[a-z]{3,}ed)\b", re.I),
+        re.compile(r"\bdid(?:n't| not)\s+(?P<verb>went|came|saw|ate|bought|made|took|gave|got|wrote|spoke|had|was|were|[a-z]{3,}ed)\b", re.I),
+        lambda m: "didn't + V1 (" + {"went": "go", "came": "come", "saw": "see", "ate": "eat", "bought": "buy", "made": "make", "took": "take", "gave": "give", "got": "get", "wrote": "write", "spoke": "speak", "had": "have", "was": "be", "were": "be"}.get(m["verb"].lower(), m["verb"].rstrip("ed") if m["verb"].lower().endswith("ed") else m["verb"]) + ")",
         "После didn't основной глагол всегда ставится в начальной форме (V1), без -ed и не во 2-й форме (например: didn't go, didn't buy).",
     ),
     (
+        re.compile(r"\bdoes(?:n't| not)\s+(?P<verb>has|goes|does|works|likes|wants|knows|needs|thinks|speaks|studies|went|did|had)\b", re.I),
+        lambda m: "doesn't + V1 (" + {"has": "have", "goes": "go", "does": "do", "studies": "study", "went": "go", "did": "do", "had": "have"}.get(m["verb"].lower(), m["verb"].rstrip("s")) + ")",
+        "После doesn't глагол идёт в начальной форме (V1) без -s: «he doesn't have / go / work».",
+    ),
+    (
         re.compile(r"\b(?:I|we|you|they|she|he|it)\s+very\s+like\b", re.I),
+        lambda m: f"{m[0].split()[0]} really like",
         "Вместо «very like» по-английски говорят «really like» или «like ... very much».",
     ),
     (
-        re.compile(r"\bmake(?:s|d)?\s+(?:my|the|your|his|her|our|their)?\s*homework\b", re.I),
+        re.compile(r"\bmake(?:s|d)?\s+(?P<mid>(?:my|the|your|his|her|our|their)\s+)?homework\b", re.I),
+        lambda m: f"do {m['mid'] or ''}homework",
         "С домашней работой используется глагол «do homework», а не «make homework».",
     ),
     (
-        re.compile(r"\b(?:say|said)\s+(?:me|him|her|us|them)\b", re.I),
+        re.compile(r"\b(?:say|said)\s+(?P<obj>me|him|her|us|them)\b", re.I),
+        lambda m: f"{'told' if m[0].lower().startswith('said') else 'tell'} {m['obj']}",
         "Когда указывается адресат, используется «tell/told me» (или «say to me»).",
     ),
     (
-        re.compile(r"\bfeel(?:s|ing|t)?\s+(?:myself|yourself|himself|herself|ourselves)\s+(?:good|well|bad|fine|tired|happy|sad|sick|ill)\b", re.I),
+        re.compile(r"\bfeel(?:s|ing|t)?\s+(?:myself|yourself|himself|herself|ourselves)\s+(?P<adj>good|well|bad|fine|tired|happy|sad|sick|ill)\b", re.I),
+        lambda m: f"feel {m['adj']}",
         "После feel возвратное местоимение (myself) не ставится: просто «I feel good / tired».",
     ),
     (
         re.compile(r"\b(?:a\s+(?:advice|information|knowledge|news|work)|advices|informations|knowledges)\b", re.I),
+        lambda m: re.sub(r"^a\s+", "some ", m[0], flags=re.I).rstrip("s"),
         "Слова advice, information, knowledge, news и work («работа») неисчисляемые: без артикля «a» и без окончания -s.",
     ),
     (
         re.compile(r"(?:^|[.!?]\s*|\b(?:and|but|so|because|that)\s+)(?P<subj>he|she|it)\s+(?P<verb>don't|have|do|go|work|live|like|want|know|need|think|make|speak|study)\b", re.I),
+        lambda m: f"{m['subj']} " + {"don't": "doesn't", "have": "has", "do": "does", "go": "goes", "study": "studies"}.get(m["verb"].lower(), m["verb"] + "s"),
         "В Present Simple с he/she/it к глаголу добавляется -s/-es (или doesn't / has / does / goes).",
     ),
     (
         re.compile(r"\bdepend(?:s|ed|ing)?\s+(?:of|from)\b", re.I),
+        lambda m: m[0].split()[0] + " on",
         "Правильный предлог после depend — «on»: «depend on» (а не «of/from»).",
     ),
     (
         re.compile(r"\bmarried\s+with\b", re.I),
+        lambda _m: "married to",
         "По-английски говорят «married to someone» (а не «married with»).",
     ),
     (
-        re.compile(r"\b(?:explain|describe|suggest)\s+(?:me|him|her|us|them)\b", re.I),
+        re.compile(r"\b(?P<v>explain|describe|suggest)\s+(?P<obj>me|him|her|us|them)\b", re.I),
+        lambda m: f"{m['v']} to {m['obj']}",
         "После explain/describe/suggest адресат вводится через «to»: «explain to me» / «suggest to us».",
     ),
     (
-        re.compile(r"\bmore\s+(?:better|worse|easier|faster|harder|cheaper|bigger|smaller)\b", re.I),
+        re.compile(r"\bmore\s+(?P<adj>better|worse|easier|faster|harder|cheaper|bigger|smaller)\b", re.I),
+        lambda m: m["adj"],
         "Двойная сравнительная степень не нужна: просто «better / easier / faster» без «more».",
     ),
     (
-        re.compile(r"\bin\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b", re.I),
+        re.compile(r"\bin\s+(?P<day>Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b", re.I),
+        lambda m: f"on {m['day']}",
         "С днями недели используется предлог «on»: «on Monday / on Friday».",
     ),
     (
-        re.compile(r"\b(?:go|went|come|came|walk(?:ed)?|drive|drove|arrive)\s+to\s+home\b", re.I),
+        re.compile(r"\b(?P<v>go|went|come|came|walk(?:ed)?|drive|drove|arrive)\s+to\s+home\b", re.I),
+        lambda m: f"{m['v']} home",
         "Со словом home при глаголах движения предлог «to» не ставится: просто «go home» / «come home».",
     ),
     (
-        re.compile(r"\bdiscuss(?:ed|ing|es)?\s+about\b", re.I),
+        re.compile(r"\b(?P<v>go|went|travel(?:ed|led)?|move|moved)\s+to\s+abroad\b", re.I),
+        lambda m: f"{m['v']} abroad",
+        "Перед abroad предлог «to» не используется: просто «go abroad».",
+    ),
+    (
+        re.compile(r"\b(?P<v>discuss(?:ed|ing|es)?)\s+about\b", re.I),
+        lambda m: m["v"],
         "После discuss предлог «about» лишний: сразу «discuss this topic».",
     ),
     (
-        re.compile(r"\blisten(?:ed|ing|s)?\s+(?:music|radio|podcast|me|him|her|them)\b", re.I),
+        re.compile(r"\b(?P<v>listen(?:ed|ing|s)?)\s+(?P<obj>music|radio|podcast|me|him|her|them)\b", re.I),
+        lambda m: f"{m['v']} to {m['obj']}",
         "После listen перед объектом нужен предлог «to»: «listen to music» / «listen to me».",
+    ),
+    (
+        re.compile(r"\ba\s+(?P<noun>apple|orange|hour|honest|idea|umbrella|example|elephant|egg|interesting|important)\b", re.I),
+        lambda m: f"an {m['noun']}",
+        "Перед гласным звуком (или немой h в hour/honest) нужен неопределённый артикль «an».",
+    ),
+    (
+        re.compile(r"\ban\s+(?P<noun>university|user|uniform|unique|book|car|dog|day|job|house|friend|idea-free)\b", re.I),
+        lambda m: f"a {m['noun']}",
+        "Перед согласным звуком (включая звук /j/ в university/user) ставится артикль «a», а не «an».",
+    ),
+    (
+        re.compile(r"\bI(?:'m| am| was| feel| got)\s+(?:(?:very|so|really|too|quite|pretty)\s+)?(?P<part>boring|interesting\s+in|tiring|surprising|confusing)\b", re.I),
+        lambda m: re.sub(r"\bboring\b", "bored", re.sub(r"\binteresting in\b", "interested in", re.sub(r"\btiring\b", "tired", re.sub(r"\bsurprising\b", "surprised", re.sub(r"\bconfusing\b", "confused", m[0], flags=re.I), flags=re.I), flags=re.I), flags=re.I), flags=re.I),
+        "Для чувств человека используется окончание -ed («I am bored / interested in»), а не -ing («boring» = скучный для других).",
+    ),
+    (
+        re.compile(r"\bsince\s+(?P<span>(?:a\s+few|\d+|two|three|four|five|six|ten|many|several)\s+(?:minutes?|hours?|days?|weeks?|months?|years?))\b", re.I),
+        lambda m: f"for {m['span']}",
+        "Длительность периода передаётся через «for» («for 2 years»), а «since» указывает только на точку начала («since 2022»).",
+    ),
+    (
+        re.compile(r"\bdespite\s+of\b", re.I),
+        lambda _m: "despite (или in spite of)",
+        "После despite предлог «of» не ставится: «despite the rain» или «in spite of the rain».",
+    ),
+    (
+        re.compile(r"\b(?P<v>suggest|recommend|enjoy|avoid|finish)\s+to\s+(?P<act>[a-z]{2,})\b", re.I),
+        lambda m: f"{m['v']} {m['act']}ing",
+        "После suggest / recommend / enjoy / avoid / finish используется герундий (-ing), а не инфинитив с to.",
+    ),
+    (
+        re.compile(r"\bhow\s+many\s+(?P<noun>time|money|water|information|advice|work|homework|experience)\b", re.I),
+        lambda m: f"how much {m['noun']}",
+        "С неисчисляемыми существительными (time, money, water, advice) используется «how much», а не «how many».",
+    ),
+    (
+        re.compile(r"\bin\s+(?P<when>yesterday|today|tomorrow|(?:last|next)\s+(?:week|month|year|night))\b", re.I),
+        lambda m: m["when"],
+        "Перед yesterday / today / tomorrow и выражениями с last/next предлог «in» не ставится.",
+    ),
+    (
+        re.compile(r"\b(?P<noun>peoples|childs|mens|womens|people\s+is)\b", re.I),
+        lambda m: {"peoples": "people", "childs": "children", "mens": "men", "womens": "women"}.get(m["noun"].lower(), "people are"),
+        "Слова people, children, men, women уже во множественном числе (без -s) и требуют глагола «are».",
     ),
 )
 
 
-def find_english_mistakes(text):
-    """Collect deterministic English grammar and phrasing notes for the tutor prompt."""
+_CORRECTION_CACHE_LOCK = threading.Lock()
+_PROOFREAD_CACHE = {}
+_NATIVE_UPGRADE_CACHE = {}
+
+_PROOFREAD_FORMAT = {
+    "type": "object",
+    "properties": {
+        "corrections": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "wrong": {"type": "string"},
+                    "right": {"type": "string"},
+                    "rule": {"type": "string"},
+                },
+                "required": ["wrong", "right", "rule"],
+            },
+        }
+    },
+    "required": ["corrections"],
+}
+
+_NATIVE_UPGRADE_FORMAT = {
+    "type": "object",
+    "properties": {
+        "casual": {"type": "string"},
+        "advanced": {"type": "string"},
+        "note": {"type": "string"},
+        "corrections": _PROOFREAD_FORMAT["properties"]["corrections"],
+    },
+    "required": ["casual", "advanced", "note"],
+}
+
+
+def find_english_corrections(text):
+    """Collect deterministic structured English corrections `{'wrong', 'right', 'rule'}`."""
     clean = (text or "").strip()
     if not clean or not re.search(r"[a-zA-Z]{2,}", clean):
         return []
-    notes = []
-    if note := ielts_support.grammar_note(clean, "ru"):
-        notes.append(note)
+    items = []
+    seen_wrong = set()
+
+    def add_item(wrong, right, rule):
+        w = (wrong or "").strip()
+        r = (right or "").strip()
+        ru = (rule or "").strip()
+        if not w and not ru:
+            return
+        key = w.lower() if w else ru.lower()
+        if key in seen_wrong:
+            return
+        if w and any(w.lower() in prev or prev in w.lower() for prev in seen_wrong if prev):
+            return
+        seen_wrong.add(key)
+        items.append({"wrong": w, "right": r, "rule": ru})
+
     if edit := ielts_support._simple_verb_edit(clean):
         (start, end), right, _en, ru = edit
-        wrong = clean[start:end]
-        msg = f"Вместо «{wrong}» здесь нужно «{right}». {ru}"
-        if msg not in notes:
-            notes.append(msg)
-    for pattern, explanation in _ESL_EXTRA_RULES:
+        add_item(clean[start:end], right, ru)
+    elif note := ielts_support.grammar_note(clean, "ru"):
+        m = re.search(r"«([^»]+)».*?«([^»]+)»", note)
+        if m:
+            add_item(m[1], m[2], note)
+        else:
+            add_item("", "", note)
+
+    for entry in _ESL_EXTRA_RULES:
+        pattern, right_fn, explanation = entry if len(entry) == 3 else (*entry,)
         if match := pattern.search(clean):
             snippet = match[0].strip()
-            if any(snippet.lower() in existing.lower() for existing in notes):
-                continue
-            msg = f"Проверь фрагмент «{snippet}»: {explanation}"
-            if msg not in notes:
-                notes.append(msg)
+            replacement = right_fn(match).strip() if callable(right_fn) else ""
+            add_item(snippet, replacement, explanation)
+    return items[:6]
+
+
+def find_english_mistakes(text):
+    """Collect deterministic English grammar and phrasing notes for the tutor prompt."""
+    corrections = find_english_corrections(text)
+    notes = []
+    for item in corrections:
+        w, r, rule = item["wrong"], item["right"], item["rule"]
+        if w and r:
+            msg = f"❌ {w} → ✅ {r} — {rule}"
+        elif w:
+            msg = f"Проверь фрагмент «{w}»: {rule}"
+        else:
+            msg = rule
+        if msg not in notes:
+            notes.append(msg)
     return notes[:6]
+
+
+def _can_call_live_post(post_fn):
+    return post_fn is not None or "unittest" not in sys.modules or _post.__module__ != "sam_qwen"
+
+
+def _normalize_span(value):
+    return re.sub(r"\s+", " ", (value or "").strip()).lower()
+
+
+def proofread_english(text, *, post_fn=None):
+    """Run deterministic rules plus a focused LLM proofreader pass for articles, tenses, and word order."""
+    clean = (text or "").strip()
+    det = find_english_corrections(clean)
+    en_words = re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?", clean)
+    has_cyr = bool(re.search(r"[а-яё]", clean, re.I))
+    # Skip LLM proofread pass for very short fragments, non-English Russian turns, or math/factual blunders.
+    if len(en_words) < 3 or (has_cyr and len(en_words) < 4) or detect_blunder(clean, "en") is not None:
+        return det[:5]
+
+    caller = post_fn or (_post if _can_call_live_post(post_fn) else None)
+    if caller is None:
+        return det[:5]
+
+    cache_key = (PROOFREAD_MODEL, clean)
+    if post_fn is None:
+        with _CORRECTION_CACHE_LOCK:
+            if cache_key in _PROOFREAD_CACHE:
+                return list(_PROOFREAD_CACHE[cache_key])
+
+    det_summary = "; ".join(f"{c['wrong']} -> {c['right']}" for c in det if c["wrong"]) or "none"
+    sys_prompt = (
+        "You are an ultra-precise English ESL proofreader checking ONE learner utterance for real grammar errors ONLY: "
+        "missing/wrong articles (a/an/the), verb tense mismatches across the sentence, subject-verb agreement, "
+        "missing auxiliaries/prepositions, countable/uncountable errors, or unnatural word order.\n"
+        "STRICT RULES:\n"
+        "- Do NOT invent errors if the sentence is grammatically acceptable casual or natural English (return []).\n"
+        "- Do NOT flag slang, contractions (wanna, gonna, didn't), or stylistic preferences.\n"
+        "- Each `wrong` string MUST be an EXACT contiguous substring copied from the user's sentence.\n"
+        "- `right` must fix only that exact substring cleanly.\n"
+        "- `rule` must be ONE concise line (<= 14 words) in Russian explaining the rule.\n"
+        f"- Already caught deterministic items (skip repeating them): {det_summary}"
+    )
+    messages = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": clean}]
+    try:
+        kwargs = {"timeout": 14, "response_format": _PROOFREAD_FORMAT, "temperature": .1, "num_ctx": 2048, "num_predict": 160}
+        if PROOFREAD_MODEL != MODEL:
+            kwargs["model"] = PROOFREAD_MODEL
+        body = caller(messages, **kwargs)
+    except TypeError:
+        body = caller(messages, timeout=14)
+    except Exception:
+        body = None
+
+    raw_content = ((body or {}).get("message") or {}).get("content", "")
+    parsed = None
+    if isinstance(raw_content, str) and raw_content.lstrip().startswith("{"):
+        try:
+            parsed = json.loads(raw_content)
+        except ValueError:
+            parsed = None
+    llm_items = parsed.get("corrections") if isinstance(parsed, dict) else None
+    final = _merge_verified_corrections(clean, det, llm_items)
+    if post_fn is None and parsed is not None:
+        with _CORRECTION_CACHE_LOCK:
+            if len(_PROOFREAD_CACHE) >= 128:
+                _PROOFREAD_CACHE.clear()
+            _PROOFREAD_CACHE[cache_key] = list(final)
+    return final
+
+
+def _merge_verified_corrections(clean, det, llm_items):
+    """Merge deterministic fixes with LLM suggestions whose `wrong` span exists in `clean`."""
+    merged = list(det)
+    seen = {_normalize_span(c["wrong"]) for c in merged if c.get("wrong")}
+    clean_norm = _normalize_span(clean)
+    if not isinstance(llm_items, list):
+        return merged[:5]
+    for item in llm_items:
+        if not isinstance(item, dict):
+            continue
+        w = re.sub(r"\s+", " ", str(item.get("wrong") or "").strip())
+        r = re.sub(r"\s+", " ", str(item.get("right") or "").strip())
+        rule = re.sub(r"\s+", " ", str(item.get("rule") or "").strip())
+        w_norm = _normalize_span(w)
+        r_norm = _normalize_span(r)
+        if not w or not r or len(w) > 120 or len(r) > 140 or not re.search(r"[a-zA-Z]", r):
+            continue
+        if w_norm.rstrip(".!?,;:") == r_norm.rstrip(".!?,;:"):
+            continue
+        if w_norm not in clean_norm or w_norm in seen or any(w_norm in prev or prev in w_norm for prev in seen):
+            continue
+        seen.add(w_norm)
+        merged.append({"wrong": w, "right": r, "rule": rule or "Проверь грамматическую форму и артикль/время."})
+        if len(merged) >= 5:
+            break
+    return merged[:5]
+
+
+def _deterministic_native_upgrade(text, corrections):
+    """Build clean offline casual + C1 variants when the local LLM is unavailable."""
+    clean = re.sub(r"\s+", " ", (text or "").strip())
+    fixed = clean
+    for corr in corrections:
+        w, r = corr.get("wrong") or "", corr.get("right") or ""
+        if w and r and "(" not in r:
+            fixed = re.sub(re.escape(w), r, fixed, count=1, flags=re.I)
+
+    if not re.search(r"[a-zA-Z]{2,}", fixed):
+        return {
+            "original": clean,
+            "casual": "Could you put that into English for me so I can help you phrase it naturally?",
+            "advanced": "If you share that thought in English, I can refine it into fluent C1 expression.",
+            "note": "Напиши или скажи фразу по-английски, либо запусти Ollama для мгновенного перевода и апгрейда.",
+            "corrections": corrections,
+            "engine": "deterministic-fallback",
+        }
+
+    casual = fixed
+    casual = re.sub(r"\bI think\b", "I reckon", casual, count=1, flags=re.I)
+    casual = re.sub(r"\bvery good\b", "pretty solid", casual, flags=re.I)
+    casual = re.sub(r"\bvery bad\b", "pretty rough", casual, flags=re.I)
+    casual = re.sub(r"\bvery like\b", "really enjoy", casual, flags=re.I)
+    casual = re.sub(r"\bwant to\b", "wanna", casual, count=1, flags=re.I) if len(casual.split()) >= 5 else casual
+
+    advanced = fixed
+    advanced = re.sub(r"\bI think\b", "From my perspective", advanced, count=1, flags=re.I)
+    advanced = re.sub(r"\bvery good\b", "exceptionally strong", advanced, flags=re.I)
+    advanced = re.sub(r"\bvery important\b", "crucial", advanced, flags=re.I)
+    advanced = re.sub(r"\bvery tired\b", "utterly exhausted", advanced, flags=re.I)
+    advanced = re.sub(r"\bvery big\b", "substantial", advanced, flags=re.I)
+    advanced = re.sub(r"\ba lot of\b", "a great deal of", advanced, flags=re.I)
+    if advanced == casual and re.match(r"^[A-Za-z]", advanced):
+        advanced = "Honestly, " + advanced[0].lower() + advanced[1:]
+
+    note = ("; ".join(c["rule"] for c in corrections[:2] if c.get("rule"))
+            or "Разговорный вариант звучит проще и живее в речи, а вариант C1 использует более точную академическую лексику.")
+    return {
+        "original": clean,
+        "casual": casual,
+        "advanced": advanced,
+        "note": note,
+        "corrections": corrections,
+        "engine": "deterministic-fallback",
+    }
+
+
+def _clean_upgrade_note(note, fallback_note):
+    clean = re.sub(r"\s*\([A-Za-z][^)]{10,}\)?\s*$", "", (note or "").strip()).strip()
+    if len(clean) > 260:
+        clean = _trim_length_cutoff(clean[:260])
+    return clean or fallback_note
+
+
+def native_upgrade(text, *, post_fn=None):
+    """Return a natural conversational phrasing, C1/IELTS upgrade, and verified grammar fixes in one pass."""
+    clean = re.sub(r"\s+", " ", (text or "").strip())
+    if not 1 <= len(clean) <= 1500:
+        raise ValueError("Введи фразу от 1 до 1500 символов.")
+
+    cache_key = (UPGRADE_MODEL, clean)
+    if post_fn is None:
+        with _CORRECTION_CACHE_LOCK:
+            if cache_key in _NATIVE_UPGRADE_CACHE:
+                return dict(_NATIVE_UPGRADE_CACHE[cache_key])
+
+    det_corrections = find_english_corrections(clean)
+    cached_proof = None
+    if post_fn is None:
+        with _CORRECTION_CACHE_LOCK:
+            cached_proof = _PROOFREAD_CACHE.get((PROOFREAD_MODEL, clean))
+    base_corrections = list(cached_proof) if cached_proof is not None else det_corrections
+    fallback = _deterministic_native_upgrade(clean, base_corrections)
+    caller = post_fn or (_post if _can_call_live_post(post_fn) else None)
+    if caller is None:
+        return fallback
+
+    fix_ctx = "; ".join(f"'{c['wrong']}' -> '{c['right']}'" for c in base_corrections if c.get("wrong") and c.get("right")) or "none"
+    sys_prompt = (
+        "You are an expert bilingual English coach helping a Russian learner sound like a real native speaker.\n"
+        "For the user's utterance (even if it contains grammar errors or is in Russian, preserve the exact meaning):\n"
+        "1. `casual`: How a real native speaker says this naturally in everyday conversation (fluent, natural contractions/idioms, fix every mistake).\n"
+        "2. `advanced`: How a C1 / IELTS Band 8+ speaker expresses this (natural sophisticated vocabulary and clean syntax, not robotic jargon).\n"
+        "3. `note`: 1–2 plain sentences in Cyrillic Russian explaining the grammar/vocabulary upgrade (example: «Исправлено «went to store» → «went to the store» и «very like» → «really like»; в C1 усилена лексика.»). No Latin transliteration in parentheses!\n"
+        "4. `corrections`: Any additional real article/tense/preposition errors missed below (exact contiguous `wrong` substring from input, `right`, and 1-line `rule` in Russian), or [].\n"
+        f"Already caught fixes: {fix_ctx}"
+    )
+    messages = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": clean}]
+    try:
+        kwargs = {"timeout": 24, "response_format": _NATIVE_UPGRADE_FORMAT, "temperature": .30, "num_ctx": 2048, "num_predict": 260}
+        if UPGRADE_MODEL != MODEL:
+            kwargs["model"] = UPGRADE_MODEL
+        body = caller(messages, **kwargs)
+    except TypeError:
+        body = caller(messages, timeout=24)
+    except Exception:
+        body = None
+
+    raw = ((body or {}).get("message") or {}).get("content", "")
+    parsed = None
+    if isinstance(raw, str) and raw.lstrip().startswith("{"):
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            parsed = None
+
+    if isinstance(parsed, dict):
+        casual = re.sub(r"\s+", " ", str(parsed.get("casual") or "").strip())
+        advanced = re.sub(r"\s+", " ", str(parsed.get("advanced") or "").strip())
+        note = _clean_upgrade_note(str(parsed.get("note") or ""), fallback["note"])
+        corrections = _merge_verified_corrections(clean, base_corrections, parsed.get("corrections"))
+        if re.search(r"[a-zA-Z]{2,}", casual) and re.search(r"[a-zA-Z]{2,}", advanced):
+            result = {
+                "original": clean,
+                "casual": casual[:400],
+                "advanced": advanced[:400],
+                "note": note[:400],
+                "corrections": corrections,
+                "engine": UPGRADE_MODEL,
+            }
+            if post_fn is None:
+                with _CORRECTION_CACHE_LOCK:
+                    if len(_NATIVE_UPGRADE_CACHE) >= 128:
+                        _NATIVE_UPGRADE_CACHE.clear()
+                    _NATIVE_UPGRADE_CACHE[cache_key] = dict(result)
+            return result
+    return fallback
 
 
 _SYSTEM = {
@@ -1477,9 +1846,10 @@ def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=())
     return line, tone
 
 
-def _build_payload(messages, *, response_format=None, temperature=.35, stream=False, num_ctx=3072, num_predict=88, repeat_penalty=1.12):
+def _build_payload(messages, *, response_format=None, temperature=.35, stream=False, num_ctx=3072, num_predict=88, repeat_penalty=1.12, model=None):
+    active_model = model or MODEL
     payload = {
-        "model": MODEL,
+        "model": active_model,
         "messages": messages,
         "stream": stream,
         "keep_alive": _KEEP_ALIVE,
@@ -1493,13 +1863,13 @@ def _build_payload(messages, *, response_format=None, temperature=.35, stream=Fa
             payload["options"]["num_predict"] = 72 if response_format is _FACT_REVIEW else max(num_predict, 96)
         if response_format in (_SPOKEN_FORMAT, _SPOKEN_EDGY_FORMAT):
             payload["options"]["temperature"] = .25
-    elif reasoning_engine.supports_native_think(MODEL) and num_predict >= 512:
+    elif reasoning_engine.supports_native_think(active_model) and num_predict >= 512:
         payload["think"] = True
         payload["options"]["num_predict"] = max(num_predict, 1024)
     return payload
 
 
-def _post(messages, timeout, *, response_format=None, temperature=.35, num_ctx=3072, num_predict=88, repeat_penalty=1.12):
+def _post(messages, timeout, *, response_format=None, temperature=.35, num_ctx=3072, num_predict=88, repeat_penalty=1.12, model=None):
     # HTTPConnection goes directly to this socket. Proxy variables and HTTP
     # redirects cannot forward the learner's messages to another service.
     conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=.5)
@@ -1511,6 +1881,7 @@ def _post(messages, timeout, *, response_format=None, temperature=.35, num_ctx=3
         num_ctx=num_ctx,
         num_predict=num_predict,
         repeat_penalty=repeat_penalty,
+        model=model,
     )
     try:
         conn.connect()
@@ -1619,21 +1990,38 @@ _ENGLISH_STUDY_CUES = re.compile(
 )
 
 
-def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_ctx="", grounding="", spoken_answer=False):
+def _format_corrections_for_prompt(corrections):
+    lines = []
+    for item in corrections[:5]:
+        w, r, rule = item.get("wrong") or "", item.get("right") or "", item.get("rule") or ""
+        if w and r:
+            lines.append(f"❌ {w} → ✅ {r} — {rule}")
+        elif w:
+            lines.append(f"Проверь «{w}»: {rule}")
+        elif rule:
+            lines.append(rule)
+    return lines
+
+
+def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_ctx="", grounding="", spoken_answer=False, mistakes=None, user_context=""):
     """Build single-purpose instructions for English tutoring, conversation, or delegate general Russian turns."""
     has_ru = bool(re.search(r"[а-яё]", text or "", re.I))
     edgy = style == "edgy"
-    mistakes = find_english_mistakes(text)
+    if mistakes is None:
+        mistakes = find_english_mistakes(text)
     study_ru = bool(has_ru and _ENGLISH_STUDY_CUES.search(text or ""))
     turn_lang = "ru" if has_ru else "en"
 
     if blunder and opener:
         fix = blunder.fix_ru if turn_lang == "ru" else blunder.fix_en
         lang_rule = "Reply strictly in natural Russian." if has_ru else "Reply strictly in natural English (ZERO Russian words)."
-        return [
+        blunder_instructions = [
             _ASSISTANT_EDGY_SYSTEM[turn_lang] if edgy else _ASSISTANT_SYSTEM[turn_lang],
             f"{lang_rule} You already opened with {opener!r}. Continue in 1 or 2 sharp sentences using this exact fix without repeating {opener!r} or lecturing about English grammar: {fix}",
-        ], False
+        ]
+        if user_context:
+            blunder_instructions.insert(1, user_context)
+        return blunder_instructions, False
 
     if has_ru and not study_ru and not training_ctx and not mistakes:
         return None, True
@@ -1644,7 +2032,7 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
         if training_ctx:
             instructions.append(training_ctx)
         if mistakes:
-            instructions.append("ОБЯЗАТЕЛЬНО разбери эти ошибки пользователя: " + " | ".join(mistakes))
+            instructions.append("ОБЯЗАТЕЛЬНО разбери эти ошибки (формат: ❌ ошибка → ✅ как скажет носитель — правило в 1 строку): " + " | ".join(mistakes))
         instructions.append(
             "Объяснение пиши по-русски на отдельной строке, а все английские фразы, карточки IELTS и итоговый вопрос — отдельным абзацем строго на чистом английском (без смешивания языков в одной фразе)."
         )
@@ -1653,15 +2041,15 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
     elif mistakes:
         tone_note = (
             "Respond STRICTLY in natural English with ZERO Russian words. Use sharp 18+ wit and casual profanity mocking the slip creatively (never reuse cliché openers), "
-            "give a tight concrete correction quoting the user's exact error and the right phrasing (with a brief 1-sentence reason in English), optionally offer 1 cleaner C1 wording, then react naturally to what they meant and ask ONE relevant English follow-up question. "
-            "Do NOT output grammar-praise headers, literal placeholder words like 'wrong -> right', or unrelated textbook topics."
+            "give a tight concrete correction showing `❌ wrong → ✅ native fix — 1-line rule`, optionally offer 1 cleaner C1 wording, then react naturally to what they meant and ask ONE relevant English follow-up question. "
+            "Do NOT output grammar-praise headers or unrelated textbook topics."
             if edgy else
-            "Respond STRICTLY in natural English with ZERO Russian words. Warmly give a clear concrete correction quoting the user's exact error and right phrasing (with a brief 1-sentence reason), optionally share 1 natural C1 upgrade, "
+            "Respond STRICTLY in natural English with ZERO Russian words. Warmly give a clear concrete correction showing `❌ wrong → ✅ native fix — 1-line rule`, optionally share 1 natural C1 upgrade, "
             "then respond to their idea in 1–2 engaging English sentences + ONE relevant follow-up question. Do NOT switch to random textbook prompts."
         )
         instructions = [
             tone_note,
-            "Translate any Russian rule note below mentally and answer ONLY in natural English. Detected issues: " + " | ".join(mistakes),
+            "Translate any Russian rule note below into crisp 1-line English and answer ONLY in natural English. Verified corrections: " + " | ".join(mistakes),
         ]
         if edgy and opener:
             instructions.append(f"You already opened with {opener!r}. Do NOT repeat it — go straight to the concise Fix and follow-up conversation.")
@@ -1687,15 +2075,18 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
             if not has_ru else
             "Реплика произнесена голосом: пиши чётко и без таблиц/лишних звёздочек, чтобы ответ звучал естественно вслух."
         )
+    if user_context:
+        instructions.insert(1, user_context)
     return instructions, False
 
 
 def _prepare_prose_turn(text, language, task, history):
-    """Resolve turn language, factual/math blunders, grounding, and deep thinking for assistant or tutor."""
+    """Resolve turn language, factual/math blunders, deep ESL proofreading, grounding, and deep thinking."""
     assistant_mode = task == "assistant"
     tutor_mode = task == "english_tutor"
     prose_mode = assistant_mode or tutor_mode
-    tutor_mistakes = find_english_mistakes(text) if tutor_mode else []
+    tutor_corrections = proofread_english(text) if tutor_mode else []
+    tutor_mistakes = _format_corrections_for_prompt(tutor_corrections) if tutor_corrections else []
     turn_lang = ("ru" if re.search(r"[а-яё]", text or "", re.I) else "en") if tutor_mode else language
     blunder = None if (tutor_mode and tutor_mistakes) else (detect_blunder(text, turn_lang) if prose_mode else None)
     allow_reasoning = prose_mode and not blunder and not tutor_mistakes
@@ -1709,7 +2100,7 @@ def _prepare_prose_turn(text, language, task, history):
 
 
 def _messages(text, language, style, history, question, previous_answer, task, *,
-              spoken_answer=False, blunder=None, opener="", grounding="", training_ctx=""):
+              spoken_answer=False, blunder=None, opener="", grounding="", training_ctx="", mistakes=None, user_context=""):
     if task == "spoken_transition":
         # The exam controller has already selected the next question. Supplying
         # a dialogue of successive tutor questions makes Qwen imitate that pattern.
@@ -1723,6 +2114,7 @@ def _messages(text, language, style, history, question, previous_answer, task, *
         instructions, delegate_assistant = _tutor_turn_instructions(
             text, style, blunder=blunder, opener=opener,
             training_ctx=ctx, grounding=grounding, spoken_answer=spoken_answer,
+            mistakes=mistakes, user_context=user_context,
         )
         if not delegate_assistant:
             turns = list(history or ())
@@ -1750,6 +2142,8 @@ def _messages(text, language, style, history, question, previous_answer, task, *
                 instructions.append(_ASSISTANT_PLAIN_EDGY_NOTE[language])
         else:
             instructions = [_ASSISTANT_SYSTEM[language]]
+        if user_context:
+            instructions.insert(1, user_context)
         if grounding:
             # Place verified AST/sandbox/System-2 facts near the top before format rules to avoid first-sentence guesses.
             instructions.insert(1, grounding)
@@ -1816,6 +2210,8 @@ def _messages(text, language, style, history, question, previous_answer, task, *
         instructions.append(_PLAYFUL[language])
     elif style != "edgy" and task in ("conversation", "question", "spoken"):
         instructions.append(_STANDARD_SYSTEM_GUARD[language])
+    if user_context and task != "spoken":
+        instructions.insert(1, user_context)
     # UI history already contains tutor questions. Session-only callers may
     # have just the last learner answer and the pending tutor question.
     turns = list(history or ())
@@ -2294,7 +2690,7 @@ def _generation_temperature(edgy, assistant_mode, strict_temp, deep_thinking=Fal
     return .58 if edgy else .35
 
 
-def generate(text, *, language, style, history=None, question="", previous_answer="", task="conversation", spoken_answer=False):
+def generate(text, *, language, style, history=None, question="", previous_answer="", task="conversation", spoken_answer=False, user_context=""):
     """Return one complete spoken or assistant answer, or None so the caller can use its normal fallback."""
     recent_assistant = [row["text"] for row in (history or ()) if row.get("role") == "assistant" and isinstance(row.get("text"), str)]
     if task == "assistant":
@@ -2308,7 +2704,8 @@ def generate(text, *, language, style, history=None, question="", previous_answe
     turn_lang, tutor_mistakes, blunder, grounding, strict_temp, deep_thinking = _prepare_prose_turn(text, language, task, history)
     opener = _blunder_opener(style, turn_lang, text, recent_assistant) if blunder else ""
     messages = _messages(text, turn_lang, style, history, question, previous_answer, task,
-                         spoken_answer=spoken_answer, blunder=blunder, opener=opener, grounding=grounding)
+                         spoken_answer=spoken_answer, blunder=blunder, opener=opener, grounding=grounding,
+                         mistakes=tutor_mistakes, user_context=user_context)
     spoken_en = turn_lang == "en" and task == "spoken"
     previous = [row["text"] for row in (history or ()) if row["role"] == "user"]
     if not previous and previous_answer:
@@ -2666,7 +3063,7 @@ def _strip_dangling_json_close(parser, text):
     return text
 
 
-def generate_stream(text, *, language, style, history=None, task="assistant", spoken_answer=False):
+def generate_stream(text, *, language, style, history=None, task="assistant", spoken_answer=False, user_context=""):
     """Yield `(event, data)` tuples: `tone`, `delta`, `sentence`, and `done`."""
     assistant_mode = task == "assistant"
     tutor_mode = task == "english_tutor"
@@ -2727,7 +3124,8 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
         yield ("tone", "encouraging")
 
     messages = _messages(text, turn_lang, style, history, "", "", task,
-                         spoken_answer=spoken_answer, blunder=blunder, opener=opener, grounding=grounding)
+                         spoken_answer=spoken_answer, blunder=blunder, opener=opener, grounding=grounding,
+                         mistakes=tutor_mistakes, user_context=user_context)
 
     raw_chunks = []
     acc_reply = []
