@@ -8,7 +8,7 @@ _BUILTIN_NAMES = frozenset({
 })
 _DEEP_THINKING_RE = re.compile(
     r"(?:"
-    r"```|`[^`]+`|\b(?:def|class|for|while|lambda|async|await)\b"
+    r"```|`[^`]+`|\b(?:async\s+def|def)\s+[A-Za-z_]\w*\s*\(|\bclass\s+[A-Za-z_]\w*\s*[:(]|\blambda\s+[\w,\s*]+:"
     r"|\b(?:riddle|puzzle|trick|paradox|deduce|mislabeled|liar|knight|probability|equation|"
     r"doubles?|half\s+full|overtak\w+|all\s+except|how\s+much\s+dirt|machines?\s+make|"
     r"find\s+(?:all\s+)?(?:the\s+)?(?:bugs?|errors?)|debug|why\s+does\b.*\bfail|"

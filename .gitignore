@@ -11,6 +11,7 @@ models/f5_russian/.cache/
 models/f5_russian/F5TTS_v1_Base/model_240000_inference.safetensors
 models/f5_russian/F5TTS_v1_Base_v4_winter/
 models/ruaccent/
+/models/kokoro/
 /elevenlabs_key.txt
 /nurlan_voice_id.txt
 /Nurlan_Saburov_-_Revnivaya_zhena_(SkySound7.net).mp3

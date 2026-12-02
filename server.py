@@ -224,11 +224,15 @@ def _coach_view(reply, state, language, tone, coach_style, *, beats=None):
     if beats and " ".join(part["text"] for part in beats) == spoken:
         # Keep wording for the caption paired with the words actually sent to TTS.
         speech["voiceBeats"] = [{**part, "tone": _safe_style_tone(part["tone"], coach_style),
-                                 "voiceText": native_lines.coach_wording(part["text"]) if language == "en" else part["text"]}
+                                 "voiceText": (native_lines.coach_wording(part["text"])
+                                               if (language == "en" and not re.search(r"[а-яё]", part["text"], re.I))
+                                               else part["text"])}
                                 for part in beats if part["tone"] != "caption"]
         voice_text = " ".join(part["voiceText"] for part in speech["voiceBeats"])
     else:
-        voice_text = native_lines.coach_wording(spoken) if language == "en" else spoken
+        voice_text = (native_lines.coach_wording(spoken)
+                      if (language == "en" and not re.search(r"[а-яё]", spoken, re.I))
+                      else spoken)
     return {**reply, "coachState":state, "coachStyle":coach_style, "language":language, "tone":tone, "practice":practice,
             "playbackRate":state["practice"]["playbackRate"], "voiceText":voice_text, "voicePhrases":examples, **speech}
 
@@ -240,11 +244,17 @@ def start_coach(language="en", chat_mode="ielts", *, coach_style="standard"):
     if chat_mode == "assistant":
         text = ""
     elif chat_mode == "tutor":
-        text = (
-            "Привет! Пиши на английском или зажми «Зажми и говори» — я проверю ошибки, "
-            "объясню грамматику, потренирую IELTS Speaking и слова C1–C2 прямо в этом чате.\n\n"
-            "Let's start: What did you do today, or what topic would you like to practise?"
-        )
+        if language == "ru":
+            text = (
+                "Привет! Я Сэм — можем говорить по-русски или перейти на английский в любой момент: "
+                "пиши текстом или зажми «Зажми и говори», и я подстроюсь под твой язык и помогу с практикой."
+            )
+        else:
+            text = (
+                "Привет! Пиши на английском или зажми «Зажми и говори» — я проверю ошибки, "
+                "объясню грамматику, потренирую IELTS Speaking и слова C1–C2 прямо в этом чате.\n\n"
+                "Let's start: What did you do today, or what topic would you like to practise?"
+            )
     elif coach_style == "edgy":
         text = delivery.opening(language)
     return _coach_view(conversation._reply(conversation._memory(None), text, source="coach"),
@@ -293,11 +303,46 @@ def _profile_persistence_enabled(user_id=None):
     return "unittest" not in sys.modules
 
 
-def _build_user_context(user_id, language):
-    if not _profile_persistence_enabled(user_id):
+def _format_pronunciation_context(pronunciation, language):
+    if not isinstance(pronunciation, dict):
         return ""
-    uid = user_id or user_profiles.DEFAULT_USER_ID
-    return user_profiles.build_prompt_context(uid, language=language)
+    weak = [w for w in (pronunciation.get("weakWords") or ()) if isinstance(w, dict) and w.get("word")][:3]
+    if not weak:
+        return ""
+    drill = pronunciation.get("drill") if isinstance(pronunciation.get("drill"), dict) else None
+    drill_phrase = drill.get("drillPhrase") if drill and isinstance(drill.get("drillPhrase"), str) else ""
+    if language == "en":
+        items = "; ".join(
+            f"'{w['word']}' ({w.get('score', '')}/100, {w.get('phonemeHint') or 'clarity'})"
+            for w in weak
+        )
+        drill_hint = f' Suggested spoken drill: "{drill_phrase}".' if drill_phrase and drill_phrase.isascii() else ""
+        return (
+            f"Acoustic pronunciation note on this spoken turn: learner slurred {items}.{drill_hint} "
+            "Respond to their thought first, then briefly mention 1-2 sounds to sharpen cleanly."
+        )
+    items = "; ".join(
+        f"«{w['word']}» ({w.get('score', '')}/100 — {w.get('phonemeHint') or 'чёткость'})"
+        for w in weak
+    )
+    drill_hint = f" Короткая фраза для отработки вслух: «{drill_phrase}»." if drill_phrase else ""
+    return (
+        f"Акустический разбор произношения ученика: смазаны {items}.{drill_hint} "
+        "Сначала ответь по смыслу, затем коротко подскажи 1–2 звука и предложи повторить фразу вслух."
+    )
+
+
+def _build_user_context(user_id, language, pronunciation=None):
+    parts = []
+    if _profile_persistence_enabled(user_id):
+        uid = user_id or user_profiles.DEFAULT_USER_ID
+        ctx = user_profiles.build_prompt_context(uid, language=language)
+        if ctx:
+            parts.append(ctx)
+    pron_ctx = _format_pronunciation_context(pronunciation, language)
+    if pron_ctx:
+        parts.append(pron_ctx)
+    return " ".join(parts)
 
 
 def _record_user_turn(user_id, user_text, corrections=(), *, session_id="", reply_text="", pronunciation=None, preview=False):
@@ -431,6 +476,10 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
         raise ValueError(f"Введи реплику от 1 до {maximum} символов.")
     if auto_language:
         language = coach_language.turn_language(text, language)
+    elif chat_mode in ("assistant", "tutor"):
+        req = coach_language.request(text)
+        if req and req[0] == "switch":
+            language = req[1]
     if chat_mode in ("assistant", "tutor") and not (partial_excerpt or long_turn_transcript or speech_timing is not None
                                                     or spoken_text is not None or pronunciation_trial is not None):
         task_name = "english_tutor" if chat_mode == "tutor" else "assistant"
@@ -820,10 +869,17 @@ def _offline_fallback_reply(text, language, task_name, coach_style):
 def _assistant_turn(text, session, state, language, coach_style, *, history=None, spoken_answer=False,
                     dialogue_model=None, task_name="assistant", user_id=None, session_id="", pronunciation=None, preview=False):
     if instant := _assistant_preflight(text, session, state, language, coach_style,
-                                       history=history, allow_jokes=(task_name == "assistant")):
+                                       history=history, allow_jokes=(task_name == "assistant" or language == "ru")):
         return instant
     model_history = history or []
-    user_context = _build_user_context(user_id, "en" if task_name == "english_tutor" and not re.search(r"[а-яё]", text, re.I) else language)
+    ctx_lang = "ru" if (language == "ru" or coach_language.turn_language(text, language) == "ru") else (
+        "en" if task_name == "english_tutor" else language
+    )
+    user_context = _build_user_context(
+        user_id,
+        ctx_lang,
+        pronunciation=pronunciation,
+    )
     generated = None
     if dialogue_model:
         generated = _call_dialogue_model(
@@ -875,9 +931,13 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         raise ValueError("Введи реплику от 1 до 4000 символов.")
     if auto_language:
         language = coach_language.turn_language(text, language)
+    elif chat_mode in ("assistant", "tutor"):
+        req = coach_language.request(text)
+        if req and req[0] == "switch":
+            language = req[1]
     task_name = "english_tutor" if chat_mode == "tutor" else "assistant"
     if instant := _assistant_preflight(text, session, state, language, coach_style,
-                                       history=history, allow_jokes=(task_name == "assistant")):
+                                       history=history, allow_jokes=(task_name == "assistant" or language == "ru")):
         yield ("tone", instant["tone"])
         yield ("delta", instant["text"])
         if instant["voiceText"]:
@@ -885,7 +945,14 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         yield ("done", instant)
         return
     streamer = stream_model or sam_qwen.generate_stream
-    user_context = _build_user_context(user_id, "en" if task_name == "english_tutor" and not re.search(r"[а-яё]", text, re.I) else language)
+    ctx_lang = "ru" if (language == "ru" or coach_language.turn_language(text, language) == "ru") else (
+        "en" if task_name == "english_tutor" else language
+    )
+    user_context = _build_user_context(
+        user_id,
+        ctx_lang,
+        pronunciation=pronunciation,
+    )
     done_payload = None
     for event, data in _call_stream_model(streamer, text, language=language, style=coach_style,
                                           history=history or [], task=task_name,
@@ -895,7 +962,9 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         elif event == "delta":
             yield ("delta", data)
         elif event == "sentence":
-            spoken = native_lines.coach_wording(data) if language == "en" else data
+            spoken = (native_lines.coach_wording(data)
+                      if (language == "en" and not re.search(r"[а-яё]", data or "", re.I))
+                      else data)
             yield ("sentence", {"text": data, "voiceText": spoken})
         elif event == "done":
             done_payload = data
@@ -918,7 +987,7 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         return
     reply = conversation._reply(session, done_payload["text"], source="coach", awaiting="")
     reply["dialogueEngine"] = sam_qwen.MODEL
-    corrections = sam_qwen.proofread_english(text) if task_name == "english_tutor" else ()
+    corrections = sam_qwen.fast_or_cached_corrections(text) if task_name == "english_tutor" else ()
     if task_name == "english_tutor":
         reply["corrections"] = corrections
     summary = _record_user_turn(user_id, text, corrections, session_id=session_id,
@@ -1468,6 +1537,12 @@ class TutorHandler(BaseHTTPRequestHandler):
         elif path == "/api/coach/pronunciation/forget":
             body = self._fields("text")
             self._json({"removed":russian_voice.forget(body["text"])})
+        elif path == "/api/coach/pronunciation/drill":
+            target = " ".join(query_value("target").split())
+            if not 2 <= len(target) <= 220 or not re.search(r"[a-z]{2,}", target, re.I):
+                raise RequestError(400, "Укажи английскую фразу для отработки произношения.")
+            wav = self._body("audio/wav", 4_000_000)
+            self._json(coach_audio.assess_drill(wav, target, recognizer=local_whisper.recognize))
         elif path == "/api/talk/teach":
             raise RequestError(410, "Сэм ведёт IELTS Speaking. Для тренировки произношения используй словарь голоса.")
         elif path == "/api/talk/listen":

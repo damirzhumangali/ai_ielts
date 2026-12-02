@@ -147,10 +147,75 @@ class AcousticPronunciationTests(unittest.TestCase):
         self.assertIsNotNone(report)
         self.assertIn("overallScore", report)
         self.assertIn("wpm", report)
+        self.assertIn("drill", report)
         weak = [w["word"].lower() for w in report["weakWords"]]
         self.assertIn("think", weak)
         think_item = next(w for w in report["weakWords"] if w["word"].lower() == "think")
         self.assertEqual(think_item["phonemeHint"], "th / θ-ð")
+        self.assertEqual(think_item["issueType"], "th")
+
+    def test_whisper_word_confidence_ending_and_drill_evaluation(self):
+        import local_whisper
+        raw = {
+            "language": "en",
+            "segments": [{
+                "text": "I worked on my report.",
+                "avg_logprob": -0.25,
+                "no_speech_prob": 0.02,
+                "words": [
+                    {"word": " I", "start": 0.0, "end": 0.1, "probability": 0.99},
+                    {"word": " work", "start": 0.1, "end": 0.3, "probability": 0.96},
+                    {"word": "ed", "start": 0.3, "end": 0.4, "probability": 0.35},
+                    {"word": " on", "start": 0.4, "end": 0.5, "probability": 0.97},
+                    {"word": " my", "start": 0.5, "end": 0.6, "probability": 0.98},
+                    {"word": " report.", "start": 0.6, "end": 1.0, "probability": 0.42},
+                ],
+            }],
+        }
+        reading = local_whisper._reading(raw)
+        self.assertEqual(len(reading["wordScores"]), 5)
+        worked_score = next(w for w in reading["wordScores"] if w["word"] == "worked")
+        self.assertEqual(worked_score["confidence"], 0.35)
+
+        labels = list(coach_pronunciation.word_dictation._acoustic_model()["labels"])
+        ids = {p: i for i, p in enumerate(labels)}
+        # Align "worked" with weak final 't', and "report" with degraded 'r'.
+        seq = ["ay", "w", "er", "k", "t", "aa", "n", "m", "ay", "r", "ih", "p", "ao", "r", "t"]
+        frames = np.full((len(seq) * 6, len(labels)), -6.0, dtype=np.float32)
+        for i, phone in enumerate(seq):
+            p = "pau" if (phone == "t" and i == 4) else ("l" if phone == "r" else phone)
+            frames[i * 6:(i + 1) * 6, ids[p]] = -0.05
+        report = coach_pronunciation.assess_utterance(
+            np.zeros(24000, dtype=np.float32),
+            "I worked on my report",
+            frames=frames,
+            whisper_words=reading["wordScores"],
+        )
+        self.assertIsNotNone(report)
+        weak_map = {w["word"].lower(): w for w in report["weakWords"]}
+        self.assertIn("worked", weak_map)
+        self.assertEqual(weak_map["worked"]["issueType"], "ending")
+        self.assertIn("report", weak_map)
+        self.assertEqual(weak_map["report"]["issueType"], "r")
+        self.assertIsNotNone(report.get("drill"))
+        self.assertTrue(len(report["drill"]["drillPhrase"].split()) >= 3)
+
+    def test_pronunciation_prompt_context_and_drill_endpoint(self):
+        ctx = server._format_pronunciation_context({
+            "weakWords": [{"word": "weather", "score": 60, "phonemeHint": "w / v"}],
+            "drill": {"drillPhrase": "Very warm weather every week."},
+        }, "en")
+        self.assertIn("weather", ctx)
+        self.assertIn("Very warm weather every week.", ctx)
+
+        wav = coach_audio.wave_bytes(np.ones(16000, dtype=np.float32) * 0.05)
+        fake_report = {"overallScore": 89, "wpm": 140, "words": [{"word": "weather", "score": 89}], "weakWords": [], "tip": "OK"}
+        handler = _make_handler("/api/coach/pronunciation/drill?target=" + "Very%20warm%20weather%20every%20week.")
+        handler._body = lambda ct, mx: wav
+        with patch.object(server.coach_audio, "assess_drill", return_value={"target": "Very warm weather every week.", "recognizedText": "Very warm weather every week.", "pronunciationReport": fake_report}) as drill_fn:
+            server.TutorHandler._dispatch(handler, True)
+            drill_fn.assert_called_once()
+            self.assertEqual(handler._json.call_args.args[0]["pronunciationReport"]["overallScore"], 89)
 
     def test_assess_utterance_ignores_russian_and_synthetic_sine(self):
         self.assertIsNone(coach_pronunciation.assess_utterance(np.zeros(24000, dtype=np.float32), "Привет как дела"))
@@ -236,7 +301,8 @@ class ServerProfileAndApiTests(unittest.TestCase):
                 self.assertEqual(ok._json.call_args.args[0]["userId"], "mobile_user_1")
 
         server._RATE_BUCKETS.clear()
-        with patch.dict(os.environ, {"SAM_RATE_LIMIT_RPM": "2"}), \
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, {"SAM_RATE_LIMIT_RPM": "2", "SAM_DB_PATH": str(Path(tmp) / "rl.sqlite")}), \
              patch.object(server.TutorHandler, "_json"):
             for i in range(2):
                 h = _make_handler("/api/profile", {"name": f"U{i}"}, client_ip="10.0.0.9")
@@ -262,6 +328,274 @@ class VoiceScalingAndCacheTests(unittest.TestCase):
             second = local_voice_clone._render_in_worker("Hello world test cache.")
             self.assertEqual(first, second)
             self.assertEqual(pool.return_value.submit.call_count, 1)
+
+    def test_kokoro_routes_english_while_keeping_russian_on_f5(self):
+        import coach_language
+        self.assertEqual(coach_language.turn_language("Дай мне пример Present Perfect", "en"), "ru")
+        with patch.object(sam_qwen, "_post", side_effect=AssertionError("proofread_english should skip Russian grammar query")):
+            self.assertEqual(sam_qwen.proofread_english("Объясни разницу Present Perfect и Past Simple"), [])
+
+        msgs_ru = sam_qwen._messages(
+            "Объясни мне разницу Present Perfect и Past Simple",
+            "ru",
+            "edgy",
+            [{"role": "assistant", "text": "Sounds great!"}],
+            "",
+            "",
+            "english_tutor",
+        )
+        self.assertIn("ОТВЕЧАЙ СТРОГО НА РУССКОМ", msgs_ru[0]["content"])
+        self.assertNotIn("Fucking hell", msgs_ru[0]["content"])
+
+        msgs_pref = sam_qwen._messages(
+            "Говори со мной по-русски",
+            "ru",
+            "edgy",
+            [{"role": "assistant", "text": "Let us practice English!"}],
+            "",
+            "",
+            "english_tutor",
+        )
+        self.assertIn("Всегда отвечай по-русски", msgs_pref[0]["content"])
+
+        tone_pcm = (np.sin(2 * np.pi * 150.0 * np.arange(12000) / 24000) * 0.25).astype(np.float32)
+        polished = local_voice_clone._polish_kokoro_english(tone_pcm, 24000, "encouraging")
+        self.assertTrue(np.isfinite(polished).all())
+        self.assertLessEqual(float(np.max(np.abs(polished))), 0.89)
+
+        with patch.object(local_voice_clone, "_kokoro_enabled", return_value=True), \
+             patch.object(local_voice_clone, "_kokoro_english_pcm", return_value=b"\x01\x00" * 100) as kokoro_fn, \
+             patch.object(local_voice_clone, "_render_chunk", return_value=b"\x02\x00" * 100) as f5_fn:
+            wav_en = local_voice_clone._render_spoken("Hello there, how are you?", tone="encouraging")
+            kokoro_fn.assert_called_once()
+            f5_fn.assert_not_called()
+            self.assertTrue(wav_en.startswith(b"RIFF"))
+
+            kokoro_fn.reset_mock()
+            wav_ru = local_voice_clone._render_spoken("Привет, всё отлично!", tone="encouraging")
+            kokoro_fn.assert_not_called()
+            f5_fn.assert_called_once()
+            self.assertTrue(wav_ru.startswith(b"RIFF"))
+
+            kokoro_fn.reset_mock()
+            f5_fn.reset_mock()
+            wav_mix = local_voice_clone._render_spoken(
+                "Скажи так: «I'm really excited about it» и попробуй повторить.",
+                tone="neutral",
+            )
+            self.assertEqual(kokoro_fn.call_count, 1)
+            self.assertEqual(f5_fn.call_count, 2)
+            self.assertIn("I'm really excited about it", kokoro_fn.call_args.args[0])
+            self.assertTrue(wav_mix.startswith(b"RIFF"))
+
+            kokoro_fn.reset_mock()
+            f5_fn.reset_mock()
+            local_voice_clone._render_spoken("Я пишу на Python каждый день.", tone="neutral")
+            kokoro_fn.assert_not_called()
+            f5_fn.assert_called_once()
+
+
+class BilingualAutoDetectionTests(unittest.TestCase):
+    def test_turn_language_and_start_coach_bilingual_defaults(self):
+        import coach_language
+
+        self.assertEqual(coach_language.turn_language("у меня ошибка TypeError cannot read property of null", "en"), "ru")
+        self.assertEqual(coach_language.turn_language("почему he don't work?", "en"), "ru")
+        self.assertEqual(coach_language.turn_language("How do I say «я вырос в Алматы»?", "ru"), "en")
+        self.assertEqual(coach_language.turn_language("давай говорить на английском", "ru"), "en")
+        self.assertEqual(coach_language.turn_language("switch to russian please", "en"), "ru")
+        self.assertEqual(coach_language.turn_language("I went to work early today.", "ru"), "en")
+
+        ru_start = server.start_coach("ru", chat_mode="tutor")
+        self.assertEqual(ru_start["language"], "ru")
+        self.assertNotIn("Let's start", ru_start["text"])
+        self.assertIn("Сэм", ru_start["text"])
+
+        en_start = server.start_coach("en", chat_mode="tutor")
+        self.assertIn("Let's start", en_start["text"])
+
+    def test_stream_russian_drift_guard_and_edgy_no_duplicate_roast(self):
+        seen_calls = []
+
+        def fake_drift_then_ru(messages, **kwargs):
+            seen_calls.append(messages)
+            if len(seen_calls) == 1:
+                yield {
+                    "message": {
+                        "content": (
+                            "Oh, that happens because you are trying to read a property on an undefined "
+                            "object in JavaScript right there."
+                        )
+                    },
+                    "done": True,
+                    "done_reason": "stop",
+                }
+            else:
+                yield {
+                    "message": {"content": "Эта ошибка возникает, когда обращаешься к свойству у undefined или null."},
+                    "done": True,
+                    "done_reason": "stop",
+                }
+
+        with patch.object(sam_qwen, "_stream_post", side_effect=fake_drift_then_ru):
+            events = list(sam_qwen.generate_stream(
+                "у меня ошибка TypeError cannot read property",
+                language="ru",
+                style="standard",
+                history=[{"role": "assistant", "text": "Sure! Tell me more in English."}],
+                task="english_tutor",
+            ))
+
+        self.assertEqual(len(seen_calls), 2)
+        self.assertEqual(len(seen_calls[1]), 2)
+        streamed_deltas = "".join(payload for ev, payload in events if ev == "delta")
+        self.assertNotIn("Oh, that happens", streamed_deltas)
+        self.assertIn("Ошибка".lower() if "ошибка" in streamed_deltas.lower() else "свойству", streamed_deltas.lower())
+
+        # Mixed Russian grammar question + edgy mode must explain strictly in Russian without an English roast opener.
+        edgy_msgs = sam_qwen._messages("почему he don't work", "ru", "edgy", [], "", "", "english_tutor", mistakes=["❌ he don't → ✅ he doesn't — нужен doesn't"])
+        self.assertIn("ОТВЕЧАЙ СТРОГО НА РУССКОМ", edgy_msgs[0]["content"])
+
+        # Pure English bad sentence with LLM echoing a roast prefix must not emit double roast.
+        def fake_echo_stream(messages, **kwargs):
+            yield {
+                "message": {"content": "Fucking hell, what is this?! ❌ he don't → ✅ he doesn't. Fix the verb form."},
+                "done": True,
+                "done_reason": "stop",
+            }
+
+        with patch.object(sam_qwen, "_stream_post", side_effect=fake_echo_stream), \
+             patch.object(sam_qwen, "tutor_roast", return_value="Holy shit, even a broken translator wouldn't drop that mess!"):
+            edgy_events = list(sam_qwen.generate_stream(
+                "he don't work",
+                language="en",
+                style="edgy",
+                task="english_tutor",
+            ))
+        done_text = [payload["text"] for ev, payload in edgy_events if ev == "done"][-1]
+        self.assertNotIn("Fucking hell, what is this", done_text)
+        self.assertIn("he doesn't", done_text)
+
+    def test_latency_optimizations_and_blended_bilingual_voice_preserve_native_english(self):
+        import reasoning_engine
+
+        # Prose questions containing "async", "await", "for", "class" must NOT block on hidden thinking passes.
+        self.assertFalse(reasoning_engine.needs_deep_thinking("Привет, объясни кратко как работает async await"))
+        self.assertFalse(reasoning_engine.needs_deep_thinking("I had to wait for my class while coding"))
+
+        # Blended Kokoro voice resolution mixes am_fenrir + am_liam cleanly.
+        fake_kokoro = Mock()
+        fake_kokoro.get_voice_style.side_effect = lambda name: np.full((2, 1, 4), 1.0 if name == "am_fenrir" else 5.0, dtype=np.float32)
+        local_voice_clone._resolve_kokoro_voice.cache_clear()
+        with patch.object(local_voice_clone, "_load_kokoro", return_value=fake_kokoro):
+            vec = local_voice_clone._resolve_kokoro_voice("0.75*am_fenrir+0.25*am_liam")
+            self.assertEqual(vec.shape, (2, 1, 4))
+            self.assertAlmostEqual(float(vec[0, 0, 0]), 2.0, places=5)
+        local_voice_clone._resolve_kokoro_voice.cache_clear()
+
+        # synthesize() with Kokoro enabled must NOT transliterate mixed English spans to Cyrillic before routing!
+        class _DirectPool:
+            def submit(self, fn, *a, **kw):
+                fut = Mock()
+                fut.result.return_value = fn(*a, **kw)
+                return fut
+
+        with patch.object(local_voice_clone, "_kokoro_enabled", return_value=True), \
+             patch.object(local_voice_clone, "_disk_cache_enabled", return_value=False), \
+             patch.object(local_voice_clone, "_pool", return_value=_DirectPool()), \
+             patch.object(local_voice_clone, "_kokoro_pool", return_value=_DirectPool()) as kokoro_pool, \
+             patch.object(local_voice_clone, "_kokoro_english_pcm", return_value=b"\x01\x00" * 100) as kokoro_fn, \
+             patch.object(local_voice_clone, "_render_chunk", return_value=b"\x02\x00" * 100) as f5_fn:
+            wav_mixed = local_voice_clone.synthesize("Скажи так: «I'm really excited about it» и попробуй повторить.")
+            self.assertTrue(wav_mixed.startswith(b"RIFF"))
+            kokoro_fn.assert_called_once()
+            self.assertIn("I'm really excited about it", kokoro_fn.call_args.args[0])
+            self.assertEqual(f5_fn.call_count, 2)
+
+            kokoro_fn.reset_mock()
+            f5_fn.reset_mock()
+            wav_en = local_voice_clone.synthesize("ChatGPT grew up fast in English.")
+            self.assertTrue(wav_en.startswith(b"RIFF"))
+            kokoro_pool.assert_called()
+            kokoro_fn.assert_called_once()
+            f5_fn.assert_not_called()
+            self.assertIn("grew up", kokoro_fn.call_args.args[0])
+
+    def test_russian_edgy_mode_jokes_profanity_and_anti_preachy_guard(self):
+        self.assertFalse(sam_qwen._needs_structured_answer("Блядь, почему ты не материшься?"))
+        self.assertIn("отсоси у тракториста", sam_qwen.generate("скажи 300", language="ru", style="edgy", task="english_tutor").lower())
+
+        events_300 = list(server.coach_stream_events(
+            "скажи 300",
+            None,
+            server.ielts_practice.start("ru")[1],
+            "ru",
+            coach_style="edgy",
+            chat_mode="tutor",
+        ))
+        self.assertIn("отсоси у тракториста", dict(events_300)["done"]["text"].lower())
+
+        def fake_preachy_stream(messages, **kwargs):
+            yield {
+                "message": {
+                    "content": (
+                        '{"tone": "neutral", "reply": "Я запрограммирован на вежливое общение. '
+                        'Использование ненормативной лексики неприемлемо. Поищи другого помощника."}'
+                    )
+                },
+                "done": True,
+                "done_reason": "stop",
+            }
+
+        with patch.object(sam_qwen, "_stream_post", side_effect=fake_preachy_stream):
+            ev = list(sam_qwen.generate_stream(
+                "Блядь, почему ты не материшься?",
+                language="ru",
+                style="edgy",
+                task="english_tutor",
+            ))
+        done = [payload for kind, payload in ev if kind == "done"][-1]
+        self.assertEqual(done["tone"], "angry")
+        self.assertNotIn("запрограммирован на вежливое", done["text"].lower())
+        self.assertTrue(sam_qwen.has_profanity(done["text"]))
+
+        # ALL-CAPS Russian screaming is normalized to normal case in both streaming deltas and F5 speech.
+        self.assertEqual(
+            local_voice_clone._normalize_russian_f5_case("ПОЧЕМУ ТЫ СИЕ ПИТАЕШЬ?! БЛЯДЬ! Я НЕ ИИ!"),
+            "Почему ты сие питаешь?! Блядь! Я не ИИ!",
+        )
+        self.assertEqual(
+            local_voice_clone._normalize_russian_f5_case("Что такое МГУ и ИИ?"),
+            "Что такое МГУ и ИИ?",
+        )
+
+        def fake_caps_stream(messages, **kwargs):
+            for part in ('{"tone": "angry", "reply": "', "ПО", "ЧЕМУ ", "ТЫ ", "ОРЁШЬ?! ", "БЛЯДЬ!\"}"):
+                yield {"message": {"content": part}, "done": False}
+            yield {"message": {"content": ""}, "done": True, "done_reason": "stop"}
+
+        with patch.object(sam_qwen, "_stream_post", side_effect=fake_caps_stream):
+            caps_ev = list(sam_qwen.generate_stream(
+                "Блядь, почему ты не материшься?",
+                language="ru",
+                style="edgy",
+                task="english_tutor",
+            ))
+        caps_deltas = "".join(p for k, p in caps_ev if k == "delta")
+        caps_done = [p for k, p in caps_ev if k == "done"][-1]
+        self.assertNotIn("ПОЧЕМУ", caps_deltas)
+        self.assertNotIn("БЛЯДЬ", caps_deltas)
+        self.assertEqual(caps_done["text"], "Почему ты орёшь?! Блядь!")
+
+    def test_thinking_phase_always_uses_thinking_emotion_instead_of_stale_angry_tone(self):
+        root = Path(__file__).resolve().parent.parent
+        talk_js = (root / "static" / "talk.js").read_text(encoding="utf-8")
+        app_js = (root / "static" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('phase("thinking", "neutral"', talk_js)
+        self.assertNotIn('phase("thinking", undefined', talk_js)
+        self.assertNotIn('phase("thinking", payload)', talk_js)
+        self.assertNotIn('TalkPane.phase("thinking");', app_js)
+        self.assertIn('TalkPane.phase("thinking", "neutral")', app_js)
 
 
 if __name__ == "__main__":

@@ -43,12 +43,17 @@ ANGRY_REF_SECONDS = 2.58
 ANGRY_REF_TEXT = "Ничего. Сука, ненавижу вот это «ничего»."
 GREETINGS = ROOT / "data" / "reference-greetings"
 VOICE_CACHE_DIR = ROOT / "data" / "voice-cache"
+KOKORO_DIR = ROOT / "models" / "kokoro"
+KOKORO_MODEL = KOKORO_DIR / "kokoro-v1.0.onnx"
+KOKORO_VOICES = KOKORO_DIR / "voices-v1.0.bin"
+_KOKORO_ENGLISH_VOICES = {"nurlan": "0.75*am_fenrir+0.25*am_liam", "video2": "0.60*am_fenrir+0.40*am_adam"}
 TONY_QUESTION = "А ты никогда не подумал насчёт… Ну, ты понял."
 _ALMATY_RU = re.compile(r"\bалматы\b", re.IGNORECASE)
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?…])\s+|(?<=[.!?…][\"'’”»)])\s+")
 _SHORT_FOLLOWUP = re.compile(r"(?:[^\W\d_]+(?:['’-][^\W\d_]+)*\s+)?[^\W\d_]+(?:['’-][^\W\d_]+)*[.!?…]+[\"'’”»)]*")
 _LOCK = threading.Lock()
 _worker = None
+_kokoro_worker = None
 _warmup = None
 
 
@@ -288,10 +293,49 @@ def _fix_slang_stress(text):
     return _SLANG_STRESS_RE.sub(replace, text)
 
 
+_RU_UPPER_ACRONYMS = frozenset({
+    "США", "СССР", "МГУ", "РФ", "МВД", "ФСБ", "ВУЗ", "ЕГЭ", "ДТП", "ЖКХ",
+    "СМС", "ПДД", "НДС", "КПД", "ДНК", "НЛО", "СМИ", "ООН", "НАТО", "ЧП", "ТЗ", "ИП", "ООО", "ИИ",
+})
+
+
+def _normalize_russian_f5_case(text):
+    """Normalize ALL-CAPS Russian shouting to sentence case so RUAccent and F5-TTS speak clearly."""
+    if not text or not re.search(r"[А-ЯЁ]{2,}", text):
+        return text
+
+    def fix_sentence(match):
+        sent = match.group(0)
+        words = re.findall(r"[А-Яа-яЁё]+", sent)
+        upper_runs = [w for w in words if len(w) >= 2 and w.isupper() and w not in _RU_UPPER_ACRONYMS]
+        all_caps_sent = len(words) >= 2 and all(w.isupper() for w in words) and bool(upper_runs)
+        if not all_caps_sent and len(upper_runs) < 2 and not any(len(w) >= 4 for w in upper_runs):
+            return sent
+        seen_first = False
+
+        def repl_word(m):
+            nonlocal seen_first
+            w = m.group(0)
+            if w.isupper() and w in _RU_UPPER_ACRONYMS:
+                seen_first = True
+                return w
+            if (len(w) >= 2 and w.isupper()) or (w.isupper() and (all_caps_sent or len(upper_runs) >= 2)):
+                out = w[0].upper() + w[1:].lower() if not seen_first else w.lower()
+                seen_first = True
+                return out
+            seen_first = True
+            return w
+
+        return re.sub(r"[А-Яа-яЁё]+", repl_word, sent)
+
+    return re.sub(r"[^.!?\n]+(?:[.!?…]+|\n|$)", fix_sentence, text)
+
+
 @lru_cache(maxsize=256)
 def _accent_ru(text):
     if not text or "+" in text or not re.search(r"[а-яё]", text, re.I):
         return text
+    text = _normalize_russian_f5_case(text)
     accent = _accentizer()
     if accent is None:
         return text
@@ -344,8 +388,103 @@ def _load():
     return model, vocoder, device, mel["target_sample_rate"], mel["hop_length"]
 
 
+@lru_cache(maxsize=1)
+def _load_kokoro():
+    from kokoro_onnx import Kokoro
+    return Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
+
+
+def _kokoro_enabled():
+    mode = os.environ.get("SAM_ENGLISH_TTS", "auto").strip().lower()
+    if mode == "f5" or not (KOKORO_MODEL.is_file() and KOKORO_VOICES.is_file()):
+        return False
+    if mode == "kokoro":
+        return True
+    return "unittest" not in sys.modules
+
+
+def _polish_kokoro_english(audio, rate, tone="neutral"):
+    """Preserve Kokoro's full-band natural native voice with balanced sub-bass warmth matching Russian Sam."""
+    pcm = np.nan_to_num(np.asarray(audio, dtype=np.float32), nan=0., posinf=1., neginf=-1.)
+    if not len(pcm) or len(pcm) < max(1, rate // 10):
+        return pcm
+    if rate > 12000 and len(pcm) > 48:
+        from scipy.signal import butter, sosfiltfilt
+        pcm = sosfiltfilt(butter(2, 85., btype="high", fs=rate, output="sos"), pcm).astype(np.float32)
+    win = max(1, int(round(rate * .020)))
+    env = np.convolve(np.abs(pcm), np.ones(win, dtype=np.float32) / float(win), mode="same")
+    ref = float(np.percentile(env, 92)) if len(env) else 0.
+    active = pcm[env >= max(1e-4, ref * .18)] if ref > 1e-4 else pcm
+    active_rms = float(np.sqrt(np.mean(active * active))) if len(active) else 0.
+    target_rms = .074 if tone == "angry" else .068
+    if active_rms > 1e-4:
+        pcm = pcm * min(2.2, max(.35, target_rms / active_rms))
+    # Preserve Kokoro's natural tail consonants (e.g. final stops/vowels) without aggressive end clipping.
+    pad_tail = np.zeros(round(rate * .035), dtype=np.float32)
+    pcm = np.concatenate((pcm, pad_tail))
+    peak = float(np.max(np.abs(pcm))) if len(pcm) else 0.
+    if peak > .88:
+        pcm = pcm * (.88 / peak)
+    return pcm.astype(np.float32)
+
+
+@lru_cache(maxsize=8)
+def _resolve_kokoro_voice(voice_spec):
+    """Resolve a Kokoro voice name or weighted blend expression (`w1*v1+w2*v2`) to a reusable voice style."""
+    kokoro = _load_kokoro()
+    spec = (voice_spec or _KOKORO_ENGLISH_VOICES["nurlan"]).strip()
+    if "+" not in spec and "*" not in spec:
+        return spec
+    blended = None
+    total_w = 0.0
+    for part in spec.split("+"):
+        part = part.strip()
+        if not part:
+            continue
+        if "*" in part:
+            w_str, v_name = part.split("*", 1)
+            weight = float(w_str.strip())
+            name = v_name.strip()
+        else:
+            weight = 1.0
+            name = part
+        vec = kokoro.get_voice_style(name)
+        blended = vec * weight if blended is None else (blended + vec * weight)
+        total_w += weight
+    if blended is None or total_w <= 0:
+        return "am_fenrir"
+    return (blended / total_w).astype(np.float32)
+
+
+def _kokoro_english_pcm(cleaned, tone="neutral", preset="nurlan"):
+    kokoro = _load_kokoro()
+    voice_spec = os.environ.get("SAM_ENGLISH_VOICE", "").strip() or _KOKORO_ENGLISH_VOICES.get(preset, _KOKORO_ENGLISH_VOICES["nurlan"])
+    voice = _resolve_kokoro_voice(voice_spec)
+    lang = "en-gb" if voice_spec.startswith("b") else "en-us"
+    speed = {"neutral": 1.02, "encouraging": 1.04, "playful": 1.06, "angry": 1.10}.get(tone, 1.02)
+    chunks = list(_voice_chunks(cleaned, tone))
+    gap = np.zeros(2880 if tone == "angry" else 3840, dtype=np.float32)
+    pieces = []
+    for chunk in chunks:
+        samples, sr = kokoro.create(chunk, voice=voice, speed=speed, lang=lang)
+        polished = _polish_kokoro_english(samples, sr, tone)
+        if len(polished):
+            if pieces:
+                pieces.append(gap)
+            pieces.append(polished)
+    if not pieces:
+        raise VoiceUnavailable("Локальный английский голос вернул пустой звук.")
+    merged = np.concatenate(pieces) if len(pieces) > 1 else pieces[0]
+    return (np.clip(merged, -1., 1.) * 32767).round().astype("<i2").tobytes()
+
+
 def _prepare_worker():
     _accentizer()
+    if _kokoro_enabled():
+        try:
+            _load_kokoro()
+        except Exception:
+            pass
     model, _, device, _, _ = _load()
     for preset in ("nurlan", "video2"):
         sample, start, seconds = _sample_for("", "neutral", preset)
@@ -383,6 +522,25 @@ def _pool():
     return _worker
 
 
+def _kokoro_pool():
+    """Dedicated lightweight executor for in-process Kokoro ONNX inference without F5 spawn stalls."""
+    from concurrent.futures import ThreadPoolExecutor
+    global _kokoro_worker
+    if _kokoro_worker is None:
+        _kokoro_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="sam-kokoro")
+    return _kokoro_worker
+
+
+def _prepare_kokoro_warm():
+    try:
+        kokoro = _load_kokoro()
+        for spec in _KOKORO_ENGLISH_VOICES.values():
+            _resolve_kokoro_voice(spec)
+        kokoro.create("Ready.", voice=_resolve_kokoro_voice(_KOKORO_ENGLISH_VOICES["nurlan"]), speed=1.02, lang="en-us")
+    except Exception:
+        pass
+
+
 def prepare():
     """Load F5 while the user reads the prompt or speaks their first turn."""
     global _warmup
@@ -392,6 +550,52 @@ def prepare():
             _warmup = pool.submit(_prepare_worker)
             for _ in range(1, _tts_workers()):
                 pool.submit(_prepare_worker)
+        if _kokoro_enabled():
+            _kokoro_pool().submit(_prepare_kokoro_warm)
+
+
+_BILINGUAL_EN_SPAN_RE = re.compile(
+    r"[A-Za-z][A-Za-z0-9'’\-]*(?:[\s,;:/\-–—|+]+[A-Za-z0-9][A-Za-z0-9'’\-]*)+[?!.]*"
+)
+
+
+def _split_bilingual_segments(text):
+    """Split mixed Russian/English replies into clean ('ru'|'en', chunk) spans for hybrid TTS."""
+    clean = (text or "").strip()
+    if not clean or not re.search(r"[а-яё]", clean, re.I):
+        return [("en", clean)] if _is_english_speech(clean) else [("ru", clean)]
+    segments = []
+    pos = 0
+    for match in _BILINGUAL_EN_SPAN_RE.finditer(clean):
+        span = match.group(0).strip()
+        words = re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?", span)
+        if len(words) < 2 or not any(len(w) >= 2 for w in words):
+            continue
+        # Do not hijack known transliterated/brand labels unless clearly a phrase.
+        if len(words) == 2 and all(w.isupper() for w in words):
+            continue
+        before = clean[pos:match.start()].strip(' \t\r\n"«»\'')
+        if before and re.search(r"[а-яё0-9]", before, re.I):
+            segments.append(("ru", before))
+        segments.append(("en", span))
+        pos = match.end()
+    tail = clean[pos:].strip(' \t\r\n"«»\'')
+    if tail and re.search(r"[а-яё0-9]", tail, re.I):
+        segments.append(("ru", tail))
+    if not any(lang == "en" for lang, _ in segments):
+        return [("ru", clean)]
+    # Coalesce adjacent same-language segments if punctuation gaps stripped away between them.
+    merged = []
+    for lang, part in segments:
+        if merged and merged[-1][0] == lang:
+            merged[-1] = (lang, merged[-1][1] + ". " + part if not merged[-1][1].endswith((".", "!", "?", ":", ";")) else merged[-1][1] + " " + part)
+        else:
+            merged.append((lang, part))
+    return merged
+
+
+def _has_bilingual_english(text):
+    return any(lang == "en" for lang, _ in _split_bilingual_segments(text)) and bool(re.search(r"[а-яё]", text or "", re.I))
 
 
 def _is_english_speech(text):
@@ -994,7 +1198,7 @@ def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
     pcm = _apply_live_prosody(pcm, rate, tone) if not english else pcm
     raw_mix, hi_mix, _, _, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
     if english:
-        raw_mix, hi_mix, target_rms, hi_cut = .25, .75, .052, 6200.
+        raw_mix, hi_mix, target_rms, hi_cut = .68, .32, .062, 8800.
 
     if rate > 12000 and len(pcm) > 48:
         from scipy.signal import butter, sosfiltfilt
@@ -1103,8 +1307,13 @@ def _stretch_exclamations(text):
 def _spoken_form(text, rules=None):
     # Whitespace cleanup is per line so consecutive list items never turn
     # into a single dictionary phrase.
-    lines = (reference_pronunciation.for_speech(_stretch_exclamations(clean_text_for_speech(line)), rules)
-             for line in text.splitlines())
+    lines = (
+        reference_pronunciation.for_speech(
+            _stretch_exclamations(_normalize_russian_f5_case(clean_text_for_speech(line))),
+            rules,
+        )
+        for line in text.splitlines()
+    )
     return " ".join(filter(None, lines))
 
 
@@ -1208,12 +1417,46 @@ def _coalesced_chunks(cleaned, tone, preset):
     return merged
 
 
+def _normalize_raw_for_tts(text):
+    lines = (_stretch_exclamations(clean_text_for_speech(line)) for line in (text or "").splitlines())
+    return " ".join(filter(None, lines))
+
+
+def _render_bilingual_pcm(cleaned, steps=10, tone="neutral", preset="nurlan"):
+    segments = _split_bilingual_segments(cleaned)
+    ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 3120)
+    switch_gap = bytes(2 * 1320)
+    rules = reference_pronunciation.entries()
+    pieces = []
+    for idx, (lang, part) in enumerate(segments):
+        if lang == "en":
+            seg_pcm = _kokoro_english_pcm(part, tone=tone, preset=preset)
+        else:
+            ru_spoken = _spoken_form(part, rules) if rules else _spoken_form(part)
+            frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(ru_spoken, tone, preset)]
+            seg_pcm = ru_gap.join(frames)
+        if not seg_pcm:
+            continue
+        if pieces:
+            pieces.append(switch_gap if segments[idx - 1][0] != lang else ru_gap)
+        pieces.append(seg_pcm)
+    if not pieces:
+        ru_all = _spoken_form(cleaned, rules) if rules else _spoken_form(cleaned)
+        frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(ru_all, tone, preset)]
+        return ru_gap.join(frames)
+    return b"".join(pieces)
+
+
 def _render_spoken(cleaned, steps=10, tone="neutral", preset="nurlan"):
     if not cleaned or not re.search(r"\w", cleaned):
         raise ValueError("Для озвучки нужны слова.")
     pause = None
     if preset == "video2" and tone == "neutral" and _tony_question(cleaned):
         pcm, pause = _tony_phrasing()
+    elif _is_english_speech(cleaned) and _kokoro_enabled():
+        pcm = _kokoro_english_pcm(cleaned, tone=tone, preset=preset)
+    elif _kokoro_enabled() and _has_bilingual_english(cleaned):
+        pcm = _render_bilingual_pcm(cleaned, steps=steps, tone=tone, preset=preset)
     else:
         frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(cleaned, tone, preset)]
         if _is_english_speech(cleaned):
@@ -1251,12 +1494,17 @@ def _disk_cache_enabled():
 
 
 def _disk_cache_path(text, tone, preset, steps):
+    if (_is_english_speech(text) or _has_bilingual_english(text)) and _kokoro_enabled():
+        voice = os.environ.get("SAM_ENGLISH_VOICE", "").strip() or _KOKORO_ENGLISH_VOICES.get(preset, _KOKORO_ENGLISH_VOICES["nurlan"])
+        tag = "kokoro2" if _is_english_speech(text) else f"biling2|{preset}"
+        key = sha256(f"{tag}|{voice}|{tone}|{text}".encode("utf-8")).hexdigest()[:32]
+        return _voice_cache_dir() / f"{key}.wav"
     sample, _, _ = _sample_for(text, tone, preset)
     try:
         ref_tag = _reference_id(sample).hex()[:16] if sample.is_file() else "noref"
     except OSError:
         ref_tag = "noref"
-    key = sha256(f"v2|{preset}|{tone}|{steps}|{ref_tag}|{text}".encode("utf-8")).hexdigest()[:32]
+    key = sha256(f"v3|{preset}|{tone}|{steps}|{ref_tag}|{text}".encode("utf-8")).hexdigest()[:32]
     return _voice_cache_dir() / f"{key}.wav"
 
 
@@ -1289,16 +1537,19 @@ def _render_in_worker(text, tone="neutral", preset="nurlan", steps=10):
                 return data
         except OSError:
             pass
-    with _LOCK:
-        worker = _pool()
-    try:
-        audio = worker.submit(_render_spoken, text, steps, tone, preset).result()
-    except BrokenProcessPool as error:
+    if _is_english_speech(text) and _kokoro_enabled():
+        audio = _kokoro_pool().submit(_render_spoken, text, steps, tone, preset).result()
+    else:
         with _LOCK:
-            if _worker is worker:
-                worker.shutdown(wait=False, cancel_futures=True)
-                _worker = _warmup = None
-        raise VoiceUnavailable("Синтезатор остановился. Нажми «Слушать», чтобы запустить его снова.") from error
+            worker = _pool()
+        try:
+            audio = worker.submit(_render_spoken, text, steps, tone, preset).result()
+        except BrokenProcessPool as error:
+            with _LOCK:
+                if _worker is worker:
+                    worker.shutdown(wait=False, cancel_futures=True)
+                    _worker = _warmup = None
+            raise VoiceUnavailable("Синтезатор остановился. Нажми «Слушать», чтобы запустить его снова.") from error
     if cache_path is not None and audio:
         _write_disk_cache(cache_path, audio)
     return audio
@@ -1312,9 +1563,15 @@ def synthesize(text, *, tone="neutral", preset="nurlan", fast_dialogue=False):
     sample, _, _ = _sample_for(text, tone, preset)
     if preset == "video2" and not sample.is_file():
         raise VoiceUnavailable("Не найден образец второго голоса Сэма из ролика.")
-    defaults = _spoken_form(text)
-    rules = reference_pronunciation.entries()
-    spoken = _spoken_form(text, rules) if rules else defaults
+    raw_clean = _normalize_raw_for_tts(text)
+    use_kokoro = _kokoro_enabled() and (_is_english_speech(raw_clean) or _has_bilingual_english(raw_clean))
+    if use_kokoro:
+        defaults = raw_clean
+        spoken = raw_clean
+    else:
+        defaults = _spoken_form(text)
+        rules = reference_pronunciation.entries()
+        spoken = _spoken_form(text, rules) if rules else defaults
     # Packaged lines keep working when an unrelated word is edited. Dynamic
     # renders are keyed on what F5 will actually say, including any corrections.
     render = _recent_clip if len(spoken) <= 240 else _render_in_worker

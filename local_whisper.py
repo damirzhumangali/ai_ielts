@@ -39,7 +39,7 @@ class _WhisperServer:
         try:
             self.process = subprocess.Popen(
                 [binary, "-m", str(model), "--host", "127.0.0.1", "--port", str(self.port),
-                 "--request-path", self.prefix, "--public", self.public.name, "-nt", "-t", "6",
+                 "--request-path", self.prefix, "--public", self.public.name, "-t", "6",
                  "--no-fallback", "--no-language-probabilities", "--best-of", "1", "--beam-size", "1"],
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
@@ -142,6 +142,55 @@ def prewarm():
         _LOCK.release()
 
 
+def _extract_whisper_words(segments):
+    """Aggregate BPE token probabilities into per-word confidence items."""
+    raw_groups = []
+    for segment in segments:
+        words = segment.get("words") if isinstance(segment, dict) else None
+        if not isinstance(words, list):
+            continue
+        cur = None
+        for entry in words:
+            if not isinstance(entry, dict) or not isinstance(entry.get("word"), str):
+                continue
+            piece = entry["word"]
+            try:
+                prob = float(entry.get("probability", 1.0))
+                start_t = float(entry.get("start", 0.0))
+                end_t = float(entry.get("end", start_t))
+            except (TypeError, ValueError):
+                continue
+            if not math.isfinite(prob):
+                continue
+            prob = max(0.0, min(1.0, prob))
+            starts_new = cur is None or piece[:1].isspace()
+            if starts_new and re.fullmatch(r"\s*[.,!?;:\"”»)]+\s*", piece):
+                continue
+            if starts_new:
+                if cur is not None:
+                    raw_groups.append(cur)
+                cur = {"raw": piece, "probs": [prob], "start": start_t, "end": end_t}
+            else:
+                cur["raw"] += piece
+                cur["probs"].append(prob)
+                cur["end"] = max(cur["end"], end_t)
+        if cur is not None:
+            raw_groups.append(cur)
+
+    word_scores = []
+    for group in raw_groups:
+        tokens = re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)?", group["raw"].replace("’", "'"))
+        conf = round(min(group["probs"]), 3)
+        for tok in tokens:
+            word_scores.append({
+                "word": tok,
+                "confidence": conf,
+                "start": round(group["start"], 3),
+                "end": round(group["end"], 3),
+            })
+    return word_scores
+
+
 def _reading(body, source=SOURCE):
     if not isinstance(body, dict) or not isinstance(body.get("segments"), list):
         raise ValueError("Malformed local transcription")
@@ -169,8 +218,13 @@ def _reading(body, source=SOURCE):
         uncertain = True
     if not line or language not in ("en", "ru"):
         return {"text": "", "confidence": 0., "source": source, "reason": "unrecognized"}
-    return {"text": line, "confidence": round(min(scores), 3), "firstPass": not uncertain,
-            "confirm": uncertain, "heardLanguage": language, "source": source}
+    result = {"text": line, "confidence": round(min(scores), 3), "firstPass": not uncertain,
+              "confirm": uncertain, "heardLanguage": language, "source": source}
+    if language == "en":
+        word_scores = _extract_whisper_words(body["segments"])
+        if word_scores:
+            result["wordScores"] = word_scores
+    return result
 
 
 def _decode(model, wav, language, *, bilingual):

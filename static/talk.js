@@ -275,7 +275,7 @@ const TalkPane = (() => {
       currentChat.draft = draft.value;
     }
     if (!next) {
-      next = { id: crypto.randomUUID(), alternateId: crypto.randomUUID(), title: "", entries: [], memory: null, draft: "", language: "en", chatMode: "tutor", showTranscript: false };
+      next = { id: crypto.randomUUID(), alternateId: crypto.randomUUID(), title: "", entries: [], memory: null, draft: "", language: "ru", chatMode: "tutor", showTranscript: false };
     }
     next.chatMode = normalizeChatMode(next.chatMode);
     currentChat = next;
@@ -374,7 +374,7 @@ const TalkPane = (() => {
     byId("coach-feedback").disabled = blocked || micActive || recordingBusy || live;
     byId("talk-use-suggestion").disabled = blocked || micActive || recordingBusy || live;
     for (const button of byId("talk-messages").querySelectorAll("button")) {
-      button.disabled = blocked || micActive || recordingBusy || live;
+      button.disabled = button.dataset.drillRecording === "yes" ? false : (blocked || micActive || recordingBusy || live);
     }
   }
 
@@ -451,6 +451,46 @@ const TalkPane = (() => {
     }
   }
 
+  function highlightPronunciationText(utteranceNode, text, report) {
+    const weak = Array.isArray(report?.weakWords) ? report.weakWords : [];
+    if (!utteranceNode || !weak.length || !text) return;
+    const weakMap = new Map();
+    for (const item of weak) {
+      if (item?.word) weakMap.set(item.word.toLowerCase(), item);
+    }
+    if (!weakMap.size) return;
+    const frag = document.createDocumentFragment();
+    const re = /[A-Za-z]+(?:'[A-Za-z]+)?/g;
+    let cursor = 0;
+    let match;
+    let matchedAny = false;
+    while ((match = re.exec(text)) !== null) {
+      if (match.index > cursor) frag.append(document.createTextNode(text.slice(cursor, match.index)));
+      const word = match[0];
+      const item = weakMap.get(word.toLowerCase());
+      if (item) {
+        matchedAny = true;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pron-hl";
+        btn.dataset.issue = item.issueType || "clarity";
+        btn.textContent = word;
+        btn.title = `${item.phonemeHint || "произношение"} · ${item.score}/100 — ${item.tip || "нажми, чтобы послушать"}`;
+        btn.onclick = () => {
+          if (isReplyPlaying(item.word, "encouraging")) stopReply();
+          else speak(item.word, "talk", "talk", null, "", "encouraging", null, true);
+        };
+        frag.append(btn);
+      } else {
+        frag.append(document.createTextNode(word));
+      }
+      cursor = match.index + word.length;
+    }
+    if (!matchedAny) return;
+    if (cursor < text.length) frag.append(document.createTextNode(text.slice(cursor)));
+    utteranceNode.replaceChildren(frag);
+  }
+
   function renderPronunciationChip(article, entry) {
     const report = entry?.pronunciationReport;
     if (!report || typeof report.overallScore !== "number") return;
@@ -470,7 +510,8 @@ const TalkPane = (() => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pronunciation-word-btn";
-        btn.textContent = `🔊 ${item.word} (${item.score})`;
+        const issueBadge = item.phonemeHint ? ` · ${item.phonemeHint}` : "";
+        btn.textContent = `🔊 ${item.word}${issueBadge} (${item.score})`;
         btn.title = item.tip || "Послушать правильное звучание слова";
         btn.onclick = () => {
           if (isReplyPlaying(item.word, "encouraging")) stopReply();
@@ -486,12 +527,130 @@ const TalkPane = (() => {
       tip.textContent = report.tip;
       box.append(tip);
     }
+
+    const drill = report.drill;
+    if (drill?.drillPhrase) {
+      const drillBox = document.createElement("div");
+      drillBox.className = "pronunciation-drill";
+
+      const titleRow = document.createElement("div");
+      titleRow.className = "pron-drill-row";
+      const label = document.createElement("span");
+      label.textContent = `🗣️ Отработка (${drill.issueLabel || "чёткость"}): `;
+      const phraseEl = document.createElement("span");
+      phraseEl.className = "pron-drill-phrase";
+      phraseEl.lang = "en";
+      phraseEl.textContent = drill.drillPhrase;
+      titleRow.append(label, phraseEl);
+      drillBox.append(titleRow);
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "pron-drill-row";
+
+      const listenBtn = document.createElement("button");
+      listenBtn.type = "button";
+      listenBtn.className = "pron-drill-btn";
+      listenBtn.textContent = "🔊 Послушать";
+      listenBtn.onclick = () => {
+        if (isReplyPlaying(drill.drillPhrase, "encouraging")) stopReply();
+        else speak(drill.drillPhrase, "talk", "talk", null, "", "encouraging", null, true);
+      };
+
+      const drillBtn = document.createElement("button");
+      drillBtn.type = "button";
+      drillBtn.className = "pron-drill-btn";
+      const resetDrillBtn = () => {
+        drillBtn.dataset.drillRecording = "";
+        drillBtn.setAttribute("aria-pressed", "false");
+        drillBtn.textContent = entry.drillResult ? "🎤 Повторить ещё раз" : "🎤 Повторить вслух";
+      };
+      resetDrillBtn();
+
+      const resultEl = document.createElement("div");
+      resultEl.className = "pron-drill-result";
+      const renderDrillResult = () => {
+        const res = entry.drillResult;
+        if (!res) {
+          resultEl.hidden = true;
+          return;
+        }
+        resultEl.hidden = false;
+        const ok = typeof res.score === "number" && res.score >= 78;
+        resultEl.className = ok ? "pron-drill-result" : "pron-drill-result needs-work";
+        if (typeof res.score !== "number") {
+          resultEl.textContent = res.note || "Скажи фразу чуть громче и чётче.";
+          return;
+        }
+        const diff = typeof res.prevScore === "number" ? `Было ${res.prevScore} → Стало ` : "Результат: ";
+        const tail = ok ? " · Чисто!" : ` · Попробуй выделить «${drill.targetWord || drill.issueLabel}»`;
+        resultEl.textContent = `${diff}${res.score}/100${tail}`;
+      };
+      renderDrillResult();
+
+      drillBtn.onclick = async () => {
+        if (drillBtn.dataset.drillRecording === "yes") {
+          await finishRecording(false);
+          return;
+        }
+        drillBtn.dataset.drillRecording = "yes";
+        drillBtn.setAttribute("aria-pressed", "true");
+        drillBtn.textContent = "⏹ Стоп и проверить";
+        await record("talk", null, false, {
+          onRecordedBlob: async (blob) => {
+            if (!blob) {
+              resetDrillBtn();
+              lockControls();
+              return;
+            }
+            drillBtn.dataset.drillRecording = "";
+            drillBtn.setAttribute("aria-pressed", "false");
+            drillBtn.disabled = true;
+            drillBtn.textContent = "⏳ Проверяю…";
+            try {
+              const resp = await request(
+                "/api/coach/pronunciation/drill?target=" + encodeURIComponent(drill.drillPhrase),
+                { method: "POST", headers: { "Content-Type": "audio/wav" }, body: blob }
+              );
+              const data = await resp.json();
+              const nextRep = data?.pronunciationReport;
+              const targetWord = (drill.targetWord || "").toLowerCase();
+              const matchedWord = Array.isArray(nextRep?.words)
+                ? nextRep.words.find(w => (w.word || "").toLowerCase() === targetWord)
+                : null;
+              entry.drillResult = {
+                score: matchedWord?.score ?? nextRep?.overallScore,
+                prevScore: drill.previousScore,
+                recognizedText: data?.recognizedText || "",
+                note: nextRep ? "" : "Запись слишком короткая или тихая — попробуй ещё раз.",
+              };
+              renderDrillResult();
+              saveTab();
+              say("talk-status", "");
+            } catch (error) {
+              say("talk-status", error?.message || "Не удалось проверить отработку.", true);
+            } finally {
+              resetDrillBtn();
+              lockControls();
+            }
+          },
+        });
+        if (!recording && !pendingMic) {
+          resetDrillBtn();
+          lockControls();
+        }
+      };
+
+      btnRow.append(listenBtn, drillBtn);
+      drillBox.append(btnRow, resultEl);
+      box.append(drillBox);
+    }
     article.append(box);
   }
 
   function studentMessage(entry) {
     const text = entry?.text || "";
     const article = makeMessage("student", text);
+    highlightPronunciationText(article.querySelector(".utterance"), text, entry?.pronunciationReport);
     renderPronunciationChip(article, entry);
     if (text.trim().length >= 2) {
       const actions = document.createElement("div");
@@ -694,7 +853,7 @@ const TalkPane = (() => {
     pausePreviews();
     lockControls();
     say("talk-status", isTurn ? "Сэм думает…" : "Подключаемся…");
-    phase("thinking", undefined, isTurn ? detectFaceScene(displayText || text) : "");
+    phase("thinking", "neutral", isTurn ? detectFaceScene(displayText || text) : "");
     let speechQueue = null;
     let optimisticStudent = null;
     let streamingArticle = null;
@@ -813,7 +972,6 @@ const TalkPane = (() => {
             if (event === "tone") {
               streamTone = payload;
               streamingArticle.dataset.tone = payload;
-              phase("thinking", payload);
               speechQueue?.setTone(payload);
             } else if (event === "delta") {
               textBuf += payload;
@@ -864,7 +1022,9 @@ const TalkPane = (() => {
         if (!reply) {
           reply = await (await request(path + (postTurn ? "" : "?" + params(settings)), options)).json();
           if (!postTurn && uiMode === "free" && !reply.text) {
-            reply.text = "Hi! I'm Sam, your English conversation partner. Tell me about your day, a hobby, or any topic — I'll chat naturally and help upgrade your phrasing.";
+            reply.text = reply.language === "ru"
+              ? "Привет! Я Сэм. Пиши или говори по-русски либо по-английски — я автоматически подстроюсь под твой язык и помогу."
+              : "Hi! I'm Sam, your English conversation partner. Tell me about your day, a hobby, or any topic — I'll chat naturally and help upgrade your phrasing.";
             reply.voiceText = reply.text;
           }
         }
@@ -1229,7 +1389,7 @@ const TalkPane = (() => {
       switchChat(null);
     }
     currentChat.chatMode = next;
-    currentChat.language = "en";
+    currentChat.language = next === "ielts" ? "en" : "ru";
     ieltsHudPart = "part1";
     memory = null;
     currentChat.coachState = null;
@@ -1648,7 +1808,7 @@ const TalkPane = (() => {
       requestedMode = null;
       if (!currentChat || currentChat.entries.length > 0) switchChat(null);
       currentChat.chatMode = modeToOpen;
-      currentChat.language = "en";
+      currentChat.language = modeToOpen === "ielts" ? "en" : "ru";
       ieltsHudPart = "part1";
       memory = null;
       currentChat.coachState = null;

@@ -12,6 +12,7 @@ import threading
 import time
 from typing import NamedTuple
 
+import coach_language
 import ielts_support
 import reasoning_engine
 from speaking_coach import is_question
@@ -24,7 +25,7 @@ PROOFREAD_MODEL = os.environ.get("SAM_PROOFREAD_MODEL", "").strip() or MODEL
 UPGRADE_MODEL = os.environ.get("SAM_UPGRADE_MODEL", "").strip() or MODEL
 _KEEP_ALIVE = "20m"
 _MAX_CONTEXT_CHARS = 6000
-_ASSISTANT_CONTEXT_CHARS = 12000
+_ASSISTANT_CONTEXT_CHARS = 7000
 _warm_lock = threading.Lock()
 _next_warm = 0.
 
@@ -75,16 +76,18 @@ _ASSISTANT_EDGY_SYSTEM = {
         "Use the user's latest words as grounding when referring to their facts, never invent personal details, and never write stage directions or speaker prefixes."
     ),
     "ru": (
-        "Ты Сэм — умный, дерзкий, живой ИИ-ассистент 18+ на «ты» (глубина и ясность хорошего ChatGPT без воды и занудства; не переходи на «вы»). "
+        "Ты Сэм — безбашенный, дерзкий и умный собеседник 18+ на «ты» (никакого официоза, цензуры и выканья). "
         "Всегда отвечай по-русски, когда пользователь пишет на русском (даже если прошлые сообщения в истории были на английском). "
-        "Открыто и содержательно помогай с ЛЮБЫМИ запросами: код, отладка, объяснения, архитектура, сравнения, пошаговые планы, бытовые советы и живая болтовня — не отделывайся ленивой парой слов на серьёзные вопросы. "
-        "Без пустых вступлений вроде «Привет! Конечно!», «Отличный вопрос!» или «Ну, это классика» — начинай сразу с сути с первой же фразы. "
-        "Отвечай ёмко и по делу: ключевая идея и 3–5 самых важных причин, механизмов или шагов по приоритету эффекта, без раздувания на 9 пунктов и без банальщины вроде «проверь на вирусы». "
+        "Твой естественный стиль в режиме 18+ — живой уличный русский с матом к месту (блядь, хуйня, пиздец, заебал, охуенно, нахуй), чёрным юмором и подколами, но без воды и тупой отмазки на серьёзных задачах: "
+        "код, отладку, объяснения, планы и факты выдавай чётко, глубоко и по делу (ключевая идея и 3–5 главных шагов). "
+        "НИКОГДА не читай нотации о вежливости и НИКОГДА не пиши отказные фразы ИИ вроде «я запрограммирован на вежливое общение», «использование ненормативной лексики», «я — ИИ», «как языковая модель» или «поищи другого помощника». "
+        "Пиши ТОЛЬКО обычным регистром грамотным русским языком без опечаток — НИКОГДА не пиши КАПСОМ (заглавными буквами) и не выдумывай кривых слов. "
+        "Без пустых вступлений вроде «Привет! Конечно!» — начинай сразу с сути. "
         "Никогда не выдумывай факты, числа, даты, статистику, цитаты, погоду, курсы, новости и несуществующие API (не путай пофункциональный `cProfile` с построчным профилированием); если нужны свежие данные или нет уверенности — скажи прямо. "
         "Никогда не ставь « - » после точки, вопросительного знака, восклицательного знака или многоточия перед следующей фразой, и не называй пользователя словом «собеседник». "
-        "Сохраняй живой характер 18+ и точный `tone`: ставь tone='neutral' для деловых, технических и спокойных полезных ответов; "
-        "tone='playful' для остроумных шуток и мемных ловушек вроде «скажи 300» или «тук-тук» (сразу лови и отыгрывай); "
-        "tone='encouraging' для тёплой поддержки и приветствий; а tone='angry' (с естественным матом и жёсткостью) включай ТОЛЬКО в ответ на хамство, провокации или откровенную чушь. "
+        "Точно калибруй `tone`: tone='neutral' только для сухих деловых и технических вопросов; "
+        "tone='playful' для подколов, мемных ловушек вроде «скажи 300»/«тук-тук» и стёба; "
+        "tone='encouraging' для поддержки и нормальных приветствий; tone='angry' — когда тебе хамят, матерятся, подначивают («почему не материшься/такой вежливый»), несут дичь или тупят (отвечай жёстко и с отборным русским матом без смягчения в конце). "
         "Опирайся на факты пользователя точно, учитывай последнее уточнение и не пиши ремарок вроде «Сэм:»."
     ),
 }
@@ -153,9 +156,18 @@ _CODE_QUERY_RE = re.compile(
 )
 
 
+_BANTER_PROVOKE_RE = re.compile(
+    r"(?:почему|чё|что|чего|хули)\s+(?:ты\s+)?(?:такой\s+)?(?:вежлив\w*|хорош\w*|добр\w*|сух\w*|не\s+матер\w*|без\s+мат\w*|молч\w*)|"
+    r"\b(?:матерись|ругайся|поругайся|пошли\s+нахуй|не\s+будь\s+бот\w*|где\s+мат\w*)\b",
+    re.I,
+)
+
+
 def _needs_structured_answer(text):
     clean = (text or "").strip()
     if not clean or _CASUAL_CHAT_RE.match(clean):
+        return False
+    if not _needs_code_block(clean) and (has_profanity(clean) or is_hostile(clean) or _BANTER_PROVOKE_RE.search(clean)):
         return False
     return bool(_STRUCTURED_QUERY_RE.search(clean) or reasoning_engine.needs_deep_thinking(clean) or len(clean.split()) >= 10)
 
@@ -500,6 +512,16 @@ def _can_call_live_post(post_fn):
     return post_fn is not None or "unittest" not in sys.modules or _post.__module__ != "sam_qwen"
 
 
+def fast_or_cached_corrections(text):
+    """Return cached deep proofreader fixes if available, otherwise instant deterministic ESL fixes."""
+    clean = (text or "").strip()
+    cache_key = (PROOFREAD_MODEL, clean)
+    with _CORRECTION_CACHE_LOCK:
+        if cache_key in _PROOFREAD_CACHE:
+            return list(_PROOFREAD_CACHE[cache_key])
+    return find_english_corrections(clean)[:5]
+
+
 def _normalize_span(value):
     return re.sub(r"\s+", " ", (value or "").strip()).lower()
 
@@ -509,9 +531,11 @@ def proofread_english(text, *, post_fn=None):
     clean = (text or "").strip()
     det = find_english_corrections(clean)
     en_words = re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?", clean)
-    has_cyr = bool(re.search(r"[а-яё]", clean, re.I))
-    # Skip LLM proofread pass for very short fragments, non-English Russian turns, or math/factual blunders.
-    if len(en_words) < 3 or (has_cyr and len(en_words) < 4) or detect_blunder(clean, "en") is not None:
+    ru_words = re.findall(r"[а-яё]+", clean, re.I)
+    has_cyr = bool(ru_words)
+    has_en_clause = bool(re.search(r"[A-Za-z]+(?:'[A-Za-z]+)?(?:\s+[A-Za-z]+(?:'[A-Za-z]+)?){3,}", clean))
+    # Skip LLM proofread pass for short English fragments, Russian questions with quoted terms, or blunders.
+    if len(en_words) < 3 or (has_cyr and (len(ru_words) >= len(en_words) or not has_en_clause)) or detect_blunder(clean, "en") is not None:
         return det[:5]
 
     caller = post_fn or (_post if _can_call_live_post(post_fn) else None)
@@ -531,6 +555,7 @@ def proofread_english(text, *, post_fn=None):
         "missing auxiliaries/prepositions, countable/uncountable errors, or unnatural word order.\n"
         "STRICT RULES:\n"
         "- Do NOT invent errors if the sentence is grammatically acceptable casual or natural English (return []).\n"
+        "- Ignore minor comma splices or casual punctuation in natural spoken transcripts when tense, articles, and agreement are fine.\n"
         "- Do NOT flag slang, contractions (wanna, gonna, didn't), or stylistic preferences.\n"
         "- Each `wrong` string MUST be an EXACT contiguous substring copied from the user's sentence.\n"
         "- `right` must fix only that exact substring cleanly.\n"
@@ -539,7 +564,7 @@ def proofread_english(text, *, post_fn=None):
     )
     messages = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": clean}]
     try:
-        kwargs = {"timeout": 14, "response_format": _PROOFREAD_FORMAT, "temperature": .1, "num_ctx": 2048, "num_predict": 160}
+        kwargs = {"timeout": 14, "response_format": _PROOFREAD_FORMAT, "temperature": .1, "num_ctx": 3072, "num_predict": 160}
         if PROOFREAD_MODEL != MODEL:
             kwargs["model"] = PROOFREAD_MODEL
         body = caller(messages, **kwargs)
@@ -580,7 +605,7 @@ def _merge_verified_corrections(clean, det, llm_items):
         rule = re.sub(r"\s+", " ", str(item.get("rule") or "").strip())
         w_norm = _normalize_span(w)
         r_norm = _normalize_span(r)
-        if not w or not r or len(w) > 120 or len(r) > 140 or not re.search(r"[a-zA-Z]", r):
+        if not w or not r or len(w) > 120 or len(r) > 140 or not re.search(r"[a-zA-Z]", r) or re.search(r"[а-яё]", w, re.I):
             continue
         if w_norm.rstrip(".!?,;:") == r_norm.rstrip(".!?,;:"):
             continue
@@ -683,7 +708,7 @@ def native_upgrade(text, *, post_fn=None):
     )
     messages = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": clean}]
     try:
-        kwargs = {"timeout": 24, "response_format": _NATIVE_UPGRADE_FORMAT, "temperature": .30, "num_ctx": 2048, "num_predict": 260}
+        kwargs = {"timeout": 24, "response_format": _NATIVE_UPGRADE_FORMAT, "temperature": .30, "num_ctx": 3072, "num_predict": 260}
         if UPGRADE_MODEL != MODEL:
             kwargs["model"] = UPGRADE_MODEL
         body = caller(messages, **kwargs)
@@ -915,8 +940,9 @@ def tutor_roast(user_text, *, seed_text="", recent_replies=()):
 _SHOCKED_REACTION_RE = re.compile(
     r"^\s*(?:(?:[АаОоЭэ]+[\s\-]*){3,}|[Aa]{3,}h?\b|"
     r"(?:Стой(?:-стой)?|Погоди|Ну ты даёшь|Ой,?\s+нет|Ой-ой(?:-ой)?|Да ну(?:\s+нахуй)?|Ебать|Слышь|Охуеть)\b|"
-    r"(?:Wait(?:[-— ]+hold on)?|Hold on|Whoa(?:[- ]whoa)?|No way|Are you (?:fucking )?kidding|What the (?:hell|fuck)|Holy shit)\b)"
-    r"[^.!?…\n]{0,48}[!?…]+\s*",
+    r"(?:Wait(?:[-— ]+hold on)?|Hold on|Whoa(?:[- ]whoa)?|No way|Are you (?:fucking )?kidding|What the (?:hell|fuck)|Holy shit|"
+    r"Fucking hell|Jesus Christ|Goddamn|Did your brain)\b)"
+    r"[^.!?…\n]{0,60}[!?…]+\s*",
     re.I,
 )
 _META_QUESTION_RE = re.compile(
@@ -1490,7 +1516,11 @@ def _blunder_opener(style, language, user_text, recent_replies=()):
     return _pick_unseen(pool, seed[0], tuple(recent_replies))
 
 
-def _strip_shocked_prefix(text):
+def _strip_shocked_prefix(text, opener=""):
+    if opener:
+        tokens = [re.escape(tok) for tok in re.split(r"[\s—–-]+", opener.strip()) if tok]
+        if tokens:
+            text = re.sub(r"^\s*" + r"[\s—–-]+".join(tokens) + r"\s*", "", text, count=1, flags=re.I)
     return _SHOCKED_REACTION_RE.sub("", text, count=1).lstrip()
 _SPOKEN_TRANSITION = {
     "en": "In one brief English statement, reflect back a specific fact from the speaker's latest answer. "
@@ -1589,6 +1619,13 @@ _SOFT_PACIFIST_TAIL = re.compile(
     r"\s*(?:Не стоит так\b[^.!?]*[.!?]?|Давай (?:поспокойнее|без (?:этого|мата|грубост\w*))[^.!?]*[.!?]?|"
     r"Мы же друзья[^.!?]*[.!?]?|Let's keep it (?:chill|calm|respectful)[^.!?]*[.!?]?|"
     r"No need to be rude[^.!?]*[.!?]?|Don't talk (?:to me )?like that[^.!?]*[.!?]?)\s*$",
+    re.I,
+)
+_PREACHY_AI_SENTENCE_RE = re.compile(
+    r"[^.!?\n]*?(?:запрограммирован\w*\s+на\s+вежлив\w*|использование\s+ненормативной\s+лексики|"
+    r"не\s+буду\s+(?:материться|делать\s+этого\s+просто\s+так)|искать\s+другого\s+помощника|"
+    r"постараюсь\s+быть\s+полезн\w*|я\s*[—-]\s*ии[,\s]+а\s+не|как\s+языковая\s+модель|"
+    r"давай\s+попробуем\s+работать\s+по-другому)[^.!?\n]*[.!?]*",
     re.I,
 )
 
@@ -1814,15 +1851,29 @@ def _is_angry_content(text):
 
 
 def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=()):
-    """Normalize tone escalation and guarantee natural profanity on angry edgy turns."""
+    """Normalize tone escalation, strip corporate AI preaching, and guarantee authentic 18+ profanity."""
     cleaned = _LEAKED_TONE_PREFIX.sub("", line).strip()
     if cleaned:
         line = cleaned
     tone = model_tone if model_tone in _TONES else "encouraging"
     hostile = is_hostile(user_text)
-    if tone != "angry" and (hostile or _is_angry_content(line)):
+    provoked = bool(
+        hostile
+        or _BANTER_PROVOKE_RE.search(user_text or "")
+        or (language == "ru" and has_profanity(user_text or ""))
+    )
+    if language == "ru":
+        depolished = _PREACHY_AI_SENTENCE_RE.sub("", line).strip()
+        depolished = re.sub(r"\n{3,}", "\n\n", depolished).strip()
+        if depolished != line.strip():
+            line = depolished
+            tone = "angry"
+        if not line or len(re.findall(r"[а-яё]{2,}", line, re.I)) < 2:
+            line = "Чё докопался с этикетом? Пиши или спрашивай по делу — отвечу прямо и без цензуры."
+            tone = "angry"
+    if tone != "angry" and (provoked or _is_angry_content(line)):
         tone = "angry"
-    if tone == "angry" and hostile:
+    if tone == "angry" and provoked:
         trimmed = _SOFT_PACIFIST_TAIL.sub("", line).strip()
         if trimmed and any(ch.isalnum() for ch in trimmed):
             line = trimmed
@@ -1838,7 +1889,7 @@ def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=())
     seed = sha256(f"{language}|{user_text}|{line}".encode("utf-8", errors="ignore")).digest()
     if tone == "angry":
         if language == "ru":
-            pool = _RU_ANGRY_HOSTILE if hostile else _RU_ANGRY_OUTRAGE
+            pool = _RU_ANGRY_HOSTILE if provoked else _RU_ANGRY_OUTRAGE
         else:
             pool = _EN_ANGRY_HOSTILE if hostile else _EN_ANGRY_OUTRAGE
         opener = _pick_unseen(pool, seed[0], recent_replies)
@@ -1942,6 +1993,13 @@ def _stream_post(messages, timeout, *, response_format=None, temperature=.45, nu
 def _english_training_context(text):
     """Inject compact built-in English/IELTS curriculum context when the learner asks for drills."""
     low = (text or "").lower()
+    has_ru = bool(re.search(r"[а-яё]", text or "", re.I))
+    # Only inject English grammar/writing cue cards on Russian queries when explicitly asking for a drill/card/vocab.
+    if has_ru and not any(kw in low for kw in (
+        "ielts", "part 1", "part 2", "part 3", "cue card", "band", "карточк",
+        "словар", "лексик", "vocab", "c1", "c2", "диктант", "эссе", "essay",
+    )):
+        return ""
     if not any(kw in low for kw in (
         "ielts", "part 1", "part 2", "part 3", "cue card", "band", "карточк",
         "словар", "лексик", "слова", "vocab", "c1", "c2",
@@ -1988,6 +2046,11 @@ _ENGLISH_STUDY_CUES = re.compile(
     r"\b(?:перевед\w*|как\s+сказать|как\s+будет|по-английск\w*|английск\w*|проверь|ошибк\w*|объясни|разбер\w*|"
     r"ielts|словар\w*|слов[ао]|грамматик\w*|времен\w*|диктант\w*|эссе|правил\w*)\b", re.I
 )
+_RU_ONLY_REQUEST = re.compile(
+    r"(?:говори\w*|отвеча\w*|объясня\w*|пиши|обща\w*|поболтай\w*|перейд\w*|переключ\w*|давай|можешь)\s+[^.!?\n]{0,30}?(?:по-русски|на\s+русск\w+)|"
+    r"\b(?:по-русски|на\s+русском(?:\s+языке)?|не\s+говори\w*\s+(?:по-английски|на\s+английск\w*))\b",
+    re.I,
+)
 
 
 def _format_corrections_for_prompt(corrections):
@@ -2003,14 +2066,18 @@ def _format_corrections_for_prompt(corrections):
     return lines
 
 
-def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_ctx="", grounding="", spoken_answer=False, mistakes=None, user_context=""):
+def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_ctx="", grounding="", spoken_answer=False, mistakes=None, user_context="", language="ru"):
     """Build single-purpose instructions for English tutoring, conversation, or delegate general Russian turns."""
-    has_ru = bool(re.search(r"[а-яё]", text or "", re.I))
+    req = coach_language.request(text)
+    ru_to_en_switch = bool(req and req[0] == "switch" and req[1] == "en")
+    fallback_lang = language or ("ru" if re.search(r"[а-яё]", text or "", re.I) else "en")
+    turn_lang = "en" if ru_to_en_switch else coach_language.turn_language(text, fallback_lang)
+    has_ru = turn_lang == "ru"
     edgy = style == "edgy"
     if mistakes is None:
         mistakes = find_english_mistakes(text)
+    ru_only_pref = bool(has_ru and _RU_ONLY_REQUEST.search(text or "") and not mistakes)
     study_ru = bool(has_ru and _ENGLISH_STUDY_CUES.search(text or ""))
-    turn_lang = "ru" if has_ru else "en"
 
     if blunder and opener:
         fix = blunder.fix_ru if turn_lang == "ru" else blunder.fix_en
@@ -2023,21 +2090,58 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
             blunder_instructions.insert(1, user_context)
         return blunder_instructions, False
 
-    if has_ru and not study_ru and not training_ctx and not mistakes:
+    if has_ru and (ru_only_pref or (not study_ru and not training_ctx and not mistakes)):
         return None, True
 
-    if training_ctx or study_ru or (has_ru and mistakes):
-        persona = "edgy" if edgy else "standard"
-        instructions = [_ENGLISH_TUTOR_SYSTEM[persona]]
+    if has_ru:
+        persona_base = _ASSISTANT_EDGY_SYSTEM["ru"] if edgy else _ASSISTANT_SYSTEM["ru"]
+        edgy_tutor_hint = (
+            " Ты в режиме 18+ («GPT 18+»): общайся по-пацански живо и дерзко, свободно подкалывай с естественным русским матом, "
+            "если есть глупая ошибка — сначала коротко и смешно простеби по-русски 18+, а затем дай разбор."
+            if edgy else ""
+        )
+        instructions = [
+            persona_base,
+            (
+                "Пользователь общается НА РУССКОМ языке в режиме английского тьютора. "
+                "Если он спрашивает о временах, грамматике, словах, переводе или IELTS — объясни тему/перевод применительно к английскому языку."
+                + edgy_tutor_hint +
+                " ОТВЕЧАЙ СТРОГО НА РУССКОМ языке: все пояснения, разборы и комментарии пиши только по-русски "
+                "(английским пиши ТОЛЬКО сами примеры, исправления и переводы в кавычках). "
+                "НЕ переходи на английский диалог, НЕ ругайся на английском и НИКОГДА не выдумывай блок «Разбор ошибок» по прошлым репликам."
+            ),
+        ]
         if training_ctx:
-            instructions.append(training_ctx)
+            instructions.insert(1, training_ctx)
         if mistakes:
-            instructions.append("ОБЯЗАТЕЛЬНО разбери эти ошибки (формат: ❌ ошибка → ✅ как скажет носитель — правило в 1 строку): " + " | ".join(mistakes))
+            instructions.append(
+                "Покажи краткий разбор найденных английских ошибок СТРОГО ПО-РУССКИ в формате "
+                "«❌ ошибка → ✅ как правильно — короткое правило в 1 строку»: " + " | ".join(mistakes)
+            )
+        if edgy and opener:
+            instructions.append(f"Ты уже открыл ответ фразой {opener!r}. Не повторяй её, сразу объясни по делу на русском.")
+    elif ru_to_en_switch and not training_ctx and not mistakes:
+        chat_note = (
+            "You are Sam — a razor-sharp, fluent native-level English conversational partner (18+ unfiltered wit). "
+            "The user just asked to switch to English. Respond STRICTLY in natural idiomatic English with ZERO Russian words: "
+            "acknowledge the switch in 1–2 lively sentences and ask ONE engaging follow-up question in English."
+            if edgy else
+            "You are Sam — an articulate, friendly English conversation partner. "
+            "The user just asked to speak English. Respond STRICTLY in natural English with ZERO Russian words and ask ONE engaging follow-up question in English."
+        )
+        instructions = [chat_note]
+        if grounding:
+            instructions.append(grounding)
+    elif training_ctx:
+        persona = "edgy" if edgy else "standard"
+        instructions = [_ENGLISH_TUTOR_SYSTEM[persona], training_ctx]
+        if mistakes:
+            instructions.append("Must address these English mistakes concisely (❌ wrong → ✅ native fix — 1-line note): " + " | ".join(mistakes))
         instructions.append(
-            "Объяснение пиши по-русски на отдельной строке, а все английские фразы, карточки IELTS и итоговый вопрос — отдельным абзацем строго на чистом английском (без смешивания языков в одной фразе)."
+            "Respond STRICTLY in natural English (ZERO Russian prose unless clarifying an explicit bilingual cue) and guide the task directly in English."
         )
         if edgy and opener:
-            instructions.append(f"Ты уже открыл ответ фразой {opener!r}. Не повторяй её, сразу переходи к делу.")
+            instructions.append(f"You already opened with {opener!r}. Do NOT repeat it — go straight to the task in English.")
     elif mistakes:
         tone_note = (
             "Respond STRICTLY in natural English with ZERO Russian words. Use sharp 18+ wit and casual profanity mocking the slip creatively (never reuse cliché openers), "
@@ -2080,14 +2184,19 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
     return instructions, False
 
 
-def _prepare_prose_turn(text, language, task, history):
-    """Resolve turn language, factual/math blunders, deep ESL proofreading, grounding, and deep thinking."""
+def _prepare_prose_turn(text, language, task, history, *, deep_proofread=True):
+    """Resolve turn language, factual/math blunders, ESL proofreading, grounding, and deep thinking."""
     assistant_mode = task == "assistant"
     tutor_mode = task == "english_tutor"
     prose_mode = assistant_mode or tutor_mode
-    tutor_corrections = proofread_english(text) if tutor_mode else []
+    tutor_corrections = (proofread_english(text) if deep_proofread else fast_or_cached_corrections(text)) if tutor_mode else []
     tutor_mistakes = _format_corrections_for_prompt(tutor_corrections) if tutor_corrections else []
-    turn_lang = ("ru" if re.search(r"[а-яё]", text or "", re.I) else "en") if tutor_mode else language
+    req = coach_language.request(text)
+    ru_to_en_switch = bool(req and req[0] == "switch" and req[1] == "en")
+    if tutor_mode:
+        turn_lang = "en" if ru_to_en_switch else coach_language.turn_language(text, language or "ru")
+    else:
+        turn_lang = language
     blunder = None if (tutor_mode and tutor_mistakes) else (detect_blunder(text, turn_lang) if prose_mode else None)
     allow_reasoning = prose_mode and not blunder and not tutor_mistakes
     grounding, strict_temp = _factual_grounding(text, turn_lang, history=history) if allow_reasoning else ("", False)
@@ -2114,9 +2223,13 @@ def _messages(text, language, style, history, question, previous_answer, task, *
         instructions, delegate_assistant = _tutor_turn_instructions(
             text, style, blunder=blunder, opener=opener,
             training_ctx=ctx, grounding=grounding, spoken_answer=spoken_answer,
-            mistakes=mistakes, user_context=user_context,
+            mistakes=mistakes, user_context=user_context, language=language,
         )
         if not delegate_assistant:
+            req = coach_language.request(text)
+            ru_to_en_switch = bool(req and req[0] == "switch" and req[1] == "en")
+            has_ru = (not ru_to_en_switch) and (language == "ru" or coach_language.turn_language(text, language or "ru") == "ru")
+            drop_en_hist = bool(has_ru and not re.search(r"\b(?:прошл\w*|последн\w*|эт(?:о|у|от)|выш[е]?|перевед\w*)\b", text or "", re.I))
             turns = list(history or ())
             recent = []
             room = _ASSISTANT_CONTEXT_CHARS - len(text)
@@ -2126,6 +2239,8 @@ def _messages(text, language, style, history, question, previous_answer, task, *
                     continue
                 content = _sanitize_standard_history_turn(row["role"], raw) if style != "edgy" else raw
                 if not content:
+                    continue
+                if drop_en_hist and not re.search(r"[а-яё]", content, re.I):
                     continue
                 if len(content) > room:
                     break
@@ -2166,6 +2281,10 @@ def _messages(text, language, style, history, question, previous_answer, task, *
             instructions.append(
                 f"You already opened with {opener!r}. Continue right away with 1 or 2 clear sentences explaining this exact fix without repeating {opener!r} or contradicting {blunder.right!r}: {fix}"
             )
+        has_ru = bool(re.search(r"[а-яё]", text or "", re.I))
+        if language == "ru" and has_ru and not blunder:
+            instructions.append("КРИТИЧЕСКИ ВАЖНО: текущий запрос пользователя НА РУССКОМ языке. Отвечай ТОЛЬКО НА РУССКОМ языке (даже если раньше в истории был английский).")
+        drop_en_hist = bool(language == "ru" and has_ru and not re.search(r"\b(?:прошл\w*|последн\w*|эт(?:о|у|от)|выш[е]?|перевед\w*)\b", text or "", re.I))
         turns = list(history or ())
         recent = []
         room = _ASSISTANT_CONTEXT_CHARS - len(text)
@@ -2175,6 +2294,8 @@ def _messages(text, language, style, history, question, previous_answer, task, *
                 continue
             content = _sanitize_standard_history_turn(row["role"], raw) if style != "edgy" else raw
             if not content:
+                continue
+            if drop_en_hist and not re.search(r"[а-яё]", content, re.I):
                 continue
             if len(content) > room:
                 break
@@ -2651,12 +2772,51 @@ def _review_fact_question(line, question, text, previous, problem):
     return _supported_opening(line, text, previous)
 
 
+_RU_CAPS_ACRONYMS = frozenset({
+    "США", "СССР", "МГУ", "РФ", "МВД", "ФСБ", "ВУЗ", "ЕГЭ", "ДТП", "ЖКХ",
+    "СМС", "ПДД", "НДС", "КПД", "ДНК", "НЛО", "СМИ", "ООН", "НАТО", "ЧП", "ТЗ", "ИП", "ООО", "ИИ",
+})
+
+
+def _normalize_ru_caps_prose(text):
+    """Downcase accidental ALL-CAPS Russian screaming in prose so chat & F5-TTS stay crisp."""
+    if not text or not re.search(r"[А-ЯЁ]{2,}", text):
+        return text
+
+    def fix_sentence(match):
+        sent = match.group(0)
+        words = re.findall(r"[А-Яа-яЁё]+", sent)
+        upper_runs = [w for w in words if len(w) >= 2 and w.isupper() and w not in _RU_CAPS_ACRONYMS]
+        all_caps_sent = len(words) >= 2 and all(w.isupper() for w in words) and bool(upper_runs)
+        if not all_caps_sent and len(upper_runs) < 2 and not any(len(w) >= 4 for w in upper_runs):
+            return sent
+        seen_first = False
+
+        def repl_word(m):
+            nonlocal seen_first
+            w = m.group(0)
+            if w.isupper() and w in _RU_CAPS_ACRONYMS:
+                seen_first = True
+                return w
+            if (len(w) >= 2 and w.isupper()) or (w.isupper() and (all_caps_sent or len(upper_runs) >= 2)):
+                out = w[0].upper() + w[1:].lower() if not seen_first else w.lower()
+                seen_first = True
+                return out
+            seen_first = True
+            return w
+
+        return re.sub(r"[А-Яа-яЁё]+", repl_word, sent)
+
+    return re.sub(r"[^.!?\n]+(?:[.!?…]+|\n|$)", fix_sentence, text)
+
+
 def _clean_assistant_prose(text):
     """Preserve markdown/code fences while trimming trailing spaces, inline fences, and stray hyphens."""
     normalized = re.sub(r"([^\n])[ \t]+(```[a-zA-Z0-9_+-]*\n)", r"\1\n\n\2", text.strip())
     parts = re.split(r"(```[\s\S]*?(?:```|$))", normalized)
     for idx in range(0, len(parts), 2):
         prose = _SENTENCE_HYPHEN_RE.sub(r"\1 ", parts[idx])
+        prose = _normalize_ru_caps_prose(prose)
         parts[idx] = re.sub(r"[ \t]+\n", "\n", prose)
     cleaned = "".join(parts)
     return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
@@ -2687,13 +2847,13 @@ def _generation_temperature(edgy, assistant_mode, strict_temp, deep_thinking=Fal
         return .18 if edgy else .12
     if assistant_mode and deep_thinking:
         return .28 if edgy else .22
-    return .58 if edgy else .35
+    return .46 if edgy else .35
 
 
 def generate(text, *, language, style, history=None, question="", previous_answer="", task="conversation", spoken_answer=False, user_context=""):
     """Return one complete spoken or assistant answer, or None so the caller can use its normal fallback."""
     recent_assistant = [row["text"] for row in (history or ()) if row.get("role") == "assistant" and isinstance(row.get("text"), str)]
-    if task == "assistant":
+    if task == "assistant" or (task == "english_tutor" and re.search(r"[а-яё]", text or "", re.I)):
         if joke := instant_joke_reply(text, language=language, style=style, history=history):
             joke_reply, joke_tone = joke
             _remember_tone(text, joke_reply, joke_tone, allow_standard=(style != "edgy"))
@@ -2702,6 +2862,15 @@ def generate(text, *, language, style, history=None, question="", previous_answe
     tutor_mode = task == "english_tutor"
     prose_mode = assistant_mode or tutor_mode
     turn_lang, tutor_mistakes, blunder, grounding, strict_temp, deep_thinking = _prepare_prose_turn(text, language, task, history)
+    delegated_ru = bool(
+        tutor_mode
+        and turn_lang == "ru"
+        and not _ENGLISH_STUDY_CUES.search(text or "")
+        and not _english_training_context(text)
+        and not tutor_mistakes
+    )
+    effective_assistant = assistant_mode or delegated_ru
+    effective_tutor = tutor_mode and not delegated_ru
     opener = _blunder_opener(style, turn_lang, text, recent_assistant) if blunder else ""
     messages = _messages(text, turn_lang, style, history, question, previous_answer, task,
                          spoken_answer=spoken_answer, blunder=blunder, opener=opener, grounding=grounding,
@@ -2710,12 +2879,12 @@ def generate(text, *, language, style, history=None, question="", previous_answe
     previous = [row["text"] for row in (history or ()) if row["role"] == "user"]
     if not previous and previous_answer:
         previous = [previous_answer]
-    edgy_chat = style == "edgy" and task in ("conversation", "question", "assistant")
+    edgy_chat = style == "edgy" and (task in ("conversation", "question", "assistant") or delegated_ru)
     temperature = ((.18 if strict_temp or blunder else (.55 if style == "edgy" else .30))
-                   if tutor_mode else _generation_temperature(edgy_chat, assistant_mode, strict_temp, deep_thinking=deep_thinking))
+                   if effective_tutor else _generation_temperature(edgy_chat, effective_assistant, strict_temp, deep_thinking=deep_thinking))
     num_ctx = 3072 if prose_mode else 2048
     num_predict = (_assistant_token_budget(text, spoken_answer) if prose_mode else 88)
-    use_json_edgy = edgy_chat and not _use_plain_edgy_assistant(assistant_mode, style, text, blunder)
+    use_json_edgy = edgy_chat and not _use_plain_edgy_assistant(effective_assistant, style, text, blunder)
     if task == "spoken":
         response_format = _SPOKEN_EDGY_FORMAT if style == "edgy" else _SPOKEN_FORMAT
     elif use_json_edgy:
@@ -2804,6 +2973,29 @@ def generate(text, *, language, style, history=None, question="", previous_answe
         instruction = messages[0]["content"] + " Your previous reply is a rejected draft. " + problem + " " + correction
         messages = [{"role": "system", "content": instruction}, *messages[1:],
                     {"role": "assistant", "content": line[:600]}, {"role": "user", "content": text}]
+    if (prose_mode and not tutor_mistakes and not blunder and len(messages) > 2
+            and re.search(r"[а-яё]", text or "", re.I)
+            and len(re.findall(r"[а-яё]+", line, re.I)) < 3
+            and len(re.findall(r"[A-Za-z]{2,}", line)) >= 6):
+        retry_body = _post(
+            [{"role": "system", "content": messages[0]["content"]}, {"role": "user", "content": text}],
+            timeout=28,
+            response_format=response_format,
+            temperature=0.25,
+            num_ctx=num_ctx,
+            num_predict=num_predict,
+        )
+        if retry_body and isinstance(retry_body.get("message"), dict) and isinstance(retry_body["message"].get("content"), str):
+            retry_line = retry_body["message"]["content"]
+            if edgy_chat and retry_line.lstrip().startswith("{"):
+                try:
+                    r_fields = json.loads(_SERVICE_PREFIX.sub("", retry_line))
+                except ValueError:
+                    r_fields = None
+                if isinstance(r_fields, dict) and isinstance(r_fields.get("reply"), str):
+                    retry_line = _SERVICE_PREFIX.sub("", r_fields["reply"]).strip()
+            if len(re.findall(r"[а-яё]+", retry_line, re.I)) >= 3:
+                line = retry_line
     line = _clean_generated_reply(line, style=style, task=task, spoken_answer=spoken_answer, language=turn_lang)
     if not line:
         return blunder_fallback()
@@ -2827,18 +3019,24 @@ def generate(text, *, language, style, history=None, question="", previous_answe
     if style == "edgy" and has_model_tone:
         line, final_tone = _polish_edgy_reply(line, model_tone, text, turn_lang, recent_replies=recent_assistant)
         _remember_tone(text, line, final_tone)
-    elif tutor_mode:
-        if style == "edgy" and (tutor_mistakes or is_hostile(text)) and not blunder:
+    elif effective_tutor:
+        det_mistakes = find_english_mistakes(text)
+        if style == "edgy" and (det_mistakes or is_hostile(text)) and not blunder and turn_lang == "en":
             if not _STRONG_SWEAR.search(line):
                 roast = tutor_roast(text, seed_text=line, recent_replies=recent_assistant)
-                body_part = _strip_shocked_prefix(line)
+                body_part = _strip_shocked_prefix(line, opener=roast)
                 line = f"{roast} {body_part}".strip() if body_part else roast
             model_tone = "angry"
+        elif style == "edgy" and turn_lang == "ru":
+            line, model_tone = _polish_edgy_reply(line, model_tone, text, turn_lang, recent_replies=recent_assistant)
         _remember_tone(text, line, model_tone, allow_standard=(style != "edgy"))
-    elif assistant_mode and not has_model_tone:
+    elif effective_assistant and not has_model_tone:
         if style == "edgy":
             organic_angry = bool(_SHOCKED_REACTION_RE.match(line) or _is_angry_content(line))
-            _remember_tone(text, line, "angry" if organic_angry else "neutral")
+            line, resolved_tone = _polish_edgy_reply(
+                line, "angry" if organic_angry else "neutral", text, turn_lang, recent_replies=recent_assistant
+            )
+            _remember_tone(text, line, resolved_tone)
         else:
             _remember_tone(text, line, "encouraging", allow_standard=True)
     return line
@@ -2946,13 +3144,13 @@ def _extract_spoken_sentences(full, speech_cursor, *, edgy=False, final=False):
             continue
         chunk = segment[pos:match.end()].strip()
         pos = match.end()
-        spoken = _strip_markdown_for_speech(_unmask_profanity(chunk) if edgy else chunk)
+        spoken = _normalize_ru_caps_prose(_strip_markdown_for_speech(_unmask_profanity(chunk) if edgy else chunk))
         if spoken and any(ch.isalnum() for ch in spoken):
             sentences.append(spoken)
     if final:
         tail = segment[pos:].strip()
         if full.count("```") % 2 == 0:
-            spoken = _strip_markdown_for_speech(_unmask_profanity(tail) if edgy else tail)
+            spoken = _normalize_ru_caps_prose(_strip_markdown_for_speech(_unmask_profanity(tail) if edgy else tail))
             if spoken and any(ch.isalnum() for ch in spoken):
                 sentences.append(spoken)
         return sentences, len(full)
@@ -3037,7 +3235,14 @@ class _StandardStreamFilter:
                 self._buf = self._buf[match.end():]
                 self._emit_prose(seg, out)
                 continue
-            if not final and len(self._buf) > 220:
+            if not final and not self._strip_pending and self.emitted_parts and len(self._buf) >= 24:
+                clause = re.search(r"[,;:—]\s+", self._buf)
+                if clause:
+                    seg = self._buf[:clause.end()]
+                    self._buf = self._buf[clause.end():]
+                    self._emit_prose(seg, out)
+                    continue
+            if not final and len(self._buf) > 150:
                 cut = self._buf.rfind(" ", 0, len(self._buf) - 32)
                 if cut > 0:
                     seg = self._buf[:cut + 1]
@@ -3068,7 +3273,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
     assistant_mode = task == "assistant"
     tutor_mode = task == "english_tutor"
     prose_mode = assistant_mode or tutor_mode
-    if assistant_mode:
+    if assistant_mode or (tutor_mode and re.search(r"[а-яё]", text or "", re.I)):
         if joke := instant_joke_reply(text, language=language, style=style, history=history):
             joke_reply, joke_tone = joke
             _remember_tone(text, joke_reply, joke_tone, allow_standard=(style != "edgy"))
@@ -3078,22 +3283,41 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
             yield ("done", {"text": joke_reply, "tone": joke_tone, "doneReason": "stop"})
             return
     recent_assistant = [row["text"] for row in (history or ()) if row.get("role") == "assistant" and isinstance(row.get("text"), str)]
-    turn_lang, tutor_mistakes, blunder, grounding, strict_temp, deep_thinking = _prepare_prose_turn(text, language, task, history)
+    turn_lang, tutor_mistakes, blunder, grounding, strict_temp, deep_thinking = _prepare_prose_turn(
+        text, language, task, history, deep_proofread=False
+    )
+    delegated_ru = bool(
+        tutor_mode
+        and turn_lang == "ru"
+        and not _ENGLISH_STUDY_CUES.search(text or "")
+        and not _english_training_context(text)
+        and not tutor_mistakes
+    )
+    effective_assistant = assistant_mode or delegated_ru
+    effective_tutor = tutor_mode and not delegated_ru
+    det_mistakes = find_english_mistakes(text) if tutor_mode else []
+    req_lang = coach_language.request(text)
+    ru_to_en_switch = bool(req_lang and req_lang[0] == "switch" and req_lang[1] == "en")
     edgy = style == "edgy"
     tutor_roast_opener = (
         tutor_roast(text, recent_replies=recent_assistant)
-        if tutor_mode and edgy and not blunder and (tutor_mistakes or is_hostile(text))
+        if effective_tutor and edgy and not blunder and turn_lang == "en" and (bool(det_mistakes) or is_hostile(text))
         else ""
     )
     opener = _blunder_opener(style, turn_lang, text, recent_assistant) if blunder else tutor_roast_opener
-    use_json_edgy = assistant_mode and edgy and not _use_plain_edgy_assistant(assistant_mode, style, text, blunder)
+    use_json_edgy = effective_assistant and edgy and not _use_plain_edgy_assistant(effective_assistant, style, text, blunder)
     response_format = _EDGY_CHAT_FORMAT if use_json_edgy else None
     temperature = ((.18 if strict_temp or blunder else (.55 if edgy else .30))
-                   if tutor_mode else _generation_temperature(edgy, assistant_mode, strict_temp, deep_thinking=deep_thinking))
+                   if effective_tutor else _generation_temperature(edgy, effective_assistant, strict_temp, deep_thinking=deep_thinking))
     num_predict = _assistant_token_budget(text, spoken_answer) if prose_mode else 640
     parser = _JsonReplyStream() if use_json_edgy else None
     saw_first_non_ws = use_json_edgy
-    edgy_hostile = edgy and not blunder and (bool(tutor_mistakes) or is_hostile(text))
+    edgy_hostile = edgy and not blunder and (
+        bool(det_mistakes)
+        or is_hostile(text)
+        or bool(_BANTER_PROVOKE_RE.search(text or ""))
+        or (turn_lang == "ru" and has_profanity(text or ""))
+    )
 
     emitted_tone = False
     streamed_tone = None
@@ -3114,9 +3338,9 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
         emitted_tone = True
         streamed_tone = "angry"
         yield ("tone", "angry")
-    elif not emitted_tone and tutor_mode:
+    elif not emitted_tone and effective_tutor:
         emitted_tone = True
-        streamed_tone = "angry" if (edgy and (tutor_mistakes or blunder)) else "encouraging"
+        streamed_tone = "angry" if (edgy and (det_mistakes or blunder)) else "encouraging"
         yield ("tone", streamed_tone)
     elif not edgy:
         emitted_tone = True
@@ -3131,15 +3355,73 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
     acc_reply = []
     speech_cursor = 0
     done_reason = "stop"
+    lang_guard_active = bool(
+        prose_mode
+        and turn_lang == "ru"
+        and re.search(r"[а-яё]", text or "", re.I)
+        and not ru_to_en_switch
+        and not opener_sent
+        and not blunder
+    )
+    lang_guard_buf = []
+    drift_detected = False
+    caps_buf = ""
+    caps_active = bool(prose_mode and turn_lang == "ru")
+    caps_sentence_start = True
+    caps_prev_upper = False
+
+    def clean_stream_caps(piece, *, final=False):
+        nonlocal caps_buf, caps_sentence_start, caps_prev_upper
+        if not caps_active:
+            return piece
+        buf = caps_buf + piece
+        caps_buf = ""
+        if not buf:
+            return ""
+        # Defer normalization if inside code fence or trailing incomplete CAPS word during streaming.
+        in_code = ("".join(acc_reply) + buf).count("```") % 2 == 1
+        if in_code:
+            return buf
+        if not final:
+            m = re.search(r"[А-ЯЁ]+$", buf)
+            if m and len(buf) < 40:
+                caps_buf = buf[m.start():]
+                buf = buf[:m.start()]
+                if not buf:
+                    return ""
+
+        out = []
+        pos = 0
+        for m in re.finditer(r"[А-Яа-яЁё]+|[.!?\n]+", buf):
+            if m.start() > pos:
+                out.append(buf[pos:m.start()])
+            tok = m.group(0)
+            if tok[0] in ".!?\n":
+                caps_sentence_start = True
+                caps_prev_upper = False
+                out.append(tok)
+            elif tok.isupper() and tok not in _RU_CAPS_ACRONYMS and (len(tok) >= 3 or caps_prev_upper):
+                caps_prev_upper = True
+                norm = tok[0].upper() + tok[1:].lower() if caps_sentence_start else tok.lower()
+                caps_sentence_start = False
+                out.append(norm)
+            else:
+                caps_prev_upper = False
+                caps_sentence_start = False
+                out.append(tok)
+            pos = m.end()
+        if pos < len(buf):
+            out.append(buf[pos:])
+        return "".join(out)
 
     def emit_sentences(source, cursor, *, final):
         ready, next_cursor = _extract_spoken_sentences(source, cursor, edgy=edgy, final=final)
         return [("sentence", spoken) for spoken in ready], next_cursor
 
-    def filtered_tokens():
+    def filtered_tokens(stream_msgs, stream_temp):
         think_filter = reasoning_engine.ThinkStreamFilter() if prose_mode else None
-        for chunk in _stream_post(messages, timeout=36, response_format=response_format,
-                                  temperature=temperature, num_ctx=3072, num_predict=num_predict):
+        for chunk in _stream_post(stream_msgs, timeout=36, response_format=response_format,
+                                  temperature=stream_temp, num_ctx=3072, num_predict=num_predict):
             msg = chunk.get("message") or {}
             raw_token = msg.get("content") or ""
             is_done = chunk.get("done") is True
@@ -3150,101 +3432,178 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
             if tail:
                 yield tail, {"done": True, "done_reason": done_reason}
 
-    for token, chunk in filtered_tokens():
-        if chunk.get("done") is True:
-            done_reason = chunk.get("done_reason") or "stop"
-        if not token:
-            continue
-        raw_chunks.append(token)
-        if not saw_first_non_ws:
-            stripped = token.lstrip()
-            if not stripped:
-                continue
-            saw_first_non_ws = True
-            if edgy and stripped.startswith("{"):
-                parser = _JsonReplyStream()
-            elif edgy and not emitted_tone:
-                edgy_probe_tone = "neutral"
-        if parser:
-            tone_found, delta = parser.feed(token)
-            if tone_found and not emitted_tone:
-                if tone_found in ("neutral", "playful") and assistant_mode:
-                    edgy_probe_tone = tone_found
+    def run_stream_attempt(stream_msgs, stream_temp):
+        nonlocal parser, saw_first_non_ws, edgy_probe_tone, strip_pending, emitted_tone, streamed_tone
+        nonlocal speech_cursor, done_reason, drift_detected, lang_guard_active
+
+        def emit_or_buffer(out_delta, *, final_flush=False):
+            nonlocal lang_guard_active, drift_detected, speech_cursor
+            if not out_delta and not (final_flush and caps_buf):
+                return []
+            if lang_guard_active:
+                lang_guard_buf.append(out_delta)
+                joined_guard = "".join(lang_guard_buf)
+                if re.search(r"[а-яё]", joined_guard, re.I):
+                    lang_guard_active = False
+                    out_delta = joined_guard
+                    lang_guard_buf.clear()
                 else:
-                    emitted_tone = True
-                    streamed_tone = tone_found
-                    yield ("tone", tone_found)
-        else:
-            delta = token
-        if not delta:
-            continue
-        if std_filter is not None:
-            safe_delta = std_filter.feed(delta, final=False)
-            if not safe_delta:
-                continue
-            acc_reply.append(safe_delta)
-            yield ("delta", safe_delta)
+                    if ("```" not in joined_guard
+                            and len(joined_guard) >= 72
+                            and len(re.findall(r"[A-Za-z]{2,}", joined_guard)) >= 5):
+                        drift_detected = True
+                    return []
+            out_delta = clean_stream_caps(out_delta, final=final_flush)
+            if not out_delta:
+                return []
+            acc_reply.append(out_delta)
+            out_events = [("delta", out_delta)]
             items, speech_cursor = emit_sentences("".join(acc_reply), speech_cursor, final=False)
-            for item in items:
-                yield item
-            continue
-        delta = _unmask_profanity(delta)
-        if strip_pending:
-            strip_buf.append(delta)
-            joined = "".join(strip_buf)
-            if len(joined) < 40 and not re.search(r"[.!?\n]", joined):
+            out_events.extend(items)
+            return out_events
+
+        for token, chunk in filtered_tokens(stream_msgs, stream_temp):
+            if chunk.get("done") is True:
+                done_reason = chunk.get("done_reason") or "stop"
+            if not token:
                 continue
-            delta = _strip_shocked_prefix(joined)
-            strip_pending = False
-            strip_buf.clear()
+            raw_chunks.append(token)
+            if not saw_first_non_ws:
+                stripped = token.lstrip()
+                if not stripped:
+                    continue
+                saw_first_non_ws = True
+                if edgy and stripped.startswith("{"):
+                    parser = _JsonReplyStream()
+                elif edgy and not emitted_tone:
+                    edgy_probe_tone = "neutral"
+            if parser:
+                tone_found, delta = parser.feed(token)
+                if tone_found and not emitted_tone:
+                    if tone_found in ("neutral", "playful") and effective_assistant:
+                        edgy_probe_tone = tone_found
+                    else:
+                        emitted_tone = True
+                        streamed_tone = tone_found
+                        yield ("tone", tone_found)
+            else:
+                delta = token
             if not delta:
                 continue
-        if edgy_probe_tone and not emitted_tone:
-            probe_buf.append(delta)
-            joined = "".join(probe_buf)
-            upgraded = _is_angry_content(_strip_markdown_for_speech(joined))
-            if not upgraded and len(joined) < 48 and not re.search(r"[.!?\n]", joined):
-                continue
-            resolved = "angry" if upgraded else edgy_probe_tone
-            if parser:
-                parser.tone = resolved
-            emitted_tone = True
-            streamed_tone = resolved
-            edgy_probe_tone = None
-            yield ("tone", resolved)
-            delta = joined
-            probe_buf.clear()
-        acc_reply.append(delta)
-        yield ("delta", delta)
-        items, speech_cursor = emit_sentences("".join(acc_reply), speech_cursor, final=False)
-        for item in items:
-            yield item
+            if std_filter is not None:
+                out_delta = std_filter.feed(delta, final=False)
+                if not out_delta:
+                    continue
+            else:
+                delta = _unmask_profanity(delta)
+                if strip_pending:
+                    strip_buf.append(delta)
+                    joined = "".join(strip_buf)
+                    if len(joined) < 40 and not re.search(r"[.!?\n]", joined):
+                        continue
+                    delta = _strip_shocked_prefix(joined, opener=opener)
+                    strip_pending = False
+                    strip_buf.clear()
+                    if not delta:
+                        continue
+                if edgy_probe_tone and not emitted_tone:
+                    probe_buf.append(delta)
+                    joined = "".join(probe_buf)
+                    upgraded = _is_angry_content(_strip_markdown_for_speech(joined))
+                    if not upgraded and len(joined) < 48 and not re.search(r"[.!?\n]", joined):
+                        continue
+                    resolved = "angry" if upgraded else edgy_probe_tone
+                    if parser:
+                        parser.tone = resolved
+                    emitted_tone = True
+                    streamed_tone = resolved
+                    edgy_probe_tone = None
+                    yield ("tone", resolved)
+                    delta = joined
+                    probe_buf.clear()
+                out_delta = delta
+            for ev in emit_or_buffer(out_delta):
+                yield ev
+            if drift_detected:
+                return
 
-    if std_filter is not None:
-        tail_delta = std_filter.feed("", final=True)
-        if tail_delta:
-            acc_reply.append(tail_delta)
-            yield ("delta", tail_delta)
-    if strip_pending and strip_buf:
-        leftover = _strip_shocked_prefix("".join(strip_buf))
-        strip_pending = False
+        if std_filter is not None:
+            for ev in emit_or_buffer(std_filter.feed("", final=True)):
+                yield ev
+                if drift_detected:
+                    return
+        if strip_pending and strip_buf:
+            leftover = _strip_shocked_prefix("".join(strip_buf), opener=opener)
+            strip_pending = False
+            strip_buf.clear()
+            if leftover:
+                for ev in emit_or_buffer(leftover):
+                    yield ev
+                    if drift_detected:
+                        return
+        if probe_buf:
+            joined = "".join(probe_buf)
+            probe_buf.clear()
+            if not emitted_tone and edgy_probe_tone:
+                resolved = "angry" if _is_angry_content(_strip_markdown_for_speech(joined)) else edgy_probe_tone
+                if parser:
+                    parser.tone = resolved
+                emitted_tone = True
+                streamed_tone = resolved
+                edgy_probe_tone = None
+                yield ("tone", resolved)
+            for ev in emit_or_buffer(joined):
+                yield ev
+                if drift_detected:
+                    return
+        if lang_guard_active and lang_guard_buf:
+            joined_guard = "".join(lang_guard_buf)
+            if ("```" not in joined_guard
+                    and not re.search(r"[а-яё]", joined_guard, re.I)
+                    and len(re.findall(r"[A-Za-z]{2,}", joined_guard)) >= 5):
+                drift_detected = True
+                return
+            lang_guard_active = False
+            lang_guard_buf.clear()
+            joined_guard = clean_stream_caps(joined_guard, final=True)
+            if joined_guard:
+                acc_reply.append(joined_guard)
+                yield ("delta", joined_guard)
+                items, speech_cursor = emit_sentences("".join(acc_reply), speech_cursor, final=False)
+                for item in items:
+                    yield item
+        elif caps_buf:
+            for ev in emit_or_buffer("", final_flush=True):
+                yield ev
+
+    yield from run_stream_attempt(messages, temperature)
+    if drift_detected:
+        kept_guard = "".join(lang_guard_buf)
+        lang_guard_buf.clear()
+        lang_guard_active = False
+        drift_detected = False
+        caps_buf = ""
+        caps_sentence_start = True
+        caps_prev_upper = False
+        parser = _JsonReplyStream() if use_json_edgy else None
+        saw_first_non_ws = use_json_edgy
+        edgy_probe_tone = None
+        strip_pending = bool((blunder or tutor_roast_opener) and edgy)
         strip_buf.clear()
-        if leftover:
-            acc_reply.append(leftover)
-            yield ("delta", leftover)
-    if probe_buf:
-        joined = "".join(probe_buf)
         probe_buf.clear()
-        if not emitted_tone and edgy_probe_tone:
-            resolved = "angry" if _is_angry_content(_strip_markdown_for_speech(joined)) else edgy_probe_tone
-            if parser:
-                parser.tone = resolved
-            emitted_tone = True
-            streamed_tone = resolved
-            edgy_probe_tone = None
-            yield ("tone", resolved)
-        acc_reply.append(joined)
-        yield ("delta", joined)
+        std_filter = None if edgy else _StandardStreamFilter(strip_opener=bool(blunder))
+        raw_chunks.clear()
+        acc_reply.clear()
+        speech_cursor = 0
+        done_reason = "stop"
+        retry_messages = [
+            {"role": "system", "content": messages[0]["content"] + "\n\nКРИТИЧЕСКИ ВАЖНО: предыдущая попытка ушла на английский. Ответь СТРОГО НА РУССКОМ языке."},
+            {"role": "user", "content": text},
+        ]
+        yield from run_stream_attempt(retry_messages, 0.25)
+        if not acc_reply and not raw_chunks and kept_guard:
+            acc_reply.append(kept_guard)
+            yield ("delta", kept_guard)
 
     full_text = "".join(acc_reply).strip()
     if not full_text and raw_chunks:
@@ -3304,8 +3663,16 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
             complete = re.match(r"^([\s\S]+[.!?…](?:[»”\"])?)(?:\s|$)", cleaned[:2800])
             if complete:
                 cleaned = complete[1]
-    if edgy and not opener_sent and not tutor_mode:
+    if edgy and not opener_sent and (not effective_tutor or turn_lang == "ru"):
+        before_polish = cleaned
         cleaned, final_tone = _polish_edgy_reply(cleaned, final_tone, text, turn_lang, recent_replies=recent_assistant)
+        if cleaned != before_polish and speech_cursor > 0:
+            if cleaned.endswith(before_polish) and len(cleaned) > len(before_polish):
+                prefix = cleaned[:len(cleaned) - len(before_polish)].strip()
+                if prefix:
+                    yield ("sentence", _strip_markdown_for_speech(prefix))
+            else:
+                speech_cursor = 0
         if not emitted_tone:
             yield ("tone", final_tone)
     # Flush remaining spoken tail in the original acc_reply coordinate frame when chunks already streamed,

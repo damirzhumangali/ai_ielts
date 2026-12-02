@@ -369,7 +369,7 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
     voiceBeats.every(beat => typeof beat?.text === "string" && typeof beat.voiceText === "string" &&
       ["neutral", "encouraging", "playful", "angry"].includes(beat.tone)) &&
     voiceBeats.map(beat => beat.voiceText).join(" ") === text;
-  if (coach) TalkPane.phase("thinking", staged ? "neutral" : tone);
+  if (coach) TalkPane.phase("thinking", "neutral");
   const statusId = openReply ? (area === "talk" ? "talk-audio-status" : "lesson-status")
     : area === "review" ? "review-audio-status" : practice ? "supported-status" : "compare-status";
   const voiceLabel = practice ? text : { starter: "Стартовый голос", profile: "Мой тембр", demo: "Пример обучения" }[mode];
@@ -1945,7 +1945,7 @@ async function finishRecording(discard = false) {
     return;
   }
   recordingBusy = true; lockControls();
-  if (area === "talk") TalkPane.phase("thinking");
+  if (area === "talk") TalkPane.phase("thinking", "neutral");
   say(area + "-status", "Готовим запись…");
   let heard;
   try {
@@ -1955,9 +1955,13 @@ async function finishRecording(discard = false) {
       clearClip(); clip = silent ? null : blob;
       previewURL = URL.createObjectURL(blob);
       const preview = byId("preview"); preview.src = previewURL; preview.hidden = false;
-    } else if (!current.check) showLastTake(area, blob, seconds);
+    } else if (!current.check && !current.onRecordedBlob) showLastTake(area, blob, seconds);
     if (silent) {
+      if (current.onRecordedBlob) current.onRecordedBlob(null);
       say(area + "-status", "В записи тишина. Проверь выбранный микрофон в настройках браузера и уровень входа в настройках звука Mac.", true);
+    } else if (current.onRecordedBlob) {
+      say(area + "-status", "Проверяю произношение…");
+      await current.onRecordedBlob(blob);
     } else if (area !== "studio") {
       const early = current.ending === "pause" && current.early?.candidate ? current.early : null;
       const listenBlob = early ? talkRecognitionBlob(current, blob) : blob;
@@ -1985,21 +1989,21 @@ async function finishRecording(discard = false) {
       if (area === "talk" && !current.live && byId("coach-face").dataset.phase === "thinking") {
         TalkPane.phase("idle");
       }
-      continueLive(current, heard);
+      if (!current.onRecordedBlob) continueLive(current, heard);
       lockControls();
       const holdSpoken = (heard?.text || heard?.draft || "").trim();
       if (current.autoSend && holdSpoken && area === "talk" && !current.live) {
         TalkPane.submitHoldAnalysis?.(holdSpoken, heard.voiceCues, heard.pronunciationReport);
         return;
       }
-      if (!liveSession?.check && area !== "studio" && !byId(area).hidden && !answerNode(area, "answer").disabled) answerNode(area, "answer").focus();
+      if (!current.onRecordedBlob && !liveSession?.check && area !== "studio" && !byId(area).hidden && !answerNode(area, "answer").disabled) answerNode(area, "answer").focus();
     }
     current.early?.cancel();
   }
 }
 
 async function record(area, live = null, freeQuestion = false, options = {}) {
-  const { autoSend = false, holdToken = null } = options;
+  const { autoSend = false, holdToken = null, onRecordedBlob = null } = options;
   if (pendingMic) { cancelPending(); return; }
   if (recording) { await finishRecording(); return; }
   if (recordingBusy) return;
@@ -2014,7 +2018,7 @@ async function record(area, live = null, freeQuestion = false, options = {}) {
   const interviewAnswer = liveTalk && !live.check && !assistantTurn;
   const maxSeconds = area === "talk" && !live?.check ? 90 : 8;
   const session = {
-    area, ticket: ++micGeneration, live, freeQuestion, autoSend, holdToken, releaseRequested: false, check: live?.check, maxSeconds,
+    area, ticket: ++micGeneration, live, freeQuestion, autoSend, holdToken, onRecordedBlob, releaseRequested: false, check: live?.check, maxSeconds,
     endpoint: live ? new VoiceTurn.SpeechEndpoint(liveTalk, maxSeconds, interviewAnswer, false, interviewAnswer, assistantTurn) : null
   };
   pendingMic = session;
@@ -2084,9 +2088,11 @@ async function record(area, live = null, freeQuestion = false, options = {}) {
     updateMeter(session);
     if (recording !== session) return;
     const device = track.label ? " · " + track.label : "";
-    let cue = session.holdToken
-      ? "Удерживай кнопку и говори — как отпустишь, Сэм сразу проверит ответ."
-      : "Говори сейчас, затем нажми «Остановить запись».";
+    let cue = session.onRecordedBlob
+      ? "Прочитай фразу для тренировки вслух и нажми «Стоп и проверить»."
+      : session.holdToken
+        ? "Удерживай кнопку и говори — как отпустишь, Сэм сразу проверит ответ."
+        : "Говори сейчас, затем нажми «Остановить запись».";
     if (live) cue = session.analyser && session.context.state === "running"
       ? "Говори сейчас. После паузы запись завершится."
       : "Говори сейчас. Через восемь секунд можно будет проверить ответ.";

@@ -9,22 +9,29 @@ _EXAMPLES = re.compile(r"""```[\s\S]*?(?:```|$)|`[^`\n]+`|«[^»]*»|“[^”]*�
 _TOKENS = re.compile(r"[a-z]+(?:['’][a-z]+)?|[а-яё]+", re.I)
 _SHARED = {"ielts", "gpt", "chatgpt", "sam", "сэм", "ok", "ок"}
 _OPENERS = set(("я ты мы вы как что почему зачем где когда можно объясни переведи подскажи скажи расскажи "
+                "дай напиши покажи помоги проверь разбери переключи говори отвечай "
                 "i i'm i've we my you how what when why where who could can please explain translate tell").split())
 
 
 def turn_language(text, previous):
-    """Read the language of the learner's sentence outside quoted examples."""
-    text = re.sub(r"https?://\S+", " ", text, flags=re.I)
-    words = _TOKENS.findall(_EXAMPLES.sub(" ", text)) or _TOKENS.findall(text)
+    """Read the conversation language from the user's intent, like ChatGPT."""
+    req = request(text)
+    if req and req[1] == "switch" and req[0] in ("en", "ru"):
+        return req[0]
+    cleaned = re.sub(r"https?://\S+", " ", text, flags=re.I)
+    outside = _EXAMPLES.sub(" ", cleaned)
+    words = _TOKENS.findall(outside) or _TOKENS.findall(cleaned)
     words = [w.casefold().replace("’", "'") for w in words if w.casefold() not in _SHARED]
     if not words:
         return previous
-    # A question about a phrase often contains more words in the other language.
+    russian = sum(not word.isascii() for word in words)
+    english = len(words) - russian
+    # If the user writes Russian outside quotes (even with English code, errors, or terms inside), stay in Russian.
+    if russian >= 1:
+        return "ru"
     for word in words[:2]:
         if word in _OPENERS:
             return "en" if word.isascii() else "ru"
-    english = sum(word.isascii() for word in words)
-    russian = len(words) - english
     if english == russian:
         return previous
     return "en" if english > russian else "ru"

@@ -3588,6 +3588,92 @@ body.nav-open .app-sidebar {
   background: rgba(154, 62, 39, .16);
 }
 
+.pron-hl {
+  display: inline;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 6px;
+  border: none;
+  border-bottom: 2px solid #c2410c;
+  background: rgba(254, 215, 170, .65);
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: background .14s ease;
+}
+
+.pron-hl:hover:not(:disabled) {
+  background: rgba(253, 186, 116, .9);
+}
+
+.pron-hl[data-issue="th"] {
+  border-bottom-color: #b91c1c;
+  background: rgba(254, 202, 202, .62);
+}
+
+.pron-hl[data-issue="wv"] {
+  border-bottom-color: #7e22ce;
+  background: rgba(233, 213, 255, .62);
+}
+
+.pron-hl[data-issue="ending"] {
+  border-bottom-color: #0369a1;
+  background: rgba(186, 230, 253, .62);
+}
+
+.pronunciation-drill {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(20, 102, 90, .2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pron-drill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pron-drill-phrase {
+  font-weight: 600;
+  color: #102a25;
+}
+
+.pron-drill-btn {
+  border: 1px solid rgba(20, 102, 90, .26);
+  background: rgba(255, 255, 255, .92);
+  color: #13554b;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pron-drill-btn:hover:not(:disabled) {
+  background: rgba(20, 102, 90, .12);
+}
+
+.pron-drill-btn[aria-pressed="true"] {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+.pron-drill-result {
+  font-size: 12px;
+  font-weight: 600;
+  color: #13554b;
+}
+
+.pron-drill-result.needs-work {
+  color: #9a3412;
+}
+
 .pronunciation-tip {
   margin: 0;
   font-size: 12px;

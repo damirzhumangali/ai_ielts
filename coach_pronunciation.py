@@ -204,8 +204,78 @@ _FUNCTION_WORDS = frozenset({
 })
 
 
-def _phoneme_hint_for_word(word_lower):
-    """Return a concise CIS articulation tip grounded in the word's phoneme sequence."""
+_CONSONANTS = frozenset({
+    "b", "ch", "d", "dh", "f", "g", "hh", "jh", "k", "l", "m", "n", "ng",
+    "p", "r", "s", "sh", "t", "th", "v", "w", "y", "z", "zh",
+})
+_LONG_VOWELS = frozenset({"iy", "uw", "aa", "ao", "er", "ey", "ay", "ow", "aw", "oy"})
+
+
+def _phoneme_issue_catalog(issue_type, final_phone=""):
+    if issue_type == "th":
+        return "th / θ-ð", "межзубный th: кончик языка между зубами, не /s/ и не /z/"
+    if issue_type == "wv":
+        return "w / v", "контраст w/v: для /w/ округли губы без зубов, для /v/ верхние зубы касаются губы"
+    if issue_type == "r":
+        return "звук r", "английский /r/: загни кончик языка назад без вибрации русского «р»"
+    if issue_type == "vowel":
+        return "долгий гласный", "не обрывай долгий гласный звук — тяни его чётко и ровно"
+    if issue_type == "ending":
+        suffix = f" /{final_phone}/" if final_phone else ""
+        return f"окончание{suffix}".strip(), f"проглоченное окончание{suffix}: чётко договаривай согласный в конце слова"
+    if issue_type == "ng":
+        return "ng / ŋ", "носовой /ŋ/ в конце без лишнего твёрдого /g/ или /k/"
+    if issue_type == "ae":
+        return "звук æ", "открытый гласный /æ/ — опусти челюсть шире, чем на русском «э»"
+    return "clarity", "смазанное слово — произнеси ударный гласный и согласные чётче"
+
+
+def _classify_phoneme_segments(phone_runs):
+    """Identify which specific phoneme category degraded inside a word's aligned frames."""
+    if not phone_runs:
+        return None
+    best_type = None
+    best_deficit = 0.0
+    best_final = ""
+    total_phones = len(phone_runs)
+    for idx, (sym, p_pen, n_frames) in enumerate(phone_runs):
+        is_tail = idx >= total_phones - 2 and sym in _CONSONANTS
+        candidate = None
+        deficit = p_pen
+        if sym in ("th", "dh") and p_pen >= 0.58:
+            candidate = "th"
+        elif sym in ("w", "v") and p_pen >= 0.58:
+            candidate = "wv"
+        elif sym in ("r", "er") and p_pen >= 0.62:
+            candidate = "r"
+        elif idx == total_phones - 1 and sym in _CONSONANTS and (p_pen >= 0.62 or n_frames <= 1):
+            candidate = "ending"
+            deficit = p_pen + (0.25 if n_frames <= 1 else 0.0)
+        elif sym in _LONG_VOWELS and (p_pen >= 0.62 or n_frames <= 3):
+            candidate = "vowel"
+            deficit = p_pen + (0.20 if n_frames <= 3 else 0.0)
+        elif sym == "ng" and p_pen >= 0.65:
+            candidate = "ng"
+        elif sym == "ae" and p_pen >= 0.65:
+            candidate = "ae"
+        elif is_tail and p_pen >= 0.78:
+            candidate = "ending"
+        if candidate and deficit > best_deficit:
+            best_deficit = deficit
+            best_type = candidate
+            best_final = sym if candidate == "ending" else ""
+    if not best_type:
+        return None
+    hint, tip = _phoneme_issue_catalog(best_type, best_final)
+    return best_type, hint, tip
+
+
+def _phoneme_hint_for_word(word_lower, phone_runs=None):
+    """Return `(issue_type, badge, tip)` using aligned phoneme frames or lexical fallback."""
+    if phone_runs:
+        diagnosed = _classify_phoneme_segments(phone_runs)
+        if diagnosed:
+            return diagnosed
     import pronunciation as _pron_dict
     phones = (
         tuple(_pron_dict.pronunciation(word_lower))
@@ -213,26 +283,165 @@ def _phoneme_hint_for_word(word_lower):
         else tuple(starter.phones(word_lower))
     )
     if not phones:
-        return "clarity", "чуть чётче ударение и гласный в этом слове"
-    if "th" in phones or "dh" in phones:
-        return "th / θ-ð", "межзубный звук th: кончик языка чуть касается верхних зубов, не /s/ и не /z/"
-    if "w" in phones or "v" in phones:
-        return "w / v", "различай /w/ (округлённые губы) и звонкий /v/ (верхние зубы на нижней губе)"
+        hint, tip = _phoneme_issue_catalog("clarity")
+        return "clarity", hint, tip
+    for issue, keys in (("th", ("th", "dh")), ("wv", ("w", "v")), ("r", ("r", "er"))):
+        if any(k in phones for k in keys):
+            hint, tip = _phoneme_issue_catalog(issue)
+            return issue, hint, tip
+    if phones[-1] in ("d", "b", "g", "z", "v", "t", "s", "k", "p", "jh"):
+        hint, tip = _phoneme_issue_catalog("ending", phones[-1])
+        return "ending", hint, tip
+    if any(k in _LONG_VOWELS for k in phones):
+        hint, tip = _phoneme_issue_catalog("vowel")
+        return "vowel", hint, tip
     if "ng" in phones:
-        return "ng / ŋ", "носовой /ŋ/ в конце без лишнего твёрдого /g/ или /k/"
-    if "er" in phones:
-        return "er / ɜːr", "мягкий английский /ɜːr/ — не заменяй на твёрдый русский «р»"
+        hint, tip = _phoneme_issue_catalog("ng")
+        return "ng", hint, tip
     if "ae" in phones:
-        return "æ", "открытый передний гласный /æ/ — открой челюсть шире, чем на русском «э»"
-    if phones[-1] in ("d", "b", "g", "z", "v", "jh"):
-        return f"final /{phones[-1]}/", f"не оглушай звонкий финал /{phones[-1]}/ на конце слова"
-    if "ih" in phones or "iy" in phones:
-        return "ɪ / iː", "следи за долготой гласного (/ɪ/ краткий vs /iː/ долгий)"
-    return "clarity", "выдели ударный слог чуть чётче"
+        hint, tip = _phoneme_issue_catalog("ae")
+        return "ae", hint, tip
+    hint, tip = _phoneme_issue_catalog("clarity")
+    return "clarity", hint, tip
 
 
-def assess_utterance(samples, transcript, *, intervals=None, frames=None):
-    """Score per-word acoustic pronunciation and fluency for an English spoken turn."""
+def _phone_words_with_runs(path, frames):
+    """Run forced Viterbi phoneme alignment returning summary rows and per-phoneme deficits."""
+    import english_word_evidence
+    (emit, prev, join, other, tok, ends), sil = english_word_evidence.diagram(path)
+    size = len(emit)
+    scores = np.full(size, -1e9, dtype="f")
+    scores[0] = 0.0
+    hist = np.zeros((len(frames), size), dtype=np.int32)
+    logits = frames[:, emit]
+    stay = np.maximum(logits, frames[:, [sil]] - 0.22)
+    ids = np.arange(size)
+    for t in range(len(frames)):
+        pred = prev.copy()
+        for j, prev_j in zip(join, other):
+            if scores[prev_j] > scores[pred[j]]:
+                pred[j] = prev_j
+        go = scores[pred] + logits[t]
+        rest = scores + stay[t]
+        take = go > rest
+        hist[t] = np.where(take, pred, ids)
+        scores = np.maximum(go, rest)
+        scores[0] = -1e9
+    current = ends[np.argmax(scores[ends])]
+    states = np.empty(len(frames), dtype=np.int32)
+    for t in range(len(frames) - 1, -1, -1):
+        states[t] = current
+        current = hist[t, current]
+    t_idx = np.arange(len(states))
+    father = hist[t_idx, states]
+    ac = np.where(father == states, stay[t_idx, states], logits[t_idx, states])
+    pen = frames.max(1) - ac
+    tokens = tok[states]
+    labels = tuple(word_dictation._acoustic_model()["labels"])
+
+    out = []
+    runs_by_word = []
+    for i in range(1, len(path) + 1):
+        pos = np.flatnonzero(tokens == i)
+        if not len(pos):
+            out.append([4.0, 4.0, 4.0, 0.0])
+            runs_by_word.append(())
+            continue
+        v = pen[pos]
+        w_states = states[pos]
+        distinct = np.r_[True, np.diff(w_states) != 0]
+        v2 = v[distinct]
+        out.append([float(v.mean()), float(np.percentile(v, 80)), float(v2.mean()), float((v2 < 0.5).mean())])
+        # Group pairs of HMM states belonging to the same phoneme slot inside the word.
+        runs = []
+        last_slot = None
+        slot_pens = []
+        for idx_t, st in enumerate(w_states):
+            slot = int(st) // 2
+            sym = labels[int(emit[st])]
+            if last_slot != (slot, sym):
+                if last_slot is not None and slot_pens:
+                    runs.append((last_slot[1], float(np.mean(slot_pens)), len(slot_pens)))
+                last_slot = (slot, sym)
+                slot_pens = [float(v[idx_t])]
+            else:
+                slot_pens.append(float(v[idx_t]))
+        if last_slot is not None and slot_pens:
+            runs.append((last_slot[1], float(np.mean(slot_pens)), len(slot_pens)))
+        runs_by_word.append(tuple(runs))
+    return out, runs_by_word
+
+
+def _align_whisper_confidences(words, whisper_words):
+    """Map Whisper per-word probabilities onto tokenized transcript words in order."""
+    out = [None] * len(words)
+    if not whisper_words:
+        return out
+    cleaned_whisper = [
+        (re.sub(r"[^a-z']", "", str(item.get("word") or "").lower().replace("’", "'")), item.get("confidence"))
+        for item in whisper_words
+        if isinstance(item, dict) and item.get("confidence") is not None
+    ]
+    w_idx = 0
+    for i, target in enumerate(words):
+        key = re.sub(r"[^a-z']", "", target.lower())
+        for scan in range(w_idx, min(len(cleaned_whisper), w_idx + 4)):
+            if cleaned_whisper[scan][0] == key:
+                try:
+                    out[i] = max(0.0, min(1.0, float(cleaned_whisper[scan][1])))
+                except (TypeError, ValueError):
+                    pass
+                w_idx = scan + 1
+                break
+    return out
+
+
+def build_spoken_drill(weak_words, *, transcript="", word_items=()):
+    """Create a short focused spoken practice drill targeting the weakest sound or word."""
+    target_item = (weak_words[0] if weak_words else None)
+    if target_item is None and word_items:
+        candidates = [w for w in word_items if not w.get("isFunction") and w.get("score", 100) < 88]
+        if candidates:
+            target_item = min(candidates, key=lambda w: w["score"])
+    if not target_item:
+        return None
+    word = target_item["word"]
+    low = word.lower()
+    issue = target_item.get("issueType") or "clarity"
+    label = target_item.get("phonemeHint") or issue
+
+    if issue == "th":
+        phrase = "I think this path works well." if low in ("think", "this", "that", "the", "these", "those", "there", "path") else f"I think {low} works well."
+    elif issue == "wv":
+        phrase = "Very warm weather every week." if low in ("weather", "very", "week", "warm", "work", "every") else f"We value {low} every week."
+    elif issue == "r":
+        phrase = "Try reading a really great report." if low in ("try", "read", "reading", "really", "great", "report", "right") else f"Try saying {low} really clearly."
+    elif issue == "ending":
+        phrase = "Worked, finished, and checked every task." if low.endswith(("ed", "t", "d")) and len(low) >= 5 else f"Pronounce every sound in {low} clearly."
+    elif issue == "vowel":
+        phrase = f"Speak {low} slowly and hold the vowel."
+    else:
+        tokens = [m.group(0) for m in re.finditer(r"[A-Za-z]+(?:'[A-Za-z]+)?", transcript or "")]
+        idx = next((i for i, tok in enumerate(tokens) if tok.lower() == low), -1)
+        if idx >= 0 and len(tokens) >= 3:
+            lo = max(0, idx - 2)
+            hi = min(len(tokens), max(lo + 4, idx + 3))
+            phrase = " ".join(tokens[lo:hi]) + "."
+            phrase = phrase[0].upper() + phrase[1:]
+        else:
+            phrase = f"Say {low} clearly once more."
+
+    return {
+        "targetWord": word,
+        "issueType": issue,
+        "issueLabel": label,
+        "drillPhrase": phrase,
+        "previousScore": target_item["score"],
+    }
+
+
+def assess_utterance(samples, transcript, *, intervals=None, frames=None, whisper_words=None):
+    """Score per-word acoustic + Whisper-confidence pronunciation and fluency for English speech."""
     if not transcript or re.search(r"[а-яё]", transcript, re.I):
         return None
     words = [m.group(0) for m in re.finditer(r"[A-Za-z]+(?:'[A-Za-z]+)?", transcript)]
@@ -266,28 +475,34 @@ def assess_utterance(samples, transcript, *, intervals=None, frames=None):
     if len(top_phones) < min(4, len(words)) or int(counts.max()) > 0.78 * len(frames):
         return None
 
-    import english_word_evidence
     path = tuple(w.lower() for w in words)
     try:
-        matrix = english_word_evidence.phone_words(path, frames)
+        matrix, runs_by_word = _phone_words_with_runs(path, frames)
     except (KeyError, ValueError, IndexError, RuntimeError):
         return None
     if len(matrix) != len(path):
         return None
 
+    whisper_confs = _align_whisper_confidences(words, whisper_words)
     word_items = []
     weak_words = []
-    for display_word, word_key, row in zip(words, path, matrix):
+    for display_word, word_key, row, w_runs, w_conf in zip(words, path, matrix, runs_by_word, whisper_confs):
         v_mean, v80, v2_mean, crisp_frac = float(row[0]), float(row[1]), float(row[2]), float(row[3])
         if not (np.isfinite(v_mean) and np.isfinite(v80) and np.isfinite(v2_mean)):
             continue
         penalty = 0.45 * v_mean + 0.25 * v80 + 0.20 * min(v2_mean, 4.0) + 0.55 * (1.0 - max(0.0, min(1.0, crisp_frac)))
-        score = int(max(15, min(99, round(100.0 - 24.0 * penalty))))
+        acoustic_score = 100.0 - 24.0 * penalty
+        whisper_penalty = max(0.0, (0.78 - w_conf) * 28.0) if w_conf is not None else 0.0
+        whisper_penalty = min(14.0, whisper_penalty)
+        score = int(max(15, min(99, round(acoustic_score - whisper_penalty))))
         is_func = word_key in _FUNCTION_WORDS
         item = {"word": display_word, "score": score, "isFunction": is_func}
+        if w_conf is not None:
+            item["whisperConfidence"] = round(w_conf, 2)
         threshold = 58 if is_func else 78
-        if score < threshold:
-            phoneme_hint, tip = _phoneme_hint_for_word(word_key)
+        if score < threshold or (w_conf is not None and w_conf < 0.55 and not is_func):
+            issue_type, phoneme_hint, tip = _phoneme_hint_for_word(word_key, w_runs)
+            item["issueType"] = issue_type
             item["phonemeHint"] = phoneme_hint
             item["tip"] = tip
             weak_words.append(item)
@@ -310,7 +525,7 @@ def assess_utterance(samples, transcript, *, intervals=None, frames=None):
         pauses = 0
     wpm = int(min(260, round(len(words) * 60.0 / max(0.8, active_seconds))))
 
-    return {
+    report = {
         "overallScore": overall,
         "wpm": wpm,
         "activeSeconds": active_seconds,
@@ -320,3 +535,7 @@ def assess_utterance(samples, transcript, *, intervals=None, frames=None):
         "weakWords": weak_words[:5],
         "tip": weak_words[0]["tip"] if weak_words else "Звучание чистое и разборчивое.",
     }
+    drill = build_spoken_drill(weak_words, transcript=transcript, word_items=word_items)
+    if drill:
+        report["drill"] = drill
+    return report

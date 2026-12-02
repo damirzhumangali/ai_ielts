@@ -361,7 +361,12 @@ def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=
                 and not result.get("detailOnly") and not result.get("reason")
                 and result.get("heardLanguage", language) == "en"):
             spans = activity(samples) if spans is None else spans
-            pron_report = coach_pronunciation.assess_utterance(samples, result["text"], intervals=spans)
+            pron_report = coach_pronunciation.assess_utterance(
+                samples,
+                result["text"],
+                intervals=spans,
+                whisper_words=result.get("wordScores"),
+            )
             if pron_report:
                 result = {**result, "pronunciationReport": pron_report}
     return result
@@ -439,3 +444,26 @@ def long_turn(wav, *, recognizer=None):
         if draft:
             report["draft"] = draft
     return report
+
+
+def assess_drill(wav, target_phrase, *, recognizer=None):
+    """Evaluate a short spoken pronunciation practice attempt against `target_phrase`."""
+    clean_target = " ".join((target_phrase or "").split())
+    if not clean_target:
+        raise ValueError("Укажи фразу для тренировки произношения.")
+    samples = starter.read_wav(wav, max_seconds=15)
+    spans = activity(samples)
+    if not spans:
+        return {"target": clean_target, "recognizedText": "", "reason": "silence"}
+    reading = _whisper_reading(samples, spans, "en", False, recognizer) if recognizer is not None else None
+    report = coach_pronunciation.assess_utterance(
+        samples,
+        clean_target,
+        intervals=spans,
+        whisper_words=(reading or {}).get("wordScores"),
+    )
+    return {
+        "target": clean_target,
+        "recognizedText": (reading or {}).get("text") or "",
+        "pronunciationReport": report,
+    }
