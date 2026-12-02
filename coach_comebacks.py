@@ -73,17 +73,17 @@ _FIRM = {
                     "Скучно. Обозвать и уйти умеет любой. Давай хоть одну строчку, которую захочется украсть."),
     },
     "en": {
-        "speed": ("Put the stopwatch down. At least my pause had an answer at the end. What's at the end of your rant?",
-                  "You want quick? Fine. Heard the insult. Where's the joke?"),
-        "humour": ("If the joke bombed, say it bombed. But you got the mic and spent your whole set swearing.",
-                   "Fine, my show flopped. Your mic. Can that cheap shot carry a whole room?"),
-        "delivery": ("Anyone can heckle a voice. Pick one of my lines and give me a better take. I'm listening.",
-                     "You've found the volume knob. Where did you put the punchline?"),
-        "competence": ("Easy to hand out bad grades. Ask me the question you think I blew. Right now.",
-                       "I've heard the verdict. Which line would you fix, professor?"),
-        "generic": ("You grabbed the mic just to tell me off? Damn, I was waiting for the punchline.",
-                    "Big entrance. Take the swearing out and what's left of the joke?",
-                    "Anybody can call names. Give me one line worth stealing."),
+        "speed": ("Put the fucking stopwatch down, genius. At least my pause had an actual point — what's your excuse?",
+                  "Oh, sorry the VIP waiting in line got impatient. Heard the whining, still waiting on a single smart word."),
+        "humour": ("Yeah, the joke bombed, thanks for the autopsy, dipshit. Now you hold the mic and try being funny.",
+                   "Cute roast. Take out the cheap swearing and let's see if your brain has anything else inside."),
+        "delivery": ("Look at the voice critic over here. Fix one of my lines yourself if you're such a goddamn genius.",
+                     "Congrats, you found the volume knob. Shame nobody installed a filter on your mouth."),
+        "competence": ("Real brave grading from the cheap seats. Ask a harder question or sit the fuck down, professor.",
+                       "Thanks for the dumbass verdict. Next time bring an actual correction instead of hot air."),
+        "generic": ("You grabbed the mic just to run your mouth? Fucking impressive — zero brain cells were harmed.",
+                    "Big entrance, tiny point. Take the noise out and what's left of your argument, genius?",
+                    "Where the hell do hecklers like you crawl out from? Say something smart or back off."),
     },
 }
 
@@ -187,17 +187,56 @@ def _echo(image, language):
     return capitalized + "? "
 
 
+_EN_RETORTS = {
+    "advice": (
+        "Don't fucking tell me how to do my job. Your brain wasn't even invited to this conversation.",
+        "I need your advice about as much as a fish needs a fucking bicycle. Sit back down.",
+        "Who the fuck asked for your consultation? Keep your half-baked opinion to yourself.",
+        "Stop giving me stupid-ass tips. Focus on surviving one clean sentence first."),
+    "intellect": (
+        "What the hell do you mean think?! I'm doing the thinking for both of us while your brain sits on airplane mode.",
+        "Try using your fucking head once in a while instead of mouthing off like an idiot.",
+        "You talk way too confident for someone whose grammar just tripped over its own shoelaces, genius.",
+        "Wait, you seriously believe that dumb bullshit? God help whoever gave you a microphone."),
+    "interruption": (
+        "Shut the fuck up for two seconds and let me finish. Some of us actually know what we're talking about.",
+        "Stop interrupting me with that nonsense. My brain is working overtime here and you're unplugging it.",
+        "Don't cut in with stupid bullshit when I'm mid-sentence. Nobody called you up to the podium.",
+        "What the hell do you keep jumping in for? Let a full thought land for once."),
+    "repeat": (
+        "I'm a patient guy, damn it, but you're breaking the world record for testing my nerves.",
+        "You again? I told you to come back when you grew two functioning brain cells. Guess not.",
+        "Back with the same dumb bullshit again? Fuck's sake, give my ears a break.",
+        "I said it in plain English: back off. Do I need to spell it out slowly with crayons?"),
+    "detective": (
+        "Stop whining, detective, it's depressing enough listening to you butcher English. Try silence for a hobby.",
+        "Look at Sherlock Holmes over here talking total crap. Sit down and fix your verbs first."),
+    "generic": (
+        "Where the hell do clowns like you keep spawning from? Talk like a normal human, damn it.",
+        "You're a walking headache, I swear to god. Cut the bullshit and say something real.",
+        "Are you fucking kidding me with that attitude? Bring an actual point next time."),
+}
+_EN_RETORT_CUES = (
+    ("detective", re.compile(r"\b(?:detective|inspector|sherlock|officer)\b", re.I)),
+    ("advice", re.compile(r"\b(?:advic\w*|tip\w*|expert\w*|coach\w*|teach\w*|consult\w*|should)\b", re.I)),
+    ("interruption", re.compile(r"\b(?:interrupt\w*|shut up|stop talking|let me finish|bother\w*|annoy\w*|disturb\w*)\b", re.I)),
+    ("intellect", re.compile(r"\b(?:think\w*|brain\w*|smart\w*|genius\w*|idiot\w*|moron\w*|stupid\w*|dumb\w*)\b", re.I)),
+)
+_RETORTS_BY_LANG = {"ru": _RU_RETORTS, "en": _EN_RETORTS}
+_RETORT_CUES_BY_LANG = {"ru": _RU_RETORT_CUES, "en": _EN_RETORT_CUES}
+
+
 def reply(memory, *, language, topic, image, previous_image, firm, wording="", repeated_heckle=False):
     """Return one spoken turn; only a previously playful image may survive a sharp reply."""
     phrasing = _FIRM if firm else _PLAYFUL
     choices = phrasing[language].get(topic, phrasing[language]["generic"])
     key = f"spoken comeback {language} {topic} {bool(firm)}"
-    if firm and language == "ru":
-        context = next((name for name, cue in _RU_RETORT_CUES if cue.search(wording)), None)
+    if firm and language in _RETORTS_BY_LANG:
+        context = next((name for name, cue in _RETORT_CUES_BY_LANG[language] if cue.search(wording)), None)
         if context is None and topic == "generic":
             context = "repeat" if repeated_heckle else "generic"
         if context:
-            choices = (*_RU_RETORTS[context], *choices)
+            choices = (*_RETORTS_BY_LANG[language][context], *choices)
             key += " " + context
     if firm and previous_image:
         detail = _echo(previous_image, language)

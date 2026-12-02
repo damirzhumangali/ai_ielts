@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 
 
-_EXAMPLES = re.compile(r"""«[^»]*»|“[^”]*”|„[^“]*“|"[^"]*"|(?<!\w)'[^'\n]+'(?!\w)""")
+_EXAMPLES = re.compile(r"""```[\s\S]*?(?:```|$)|`[^`\n]+`|«[^»]*»|“[^”]*”|„[^“]*“|"[^"]*"|(?<!\w)'[^'\n]+'(?!\w)""")
 _TOKENS = re.compile(r"[a-z]+(?:['’][a-z]+)?|[а-яё]+", re.I)
 _SHARED = {"ielts", "gpt", "chatgpt", "sam", "сэм", "ok", "ок"}
 _OPENERS = set(("я ты мы вы как что почему зачем где когда можно объясни переведи подскажи скажи расскажи "

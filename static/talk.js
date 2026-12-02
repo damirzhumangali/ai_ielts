@@ -10,7 +10,47 @@ const TalkPane = (() => {
   let enrollmentBusy = false;
   let replyPlaying = null;
   let coachStyle = "edgy";
+  let ieltsHudPart = "part1";
+  let ieltsCardIndex = 0;
+  let ieltsTimerId = null;
+  let ieltsSecondsLeft = 60;
+  let requestedMode = null;
+  let activeSpeechQueue = null;
   const chats = [];
+  const normalizeChatMode = () => "tutor";
+  const wireMode = () => "tutor";
+  const effectiveStyle = () => coachStyle;
+  const formatTimer = seconds => {
+    const mins = Math.floor(Math.max(0, seconds) / 60);
+    const secs = Math.max(0, seconds) % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+  function stopIeltsTimer() {
+    if (ieltsTimerId) {
+      clearInterval(ieltsTimerId);
+      ieltsTimerId = null;
+    }
+    const readout = byId("ielts-timer-readout");
+    const stopBtn = byId("ielts-timer-stop");
+    if (readout) readout.textContent = formatTimer(ieltsSecondsLeft);
+    if (stopBtn) stopBtn.hidden = true;
+  }
+  function startIeltsTimer(seconds) {
+    stopIeltsTimer();
+    ieltsSecondsLeft = seconds;
+    const readout = byId("ielts-timer-readout");
+    const stopBtn = byId("ielts-timer-stop");
+    if (readout) readout.textContent = formatTimer(ieltsSecondsLeft);
+    if (stopBtn) stopBtn.hidden = false;
+    ieltsTimerId = setInterval(() => {
+      ieltsSecondsLeft = Math.max(0, ieltsSecondsLeft - 1);
+      if (readout) readout.textContent = formatTimer(ieltsSecondsLeft);
+      if (ieltsSecondsLeft === 0) {
+        stopIeltsTimer();
+        say("talk-status", seconds === 60 ? "Подготовка завершена — нажми «2 мин ответ» и говори." : "2 минуты вышли — заверши мысль и отправь ответ.");
+      }
+    }, 1000);
+  }
   const coaching = () => location.hash === "#ielts";
   const russianMic = () => coaching() && currentChat?.language === "ru";
   const phaseLabels = {
@@ -67,7 +107,7 @@ const TalkPane = (() => {
     for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) {
       button.setAttribute("aria-pressed", String(button.dataset.coachStyle === value));
     }
-    try { localStorage.setItem(styleKey, value); } catch {}
+    try { localStorage.setItem(styleKey, value); } catch { }
   }
 
   const currentKey = "sam.ielts.current.v2";
@@ -93,7 +133,7 @@ const TalkPane = (() => {
     return {
       id: chat.id, updatedAt: Date.now(), title: chat.title, entries: chat.entries.slice(),
       memory: chat === currentChat ? memory : chat.memory, coachState: chat.coachState,
-      chatMode: chat.chatMode || "assistant", practice: chat.practice, language: chat.language,
+      chatMode: normalizeChatMode(chat.chatMode), practice: chat.practice, language: chat.language,
       spoken: chat.spoken, tone: chat.tone, voiceBeats: chat.voiceBeats, draft: chat.draft,
       showTranscript: chat.showTranscript, lastRepair: chat.lastRepair,
       phrases: chat.phrases, lastHint: chat.lastHint
@@ -111,7 +151,7 @@ const TalkPane = (() => {
     chat.updatedAt = record.updatedAt;
     if (!storageReady) {
       try {
-        sessionStorage.setItem(tabKey, JSON.stringify({saved: [record, ...chats.filter(c => c !== chat).map(recordOf)]}));
+        sessionStorage.setItem(tabKey, JSON.stringify({ saved: [record, ...chats.filter(c => c !== chat).map(recordOf)] }));
       } catch { /* The visible notice also covers a full fallback store. */ }
       storageNotice();
       return;
@@ -162,7 +202,7 @@ const TalkPane = (() => {
   }
 
   function needsInterview(chat) {
-    return !!chat?.practice && (chat.chatMode === "free" || chat.practice.phase !== "interview" ||
+    return !!chat?.practice && (chat.practice.phase !== "interview" ||
       chat.coachState?.practice?.phase !== "interview");
   }
 
@@ -174,7 +214,7 @@ const TalkPane = (() => {
         legacy = saved.filter(validChat).map((chat, i) => ({
           ...chat, id: chat.id || crypto.randomUUID(), updatedAt: chat.updatedAt ?? Date.now() - i
         }));
-        if (legacy.length) sessionStorage.setItem(tabKey, JSON.stringify({saved: legacy}));
+        if (legacy.length) sessionStorage.setItem(tabKey, JSON.stringify({ saved: legacy }));
       }
       activeId = sessionStorage.getItem(currentKey) || localStorage.getItem(currentKey);
     } catch { /* Old or unavailable tab storage should not hide durable chats. */ }
@@ -200,6 +240,7 @@ const TalkPane = (() => {
     const restored = stored.filter(validChat).sort((a, b) => b.updatedAt - a.updatedAt).map(data => ({
       ...ChatHistory.restoreComposer(data), entries: data.entries.filter(e => typeof e?.text === "string"),
       title: typeof data.title === "string" ? data.title : "",
+      showTranscript: Boolean(data.title && data.showTranscript === true),
       alternateId: crypto.randomUUID(), persisted: storageReady
     }));
     chats.push(...restored.filter(c => c.title || c.draft));
@@ -234,8 +275,9 @@ const TalkPane = (() => {
       currentChat.draft = draft.value;
     }
     if (!next) {
-      next = { id: crypto.randomUUID(), alternateId: crypto.randomUUID(), title: "", entries: [], memory: null, draft: "", language: "en" };
+      next = { id: crypto.randomUUID(), alternateId: crypto.randomUUID(), title: "", entries: [], memory: null, draft: "", language: "en", chatMode: "tutor", showTranscript: false };
     }
+    next.chatMode = normalizeChatMode(next.chatMode);
     currentChat = next;
     memory = next.memory;
     const transcript = document.createDocumentFragment();
@@ -271,7 +313,7 @@ const TalkPane = (() => {
   }
 
   function voiceUrl(path, rate = 1, dynamicReply = false) {
-    const query = {preset: byId("coach-voice-preset").value};
+    const query = { preset: byId("coach-voice-preset").value };
     if (rate !== 1) query.rate = rate;
     if (dynamicReply) query.dialogue = "yes";
     return path + "?" + params(query);
@@ -279,7 +321,7 @@ const TalkPane = (() => {
 
   function prepareReferenceVoice() {
     // Warm up while the learner reads. Playback reports any error to the user.
-    postJSON(voiceUrl("/api/coach/voice/prepare"), {}).catch(() => {});
+    postJSON(voiceUrl("/api/coach/voice/prepare"), {}).catch(() => { });
   }
 
   function isReplyPlaying(text, tone = "neutral") {
@@ -289,7 +331,7 @@ const TalkPane = (() => {
   function setReplyPlaying(text = "", tone = "neutral") {
     if (text ? isReplyPlaying(text, tone) : !replyPlaying) return false;
     const previous = replyPlaying?.text;
-    replyPlaying = text ? {text, tone} : null;
+    replyPlaying = text ? { text, tone } : null;
     byId("coach-stop-voice").hidden = !text;
     for (const button of byId("talk-messages").querySelectorAll("[data-voice-text]")) {
       if (button.dataset.voiceText !== previous && button.dataset.voiceText !== text) continue;
@@ -315,12 +357,17 @@ const TalkPane = (() => {
     byId("talk-live-label").textContent = live ? "Остановить разговор" : "Начать разговор";
     byId("talk-answer").disabled = blocked || micActive || recordingBusy || live;
     byId("talk-send").disabled = byId("talk-answer").disabled || !draft;
-    byId("talk-mic").disabled = blocked || live || recordingBusy || (micActive && micArea !== "talk");
+    byId("talk-mic") && (byId("talk-mic").disabled = blocked || live || recordingBusy || (micActive && micArea !== "talk") || Boolean((pendingMic || recording)?.holdToken));
+    const holdBtn = byId("talk-hold");
+    if (holdBtn) {
+      const holdingThis = Boolean((pendingMic || recording)?.holdToken);
+      holdBtn.disabled = !holdingThis && (blocked || live || recordingBusy || micActive);
+    }
     byId("talk-reset").disabled = !!pending || micActive || recordingBusy || live;
     byId("unheard-edit").disabled = blocked;
     byId("talk-autoplay").disabled = live;
     byId("coach-voice-preset").disabled = live;
-    for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) button.disabled = !!pending;
+    for (const button of byId("coach-stage").querySelectorAll("[data-coach-style],[data-chat-mode]")) button.disabled = !!pending;
     byId("coach-enroll-save").disabled = enrollmentBusy || blocked || micActive || recordingBusy || live || !answerTakes.talk.russianSample;
     byId("coach-train-last").hidden = !russianMic() || !answerTakes.talk.russianSample;
     for (const button of byId("chat-history").querySelectorAll("button")) button.disabled = byId("talk-reset").disabled;
@@ -369,7 +416,7 @@ const TalkPane = (() => {
         let url;
         try { url = new URL(source.url); } catch { continue; }
         if (url.protocol !== "https:" || url.port || url.username || url.password ||
-            !["ru.wikipedia.org", "en.wikipedia.org", "www.wikidata.org", "ielts.org"].includes(url.hostname)) continue;
+          !["ru.wikipedia.org", "en.wikipedia.org", "www.wikidata.org", "ielts.org"].includes(url.hostname)) continue;
         const item = document.createElement("li");
         const link = document.createElement("a");
         link.href = url.href;
@@ -392,7 +439,7 @@ const TalkPane = (() => {
     const sameHint = reply.hint && currentChat?.lastHint === reply.hint;
     if (input) {
       currentChat.lastHint = reply.hint;
-      currentChat.entries.push({student: true, text: input, contextText});
+      currentChat.entries.push({ student: true, text: input, contextText });
       log.append(makeMessage("student", input));
       if (!currentChat.title) {
         currentChat.title = input.slice(0, 120);
@@ -402,9 +449,11 @@ const TalkPane = (() => {
       }
     }
     if (!reply.listenAgain && reply.text) {
-      const entry = {student: false, text: reply.text, hint: sameHint ? "" : reply.hint,
+      const entry = {
+        student: false, text: reply.text, hint: sameHint ? "" : reply.hint,
         voiceText: reply.voiceText, tone: reply.tone, voiceBeats: reply.voiceBeats, sources: reply.sources,
-        dialogueEngine: reply.dialogueEngine};
+        dialogueEngine: reply.dialogueEngine
+      };
       currentChat.entries.push(entry);
       log.append(replyMessage(entry, "talk"));
       currentChat.spoken = reply.voiceText ?? reply.text;
@@ -419,12 +468,12 @@ const TalkPane = (() => {
       phase("idle", currentChat.tone);
     }
     currentChat.coachState = reply.coachState;
-    currentChat.chatMode = "assistant";
-    setCoachStyle(reply.coachStyle);
+    currentChat.chatMode = normalizeChatMode(currentChat.chatMode);
+    if (currentChat.chatMode !== "ielts") setCoachStyle(reply.coachStyle);
     if (reply.language) setLanguage(reply.language);
     currentChat.practice = reply.practice;
     renderPractice();
-    if (currentChat.entries.length > 0 && currentChat.showTranscript !== false) showTranscript(true);
+    if (currentChat.entries.length > 0 && currentChat.showTranscript === true) showTranscript(true);
     byId("talk-scroll").scrollTop = byId("talk-scroll").scrollHeight;
     currentChat.phrases = reply.voicePhrases;
     memory = reply.memory;
@@ -432,34 +481,38 @@ const TalkPane = (() => {
   }
 
   function turnBody(text, extra, turnMemory = memory, contextText = text) {
-    return JSON.stringify({text, memory: turnMemory || {}, coachState: currentChat.coachState,
+    return JSON.stringify({
+      text, memory: turnMemory || {}, coachState: currentChat.coachState,
       history: ChatHistory.turnContext(currentChat.entries, contextText), autoLanguage: true, webSelection: "browser",
-      ...extra, language: currentChat.language, chatMode: "assistant", coachStyle});
+      ...extra, language: currentChat.language, chatMode: wireMode(currentChat), coachStyle: effectiveStyle(currentChat)
+    });
   }
 
   // Compute a disposable reply for a spoken turn. Chat entries,
   // lesson state, audio playback and external lookups wait for final capture.
   function prepareReply(heard, live, controller) {
     if (!active() || liveSession !== live || live.check || pending || document.hidden || !coaching() ||
-        memory?.awaiting || currentChat.practice?.phase !== "interview" ||
-        !heard.source?.startsWith("local-whisper-") || heard.firstPass !== true || VoiceTurn.talkAction("pause", heard, false) !== "send") return;
+      memory?.awaiting || currentChat.practice?.phase !== "interview" ||
+      !heard.source?.startsWith("local-whisper-") || heard.firstPass !== true || VoiceTurn.talkAction("pause", heard, false) !== "send") return;
     const text = heard.text.trim();
     // Questions inside a story are common. The preview endpoint defers web
     // lookups, and only an identical final recording and chat can claim it.
-    const body = turnBody(text, {spokenAnswer: true, voiceCues: heard.voiceCues});
-    const prepared = {body, chat: currentChat, live, controller, claimed: false};
+    const body = turnBody(text, { spokenAnswer: true, voiceCues: heard.voiceCues });
+    const prepared = { body, chat: currentChat, live, controller, claimed: false };
     const signal = controller.signal;
-    prepared.reply = request("/api/coach?preview=yes", {method: "POST", headers: {"Content-Type":"application/json"},
-      body, signal}).then(response => response.json()).then(reply => {
+    prepared.reply = request("/api/coach?preview=yes", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body, signal
+    }).then(response => response.json()).then(reply => {
       if (signal.aborted || liveSession !== live || !active() || currentChat !== prepared.chat || document.hidden ||
-          !reply.dialogueEngine || reply.dialogueEngine === "local-fallback") return null;
+        !reply.dialogueEngine || reply.dialogueEngine === "local-fallback") return null;
       const spoken = reply.voiceText ?? reply.text;
       if (spoken && !reply.voiceBeats?.length && !reply.listenAgain) {
         const tone = reply.tone || "neutral";
         const rate = reply.coachState?.practice?.playbackRate || 1;
         const url = voiceUrl("/api/coach/voice", rate, true);
         const part = VoiceTurn.referenceVoiceParts(spoken, tone, true)[0];
-        prepared.clip = {url, part, tone, result: loadCoachClip(url, part, tone, signal).catch(() => null)};
+        prepared.clip = { url, part, tone, result: loadCoachClip(url, part, tone, signal).catch(() => null) };
       }
       return reply;
     }).catch(() => null);
@@ -492,10 +545,12 @@ const TalkPane = (() => {
       // Resume a retired exam stage without inserting a learner turn or speaking its old instructions.
       const resumePractice = !isTurn && needsInterview(currentChat) && !!memory;
       const postTurn = isTurn || resumePractice;
+      const uiMode = normalizeChatMode(currentChat?.chatMode);
+      const serverMode = wireMode(currentChat);
       const repeatQuestion = currentChat.language === "ru" ? "Повтори вопрос" : "Repeat the question";
-      const settings = {language: currentChat.language, chatMode: "assistant", coachStyle};
+      const settings = { language: currentChat.language, chatMode: serverMode, coachStyle: effectiveStyle(currentChat) };
       const requestBody = postTurn ? turnBody(resumePractice ? repeatQuestion : text, extra,
-        resumePractice ? {...(memory || {}), awaiting: ""} : (memory || {}), text) : null;
+        resumePractice ? { ...(memory || {}), awaiting: "" } : (memory || {}), text) : null;
       const options = postTurn ? {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: requestBody, signal: controller.signal
@@ -503,7 +558,39 @@ const TalkPane = (() => {
 
       let reply = null;
       let streamedAudio = false;
-      const canStream = isTurn && !extra.skipUnclear && !extra.pronunciationTrial && !extra.partialExcerpt
+      const isCueEval = uiMode === "ielts" && (ieltsHudPart === "part2" || ieltsHudPart === "part3")
+        && isTurn && Boolean(text.trim()) && !extra.skipUnclear && !extra.pronunciationTrial;
+      if (isCueEval && window.EnglishTrainer) {
+        const curriculum = await EnglishTrainer.getCurriculum().catch(() => null);
+        const cards = curriculum?.speakingCards || [];
+        const card = cards.length ? cards[ieltsCardIndex % cards.length] : null;
+        const promptText = ieltsHudPart === "part2"
+          ? (card?.prompt || "IELTS Speaking Part 2 long turn")
+          : (card?.part3 || "IELTS Speaking Part 3 discussion");
+        const evalRes = await request("/api/english/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: promptText, answer: text.trim(), mode: ieltsHudPart === "part2" ? "part2" : "writing" }),
+          signal: controller.signal,
+        });
+        const evaluated = await evalRes.json();
+        const lines = [evaluated.scoreLabel, evaluated.summary];
+        if (evaluated.corrections?.length) lines.push("Исправления:\n• " + evaluated.corrections.join("\n• "));
+        if (evaluated.improvedVersion) lines.push("Вариант Band 8–9:\n" + evaluated.improvedVersion);
+        reply = {
+          text: lines.filter(Boolean).join("\n\n"),
+          hint: "",
+          voiceText: evaluated.improvedVersion || evaluated.summary,
+          tone: "encouraging",
+          memory,
+          coachState: currentChat.coachState,
+          coachStyle: effectiveStyle(currentChat),
+          language: "en",
+          practice: currentChat.practice,
+          voicePhrases: currentChat.phrases || [],
+        };
+      }
+      const canStream = !reply && (serverMode === "assistant" || serverMode === "tutor") && isTurn && !extra.skipUnclear && !extra.pronunciationTrial && !extra.partialExcerpt
         && !extra.longTurnTranscript && (!preview || !preview.claimed);
       if (canStream && typeof createCoachSpeechQueue === "function") {
         const log = byId("talk-messages");
@@ -520,17 +607,20 @@ const TalkPane = (() => {
         utterance.className = "utterance";
         streamingArticle.append(author, utterance);
         log.append(streamingArticle);
-        if (currentChat.showTranscript !== false) showTranscript(true);
+        if (currentChat.showTranscript === true) showTranscript(true);
         const scroll = byId("talk-scroll");
         scroll.scrollTop = scroll.scrollHeight;
 
         const wantsAudio = !document.hidden && (live || byId("talk-autoplay").checked);
         const rate = currentChat.coachState?.practice?.playbackRate || 1;
-        if (wantsAudio) speechQueue = createCoachSpeechQueue({rate, live, initialTone: "neutral", dynamicReply: true});
+        if (wantsAudio) {
+          speechQueue = createCoachSpeechQueue({ rate, live, initialTone: "neutral", dynamicReply: true });
+          activeSpeechQueue = speechQueue;
+        }
 
         const response = await fetch("/api/coach/stream", {
           method: "POST",
-          headers: {"Content-Type": "application/json"},
+          headers: { "Content-Type": "application/json" },
           body: requestBody,
           signal: controller.signal,
           cache: "no-store",
@@ -580,10 +670,10 @@ const TalkPane = (() => {
             }
           };
           while (true) {
-            const {value, done} = await reader.read();
+            const { value, done } = await reader.read();
             if (done) break;
             bumpTimer();
-            rawBuf += decoder.decode(value, {stream: true}).replace(/\r\n/g, "\n");
+            rawBuf += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
             let sep;
             while ((sep = rawBuf.indexOf("\n\n")) !== -1) {
               const frame = rawBuf.slice(0, sep);
@@ -611,6 +701,10 @@ const TalkPane = (() => {
         }
         if (!reply) {
           reply = await (await request(path + (postTurn ? "" : "?" + params(settings)), options)).json();
+          if (!postTurn && uiMode === "free" && !reply.text) {
+            reply.text = "Hi! I'm Sam, your English conversation partner. Tell me about your day, a hobby, or any topic — I'll chat naturally and help upgrade your phrasing.";
+            reply.voiceText = reply.text;
+          }
         }
       }
       if (postTurn && reply.webLookup) {
@@ -621,15 +715,17 @@ const TalkPane = (() => {
         say("talk-status", "Ищу источник…");
         let pageId = null;
         try {
-          const result = await fetch(url, {credentials: "omit", referrerPolicy: "no-referrer",
-            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(3500)])});
+          const result = await fetch(url, {
+            credentials: "omit", referrerPolicy: "no-referrer",
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(3500)])
+          });
           if (result.ok) pageId = (await result.json()).query?.search?.[0]?.pageid ?? null;
         } catch (error) {
           if (controller.signal.aborted) throw error;
         }
         if (pending !== controller || !active()) return;
-        const body = {...JSON.parse(options.body), webSelection: pageId || "server"};
-        reply = await (await request(path, {...options, body: JSON.stringify(body)})).json();
+        const body = { ...JSON.parse(options.body), webSelection: pageId || "server" };
+        reply = await (await request(path, { ...options, body: JSON.stringify(body) })).json();
       }
       if (pending !== controller || !active()) return;
       if (reply.skippedUnclear) {
@@ -646,7 +742,7 @@ const TalkPane = (() => {
       if (streamingArticle) {
         if (displayText) {
           currentChat.lastHint = reply.hint;
-          currentChat.entries.push({student: true, text: displayText, contextText});
+          currentChat.entries.push({ student: true, text: displayText, contextText });
           if (!currentChat.title) {
             currentChat.title = displayText.slice(0, 120);
             if (!chats.includes(currentChat)) chats.unshift(currentChat);
@@ -654,9 +750,11 @@ const TalkPane = (() => {
             drawHistory();
           }
         }
-        const entry = {student: false, text: reply.text, hint: "",
+        const entry = {
+          student: false, text: reply.text, hint: "",
           voiceText: reply.voiceText, tone: reply.tone, voiceBeats: reply.voiceBeats, sources: reply.sources,
-          dialogueEngine: reply.dialogueEngine};
+          dialogueEngine: reply.dialogueEngine
+        };
         currentChat.entries.push(entry);
         const completed = replyMessage(entry, "talk");
         streamingArticle.replaceWith(completed);
@@ -666,8 +764,8 @@ const TalkPane = (() => {
         currentChat.tone = reply.tone;
         currentChat.voiceBeats = reply.voiceBeats;
         currentChat.coachState = reply.coachState;
-        currentChat.chatMode = "assistant";
-        setCoachStyle(reply.coachStyle);
+        currentChat.chatMode = normalizeChatMode(currentChat.chatMode);
+        if (currentChat.chatMode !== "ielts") setCoachStyle(reply.coachStyle);
         if (reply.language) setLanguage(reply.language);
         currentChat.practice = reply.practice;
         renderPractice();
@@ -697,6 +795,9 @@ const TalkPane = (() => {
       } else {
         speechQueue?.abort();
         phase("idle", reply.tone || "neutral", turnScene);
+        if (isTurn && !byId("talk-autoplay").checked && currentChat?.showTranscript !== true) {
+          say("talk-status", "Без звука: ответ сохранён в «Переписка».");
+        }
         if (reply.listenAgain && live && liveSession === live) {
           live.timer = setTimeout(() => { if (liveSession === live) record("talk", live); }, 250);
         }
@@ -715,6 +816,7 @@ const TalkPane = (() => {
       }
     } finally {
       clearTimeout(timer);
+      if (speechQueue && speechQueue === activeSpeechQueue) activeSpeechQueue = null;
       if (live) live.exchange = null;
       if (pending === controller) {
         pending = null;
@@ -773,7 +875,7 @@ const TalkPane = (() => {
   }
 
   function finishPronunciation(result, live = null) {
-    return exchange("", live, {pronunciationTrial: result.pronunciationTrial, spokenAnswer: true},
+    return exchange("", live, { pronunciationTrial: result.pronunciationTrial, spokenAnswer: true },
       currentChat.language === "ru" ? "Запись слова client" : "Pronunciation practice · client");
   }
 
@@ -881,16 +983,105 @@ const TalkPane = (() => {
     speak(prompt, "talk", "talk", live);
   }
 
-  function renderPractice() {
-    const practice = currentChat.coachState?.practice;
-    byId("coach-feedback").hidden = currentChat.chatMode === "assistant" || !(practice?.samples?.length || practice?.longAnswer);
+  async function renderIeltsHud() {
+    const mode = normalizeChatMode(currentChat?.chatMode);
+    for (const btn of byId("coach-stage").querySelectorAll("[data-chat-mode]")) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.chatMode === mode));
+    }
+    const styleGroup = byId("coach-style-group");
+    if (styleGroup) styleGroup.hidden = false;
+
     const answer = byId("talk-answer");
-    answer.maxLength = 4000;
+    if (answer) {
+      answer.placeholder = "Напиши по-английски, попроси IELTS/слова или зажми «Зажми и говори»…";
+    }
+
+    const hud = byId("ielts-hud");
+    if (!hud) return;
+    hud.hidden = mode !== "ielts";
+    if (mode !== "ielts") return;
+
+    for (const btn of hud.querySelectorAll("[data-ielts-part]")) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.ieltsPart === ieltsHudPart));
+    }
+    const cardBox = byId("ielts-card-box");
+    cardBox.hidden = ieltsHudPart === "part1";
+    if (ieltsHudPart === "part1") return;
+
+    const data = window.EnglishTrainer ? await EnglishTrainer.getCurriculum().catch(() => null) : null;
+    const cards = data?.speakingCards || [];
+    if (!cards.length) {
+      byId("ielts-cue-title").textContent = ieltsHudPart === "part2" ? "IELTS Part 2 · Cue Card" : "IELTS Part 3 · Дискуссия";
+      byId("ielts-cue-prompt").textContent = "Describe an important experience and explain what changed after it.";
+      byId("ielts-cue-bullets").replaceChildren();
+      return;
+    }
+    const card = cards[ieltsCardIndex % cards.length];
+    const isPart2 = ieltsHudPart === "part2";
+    byId("ielts-cue-title").textContent = isPart2 ? `IELTS Part 2 · ${card.title}` : `IELTS Part 3 · ${card.title}`;
+    byId("ielts-cue-prompt").textContent = isPart2 ? card.prompt : card.part3;
+    const bullets = byId("ielts-cue-bullets");
+    bullets.hidden = !isPart2;
+    bullets.replaceChildren(...(isPart2 ? card.bullets.map(text => {
+      const li = document.createElement("li");
+      li.lang = "en";
+      li.textContent = text;
+      return li;
+    }) : []));
+    byId("ielts-cue-tip").textContent = isPart2
+      ? "Формула Band 8–9: Past → Present → Future (1 мин подготовка, 2 мин ответ)."
+      : "Совет для Part 3: обозначь позицию → приведи причину → добавь пример и контраргумент.";
+    const timersEl = cardBox.querySelector(".ielts-timers");
+    if (timersEl) timersEl.hidden = !isPart2;
+  }
+
+  async function setChatMode(nextMode) {
+    const next = normalizeChatMode(nextMode);
+    if (pending) return;
+    stopIeltsTimer();
+    const prevMode = normalizeChatMode(currentChat?.chatMode);
+    if (prevMode === next && memory && (next === "assistant" || currentChat?.entries?.length > 0)) {
+      renderPractice();
+      return;
+    }
+    if (!currentChat || currentChat.entries.length > 0 || !memory) {
+      switchChat(null);
+    }
+    currentChat.chatMode = next;
+    currentChat.language = "en";
+    ieltsHudPart = "part1";
+    memory = null;
+    currentChat.coachState = null;
+    renderPractice();
+    await exchange();
+  }
+
+  async function openMode(mode) {
+    requestedMode = normalizeChatMode(mode);
+    if (location.hash !== "#ielts") {
+      location.hash = "#ielts";
+      return;
+    }
+    if (!opened) await open();
+    else {
+      const target = requestedMode;
+      requestedMode = null;
+      await setChatMode(target);
+    }
+  }
+
+  function renderPractice() {
+    const mode = normalizeChatMode(currentChat?.chatMode);
+    const practice = currentChat?.coachState?.practice;
+    byId("coach-feedback").hidden = mode !== "ielts" || !(practice?.samples?.length || practice?.longAnswer);
+    const answer = byId("talk-answer");
+    answer.maxLength = (mode === "assistant" || mode === "tutor" || (mode === "ielts" && ieltsHudPart !== "part1")) ? 4000 : 400;
     const unclear = byId("unheard-preview");
     byId("unheard-take").hidden = !currentChat.unheardURL;
     byId("unheard-edit").hidden = !!currentChat.unheardReviewOnly;
     if (currentChat.unheardURL && unclear.getAttribute("src") !== currentChat.unheardURL) unclear.src = currentChat.unheardURL;
     else if (!currentChat.unheardURL && unclear.hasAttribute("src")) unclear.removeAttribute("src");
+    renderIeltsHud();
   }
 
   function afterSpoken(live = null) {
@@ -901,28 +1092,83 @@ const TalkPane = (() => {
     byId("talk").classList.toggle("show-transcript", show);
     const button = byId("coach-history");
     button.setAttribute("aria-expanded", String(show));
-    button.querySelector("use").setAttribute("href", show ? "#i-waves" : "#i-chat");
-    button.querySelector("span").textContent = show ? "Во весь экран" : "Переписка";
+    button.querySelector("use").setAttribute("href", "#i-chat");
+    button.querySelector("span").textContent = "Переписка";
     if (show) byId("talk-scroll").scrollTop = byId("talk-scroll").scrollHeight;
   }
 
   function init() {
-    try { setCoachStyle(localStorage.getItem(styleKey)); } catch {}
+    try { setCoachStyle(localStorage.getItem(styleKey)); } catch { }
     const voice = byId("coach-voice-preset");
     try {
       voice.value = localStorage.getItem(voiceKey) === "video2" ? "video2" : "nurlan";
     } catch { /* Use the default recording if storage is unavailable. */ }
     voice.addEventListener("change", () => {
       if (replyPlaying) stopReply();
-      try { localStorage.setItem(voiceKey, voice.value); } catch {}
+      try { localStorage.setItem(voiceKey, voice.value); } catch { }
       prepareReferenceVoice();
     });
     for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) {
       button.onclick = () => setCoachStyle(button.dataset.coachStyle);
     }
+    for (const button of byId("coach-stage").querySelectorAll("[data-chat-mode]")) {
+      button.onclick = () => setChatMode(button.dataset.chatMode);
+    }
+    const hud = byId("ielts-hud");
+    if (hud) {
+      for (const button of hud.querySelectorAll("[data-ielts-part]")) {
+        button.onclick = () => {
+          ieltsHudPart = button.dataset.ieltsPart;
+          if (ieltsHudPart !== "part2") stopIeltsTimer();
+          renderPractice();
+        };
+      }
+      byId("ielts-new-topic").onclick = () => {
+        if (ieltsHudPart === "part1") exchange("Change topic");
+        else { ieltsCardIndex += 1; renderIeltsHud(); }
+      };
+      byId("ielts-open-trainer").onclick = () => { location.hash = "#english"; };
+      byId("ielts-timer-prep").onclick = () => startIeltsTimer(60);
+      byId("ielts-timer-speak").onclick = () => startIeltsTimer(120);
+      byId("ielts-timer-stop").onclick = () => stopIeltsTimer();
+    }
     // Old session snapshots also saved an unchecked default for users who
     // never changed the setting. Only an explicit choice sets this preference.
-    try { byId("talk-autoplay").checked = localStorage.getItem(autoplayKey) !== "off"; } catch { }
+    const autoplayBox = byId("talk-autoplay");
+    const soundOnButton = byId("coach-sound-on");
+    const muteButton = byId("coach-mute");
+    const composeMuteButton = byId("talk-compose-mute");
+    function syncMuteUI() {
+      const muted = !autoplayBox.checked;
+      if (soundOnButton) soundOnButton.setAttribute("aria-pressed", String(!muted));
+      if (muteButton) muteButton.setAttribute("aria-pressed", String(muted));
+      if (composeMuteButton) {
+        composeMuteButton.setAttribute("aria-pressed", String(muted));
+        composeMuteButton.querySelector("use")?.setAttribute("href", muted ? "#i-volume-off" : "#i-volume-on");
+        composeMuteButton.title = muted
+          ? "Сейчас без звука — нажми, чтобы включить голос Сэма"
+          : "Общаться в переписке без звука (отключить голос Сэма)";
+      }
+    }
+    function applyAutoplay(checked) {
+      autoplayBox.checked = checked;
+      try { localStorage.setItem(autoplayKey, checked ? "on" : "off"); } catch { }
+      syncMuteUI();
+      if (checked) {
+        unlockTalkOutput();
+      } else {
+        activeSpeechQueue?.abort();
+        activeSpeechQueue = null;
+        if (replyPlaying) stopReply();
+        else haltPlayer();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    }
+    try { autoplayBox.checked = localStorage.getItem(autoplayKey) !== "off"; } catch { }
+    syncMuteUI();
+    if (soundOnButton) soundOnButton.onclick = () => applyAutoplay(true);
+    if (muteButton) muteButton.onclick = () => applyAutoplay(false);
+    if (composeMuteButton) composeMuteButton.onclick = () => applyAutoplay(!autoplayBox.checked);
     byId("coach-retry").onclick = () => exchange();
     byId("coach-feedback").onclick = () => exchange(currentChat.language === "ru" ? "Разбор ответа" : "Give me feedback",
       null, {}, "Разбор ответа");
@@ -948,7 +1194,7 @@ const TalkPane = (() => {
     };
     const draft = byId("talk-answer");
     // A restored tab can outlive the server. Warm the voice while the learner types.
-    draft.addEventListener("focus", prepareReferenceVoice, {once:true});
+    draft.addEventListener("focus", prepareReferenceVoice, { once: true });
     draft.addEventListener("input", () => {
       answerTakes.talk.reading = null;
       draft.style.height = "auto";
@@ -1010,16 +1256,17 @@ const TalkPane = (() => {
     byId("coach-stop-voice").onclick = stopReply;
     byId("coach-history").onclick = () => {
       if (!currentChat) return;
-      currentChat.showTranscript = !currentChat.showTranscript;
+      currentChat.showTranscript = !byId("talk").classList.contains("show-transcript");
       showTranscript(currentChat.showTranscript);
       scheduleSave();
+      if (currentChat.showTranscript && !byId("talk-answer").disabled) byId("talk-answer").focus();
     };
     byId("talk-live").onclick = () => {
       if (liveSession?.area === "talk") {
         stopLive("Голосовой разговор остановлен.");
       } else if (active() && !byId("talk-live").disabled && !document.hidden) {
         // A restored chat can resume after the server has restarted.
-        postJSON("/api/coach/listen/prepare", {}).catch(() => {});
+        postJSON("/api/coach/listen/prepare", {}).catch(() => { });
         const keepDraft = !!byId("talk-answer").value.trim();
         liveSession = { area: "talk", retries: 0, timer: null, keepDraft };
         const live = liveSession;
@@ -1032,12 +1279,13 @@ const TalkPane = (() => {
         speak(currentChat.spoken, "talk", "talk", live, "", currentChat.tone, currentChat.voiceBeats);
       }
     };
-    byId("talk-autoplay").onchange = () => {
-      const checked = byId("talk-autoplay").checked;
-      try { localStorage.setItem(autoplayKey, checked ? "on" : "off"); } catch { }
-      if (checked) unlockTalkOutput();
-      else if (replyPlaying) stopReply();
-    };
+    byId("talk-autoplay").onchange = () => applyAutoplay(byId("talk-autoplay").checked);
+  }
+
+  function submitHoldAnalysis(text, voiceCues = undefined) {
+    const clean = String(text || "").trim();
+    if (!clean || !active()) return;
+    return exchange(clean, null, { spokenAnswer: true, ...(voiceCues ? { voiceCues } : {}) }, clean);
   }
 
   async function refreshEnrollment() {
@@ -1066,6 +1314,7 @@ const TalkPane = (() => {
 
   function leave(closing = false) {
     opened = false;
+    stopIeltsTimer();
     closeTalkOutput();
     saveTab(closing);
     if (byId("talk-tools").open) byId("talk-tools").close();
@@ -1084,7 +1333,17 @@ const TalkPane = (() => {
     const next = requestedChat || restored;
     requestedChat = null;
     if (!currentChat || next) switchChat(next === "new" ? null : next);
-    showTranscript(currentChat.entries.length > 0 && currentChat.showTranscript !== false);
+    if (requestedMode) {
+      const modeToOpen = requestedMode;
+      requestedMode = null;
+      if (!currentChat || currentChat.entries.length > 0) switchChat(null);
+      currentChat.chatMode = modeToOpen;
+      currentChat.language = "en";
+      ieltsHudPart = "part1";
+      memory = null;
+      currentChat.coachState = null;
+    }
+    showTranscript(currentChat.entries.length > 0 && currentChat.showTranscript === true);
     setLanguage(currentChat.language);
     const resume = needsInterview(currentChat);
     if (resume) {
@@ -1109,17 +1368,17 @@ const TalkPane = (() => {
     }
   }
   return {
-    init, lock, open, leave, coaching, russianMic, phase, voiceUrl, prepareReply, replyMessage, setReplyPlaying, afterCapture, cancelExchange, editRecordedDraft, finishPronunciation,
-    isAssistantChat: () => coaching() && currentChat?.chatMode === "assistant",
+    init, lock, open, openMode, leave, coaching, russianMic, phase, voiceUrl, prepareReply, replyMessage, setReplyPlaying, afterCapture, cancelExchange, editRecordedDraft, finishPronunciation, submitHoldAnalysis,
+    isAssistantChat: () => coaching() && normalizeChatMode(currentChat?.chatMode) !== "ielts",
     afterSpoken, playbackRate: () => currentChat?.coachState?.practice?.playbackRate || 1, isOpen: () => opened, forward(text) { forwardedQuestion = text; },
     listenURL(checking = false, languageHint = null) {
       const { topic, move, goal_type, goal_move } = currentChat.coachState || {};
       if (!checking && currentChat.coachState?.practice?.pronunciationWord === "client") {
-        return "/api/coach/listen?" + params({language: currentChat.language, target: "client"});
+        return "/api/coach/listen?" + params({ language: currentChat.language, target: "client" });
       }
       return "/api/coach/listen?" + params({
         language: checking ? liveSession?.check?.language || currentChat.language : currentChat.language, bilingual: "yes", phase: currentChat.practice?.phase || "", check: checking ? "yes" : "no",
-        ...(!checking && (languageHint === "en" || languageHint === "ru") ? {languageHint} : {}),
+        ...(!checking && (languageHint === "en" || languageHint === "ru") ? { languageHint } : {}),
         ...(topic ? { topic, move } : {}), ...(goal_type ? { goal_type, goal_move } : {})
       });
     }

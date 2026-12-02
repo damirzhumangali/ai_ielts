@@ -180,7 +180,12 @@ _EN_RU_LEXICON = {
     "think": "синк", "thought": "сот", "feel": "фил", "felt": "фелт", "run": "ран", "ran": "рэн",
     "swim": "суим", "swam": "суэм", "have": "хэв", "has": "хэз", "had": "хэд",
     "am": "эм", "is": "из", "are": "ар", "was": "воз", "were": "вёр", "be": "би", "been": "бин",
-    "agree": "агри", "better": "бэтэр", "easier": "изиэр", "good": "гуд", "bad": "бэд",
+    "i": "ай", "a": "э", "an": "эн", "it": "ит", "this": "зис", "that": "зэт", "these": "зиз", "those": "зоуз",
+    "agree": "агр+и", "better": "б+етэр", "easier": "изиэр", "good": "гуд", "bad": "бэд",
+    "english": "+инглиш", "grammar": "гр+эмэр", "mistake": "мист+эйк", "mistakes": "мист+эйкс",
+    "sentence": "с+ентэнс", "correct": "кор+экт", "example": "игз+эмпл", "instead": "инст+эд",
+    "should": "шуд", "would": "вуд", "could": "куд", "years": "йирз", "old": "оулд",
+    "homework": "х+оумвёрк", "usually": "+южуали", "always": "+олвэйз", "never": "н+эвэр",
     "very": "вери", "really": "рили", "like": "лайк", "love": "лав", "work": "вёрк",
     "yesterday": "естэрдэй", "today": "тудэй", "tomorrow": "тумороу", "people": "пипл",
     "you": "ю", "she": "ши", "he": "хи", "they": "зэй", "we": "уи", "not": "нот",
@@ -200,7 +205,8 @@ _EN_RU_LEXICON = {
     "ass": "эс", "asshole": "эсхол", "dick": "дик", "bastard": "бастард",
     "damn": "дэм", "hell": "хэлл", "shut": "шат", "up": "ап", "what": "уот", "the": "зэ",
     "suck": "сак", "sucks": "сакс", "idiot": "идиот", "moron": "морон", "crap": "крэп",
-    "api": "эй пи ай", "ai": "эй ай", "it": "ай ти", "ui": "ю ай", "ux": "ю икс",
+    "your": "ёр", "use": "юз", "bicycle": "б+айсикл", "airplane": "э+эрплейн", "genius": "дж+иниус", "mode": "моуд", "tense": "тэнс",
+    "api": "эй пи ай", "ai": "эй ай", "ui": "ю ай", "ux": "ю икс",
     "js": "джей эс", "ts": "ти эс", "css": "си эс эс", "html": "эйч ти эм эл",
     "sql": "эс кью эл", "json": "джей сон", "url": "ю эр эл", "http": "эйч ти ти пи",
     "https": "эйч ти ти пи эс", "usb": "ю эс би", "cpu": "си пи ю", "gpu": "джи пи ю",
@@ -339,6 +345,8 @@ def _for_english_speech(text):
 
 
 def _en_to_ru_phonetic(word):
+    if word == "IT":
+        return "ай ти"
     key = word.lower().replace("’", "'")
     if key in _EN_RU_LEXICON:
         return _EN_RU_LEXICON[key]

@@ -49,6 +49,7 @@ import coach_listening
 import coach_style as delivery
 import ielts_practice
 import ielts_support
+import english_trainer
 import learned_dialogue
 import pronunciation
 import reference_pronunciation
@@ -87,6 +88,7 @@ ASSETS = {
     "/static/review-progress.js": ("review-progress.js", "text/javascript; charset=utf-8"),
     "/static/voice-turn.js": ("voice-turn.js", "text/javascript; charset=utf-8"),
     "/static/voice-words.js": ("voice-words.js", "text/javascript; charset=utf-8"),
+    "/static/english-trainer.js": ("english-trainer.js", "text/javascript; charset=utf-8"),
     "/static/ielts-followup-demo.wav": ("ielts-followup-demo.wav", "audio/wav"),
     "/static/microphone-worklet.js": ("microphone-worklet.js", "text/javascript; charset=utf-8"),
     "/static/voice-demo.wav": ("voice-demo.wav", "audio/wav"),
@@ -234,6 +236,12 @@ def start_coach(language="en", chat_mode="ielts", *, coach_style="standard"):
     text, state = ielts_practice.start(language)
     if chat_mode == "assistant":
         text = ""
+    elif chat_mode == "tutor":
+        text = (
+            "Привет! Пиши на английском или зажми «Зажми и говори» — я проверю ошибки, "
+            "объясню грамматику, потренирую IELTS Speaking и слова C1–C2 прямо в этом чате.\n\n"
+            "Let's start: What did you do today, or what topic would you like to practise?"
+        )
     elif coach_style == "edgy":
         text = delivery.opening(language)
     return _coach_view(conversation._reply(conversation._memory(None), text, source="coach"),
@@ -311,16 +319,17 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
         line = ielts_practice.skip_unclear(state, language)
         reply = conversation._reply(session, line, source="coach", understood=False)
         return _coach_view({**reply, "skippedUnclear": True}, state, language, "encouraging", coach_style)
-    maximum = 4000 if (long_turn_transcript or chat_mode == "assistant") else ielts_practice.ANSWER_LIMIT if spoken_answer else 400
+    maximum = 4000 if (long_turn_transcript or chat_mode in ("assistant", "tutor")) else ielts_practice.ANSWER_LIMIT if spoken_answer else 400
     text = text.strip()
     if not 1 <= len(text) <= maximum:
         raise ValueError(f"Введи реплику от 1 до {maximum} символов.")
     if auto_language:
         language = coach_language.turn_language(text, language)
-    if chat_mode == "assistant" and not (partial_excerpt or long_turn_transcript or speech_timing is not None
-                                         or spoken_text is not None or pronunciation_trial is not None):
+    if chat_mode in ("assistant", "tutor") and not (partial_excerpt or long_turn_transcript or speech_timing is not None
+                                                    or spoken_text is not None or pronunciation_trial is not None):
+        task_name = "english_tutor" if chat_mode == "tutor" else "assistant"
         return _assistant_turn(text, session, state, language, coach_style, history=history,
-                               spoken_answer=spoken_answer, dialogue_model=dialogue_model)
+                               spoken_answer=spoken_answer, dialogue_model=dialogue_model, task_name=task_name)
     if partial_excerpt:
         if grounded_topic:
             valid_detail = english_word_segments.describes_topic(text.lower())
@@ -645,8 +654,8 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
     return _coach_view(reply, state, language, tone, coach_style, beats=beats)
 
 
-def _assistant_preflight(text, session, state, language, coach_style):
-    """Handle instant style toggles and sensitive inputs before calling the assistant LLM."""
+def _assistant_preflight(text, session, state, language, coach_style, *, history=None, allow_jokes=True):
+    """Handle instant style toggles, sensitive inputs, and meme/joke setups before calling the assistant LLM."""
     help_language = coach_language.support_language(text, language)
     requested_style = delivery.style_request(text)
     if requested_style:
@@ -657,40 +666,79 @@ def _assistant_preflight(text, session, state, language, coach_style):
         elif coach_style == "edgy":
             line = ("«GPT 18+» включён. Погнали." if help_language == "ru" else "GPT 18+ is on. Let's roll.")
         else:
-            line = ("Сейчас включён «Обычный» стиль. Для мата выбери «GPT 18+»."
+            line = ("Сейчас вклюён «Обычный» стиль. Для мата выбери «GPT 18+»."
                     if help_language == "ru" else "Normal mode is on. Choose GPT 18+ above the chat for edgy mode.")
         return _coach_view(conversation._reply(session, line, source="coach", awaiting=""), state, language, "encouraging", coach_style)
     if sensitive := delivery.sensitive_reply(text, help_language):
         return _coach_view(conversation._reply(session, sensitive, source="coach", awaiting=""), state, language, "encouraging", coach_style)
+    if allow_jokes and (joke := sam_qwen.instant_joke_reply(text, language=language, style=coach_style, history=history)):
+        joke_text, joke_tone = joke
+        reply = conversation._reply(session, joke_text, source="coach", awaiting="")
+        reply["dialogueEngine"] = sam_qwen.MODEL
+        return _coach_view(reply, state, language, joke_tone, coach_style)
     return None
 
 
-def _assistant_turn(text, session, state, language, coach_style, *, history=None, spoken_answer=False, dialogue_model=None):
-    if instant := _assistant_preflight(text, session, state, language, coach_style):
+def _tutor_fallback_reply(text, language, coach_style="standard"):
+    mistakes = sam_qwen.find_english_mistakes(text)
+    edgy = coach_style == "edgy"
+    if mistakes:
+        head = f"{sam_qwen.tutor_roast(text)}\n\n" if edgy else ""
+        tail = ("\n\nFix that mess and give me one clean English sentence!" if edgy
+                else "\n\nTry correcting that sentence once more — I'm listening!")
+        return f"{head}Разбор ошибок:\n• " + "\n• ".join(mistakes) + tail
+    if edgy and sam_qwen.is_hostile(text):
+        return f"{sam_qwen.tutor_roast(text)} Drop the attitude or say something real in English."
+    if re.search(r"[a-zA-Z]{2,}", text):
+        return ("✅ Всё чисто, даже докопаться не до чего! Напиши ещё 1–2 фразы на английском, проверим дальше."
+                if edgy else
+                "✅ Явных грамматических ошибок не нашёл. Локальная модель сейчас недоступна, но мысль звучит чисто — напиши ещё 1–2 фразы для продолжения!")
+    return ("Сейчас не удалось достучаться до локальной модели. Проверь, запущена ли Ollama."
+            if language == "ru" else "Couldn't reach the local model right now. Check if Ollama is running.")
+
+
+def _offline_fallback_reply(text, language, task_name, coach_style):
+    """Return `(reply_text, tone)` when the local LLM is unreachable in assistant/tutor chat."""
+    if task_name == "english_tutor":
+        reply_text = _tutor_fallback_reply(text, language, coach_style=coach_style)
+        angry = coach_style == "edgy" and (bool(sam_qwen.find_english_mistakes(text)) or sam_qwen.is_hostile(text))
+        return reply_text, ("angry" if angry else "neutral")
+    return (
+        "Сейчас не удалось достучаться до локальной модели. Проверь, запущена ли Ollama."
+        if language == "ru" else "Couldn't reach the local model right now. Check if Ollama is running.",
+        "neutral",
+    )
+
+
+def _assistant_turn(text, session, state, language, coach_style, *, history=None, spoken_answer=False,
+                    dialogue_model=None, task_name="assistant"):
+    if instant := _assistant_preflight(text, session, state, language, coach_style,
+                                       history=history, allow_jokes=(task_name == "assistant")):
         return instant
     model_history = history or []
     generated = None
     if dialogue_model:
         try:
             generated = dialogue_model(text, language=language, style=coach_style, history=model_history,
-                                       task="assistant", spoken_answer=spoken_answer)
+                                       task=task_name, spoken_answer=spoken_answer)
         except TypeError:
             generated = dialogue_model(text, language=language, style=coach_style, history=model_history,
                                        task="conversation")
     if generated:
-        tone = sam_qwen.take_tone(generated, user_text=text, style=coach_style)
+        tone = ("angry" if task_name == "english_tutor" and coach_style == "edgy" and (
+                    sam_qwen.find_english_mistakes(text) or sam_qwen.is_hostile(text))
+                else sam_qwen.take_tone(generated, user_text=text, style=coach_style))
         reply = conversation._reply(session, generated, source="coach", awaiting="")
         reply["dialogueEngine"] = sam_qwen.MODEL
         return _coach_view(reply, state, language, tone, coach_style)
-    fallback = ("Сейчас не удалось достучаться до локальной модели. Проверь, запущена ли Ollama."
-                if language == "ru" else "Couldn't reach the local model right now. Check if Ollama is running.")
+    fallback, fallback_tone = _offline_fallback_reply(text, language, task_name, coach_style)
     reply = conversation._reply(session, fallback, source="coach", awaiting="")
     reply["dialogueEngine"] = "local-fallback"
-    return _coach_view(reply, state, language, "neutral", coach_style)
+    return _coach_view(reply, state, language, fallback_tone, coach_style)
 
 
 def coach_stream_events(text, memory, state, language, *, spoken_answer=False, coach_style="standard",
-                        history=None, auto_language=False, stream_model=None):
+                        history=None, auto_language=False, chat_mode="assistant", stream_model=None):
     """Yield `(event, payload)` SSE messages for live streaming and pipelined TTS."""
     _coach_language(language)
     delivery.validate(coach_style)
@@ -706,7 +754,9 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         raise ValueError("Введи реплику от 1 до 4000 символов.")
     if auto_language:
         language = coach_language.turn_language(text, language)
-    if instant := _assistant_preflight(text, session, state, language, coach_style):
+    task_name = "english_tutor" if chat_mode == "tutor" else "assistant"
+    if instant := _assistant_preflight(text, session, state, language, coach_style,
+                                       history=history, allow_jokes=(task_name == "assistant")):
         yield ("tone", instant["tone"])
         yield ("delta", instant["text"])
         if instant["voiceText"]:
@@ -716,7 +766,7 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
     streamer = stream_model or sam_qwen.generate_stream
     done_payload = None
     for event, data in streamer(text, language=language, style=coach_style, history=history or [],
-                                task="assistant", spoken_answer=spoken_answer):
+                                task=task_name, spoken_answer=spoken_answer):
         if event == "tone":
             yield ("tone", _safe_style_tone(data, coach_style))
         elif event == "delta":
@@ -727,12 +777,11 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         elif event == "done":
             done_payload = data
     if not done_payload:
-        fallback = ("Сейчас не удалось достучаться до локальной модели. Проверь, запущена ли Ollama."
-                    if language == "ru" else "Couldn't reach the local model right now. Check if Ollama is running.")
+        fallback, fallback_tone = _offline_fallback_reply(text, language, task_name, coach_style)
         reply = conversation._reply(session, fallback, source="coach", awaiting="")
         reply["dialogueEngine"] = "local-fallback"
-        view = _coach_view(reply, state, language, "neutral", coach_style)
-        yield ("tone", "neutral")
+        view = _coach_view(reply, state, language, fallback_tone, coach_style)
+        yield ("tone", fallback_tone)
         yield ("delta", fallback)
         yield ("sentence", {"text": fallback, "voiceText": view["voiceText"]})
         yield ("done", view)
@@ -960,6 +1009,8 @@ class TutorHandler(BaseHTTPRequestHandler):
                 self._json({"phrases":russian_voice.enrolled_phrases()})
             elif path == "/api/coach/voice/words":
                 self._json({"words": reference_pronunciation.entries()})
+            elif path == "/api/english/curriculum":
+                self._json(english_trainer.load_curriculum())
             elif path == "/api/start":
                 lesson = query_value("lesson") if "lesson" in query else "intro"
                 if lesson not in LESSONS:
@@ -1044,7 +1095,8 @@ class TutorHandler(BaseHTTPRequestHandler):
                         spoken_answer=body.get("spokenAnswer", False),
                         coach_style=body.get("coachStyle", "standard"),
                         history=body.get("history"),
-                        auto_language=body.get("autoLanguage", False)):
+                        auto_language=body.get("autoLanguage", False),
+                        chat_mode=body.get("chatMode", body.get("chat_mode", "assistant"))):
                     frame = f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n".encode("utf-8")
                     self.wfile.write(frame)
                     self.wfile.flush()
@@ -1168,6 +1220,18 @@ class TutorHandler(BaseHTTPRequestHandler):
             if not 1 <= len(query) <= 400:
                 raise RequestError(400, "Введи вопрос длиной от 1 до 400 символов.")
             self._json(tutor_search.lookup(query))
+        elif path == "/api/english/check-dictation":
+            body = self._fields("itemId", "typed")
+            if len(body["itemId"]) > 80 or len(body["typed"]) > 1000:
+                raise RequestError(400, "Проверь длину ответа для диктанта.")
+            self._json(english_trainer.grade_dictation(body["itemId"], body["typed"]))
+        elif path == "/api/english/evaluate":
+            body = self._fields("prompt", "answer", "mode")
+            if body["mode"] not in ("translation", "writing", "part2"):
+                raise RequestError(400, "Выбери режим проверки.")
+            if not 1 <= len(body["prompt"].strip()) <= 2000 or not 1 <= len(body["answer"].strip()) <= 4000:
+                raise RequestError(400, "Введи ответ длиной от 1 до 4000 символов.")
+            self._json(english_trainer.evaluate_writing(body["prompt"], body["answer"], mode=body["mode"]))
         elif path == "/api/listen":
             state = query_value("state") if "state" in query else None
             if state is not None and state not in STATES and state not in review.LISTENING_STATES and state != "voice_confirm":

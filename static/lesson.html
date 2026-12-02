@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/static/tutor-face.css">
   <script src="/static/tutor-face.js" defer></script>
   <script src="/static/review-progress.js" defer></script>
+  <script src="/static/english-trainer.js" defer></script>
   <script src="/static/voice-turn.js" defer></script>
   <script src="/static/chat-history.js" defer></script>
   <script src="/static/talk.js" defer></script>
@@ -73,19 +74,27 @@
       <symbol id="i-chevron" viewBox="0 0 24 24">
         <path d="m9 5 7 7-7 7" />
       </symbol>
+      <symbol id="i-volume-on" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H3v6h3l5 4z" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7m3-9.5a8.5 8.5 0 0 1 0 12" />
+      </symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H3v6h3l5 4z" />
+        <path d="m16 9 5 6m0-6-5 6" />
+      </symbol>
     </defs>
   </svg>
   <button id="nav-scrim" class="nav-scrim" type="button" aria-label="Закрыть историю" hidden></button>
-  <aside id="app-sidebar" class="app-sidebar" aria-label="История чатов" inert>
-    <div class="sidebar-head"><strong>Чаты</strong><button type="button" id="sidebar-close"
-        class="icon-button" aria-label="Закрыть историю"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+  <aside id="app-sidebar" class="app-sidebar" aria-label="Меню и история чатов" inert>
+    <div class="sidebar-head"><strong>Обучение</strong><button type="button" id="sidebar-close"
+        class="icon-button" aria-label="Закрыть меню"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
           <use href="#i-close"></use>
         </svg></button></div>
     <button type="button" id="talk-reset" class="new-chat"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
         <use href="#i-compose"></use>
       </svg><span>Новый чат</span></button>
     <section id="chat-history-section" class="history-section" aria-label="Сохранённые чаты" hidden>
-      <h2 class="nav-label">История</h2>
+      <h2 class="nav-label">История чатов</h2>
       <div id="chat-history"></div>
     </section>
     <p class="history-empty" id="history-empty">Здесь появятся твои чаты с Сэмом.</p>
@@ -95,9 +104,9 @@
     <div class="wordmark"><span class="brand-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span
         id="view-name">AI Ассистент</span></div>
     <button type="button" id="sidebar-open" class="header-action" aria-controls="app-sidebar" aria-expanded="false"
-      aria-label="История тренировок" title="История тренировок"><svg class="ui-icon" viewBox="0 0 24 24"
+      aria-label="Меню и история" title="Меню и история"><svg class="ui-icon" viewBox="0 0 24 24"
         aria-hidden="true">
-        <use href="#i-repeat"></use>
+        <use href="#i-menu"></use>
       </svg><span>История</span></button>
     <button type="button" id="talk-settings" class="header-action" aria-haspopup="dialog" aria-label="Настройки"
       title="Настройки"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -216,16 +225,27 @@
     <section id="talk" class="chat-view coaching" aria-label="Чат с ИИ-ассистентом Сэмом">
       <section id="coach-stage" class="coach-stage" aria-labelledby="coach-title">
         <div class="session-bar">
-          <div class="coach-style" role="group" aria-label="Режим общения Сэма">
-            <button id="coach-style-standard" type="button" data-coach-style="standard" aria-pressed="false"
-              title="Чёткий и дружелюбный ассистент без мата">Обычный</button>
-            <button id="coach-style-edgy" type="button" data-coach-style="edgy" aria-pressed="true"
-              title="Живой ассистент без цензуры и с характером">GPT 18+</button>
+          <div class="session-controls">
+            <div id="coach-style-group" class="coach-style" role="group" aria-label="Режим общения Сэма">
+              <button id="coach-style-standard" type="button" data-coach-style="standard" aria-pressed="false"
+                title="Чёткий и дружелюбный стиль без мата">Обычный</button>
+              <button id="coach-style-edgy" type="button" data-coach-style="edgy" aria-pressed="true"
+                title="Живой стиль без цензуры и с характером">GPT 18+</button>
+            </div>
           </div>
-          <button id="coach-history" class="header-action" type="button" aria-controls="talk-scroll" aria-expanded="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"></use></svg>
-            <span>Во весь экран</span>
-          </button>
+          <div class="session-actions">
+            <div id="coach-sound-group" class="coach-style sound-switch" role="group" aria-label="Звук голоса Сэма">
+              <button id="coach-sound-on" type="button" data-coach-sound="on" aria-pressed="true"
+                title="Озвучивать ответы Сэма вслух">Со звуком</button>
+              <button id="coach-mute" type="button" data-coach-sound="off" aria-pressed="false"
+                title="Общаться в переписке без звука (только текст)">Без звука</button>
+            </div>
+            <button id="coach-history" class="header-action" type="button" aria-controls="talk-scroll" aria-expanded="false"
+              title="Показать или скрыть переписку с Сэмом">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"></use></svg>
+              <span>Переписка</span>
+            </button>
+          </div>
         </div>
         <div class="coach-center">
           <div class="coach-portrait"><tutor-face id="coach-face" aria-hidden="true" data-phase="idle"></tutor-face>
@@ -261,21 +281,29 @@
               id="talk-heard-examples"></span></div>
           <form id="talk-form" class="chat-compose" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
             <label for="talk-answer" class="sr-only">Твой вопрос или сообщение для Сэма</label>
-            <textarea id="talk-answer" lang="ru" rows="1" maxlength="4000" placeholder="Спроси о чём угодно…"
+            <textarea id="talk-answer" lang="ru" rows="1" maxlength="4000" placeholder="Напиши по-английски, попроси IELTS/слова или зажми «Зажми и говори»…"
               autocomplete="off"></textarea>
             <div class="compose-actions">
+              <button id="talk-hold" class="hold-talk-button" type="button" aria-pressed="false"
+                title="Удерживай кнопку, пока говоришь по-английски — отпусти, чтобы Сэм сразу разобрал ошибки и ответил"><svg class="ui-icon"
+                  viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-mic"></use>
+                </svg><span id="talk-hold-label">Зажми и говори</span></button>
               <button id="talk-live" class="voice-button" type="button" aria-pressed="false"
                 aria-describedby="talk-live-help" aria-label="Начать голосовой разговор"><svg class="ui-icon"
                   viewBox="0 0 24 24" aria-hidden="true">
                   <use href="#i-waves"></use>
                 </svg><span id="talk-live-label">Голосовой режим</span></button>
               <div class="compose-end">
+                <button id="talk-compose-mute" class="compose-mute-btn" type="button" aria-pressed="false"
+                  title="Без звука: Сэм отвечает только текстом в переписке"><svg class="ui-icon" viewBox="0 0 24 24"
+                    aria-hidden="true"><use href="#i-volume-off"></use></svg><span>Без звука</span></button>
                 <button id="coach-stop-voice" class="icon-button" type="button" aria-label="Остановить озвучку"
                   title="Остановить озвучку" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />
                   </svg></button>
                 <button id="talk-mic" class="icon-button mic-button" type="button" aria-label="Записать реплику"
-                  title="Записать одну реплику"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  title="Записать одну реплику" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <use href="#i-mic"></use>
                   </svg></button>
                 <button id="talk-send" class="send-button" type="button" aria-label="Отправить" title="Отправить"><svg
@@ -462,6 +490,33 @@
           </div>
         </aside>
       </div>
+    </section>
+    <section id="english" class="english-view" aria-labelledby="english-title" hidden>
+      <div class="english-hero">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Курс английского · A2 → C1 · IELTS 8.0+</div>
+          <h1 id="english-title">Подготовка к английскому и IELTS</h1>
+          <p class="english-subtitle">Словарь C1–C2, грамматика с разбором ошибок, перевод и письмо с проверкой ИИ, аудирование и академическое чтение в одном месте.</p>
+        </div>
+        <div class="english-hero-actions">
+          <button type="button" id="english-start-ielts" class="primary">Тренировать IELTS Speaking</button>
+          <button type="button" id="english-start-free" class="secondary">Свободный разговор EN</button>
+        </div>
+      </div>
+      <div id="english-stats-bar" class="english-stats-bar"></div>
+      <div id="english-tabs" class="english-tabs" role="tablist" aria-label="Разделы подготовки к английскому">
+        <button type="button" role="tab" id="eng-tab-overview" data-eng-tab="overview" aria-selected="true">План и критерии</button>
+        <button type="button" role="tab" id="eng-tab-vocab" data-eng-tab="vocab" aria-selected="false">Словарь и C1</button>
+        <button type="button" role="tab" id="eng-tab-grammar" data-eng-tab="grammar" aria-selected="false">Грамматика</button>
+        <button type="button" role="tab" id="eng-tab-writing" data-eng-tab="writing" aria-selected="false">Письмо и перевод</button>
+        <button type="button" role="tab" id="eng-tab-practice" data-eng-tab="practice" aria-selected="false">Аудирование и чтение</button>
+      </div>
+      <p id="english-status" class="status" role="status"></p>
+      <div id="eng-panel-overview" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-overview"></div>
+      <div id="eng-panel-vocab" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-vocab" hidden></div>
+      <div id="eng-panel-grammar" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-grammar" hidden></div>
+      <div id="eng-panel-writing" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-writing" hidden></div>
+      <div id="eng-panel-practice" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-practice" hidden></div>
     </section>
     <noscript>Для урока включи JavaScript в браузере.</noscript>
   </main>

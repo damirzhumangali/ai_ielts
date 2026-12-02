@@ -33,6 +33,10 @@ if (!customElements.get("tutor-face")) {
               <stop offset="52%" stop-color="#223045"/>
               <stop offset="100%" stop-color="#131c2b"/>
             </linearGradient>
+            <linearGradient id="sam-back-finger" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#26364d"/>
+              <stop offset="100%" stop-color="#0f1724"/>
+            </linearGradient>
             <linearGradient id="sam-visor-grad" x1=".15" y1="0" x2=".85" y2="1">
               <stop offset="0%" stop-color="#142338"/>
               <stop offset="55%" stop-color="#08101c"/>
@@ -119,34 +123,38 @@ if (!customElements.get("tutor-face")) {
             <rect x="131" y="52" width="18" height="7" rx="3" fill="#2b4561" stroke="#62dfff" stroke-width="1.4"/>
           </g>
 
-          <!-- Metallic robot hand peeking out from behind Sam to show middle finger (angry mode) -->
+          <!-- Metallic robot hand peeking occasionally from behind Sam (larger palm/arm, compact shorter fingers) -->
           <g class="sam-bird">
-            <g class="sam-bird-burst" stroke="#ff8640" stroke-width="2.5" stroke-linecap="round" filter="url(#sam-neon)">
-              <line x1="247" y1="77" x2="247" y2="85"/>
-              <line x1="230" y1="84" x2="236" y2="90"/>
-              <line x1="264" y1="84" x2="258" y2="90"/>
+            <g class="sam-bird-burst" stroke="#ff8640" stroke-width="2" stroke-linecap="round" filter="url(#sam-neon)">
+              <line x1="248" y1="84" x2="248" y2="90"/>
+              <line x1="234" y1="89" x2="238.5" y2="93.5"/>
+              <line x1="262" y1="89" x2="257.5" y2="93.5"/>
             </g>
-            <!-- Outer neon silhouette glow matching Sam's head rim -->
-            <g stroke="#ff5b35" stroke-width="3" stroke-linejoin="round" fill="none" filter="url(#sam-neon)">
-              <path d="M236 168 L258 168 L256 177 C255 180 251 182 247 182 C243 182 239 180 238 177 Z"/>
-              <path d="M227 151 C226 141 230 134 238 134 L239.5 134 L239.5 100 C239.5 91 254.5 91 254.5 100 L254.5 134 C261 134 265 136 268 140 C272 142 273 147 271 154 C269 164 262 170 247 170 C234 170 227 165 227 157 Z"/>
+            <!-- Subtle outer neon glow under larger gauntlet + shorter finger -->
+            <g filter="url(#sam-neon)">
+              <!-- Compact curled fingers + thumb tucked tightly BEHIND the palm -->
+              <path d="M225.5 144 C224 139.5 226.5 135 230.5 135 L234 137 L234 150 C229.5 149.5 226.5 147.5 225.5 144 Z" fill="url(#sam-back-finger)" stroke="#ff5e36" stroke-width="1.25" stroke-linejoin="round"/>
+              <path d="M229 133 C229 126.5 232 123 236 123 C238.5 123 240.5 125 241 128 L240 137 L229.5 136 Z" fill="url(#sam-back-finger)" stroke="#ff5e36" stroke-width="1.25" stroke-linejoin="round"/>
+              <path d="M255 128 C255.5 124.5 258 123 261 123.5 C264.5 124 266.5 127.5 265.5 134 L255 136 Z" fill="url(#sam-back-finger)" stroke="#ff5e36" stroke-width="1.25" stroke-linejoin="round"/>
+              <path d="M263.5 134.5 C264.5 131 267 129.5 269.5 131 C271.5 132.5 271.5 137.5 269 142 C267 145 264.5 146 262.5 144.5 Z" fill="url(#sam-back-finger)" stroke="#ff5e36" stroke-width="1.25" stroke-linejoin="round"/>
+              <!-- Sturdy robot gauntlet forearm / cuff -->
+              <path d="M234.5 166 L261.5 166 L259.5 180 C259 183 255.5 185 248 185 C240.5 185 237 183 236.5 180 Z" fill="url(#sam-shell-grad)" stroke="#ff6238" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- Larger sculpted dorsal palm + shorter, compact extended middle finger -->
+              <path d="M234.5 167 C231 160 228.5 146 230 134 C231 127.5 235.5 125 241.5 125 L241.5 101.5 C241.5 94 254.5 94 254.5 101.5 L254.5 125 C260.5 125 265 127.5 266 134 C267.5 146 265 160 261.5 167 Z" fill="url(#sam-shell-grad)" stroke="#ff6638" stroke-width="1.6" stroke-linejoin="round"/>
             </g>
-            <!-- Compact wrist collar -->
-            <path d="M236 167 L258 167 L256 177 C255 180 251 182 247 182 C243 182 239 180 238 177 Z" fill="url(#sam-shell-grad)" stroke="#ff6a3a" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M239 172 L255 172" fill="none" stroke="#ff884d" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".7"/>
-            <!-- Seamless palm + extended middle finger core -->
-            <path d="M227 151 C226 141 230 134 238 134 L239.5 134 L239.5 100 C239.5 91 254.5 91 254.5 100 L254.5 134 C261 134 265 136 268 140 C272 142 273 147 271 154 C269 164 262 170 247 170 C234 170 227 165 227 157 Z" fill="url(#sam-shell-grad)" stroke="#ff6a3a" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Glossy 3D highlight along middle finger + subtle curved joint lines -->
-            <path d="M243 128 L243 101 C243 97.5 245 96 247 96" fill="none" stroke="#ffffff" stroke-opacity=".24" stroke-width="2" stroke-linecap="round"/>
-            <path d="M242.5 111 Q247 113.5 251.5 111" fill="none" stroke="#ff8a52" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".72"/>
-            <path d="M242 125 Q247 127.5 252 125" fill="none" stroke="#ff8a52" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".72"/>
-            <!-- Clean inner curled finger grooves & knuckles -->
-            <rect x="228.5" y="135" width="11" height="17" rx="5.5" fill="url(#sam-shell-grad)" stroke="#ff7a45" stroke-width="1.35" stroke-opacity=".85"/>
-            <rect x="254.5" y="135.5" width="10.5" height="18.5" rx="5.2" fill="url(#sam-shell-grad)" stroke="#ff7a45" stroke-width="1.35" stroke-opacity=".85"/>
-            <rect x="263" y="141" width="9" height="15.5" rx="4.5" fill="url(#sam-shell-grad)" stroke="#ff7440" stroke-width="1.35" stroke-opacity=".85"/>
-            <!-- Folded thumb tucked cleanly across palm & index knuckle -->
-            <path d="M224 152 C222.5 147 226.5 143.5 232.5 144.5 L245.5 147 C249.5 148 250.5 153 248 156 C245.5 159 240.5 159 235 157.5 L227.5 155.5 C225 155 224.3 154 224 152 Z" fill="url(#sam-shell-grad)" stroke="#ff7e48" stroke-width="1.75" stroke-linejoin="round"/>
-            <path d="M228 148 L242 150.5" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Clean metallic gauntlet details -->
+            <path d="M238 172 L258 172" fill="none" stroke="#ff8248" stroke-width="1.35" stroke-linecap="round" stroke-opacity=".7"/>
+            <path d="M238.5 177.5 L257.5 177.5" fill="none" stroke="#ff8248" stroke-width="1" stroke-linecap="round" stroke-opacity=".4"/>
+            <path d="M244 121 L244 101.5 C244 98.5 245.8 97.2 248 97.2" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M243.5 109 Q248 110.5 252.5 109" fill="none" stroke="#0d1522" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M243.5 108.2 Q248 109.7 252.5 108.2" fill="none" stroke="#ff854d" stroke-width=".9" stroke-linecap="round" stroke-opacity=".65"/>
+            <path d="M243 118 Q248 119.5 253 118" fill="none" stroke="#0d1522" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M243 117.2 Q248 118.7 253 117.2" fill="none" stroke="#ff854d" stroke-width=".9" stroke-linecap="round" stroke-opacity=".65"/>
+            <!-- Sleek dorsal palm plate highlight -->
+            <path d="M237.5 131 L240 159" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M248 128 L248 159" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M258.5 131 L256 159" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M234.5 130 Q248 125.5 261.5 130" fill="none" stroke="#ffffff" stroke-opacity=".15" stroke-width="1.5" stroke-linecap="round"/>
           </g>
 
           <!-- Main Robot Head -->

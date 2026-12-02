@@ -94,3 +94,27 @@ class AnecdoteTests(unittest.TestCase):
         self.assertNotRegex(en, r"book|reading list|bookshelf")
         ru, _ = self.reply("На кухне мы с подругой учимся играть на флейте.", "ru")
         self.assertNotRegex(ru, r"рецепт|правил|запасные")
+
+    def test_modern_domains_russian_action_duration_grammar_and_joke_safety(self):
+        tech, tone = self.reply("I write Python scripts after dinner.")
+        self.assertEqual(tone, "playful")
+        self.assertIn("bug", tech.lower())
+
+        pet, tone = self.reply("У нас живёт кот и будит меня в шесть.", "ru")
+        self.assertEqual(tone, "playful")
+        self.assertIn("хвостат", pet.lower())
+
+        ru_act, tone = self.reply("Я вырезаю деревянные ложки.", "ru")
+        self.assertEqual(tone, "playful")
+        self.assertIn("деревянные ложки", ru_act)
+
+        dur, _ = self.reply("Оно заняло полчаса.", "ru")
+        self.assertNotIn("эти полчаса", dur)
+
+        edgy_joke, e_tone = self.reply("скажи 300", "ru")
+        self.assertEqual(e_tone, "playful")
+        self.assertIn("отсоси у тракториста", edgy_joke.lower())
+
+        calm_joke, c_tone = self.reply("скажи 300", "ru", calm=True)
+        self.assertEqual(c_tone, "encouraging")
+        self.assertNotIn("отсоси", calm_joke.lower())

@@ -63,8 +63,12 @@ _PLAN = re.compile(r"\b(?:i (?:would like|want|hope|plan|intend|aim) to|i'd (?:l
 _ACTION = re.compile(r"^(?:(?:on .+?|each .+?|every .+?|after .+?),?\s+)?(?:i|we) "
                      r"(?:(?:often|really|usually|sometimes|also|still|mostly|always|occasionally) )*"
                      r"(?P<verb>[a-z'-]+) (?P<object>.+)", re.I)
-_RU_ACTION = re.compile(r"\b(?:я|мы) (?:(?:чаще всего|часто|обычно|иногда|всё ещё|каждый день|сейчас|вместе) )*"
-                        r"(?:[а-яё-]+(?:юсь|емся|аю|яю|лю|жу|шу|чу|им|ем|ём|ую)|пеку|хожу|езжу) (?P<object>.+)", re.I)
+_RU_ACTION = re.compile(
+    r"\b(?:я|мы) (?:(?:чаще всего|часто|обычно|иногда|всё ещё|каждый день|сейчас|вместе|недавно|вчера|сегодня) )*"
+    r"(?:[а-яё-]+(?:юсь|емся|аю|яю|лю|жу|шу|чу|им|ем|ём|ую|ил[аи]?|ал[аи]?|ял[аи]?|ел[аи]?)|"
+    r"пеку|хожу|езжу|делаю|строю|собираю|учу|смотрю) (?P<object>.+)",
+    re.I,
+)
 _MODIFIER = re.compile(r"\s+(?:because|every|after work|before work|on (?:weekends|[a-z]+days)|"
                        r"потому что|кажд\w+|после работы|по (?:выходным|будням))\b", re.I)
 # A domain supplies the comic angle. The referent and the question come from
@@ -146,6 +150,36 @@ _DOMAINS = (
       "I've found my position on the team. I nod convincingly while someone explains the rules."),
      ("Как бы ты посоветовал мне начать?", "Что отличает удачную попытку от провальной?"),
      ("How would you get a beginner started?", "What makes the difference between a good attempt and a bad one?")),
+    ("tech", r"cod(?:e|ed|ing)|program(?:m(?:ed|ing))?|debug(?:ged|ging)?|script(?:s|ed|ing)?|server(?:s)?|software|developer(?:s)?|"
+             r"программир\w*|код(?:ю|им|ить)|пиш(?:у|ем)\s+код|питон\w*|сервер\w*|нейросет\w*",
+     ("Я уже заготовил кофе и мантру «у меня на компьютере всё работало».",
+      "Обещаю смотреть в экран с умным видом и вовремя кивать на слове «баг»."),
+     ("I've already got coffee ready and my best ‘it worked on my machine’ face.",
+      "I promise to look thoughtful at the screen and nod whenever you say ‘bug’."),
+     ("Какой мелкий баг дольше всего притворялся безобидным?", "Какую часть хочется автоматизировать первой?"),
+     ("Which tiny bug took the longest to confess?", "Which part would you automate first?")),
+    ("cinema", r"movies?|films?|cinema|series|documentar(?:y|ies)|фильм\w*|кино|сериал\w*",
+     ("Спойлерное эмбарго включаю прямо сейчас. Даже титры не обсуждаю без предупреждения.",
+      "Я тот зритель, который на пятой минуте спрашивает, кто этот человек в синей куртке."),
+     ("Spoiler embargo starts right now. Not a word about the ending without a warning.",
+      "I'm ready with popcorn and zero self-control around cliffhangers."),
+     ("Чем тебя зацепила эта история с первых минут?", "Кому бы ты точно это посоветовал посмотреть?"),
+     ("What hooked you in the first ten minutes?", "Who would you immediately recommend it to?")),
+    ("sport", r"gym|work(?:ing)?\s+out|workout\w*|jog(?:ging|ged)?|swim(?:ming)?|swam|yoga|fitness|"
+              r"спортзал\w*|качалк\w*|тренаж[её]р\w*|бега\w*|пробежк\w*|плава\w*|бассейн\w*|йог\w*",
+     ("Моя любимая разминка — уверенно открыть приложение зала и сделать вид, что я уже позанимался.",
+      "Почётное место на скамейке болельщиков уже бронирую за собой."),
+     ("My favourite warm-up is checking the gym hours and going back to sleep.",
+      "I'll happily take the cheering-from-the-sidelines role for this one."),
+     ("Что помогает не бросить после первой бодрой недели?", "После какого момента чувствуешь настоящий заряд?"),
+     ("What keeps you going past the keen first week?", "When does the good kind of tiredness kick in?")),
+    ("pets", r"puppy|puppies|kitten\w*|dogs?|cats?|pets?|щен\w*|кот(?:ик|ёнок|а|у|ом)?|кошк\w*|собак\w*|питом\w*",
+     ("Подозреваю, что главный в доме давно уже не ты, а этот хвостатый руководитель.",
+      "Официально претендую на должность человека, которому доверяют почесать за ухом."),
+     ("I suspect the furry one actually owns the place and lets you pay the bills.",
+      "I'm officially applying for the role of person allowed to hand out treats."),
+     ("Какая выходка у него самая коронная?", "Как он ясно даёт понять, что пора обратить на него внимание?"),
+     ("What's their signature move when they want something?", "How do they let you know they're in charge?")),
 )
 _DOMAINS = [(name, re.compile(r"\b(?:" + words + r")\b", re.I), ru_lines, en_lines, ru_q, en_q)
             for name, words, ru_lines, en_lines, ru_q, en_q in _DOMAINS]
@@ -156,8 +190,11 @@ _PURSUIT = {
     "food": r"cook(?:s|ed|ing)?|bak(?:e|es|ed|ing)|варю|готов(?:лю|им|ил[аи]?)|пек(?:у|ли)|печ[её]м",
     "craft": r"repair(?:ed|s|ing)?|restor(?:e|ed|es|ing)|knit(?:s|ted|ting)?|чин(?:ю|или|им)|мастер\w*",
     "books": r"read(?:s|ing)? (?:a |the |my )?(?:novels?|books?|poems?)|чита\w*",
+    "tech": r"cod(?:e|es|ed|ing)|program(?:m(?:s|ed|ing))?|debug(?:s|ged|ging)?|программир\w*|код(?:ю|им|ить)|пиш(?:у|ем)\s+код",
+    "cinema": r"(?:watch(?:es|ed|ing)?|saw)\s+(?:a |the |some )?(?:movies?|films?|series)|смотр(?:ю|им|ел[аи]?)\s+(?:фильм\w*|кино|сериал\w*)",
     "music": r"rehears(?:e|es|ed|ing)|sing(?:s|ing)?|sang|(?:игра\w* на |play(?:s|ed|ing)? (?:the )?)(?:гитар\w*|скрипк\w*|пианино|флейт\w*|барабан\w*|саксофон\w*|труб[аеу]|бас\w*|drums?|bass|guitar|piano|cello|violin|flute|trumpet)",
     "game": r"(?:play(?:s|ed|ing)? |игра\w* в )(?:(?:an?|the) )?(?:[\w-]+ )?(?:games?|cards|chess|sports?|football|tennis|настол\w*|шахмат\w*|карты|футбол\w*)",
+    "sport": r"jog(?:s|ged|ging)?|swim(?:s|ming)?|swam|work(?:s|ed|ing)?\s+out|бега\w+|плава\w+",
     "walk": r"walk(?:s|ed|ing)?|hik(?:e|es|ed|ing)|гуля\w*|пешком",
     "travel": r"commut(?:e|es|ed|ing)|cycl(?:e|es|ed|ing)|добира\w*|езжу",
 }
@@ -603,6 +640,12 @@ def _specific_turn(clean, chosen, prior, previous_question, memory, language):
     return None
 
 
+def _joke_turn(answer, language, style, previous_question):
+    from sam_qwen import instant_joke_reply
+    hist = [{"role": "assistant", "text": previous_question}] if previous_question else None
+    return instant_joke_reply(answer, language=language, style=style, history=hist)
+
+
 def followup(answer, memory, language, *, previous_answer="", previous_question="", story_history=None):
     """Respond to a learner answer. Let the caller handle lesson commands and sensitive scenes."""
     ru = language == "ru"
@@ -612,6 +655,8 @@ def followup(answer, memory, language, *, previous_answer="", previous_question=
         return None
     if _SENSITIVE.search(clean):
         return pair("Понимаю. Расскажи столько, сколько тебе удобно.", "I hear you. Tell me as much or as little as you like."), "encouraging"
+    if joke := _joke_turn(answer, language, "edgy", previous_question):
+        return joke
     chosen = _selection(clean, previous_answer + " " + previous_question)
     correction = _story_correction(clean, previous_answer)
     if correction:
@@ -788,7 +833,9 @@ def followup(answer, memory, language, *, previous_answer="", previous_question=
             value = measure[0]
             if re.search(r"\b(?:minute|hour|минут|час)", value, re.I):
                 if re.search(r"\b(?:lasted|took|managed|finished|complete\w*|in only|длил\w*|уложи\w*|успел\w*|закончи\w*|продолжал\w*|заня\w*)\b", chosen, re.I):
-                    prompt = pair(f"За эти {value} что оказалось самым трудным?", f"What was the trickiest part of those {value}?")
+                    prompt = pair(f"Что за эти {value} оказалось самым трудным?" if not re.match(r"^(?:1\s+|один\s+|пол)", value, re.I)
+                                  else f"Что за {value} оказалось самым трудным?",
+                                  f"What was the trickiest part of those {value}?")
                 elif routine:
                     prompt = pair(f"Каждый раз выходит примерно {value}?", f"Does it usually take about {value}?")
         elif routine:
@@ -804,11 +851,17 @@ def followup(answer, memory, language, *, previous_answer="", previous_question=
         return " ".join(p for p in (_pick_up(lead, ru) if lead else "", joke, follow) if p), "playful"
 
     verb, obj = _action(lead)
-    if verb and obj and not ru and not prompt:
-        choices = (f"If I tried to {verb} {obj}, what's the first thing you'd have to stop me doing?",
-                   f"I've volunteered to {verb} {obj}. What do I need to know before I make a complete mess of it?",
-                   f"Imagine teaching me to {verb} {obj} in a minute. What's the one thing I have to get right?")
-        return _vary_pair(memory, language, "learner action", choices), "playful"
+    if obj and not prompt and not re.match(r"^(?:it|them|that|this|это|этим|их|его|её|ей)\b", obj, re.I):
+        if verb and not ru:
+            choices = (f"If I tried to {verb} {obj}, what's the first thing you'd have to stop me doing?",
+                       f"I've volunteered to {verb} {obj}. What do I need to know before I make a complete mess of it?",
+                       f"Imagine teaching me to {verb} {obj} in a minute. What's the one thing I have to get right?")
+            return _vary_pair(memory, language, "learner action", choices), "playful"
+        if ru and _brief(obj, 6):
+            choices = (f"Если я тоже за это возьмусь — «{obj}» — на чём я первым делом проколюсь?",
+                       f"«{obj}» звучит как дело с хитринкой. Что новичку там важно не перепутать?",
+                       f"Допустим, я напросился в помощники с «{obj}». Что бы ты мне доверил в первый день?")
+            return _vary_pair(memory, language, "learner action ru", choices), "playful"
     if _is_fragment(lead) and prior and not cause:
         # A short fragment can be the missing person, time or place in the last
         # question, but "yes"/"no" alone is not evidence of which fact changed.
@@ -851,6 +904,8 @@ def calm_followup(answer, memory, language, *, previous_answer="", previous_ques
         return None
     if _SENSITIVE.search(clean):
         return ("Можно продолжить эту историю в своём темпе." if ru else "You can take your time with that story."), "encouraging"
+    if joke := _joke_turn(answer, language, "standard", previous_question):
+        return joke
     if detail := _story_correction(clean, previous_answer):
         return _accept_correction(detail, previous_answer, ru), "encouraging"
     if story_history is not None:

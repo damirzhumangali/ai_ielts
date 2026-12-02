@@ -36,8 +36,8 @@ def clean_text_for_speech(text: str) -> str:
     text = re.sub(r"\s*[—–]\s*", ", ", text)
     # Normalize quotes
     text = text.replace("«", '"').replace("»", '"').replace("“", '"').replace("”", '"')
-    # Remove emojis
-    text = re.sub(r"[\U00010000-\U0010ffff]", "", text)
+    # Remove emojis and visual check/arrow glyphs
+    text = re.sub(r"[\U00010000-\U0010ffff❌✅→]+", " ", text)
     # Remove bullet markers at line starts
     text = re.sub(r"^\s*[-*•]\s*", "", text, flags=re.MULTILINE)
     # Clean excessive whitespace

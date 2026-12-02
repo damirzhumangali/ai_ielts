@@ -615,6 +615,183 @@ class QwenClientTests(unittest.TestCase):
         sys_prompt = mock_stream.call_args.args[0][0]["content"]
         self.assertIn("even if earlier conversation messages were in Russian", sys_prompt)
 
+    def test_joke_baits_and_wordplay_comprehension_in_edgy_and_standard_modes(self):
+        # Classic "скажи 300" delivers the full tractor driver punchline in 18+ mode and keeps standard polite.
+        edgy_300 = sam_qwen.generate("скажи 300", language="ru", style="edgy", task="assistant")
+        self.assertIn("300", edgy_300)
+        self.assertIn("отсоси у тракториста", edgy_300.lower())
+        self.assertEqual(sam_qwen.take_tone(edgy_300, "скажи 300", style="edgy"), "playful")
+
+        std_300 = sam_qwen.generate("скажи 300", language="ru", style="standard", task="assistant")
+        self.assertIn("триста", std_300.lower())
+        self.assertIn("тракторист", std_300.lower())
+        self.assertFalse(sam_qwen._has_standard_profanity(std_300))
+
+        # Other Russian & English meme baits + knock-knock turns + fallback humor grounding.
+        self.assertIn("карапуз", sam_qwen.generate("скажи арбуз", language="ru", style="edgy", task="assistant").lower())
+        self.assertEqual(sam_qwen.generate("тук-тук", language="ru", style="edgy", task="assistant"), "Кто там?")
+        turn2 = sam_qwen.generate(
+            "Доктор", language="ru", style="standard", task="assistant",
+            history=[{"role": "user", "text": "тук-тук"}, {"role": "assistant", "text": "Кто там?"}],
+        )
+        self.assertEqual(turn2, "Доктор кто?")
+        self.assertIn("up with you", sam_qwen.generate("what's updog?", language="en", style="edgy", task="assistant").lower())
+        self.assertIn("joe mama", sam_qwen.generate("do you know Joe?", language="en", style="standard", task="assistant").lower())
+
+        # Unseen "скажи <слово>" attaches a humor grounding cue so Gemma riffs instead of lecturing.
+        self.answer(json.dumps({"tone": "playful", "reply": "Самолёт — погнали в полёт!"}))
+        unseen = sam_qwen.generate("скажи самолёт", language="ru", style="edgy", task="assistant")
+        self.assertIn("Самолёт", unseen)
+        req = json.loads(self.conn.request.call_args.args[2])
+        self.assertIn("ПОДСКАЗКА ЮМОРА", req["messages"][0]["content"])
+
+        # Normal questions using "скажи" or "кто" mid-chat never get hijacked as meme traps.
+        self.assertIsNone(sam_qwen.instant_joke_reply("скажи мне сколько сейчас времени", language="ru", style="edgy"))
+        self.assertIsNone(sam_qwen.instant_joke_reply("кто?", language="ru", style="edgy", history=[{"role": "assistant", "text": "Один знакомый так сделал."}]))
+
+    def test_assistant_edgy_prompt_and_structured_spoken_budget_preserve_code(self):
+        captured = {}
+        streamed = json.dumps({
+            "tone": "neutral",
+            "reply": (
+                "Знаешь, как сделать просто? - Используй срез. - Вот код:\n\n"
+                "```python\ndef is_palindrome(text):\n    step = 2 - 1\n    return text == text[::-step]\n```\n\n"
+                "- Работает за линейное время."
+            ),
+        }, ensure_ascii=False)
+
+        def fake_stream(messages, **kwargs):
+            captured["messages"] = messages
+            captured["kwargs"] = kwargs
+            mid = len(streamed) // 2
+            yield {"done": False, "message": {"role": "assistant", "content": streamed[:mid]}}
+            yield {"done": True, "done_reason": "stop", "message": {"role": "assistant", "content": streamed[mid:]}}
+
+        with patch.object(sam_qwen, "_stream_post", side_effect=fake_stream):
+            events = list(sam_qwen.generate_stream(
+                "Напиши функцию на python для проверки палиндрома",
+                language="ru", style="edgy", task="assistant", spoken_answer=True,
+            ))
+
+        self.assertEqual(captured["kwargs"]["num_ctx"], 3072)
+        self.assertEqual(captured["kwargs"]["num_predict"], 640)
+        self.assertIsNone(captured["kwargs"]["response_format"])
+        sys_prompt = captured["messages"][0]["content"]
+        self.assertIn(sam_qwen._ASSISTANT_EDGY_SYSTEM["ru"], sys_prompt)
+        self.assertIn(sam_qwen._ASSISTANT_PLAIN_EDGY_NOTE["ru"], sys_prompt)
+        self.assertIn(sam_qwen._ASSISTANT_STRUCTURED_VOICE_NOTE["ru"], sys_prompt)
+        self.assertNotIn(sam_qwen._PLAYFUL_SYSTEM["ru"], sys_prompt)
+
+        done_payload = dict(events)["done"]
+        self.assertIn("```python\ndef is_palindrome(text):\n    step = 2 - 1\n    return text == text[::-step]\n```", done_payload["text"])
+        self.assertIn("просто? Используй срез. Вот код:", done_payload["text"])
+        self.assertIn("\n- Работает за линейное время.", done_payload["text"])
+        sentences = [data for ev, data in events if ev == "sentence"]
+        self.assertTrue(sentences)
+        self.assertFalse(any("is_palindrome" in line or "step = 2 - 1" in line for line in sentences))
+        self.assertFalse(any("? - " in line for line in sentences))
+
+        # Structured edgy assistant stream uses plain Markdown cleanly with ASCII quotes and trims length cutoffs.
+        plain_chunks = [
+            "Docker — это контейнер, который упаковывает приложение ",
+            'и зависимости в один "контейнер".\n\n```python\ndef incomplete',
+        ]
+
+        def fake_plain_stream(messages, **kwargs):
+            captured["plain_messages"] = messages
+            captured["plain_kwargs"] = kwargs
+            yield {"done": False, "message": {"role": "assistant", "content": plain_chunks[0]}}
+            yield {"done": True, "done_reason": "length", "message": {"role": "assistant", "content": plain_chunks[1]}}
+
+        self.assertIn(sam_qwen._ASSISTANT_CODE_NOTE["ru"], sys_prompt)
+        with patch.object(sam_qwen, "_stream_post", side_effect=fake_plain_stream):
+            plain_events = list(sam_qwen.generate_stream(
+                "Что такое Docker простыми словами?",
+                language="ru", style="edgy", task="assistant", spoken_answer=True,
+            ))
+        self.assertIsNone(captured["plain_kwargs"]["response_format"])
+        self.assertIn(sam_qwen._ASSISTANT_TEXT_ONLY_NOTE["ru"], captured["plain_messages"][0]["content"])
+        self.assertNotIn(sam_qwen._ASSISTANT_CODE_NOTE["ru"], captured["plain_messages"][0]["content"])
+        plain_done = dict(plain_events)["done"]
+        self.assertEqual(plain_done["tone"], "neutral")
+        self.assertEqual(plain_done["text"], 'Docker — это контейнер, который упаковывает приложение и зависимости в один "контейнер".')
+        self.assertEqual(sam_qwen._clean_assistant_prose("Пример.  ```python\nprint(1)\n```"), "Пример.\n\n```python\nprint(1)\n```")
+
+        with patch.object(sam_qwen, "_stream_post", side_effect=fake_stream):
+            list(sam_qwen.generate_stream("как дела?", language="ru", style="edgy", task="assistant", spoken_answer=True))
+        self.assertEqual(captured["kwargs"]["num_predict"], 340)
+        self.assertEqual(captured["kwargs"]["response_format"], sam_qwen._EDGY_CHAT_FORMAT)
+        self.assertIn(sam_qwen._ASSISTANT_VOICE_NOTE["ru"], captured["messages"][0]["content"])
+
+        self.answer("Containers share the host kernel? - Yes.\n\n1. Namespaces isolate processes.\n\n```bash\ndocker run --rm alpine\n```")
+        out = sam_qwen.generate("How does Docker isolate containers?", language="en", style="standard", task="assistant", spoken_answer=True)
+        req = json.loads(self.conn.request.call_args.args[2])
+        self.assertEqual(req["options"]["num_predict"], 640)
+        self.assertEqual(req["options"]["top_p"], 0.9)
+        self.assertEqual(req["options"]["repeat_penalty"], 1.12)
+        self.assertIn("kernel? Yes.", out)
+        self.assertIn("1. Namespaces isolate processes.", out)
+        self.assertIn("```bash\ndocker run --rm alpine\n```", out)
+
+    def test_deep_thinking_runs_ast_and_two_pass_reasoning_and_strips_think_tags(self):
+        code_prompt = "Найди все баги в коде:\n```python\ndef add_item(x, bucket=[]):\n    bucket.append(x)\n    return bucket\n```"
+        pass1_calls = []
+        stream_capture = {}
+
+        def fake_post(messages, **kwargs):
+            pass1_calls.append((messages, kwargs))
+            return {"done": True, "message": {"role": "assistant", "content": "x = 5 рублей; проверка: 5 + 105 = 110."}}
+
+        def fake_stream(messages, **kwargs):
+            stream_capture["messages"] = messages
+            stream_capture["kwargs"] = kwargs
+            yield {"done": False, "message": {"role": "assistant", "content": "<thi"}}
+            yield {"done": False, "message": {"role": "assistant", "content": "nk>проверка bucket=[]</th"}}
+            yield {"done": False, "message": {"role": "assistant", "content": "ink>\n\n1. Используй `bucket=None`.\n"}}
+            yield {"done": True, "done_reason": "stop", "message": {"role": "assistant", "content": "2. Иначе список копится между вызовами."}}
+
+        # Pasted Python code uses fast static AST grounding without waiting on an extra Pass 1 call.
+        with patch.object(sam_qwen, "_post", side_effect=fake_post), \
+             patch.object(sam_qwen, "_stream_post", side_effect=fake_stream):
+            events = list(sam_qwen.generate_stream(
+                code_prompt, language="ru", style="standard", task="assistant", spoken_answer=True,
+            ))
+
+        self.assertEqual(len(pass1_calls), 0)
+        self.assertEqual(stream_capture["kwargs"]["temperature"], 0.22)
+        sys_prompt = stream_capture["messages"][0]["content"]
+        self.assertIn("ТОЧНЫЕ ФАКТЫ PYTHON AST", sys_prompt)
+        self.assertIn("mutable default `list`", sys_prompt)
+        self.assertIn("ФАКТИЧЕСКАЯ ТРАССИРОВКА В ПЕСОЧНИЦЕ PYTHON", sys_prompt)
+        self.assertIn("[4, 4]", sys_prompt)
+
+        deltas = "".join(data for ev, data in events if ev == "delta")
+        sentences = [data for ev, data in events if ev == "sentence"]
+        done_text = dict(events)["done"]["text"]
+        self.assertNotIn("<think>", deltas)
+        self.assertNotIn("</think>", done_text)
+        self.assertNotIn("проверка bucket=[]", deltas)
+        self.assertIn("Используй `bucket=None`", done_text)
+        self.assertFalse(any("проверка bucket" in s for s in sentences))
+
+        # Word-math / logic puzzles run the silent Pass 1 verifier at temp=0.12 and feed Pass 2.
+        riddle = "Мяч и бита вместе стоят 110 рублей. Бита на 100 рублей дороже мяча. Сколько стоит мяч?"
+        with patch.object(sam_qwen, "_post", side_effect=fake_post), \
+             patch.object(sam_qwen, "_stream_post", side_effect=fake_stream):
+            list(sam_qwen.generate_stream(riddle, language="ru", style="edgy", task="assistant", spoken_answer=True))
+
+        self.assertEqual(len(pass1_calls), 1)
+        self.assertEqual(pass1_calls[0][1]["temperature"], 0.12)
+        self.assertEqual(pass1_calls[0][1]["repeat_penalty"], 1.05)
+        self.assertEqual(stream_capture["kwargs"]["temperature"], 0.28)
+        self.assertIn("ВНУТРЕННИЙ ПРОВЕРЕННЫЙ РАЗБОР", stream_capture["messages"][0]["content"])
+        self.assertIn("x = 5 рублей", stream_capture["messages"][0]["content"])
+
+        with patch.object(sam_qwen, "MODEL", "qwen3:4b"):
+            native_payload = sam_qwen._build_payload([{"role": "user", "content": "2+2"}], num_predict=640)
+            self.assertTrue(native_payload.get("think"))
+            self.assertEqual(native_payload["options"]["num_predict"], 1024)
+
 
 if __name__ == "__main__":
     unittest.main()
