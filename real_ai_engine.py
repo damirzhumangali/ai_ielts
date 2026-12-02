@@ -12,6 +12,8 @@ import subprocess
 import time
 from typing import Any, Dict, Optional
 
+from neural_tts import is_test_runner
+
 AGY_BIN = os.environ.get("ANTIGRAVITY_AGENTAPI_EXE", "/Users/damirfile/.gemini/bin/agy")
 MODEL = "gemini-3.8-flash-low"
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
@@ -44,7 +46,7 @@ def is_live_mode() -> bool:
     if not is_available():
         return False
     # If unittests are executing, preserve deterministic fast mock paths
-    if "unittest" in sys.modules:
+    if is_test_runner():
         return False
     return True
 

@@ -9,6 +9,7 @@ import sys
 
 import ielts_practice
 import ielts_support
+from neural_tts import is_test_runner
 import sam_qwen
 
 _ROOT = Path(__file__).resolve().parent / "knowledge_base"
@@ -396,7 +397,7 @@ def evaluate_writing(prompt_text, answer_text, *, mode="writing", post_fn=None):
     fallback = _deterministic_evaluation(clean_answer, mode)
 
     caller = post_fn
-    if caller is None and "unittest" not in sys.modules:
+    if caller is None and not is_test_runner():
         caller = sam_qwen._post
     if caller is None:
         return fallback

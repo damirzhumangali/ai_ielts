@@ -14,6 +14,7 @@ from typing import NamedTuple
 
 import coach_language
 import ielts_support
+from neural_tts import is_test_runner
 import reasoning_engine
 from speaking_coach import is_question
 import world_reasoning
@@ -509,7 +510,7 @@ def find_english_mistakes(text):
 
 
 def _can_call_live_post(post_fn):
-    return post_fn is not None or "unittest" not in sys.modules or _post.__module__ != "sam_qwen"
+    return post_fn is not None or not is_test_runner() or _post.__module__ != "sam_qwen"
 
 
 def fast_or_cached_corrections(text):

@@ -483,7 +483,75 @@ class BilingualAutoDetectionTests(unittest.TestCase):
         self.assertFalse(reasoning_engine.needs_deep_thinking("Привет, объясни кратко как работает async await"))
         self.assertFalse(reasoning_engine.needs_deep_thinking("I had to wait for my class while coding"))
 
-        # Blended Kokoro voice resolution mixes am_fenrir + am_liam cleanly.
+        import neural_tts
+        import sys
+        from types import SimpleNamespace
+
+        # Production server stays enabled even after torch/scipy transitively import unittest.
+        self.assertTrue(neural_tts.is_test_runner())
+        fake_prod_main = SimpleNamespace(__package__=None, __file__=str(local_voice_clone.ROOT / "server.py"))
+        with patch.dict(sys.modules, {"__main__": fake_prod_main}), \
+             patch.object(sys, "argv", ["server.py"]), \
+             patch.object(local_voice_clone, "_english_f5_available", return_value=True), \
+             patch.object(local_voice_clone, "_pocket_tts_available", return_value=True):
+            self.assertFalse(neural_tts.is_test_runner())
+            self.assertTrue(local_voice_clone._kokoro_enabled())
+            self.assertEqual(local_voice_clone._english_backend_and_voice("nurlan")[0], "f5_en")
+            self.assertTrue(server._profile_persistence_enabled())
+            self.assertTrue(sam_qwen._can_call_live_post(None))
+
+        with patch.dict(sys.modules, {"__main__": fake_prod_main}), \
+             patch.object(sys, "argv", ["server.py"]), \
+             patch.object(local_voice_clone, "_english_f5_available", return_value=False), \
+             patch.object(local_voice_clone, "_pocket_tts_available", return_value=True):
+            self.assertEqual(local_voice_clone._english_backend_and_voice("nurlan"), ("pocket", "bill_boerst"))
+
+        # English F5 (F5TTS_v1_Base) uses Sam's English reference while keeping Russian F5 untouched.
+        ref_path, ref_txt = local_voice_clone._english_f5_reference("nurlan")
+        self.assertTrue(ref_path.is_file())
+        self.assertTrue(bool(ref_txt))
+        with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "f5_en"}, clear=False), \
+             patch.object(local_voice_clone, "_english_f5_available", return_value=True), \
+             patch.object(local_voice_clone, "_render_english_f5_chunk", return_value=b"\x03\x00" * 120) as f5_en_chunk:
+            self.assertEqual(local_voice_clone._english_backend_and_voice("nurlan")[0], "f5_en")
+            pcm_en = local_voice_clone._kokoro_english_pcm("Honestly, your English sounds clean.", tone="neutral")
+            f5_en_chunk.assert_called_once()
+            self.assertEqual(pcm_en, b"\x03\x00" * 120)
+
+        # English backend prefers Pocket-TTS human voices (bill_boerst/paul) and falls back cleanly to unblended Kokoro.
+        self.assertEqual(local_voice_clone._POCKET_ENGLISH_VOICES, {"nurlan": "bill_boerst", "video2": "paul"})
+        self.assertEqual(local_voice_clone._KOKORO_ENGLISH_VOICES, {"nurlan": "am_adam", "video2": "am_michael"})
+        with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "pocket"}, clear=False), \
+             patch.object(local_voice_clone, "_pocket_tts_available", return_value=True):
+            self.assertEqual(local_voice_clone._english_backend_and_voice("nurlan"), ("pocket", "bill_boerst"))
+            self.assertEqual(local_voice_clone._english_backend_and_voice("video2"), ("pocket", "paul"))
+            fake_tensor = Mock()
+            fake_tensor.detach.return_value.cpu.return_value.numpy.return_value = np.sin(
+                2 * np.pi * 120.0 * np.arange(12000) / 24000
+            ).astype(np.float32) * 0.05
+            fake_pocket = Mock()
+            fake_pocket.sample_rate = 24000
+            fake_pocket.generate_audio.return_value = fake_tensor
+            with patch.object(local_voice_clone, "_load_pocket_tts", return_value=fake_pocket), \
+                 patch.object(local_voice_clone, "_pocket_voice_state", return_value={"state": True}) as state_fn:
+                pcm_bytes = local_voice_clone._kokoro_english_pcm("Wait, honestly that makes total sense.", tone="neutral")
+                state_fn.assert_called_once_with("bill_boerst")
+                fake_pocket.generate_audio.assert_called_once()
+                self.assertGreater(len(pcm_bytes), 24000)
+                pcm_i16 = np.frombuffer(pcm_bytes, "<i2")
+                self.assertLessEqual(int(np.max(np.abs(pcm_i16))), 29000)
+
+        with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "auto"}, clear=False), \
+             patch.object(local_voice_clone, "_pocket_tts_available", return_value=False), \
+             patch.object(local_voice_clone, "_kokoro_available", return_value=True):
+            self.assertIn(local_voice_clone._english_backend_and_voice("nurlan")[0], ("f5", "kokoro"))
+
+        with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "kokoro"}, clear=False), \
+             patch.object(local_voice_clone, "_kokoro_available", return_value=True):
+            self.assertEqual(local_voice_clone._english_backend_and_voice("nurlan"), ("kokoro", "am_adam"))
+            self.assertEqual(local_voice_clone._english_backend_and_voice("video2"), ("kokoro", "am_michael"))
+
+        # Blended Kokoro voice expression support remains intact when overridden via env.
         fake_kokoro = Mock()
         fake_kokoro.get_voice_style.side_effect = lambda name: np.full((2, 1, 4), 1.0 if name == "am_fenrir" else 5.0, dtype=np.float32)
         local_voice_clone._resolve_kokoro_voice.cache_clear()
@@ -500,9 +568,11 @@ class BilingualAutoDetectionTests(unittest.TestCase):
                 fut.result.return_value = fn(*a, **kw)
                 return fut
 
-        with patch.object(local_voice_clone, "_kokoro_enabled", return_value=True), \
+        with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "pocket"}, clear=False), \
+             patch.object(local_voice_clone, "_pocket_tts_available", return_value=True), \
+             patch.object(local_voice_clone, "_kokoro_enabled", return_value=True), \
              patch.object(local_voice_clone, "_disk_cache_enabled", return_value=False), \
-             patch.object(local_voice_clone, "_pool", return_value=_DirectPool()), \
+             patch.object(local_voice_clone, "_pool", return_value=_DirectPool()) as f5_pool, \
              patch.object(local_voice_clone, "_kokoro_pool", return_value=_DirectPool()) as kokoro_pool, \
              patch.object(local_voice_clone, "_kokoro_english_pcm", return_value=b"\x01\x00" * 100) as kokoro_fn, \
              patch.object(local_voice_clone, "_render_chunk", return_value=b"\x02\x00" * 100) as f5_fn:
@@ -520,6 +590,19 @@ class BilingualAutoDetectionTests(unittest.TestCase):
             kokoro_fn.assert_called_once()
             f5_fn.assert_not_called()
             self.assertIn("grew up", kokoro_fn.call_args.args[0])
+
+            # With F5 English enabled, synthesis shares the GPU/F5 worker process pool cleanly.
+            with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "f5_en"}, clear=False), \
+                 patch.object(local_voice_clone, "_english_f5_available", return_value=True):
+                kokoro_fn.reset_mock()
+                f5_pool.reset_mock()
+                kokoro_pool.reset_mock()
+                wav_f5_en = local_voice_clone.synthesize("Keep your voice steady and natural.")
+                self.assertTrue(wav_f5_en.startswith(b"RIFF"))
+                f5_pool.assert_called()
+                kokoro_pool.assert_not_called()
+                kokoro_fn.assert_called_once()
+                f5_fn.assert_not_called()
 
     def test_russian_edgy_mode_jokes_profanity_and_anti_preachy_guard(self):
         self.assertFalse(sam_qwen._needs_structured_answer("Блядь, почему ты не материшься?"))

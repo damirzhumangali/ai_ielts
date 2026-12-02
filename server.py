@@ -55,6 +55,7 @@ import pronunciation
 import reference_pronunciation
 from lessons import LESSONS, STATES, STEP_ALIAS, valid_order
 import native_lines
+from neural_tts import is_test_runner
 import coach_history
 import coach_web
 import story_reader
@@ -300,7 +301,7 @@ def _profile_persistence_enabled(user_id=None):
         return True
     if user_id and user_id != user_profiles.DEFAULT_USER_ID:
         return True
-    return "unittest" not in sys.modules
+    return not is_test_runner()
 
 
 def _format_pronunciation_context(pronunciation, language):

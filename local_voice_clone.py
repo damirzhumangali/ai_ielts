@@ -17,7 +17,7 @@ from typing import NamedTuple
 import wave
 
 import numpy as np
-from neural_tts import clean_text_for_speech
+from neural_tts import clean_text_for_speech, is_test_runner
 import reference_pronunciation
 
 ROOT = Path(__file__).resolve().parent
@@ -26,6 +26,7 @@ MODEL_V4 = ROOT / "models" / "f5_russian" / "F5TTS_v1_Base_v4_winter" / "model_2
 RUACCENT_DIR = ROOT / "models" / "ruaccent"
 VIDEO_VOICE = ROOT / "data" / "sam-video-voice"
 EXTRA_REFERENCE = ROOT / "data" / "sam-extra-voice" / "neutral.wav"
+ENGLISH_REFERENCE = VIDEO_VOICE / "english-ref.wav"
 _EXPRESSIVE_TAIL_START = 3.04
 _EXPRESSIVE_TAIL_TEXT = "Представляешь ебанутых неудачников, которые разносят череп по всей ванной?"
 _EMPHATIC_TAIL_START = 3.04
@@ -46,7 +47,11 @@ VOICE_CACHE_DIR = ROOT / "data" / "voice-cache"
 KOKORO_DIR = ROOT / "models" / "kokoro"
 KOKORO_MODEL = KOKORO_DIR / "kokoro-v1.0.onnx"
 KOKORO_VOICES = KOKORO_DIR / "voices-v1.0.bin"
-_KOKORO_ENGLISH_VOICES = {"nurlan": "0.75*am_fenrir+0.25*am_liam", "video2": "0.60*am_fenrir+0.40*am_adam"}
+_ENGLISH_F5_REPO = "SWivid/F5-TTS"
+_ENGLISH_F5_CKPT = "F5TTS_v1_Base/model_1250000.safetensors"
+_ENGLISH_F5_VOCAB = "F5TTS_v1_Base/vocab.txt"
+_POCKET_ENGLISH_VOICES = {"nurlan": "bill_boerst", "video2": "paul"}
+_KOKORO_ENGLISH_VOICES = {"nurlan": "am_adam", "video2": "am_michael"}
 TONY_QUESTION = "А ты никогда не подумал насчёт… Ну, ты понял."
 _ALMATY_RU = re.compile(r"\bалматы\b", re.IGNORECASE)
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?…])\s+|(?<=[.!?…][\"'’”»)])\s+")
@@ -388,27 +393,199 @@ def _load():
     return model, vocoder, device, mel["target_sample_rate"], mel["hop_length"]
 
 
+def _pocket_tts_available():
+    import importlib.util
+    return importlib.util.find_spec("pocket_tts") is not None
+
+
+@lru_cache(maxsize=1)
+def _english_f5_paths():
+    try:
+        from huggingface_hub import hf_hub_download
+        ckpt = hf_hub_download(_ENGLISH_F5_REPO, _ENGLISH_F5_CKPT, local_files_only=True)
+        vocab = hf_hub_download(_ENGLISH_F5_REPO, _ENGLISH_F5_VOCAB, local_files_only=True)
+        return Path(ckpt), Path(vocab)
+    except Exception:
+        return None
+
+
+def _english_f5_available():
+    return _english_f5_paths() is not None
+
+
+@lru_cache(maxsize=1)
+def _load_english_f5():
+    import torch
+    import yaml
+    from accelerate import init_empty_weights
+    from f5_tts.model import CFM, DiT
+    from f5_tts.model.utils import get_tokenizer
+    from huggingface_hub import hf_hub_download
+    from safetensors.torch import load_file
+
+    _, vocoder, device, rate, hop = _load()
+    cached = _english_f5_paths()
+    if cached is not None:
+        checkpoint, vocab = cached
+    else:
+        checkpoint = Path(hf_hub_download(_ENGLISH_F5_REPO, _ENGLISH_F5_CKPT))
+        vocab = Path(hf_hub_download(_ENGLISH_F5_REPO, _ENGLISH_F5_VOCAB))
+    config = yaml.safe_load(files("f5_tts").joinpath("configs/F5TTS_v1_Base.yaml").read_text())["model"]
+    mel = config["mel_spec"]
+    tokens, size = get_tokenizer(str(vocab), "custom")
+    with init_empty_weights(include_buffers=False):
+        transformer = DiT(**config["arch"], text_num_embeds=size, mel_dim=mel["n_mel_channels"])
+        model = CFM(transformer=transformer, mel_spec_kwargs=mel,
+                    odeint_kwargs={"method": "euler"}, vocab_char_map=tokens)
+    state = {k.removeprefix("ema_model."): v for k, v in load_file(str(checkpoint)).items()
+             if k.startswith("ema_model.")}
+    model.load_state_dict(state, assign=True)
+    del state
+    transformer.to(device=device, dtype=torch.float16 if device == "mps" else torch.float32)
+    model.to(device).eval()
+    return model, vocoder, device, rate, hop
+
+
+def _english_f5_reference(preset="nurlan"):
+    if preset == "nurlan" and ENGLISH_REFERENCE.is_file() and ENGLISH_REFERENCE.with_suffix(".txt").is_file():
+        return ENGLISH_REFERENCE, ENGLISH_REFERENCE.with_suffix(".txt").read_text().strip()
+    if preset == "video2" and EXTRA_REFERENCE.is_file():
+        return EXTRA_REFERENCE, "A ty nikogda ne podumal naschyot. Nu, ty ponyal."
+    if REF_AUDIO.is_file():
+        return REF_AUDIO, "Vsyo khorosho, davay spokoyno obsudim, chto nuzhno sdelat dalshe, ya ryadom i pomogu chem smogu."
+    raise VoiceUnavailable("Не найден образец голоса Сэма для английской речи.")
+
+
+@lru_cache(maxsize=4)
+def _english_f5_conditioning(path, device):
+    import torch
+
+    if not path.is_file():
+        raise VoiceUnavailable("Не найден образец выбранного голоса Сэма.")
+    with wave.open(str(path), "rb") as src:
+        if (src.getnchannels(), src.getsampwidth(), src.getframerate()) != (1, 2, 24000):
+            raise VoiceUnavailable("Образец голоса должен быть моно WAV PCM16 с частотой 24 кГц.")
+        raw = src.readframes(src.getnframes())
+    samples = np.frombuffer(raw, "<i2").astype("float32") / 32768
+    reference = torch.from_numpy(samples).unsqueeze(0)
+    rms = reference.square().mean().sqrt()
+    if not len(raw) or not 0 < rms:
+        raise VoiceUnavailable("В образце Сэма отсутствует звук.")
+    if rms < .1:
+        reference = reference * .1 / rms
+    model = _load_english_f5()[0]
+    with torch.inference_mode():
+        mel = model.mel_spec(reference.to(device)).transpose(1, 2)
+    return mel, reference.shape[-1], rms
+
+
+@lru_cache(maxsize=24)
+def _render_english_f5_chunk(text, steps=10, tone="neutral", preset="nurlan"):
+    import torch
+    from f5_tts.model.utils import convert_char_to_pinyin
+
+    model, vocoder, device, rate, hop = _load_english_f5()
+    sample, ref_text = _english_f5_reference(preset)
+    mel, ref_samples, rms = _english_f5_conditioning(sample, device)
+    ref_seconds = ref_samples / rate
+    clean = text.strip()
+    spoken_seconds, _ = _render_timing(clean, ref_seconds, ref_text, tone)
+    if tone == "angry":
+        spoken_seconds = max(.85, spoken_seconds * .94)
+    nfe_steps = max(10, min(12, steps + (1 if tone == "angry" else 0)))
+    seed = {"angry": 777, "playful": 505, "encouraging": 313, "neutral": 202}.get(tone, 202)
+    cfg_strength = 1.95 if tone == "angry" else 1.88
+    torch.manual_seed(seed)
+    with torch.inference_mode():
+        generated, _ = model.sample(
+            cond=mel,
+            text=convert_char_to_pinyin([ref_text + " " + clean]),
+            duration=int((ref_seconds + spoken_seconds) * rate / hop),
+            steps=nfe_steps,
+            cfg_strength=cfg_strength,
+            sway_sampling_coef=-1.,
+        )
+        spectrogram = generated.float()[:, ref_samples // hop:, :].permute(0, 2, 1)
+        waveform = vocoder.decode(spectrogram)
+        if rms < .1:
+            waveform = waveform * rms / .1
+        audio = waveform.squeeze().cpu().numpy()
+    if not len(audio) or not np.isfinite(audio).all() or np.max(np.abs(audio)) < .001:
+        raise VoiceUnavailable("Локальный английский синтезатор вернул пустой звук.")
+    audio = _trim_chunk_silence(audio, rate)
+    audio = _polish_kokoro_english(audio, rate, tone, remove_subbass=True)
+    return (np.clip(audio, -1., 1.) * 32767).round().astype("<i2").tobytes()
+
+
+def _f5_english_pcm(cleaned, steps=10, tone="neutral", preset="nurlan"):
+    chunks = list(_voice_chunks(cleaned, tone))
+    gap = bytes(2 * (2400 if tone == "angry" else 3600))
+    frames = [_render_english_f5_chunk(chunk, steps, tone, preset) for chunk in chunks if chunk.strip()]
+    if not frames:
+        raise VoiceUnavailable("Локальный английский голос вернул пустой звук.")
+    return gap.join(frames)
+
+
 @lru_cache(maxsize=1)
 def _load_kokoro():
     from kokoro_onnx import Kokoro
     return Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
 
 
+@lru_cache(maxsize=1)
+def _load_pocket_tts():
+    from pocket_tts import TTSModel
+    # Two sampler steps give cleaner articulation at lower temperature with ~0.5s CPU runtime.
+    try:
+        return TTSModel.load_model(language="english", temp=0.25, sampler_decode_steps=2)
+    except Exception:
+        return TTSModel.load_model(language="english")
+
+
+@lru_cache(maxsize=4)
+def _pocket_voice_state(voice_name):
+    return _load_pocket_tts().get_state_for_audio_prompt(voice_name)
+
+
+def _kokoro_available():
+    return KOKORO_MODEL.is_file() and KOKORO_VOICES.is_file()
+
+
+def _english_backend_and_voice(preset="nurlan"):
+    mode = os.environ.get("SAM_ENGLISH_TTS", "auto").strip().lower()
+    override = os.environ.get("SAM_ENGLISH_VOICE", "").strip()
+    if mode == "f5":
+        return ("f5", "")
+    wants_kokoro = mode == "kokoro" or ("*" in override or "+" in override or override.startswith(("am_", "bm_", "af_", "bf_")))
+    wants_pocket = mode == "pocket" or (override in _POCKET_ENGLISH_VOICES.values())
+    if not wants_kokoro and not wants_pocket and _english_f5_available() and (mode == "f5_en" or not is_test_runner()):
+        sample, _ = _english_f5_reference(preset)
+        return ("f5_en", f"{preset}:{sample.name}")
+    if not wants_kokoro and _pocket_tts_available() and (mode == "pocket" or not is_test_runner()):
+        return ("pocket", override or _POCKET_ENGLISH_VOICES.get(preset, _POCKET_ENGLISH_VOICES["nurlan"]))
+    if _kokoro_available() and (mode == "kokoro" or not is_test_runner()):
+        return ("kokoro", override or _KOKORO_ENGLISH_VOICES.get(preset, _KOKORO_ENGLISH_VOICES["nurlan"]))
+    return ("f5", "")
+
+
 def _kokoro_enabled():
     mode = os.environ.get("SAM_ENGLISH_TTS", "auto").strip().lower()
-    if mode == "f5" or not (KOKORO_MODEL.is_file() and KOKORO_VOICES.is_file()):
+    if mode == "f5":
         return False
-    if mode == "kokoro":
+    if not (_english_f5_available() or _pocket_tts_available() or _kokoro_available()):
+        return False
+    if mode in ("f5_en", "kokoro", "pocket"):
         return True
-    return "unittest" not in sys.modules
+    return not is_test_runner()
 
 
-def _polish_kokoro_english(audio, rate, tone="neutral"):
-    """Preserve Kokoro's full-band natural native voice with balanced sub-bass warmth matching Russian Sam."""
+def _polish_kokoro_english(audio, rate, tone="neutral", *, remove_subbass=True):
+    """Balance loudness cleanly across English TTS and Russian F5 without thin EQ or speed distortion."""
     pcm = np.nan_to_num(np.asarray(audio, dtype=np.float32), nan=0., posinf=1., neginf=-1.)
     if not len(pcm) or len(pcm) < max(1, rate // 10):
         return pcm
-    if rate > 12000 and len(pcm) > 48:
+    pcm = pcm - float(np.mean(pcm))
+    if remove_subbass and rate > 12000 and len(pcm) > 48:
         from scipy.signal import butter, sosfiltfilt
         pcm = sosfiltfilt(butter(2, 85., btype="high", fs=rate, output="sos"), pcm).astype(np.float32)
     win = max(1, int(round(rate * .020)))
@@ -416,11 +593,15 @@ def _polish_kokoro_english(audio, rate, tone="neutral"):
     ref = float(np.percentile(env, 92)) if len(env) else 0.
     active = pcm[env >= max(1e-4, ref * .18)] if ref > 1e-4 else pcm
     active_rms = float(np.sqrt(np.mean(active * active))) if len(active) else 0.
-    target_rms = .074 if tone == "angry" else .068
+    target_rms = .072 if tone == "angry" else .066
     if active_rms > 1e-4:
-        pcm = pcm * min(2.2, max(.35, target_rms / active_rms))
-    # Preserve Kokoro's natural tail consonants (e.g. final stops/vowels) without aggressive end clipping.
-    pad_tail = np.zeros(round(rate * .035), dtype=np.float32)
+        pcm = pcm * min(2.6, max(.35, target_rms / active_rms))
+    fade = min(round(rate * .003), len(pcm) // 4)
+    if fade > 1:
+        ramp = np.linspace(0., 1., fade, dtype=np.float32)
+        pcm[:fade] *= ramp
+        pcm[-fade:] *= ramp[::-1]
+    pad_tail = np.zeros(round(rate * .030), dtype=np.float32)
     pcm = np.concatenate((pcm, pad_tail))
     peak = float(np.max(np.abs(pcm))) if len(pcm) else 0.
     if peak > .88:
@@ -452,18 +633,61 @@ def _resolve_kokoro_voice(voice_spec):
         blended = vec * weight if blended is None else (blended + vec * weight)
         total_w += weight
     if blended is None or total_w <= 0:
-        return "am_fenrir"
+        return _KOKORO_ENGLISH_VOICES["nurlan"]
     return (blended / total_w).astype(np.float32)
 
 
-def _kokoro_english_pcm(cleaned, tone="neutral", preset="nurlan"):
+def _pocket_english_pcm(cleaned, tone="neutral", preset="nurlan", voice_override=""):
+    model = _load_pocket_tts()
+    voice_name = (voice_override or os.environ.get("SAM_ENGLISH_VOICE", "").strip()
+                  or _POCKET_ENGLISH_VOICES.get(preset, _POCKET_ENGLISH_VOICES["nurlan"]))
+    state = _pocket_voice_state(voice_name)
+    sr = int(getattr(model, "sample_rate", 24000) or 24000)
+    chunks = list(_voice_chunks(cleaned, tone))
+    gap = np.zeros(2400 if tone == "angry" else 3600, dtype=np.float32)
+    pieces = []
+    for chunk in chunks:
+        audio_tensor = model.generate_audio(state, chunk)
+        samples = audio_tensor.detach().cpu().numpy().astype(np.float32).reshape(-1)
+        if sr != 24000 and len(samples):
+            from scipy.signal import resample_poly
+            samples = resample_poly(samples, 24000, sr).astype(np.float32)
+        polished = _polish_kokoro_english(samples, 24000, tone, remove_subbass=False)
+        if len(polished):
+            if pieces:
+                pieces.append(gap)
+            pieces.append(polished)
+    if not pieces:
+        raise VoiceUnavailable("Локальный английский голос вернул пустой звук.")
+    merged = np.concatenate(pieces) if len(pieces) > 1 else pieces[0]
+    return (np.clip(merged, -1., 1.) * 32767).round().astype("<i2").tobytes()
+
+
+def _kokoro_english_pcm(cleaned, tone="neutral", preset="nurlan", steps=10):
+    backend, spec = _english_backend_and_voice(preset)
+    if backend == "f5_en":
+        try:
+            return _f5_english_pcm(cleaned, steps=steps, tone=tone, preset=preset)
+        except Exception:
+            if _pocket_tts_available():
+                return _pocket_english_pcm(cleaned, tone=tone, preset=preset)
+            if not _kokoro_available():
+                raise
+            spec = _KOKORO_ENGLISH_VOICES.get(preset, _KOKORO_ENGLISH_VOICES["nurlan"])
+    if backend == "pocket":
+        try:
+            return _pocket_english_pcm(cleaned, tone=tone, preset=preset, voice_override=spec)
+        except Exception:
+            if not _kokoro_available():
+                raise
+            spec = _KOKORO_ENGLISH_VOICES.get(preset, _KOKORO_ENGLISH_VOICES["nurlan"])
     kokoro = _load_kokoro()
-    voice_spec = os.environ.get("SAM_ENGLISH_VOICE", "").strip() or _KOKORO_ENGLISH_VOICES.get(preset, _KOKORO_ENGLISH_VOICES["nurlan"])
+    voice_spec = spec or _KOKORO_ENGLISH_VOICES.get(preset, _KOKORO_ENGLISH_VOICES["nurlan"])
     voice = _resolve_kokoro_voice(voice_spec)
     lang = "en-gb" if voice_spec.startswith("b") else "en-us"
-    speed = {"neutral": 1.02, "encouraging": 1.04, "playful": 1.06, "angry": 1.10}.get(tone, 1.02)
+    speed = 1.03 if tone == "angry" else 1.0
     chunks = list(_voice_chunks(cleaned, tone))
-    gap = np.zeros(2880 if tone == "angry" else 3840, dtype=np.float32)
+    gap = np.zeros(2400 if tone == "angry" else 3600, dtype=np.float32)
     pieces = []
     for chunk in chunks:
         samples, sr = kokoro.create(chunk, voice=voice, speed=speed, lang=lang)
@@ -480,11 +704,6 @@ def _kokoro_english_pcm(cleaned, tone="neutral", preset="nurlan"):
 
 def _prepare_worker():
     _accentizer()
-    if _kokoro_enabled():
-        try:
-            _load_kokoro()
-        except Exception:
-            pass
     model, _, device, _, _ = _load()
     for preset in ("nurlan", "video2"):
         sample, start, seconds = _sample_for("", "neutral", preset)
@@ -503,6 +722,17 @@ def _prepare_worker():
             _conditioning(REF_AUDIO, device, _NEUTRAL_TRIM_START, _NEUTRAL_TRIM_SECONDS)
         try:
             _render_chunk("Привет.", 10, "neutral", "nurlan")
+        except Exception:
+            pass
+    if _kokoro_enabled() and _english_backend_and_voice("nurlan")[0] == "f5_en":
+        try:
+            en_model, _, en_dev, _, _ = _load_english_f5()
+            for preset in ("nurlan", "video2"):
+                sample, _ = _english_f5_reference(preset)
+                if sample.is_file():
+                    _english_f5_conditioning(sample, en_dev)
+            if getattr(type(en_model), "__module__", "").startswith("f5_tts"):
+                _render_english_f5_chunk("Ready.", 10, "neutral", "nurlan")
         except Exception:
             pass
 
@@ -533,10 +763,18 @@ def _kokoro_pool():
 
 def _prepare_kokoro_warm():
     try:
-        kokoro = _load_kokoro()
-        for spec in _KOKORO_ENGLISH_VOICES.values():
-            _resolve_kokoro_voice(spec)
-        kokoro.create("Ready.", voice=_resolve_kokoro_voice(_KOKORO_ENGLISH_VOICES["nurlan"]), speed=1.02, lang="en-us")
+        backend, _ = _english_backend_and_voice("nurlan")
+        if backend == "pocket":
+            model = _load_pocket_tts()
+            for voice in _POCKET_ENGLISH_VOICES.values():
+                _pocket_voice_state(voice)
+            model.generate_audio(_pocket_voice_state(_POCKET_ENGLISH_VOICES["nurlan"]), "Ready.")
+            return
+        if backend == "kokoro":
+            kokoro = _load_kokoro()
+            for spec in _KOKORO_ENGLISH_VOICES.values():
+                _resolve_kokoro_voice(spec)
+            kokoro.create("Ready.", voice=_resolve_kokoro_voice(_KOKORO_ENGLISH_VOICES["nurlan"]), speed=1.0, lang="en-us")
     except Exception:
         pass
 
@@ -550,7 +788,7 @@ def prepare():
             _warmup = pool.submit(_prepare_worker)
             for _ in range(1, _tts_workers()):
                 pool.submit(_prepare_worker)
-        if _kokoro_enabled():
+        if _kokoro_enabled() and _english_backend_and_voice("nurlan")[0] in ("pocket", "kokoro"):
             _kokoro_pool().submit(_prepare_kokoro_warm)
 
 
@@ -1422,19 +1660,25 @@ def _normalize_raw_for_tts(text):
     return " ".join(filter(None, lines))
 
 
-def _render_bilingual_pcm(cleaned, steps=10, tone="neutral", preset="nurlan"):
+def _render_ru_chunks(chunks, steps=10, tone="neutral", preset="nurlan"):
+    ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 3120)
+    frames = [_render_chunk(chunk, steps, tone, preset) for chunk in chunks]
+    return ru_gap.join(frames)
+
+
+def _render_bilingual_pcm(cleaned, steps=10, tone="neutral", preset="nurlan", *, ru_batch_fn=None):
     segments = _split_bilingual_segments(cleaned)
     ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 3120)
     switch_gap = bytes(2 * 1320)
     rules = reference_pronunciation.entries()
+    render_ru = ru_batch_fn or (lambda chunks: _render_ru_chunks(chunks, steps, tone, preset))
     pieces = []
     for idx, (lang, part) in enumerate(segments):
         if lang == "en":
             seg_pcm = _kokoro_english_pcm(part, tone=tone, preset=preset)
         else:
             ru_spoken = _spoken_form(part, rules) if rules else _spoken_form(part)
-            frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(ru_spoken, tone, preset)]
-            seg_pcm = ru_gap.join(frames)
+            seg_pcm = render_ru(_coalesced_chunks(ru_spoken, tone, preset))
         if not seg_pcm:
             continue
         if pieces:
@@ -1442,12 +1686,11 @@ def _render_bilingual_pcm(cleaned, steps=10, tone="neutral", preset="nurlan"):
         pieces.append(seg_pcm)
     if not pieces:
         ru_all = _spoken_form(cleaned, rules) if rules else _spoken_form(cleaned)
-        frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(ru_all, tone, preset)]
-        return ru_gap.join(frames)
+        return render_ru(_coalesced_chunks(ru_all, tone, preset))
     return b"".join(pieces)
 
 
-def _render_spoken(cleaned, steps=10, tone="neutral", preset="nurlan"):
+def _render_spoken(cleaned, steps=10, tone="neutral", preset="nurlan", *, ru_batch_fn=None):
     if not cleaned or not re.search(r"\w", cleaned):
         raise ValueError("Для озвучки нужны слова.")
     pause = None
@@ -1456,7 +1699,7 @@ def _render_spoken(cleaned, steps=10, tone="neutral", preset="nurlan"):
     elif _is_english_speech(cleaned) and _kokoro_enabled():
         pcm = _kokoro_english_pcm(cleaned, tone=tone, preset=preset)
     elif _kokoro_enabled() and _has_bilingual_english(cleaned):
-        pcm = _render_bilingual_pcm(cleaned, steps=steps, tone=tone, preset=preset)
+        pcm = _render_bilingual_pcm(cleaned, steps=steps, tone=tone, preset=preset, ru_batch_fn=ru_batch_fn)
     else:
         frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(cleaned, tone, preset)]
         if _is_english_speech(cleaned):
@@ -1490,13 +1733,13 @@ def _disk_cache_enabled():
         return False
     if raw == "1" or "SAM_VOICE_CACHE_DIR" in os.environ:
         return True
-    return "unittest" not in sys.modules
+    return not is_test_runner()
 
 
 def _disk_cache_path(text, tone, preset, steps):
     if (_is_english_speech(text) or _has_bilingual_english(text)) and _kokoro_enabled():
-        voice = os.environ.get("SAM_ENGLISH_VOICE", "").strip() or _KOKORO_ENGLISH_VOICES.get(preset, _KOKORO_ENGLISH_VOICES["nurlan"])
-        tag = "kokoro2" if _is_english_speech(text) else f"biling2|{preset}"
+        backend, voice = _english_backend_and_voice(preset)
+        tag = f"{backend}4" if _is_english_speech(text) else f"biling4|{backend}|{preset}"
         key = sha256(f"{tag}|{voice}|{tone}|{text}".encode("utf-8")).hexdigest()[:32]
         return _voice_cache_dir() / f"{key}.wav"
     sample, _, _ = _sample_for(text, tone, preset)
@@ -1537,13 +1780,20 @@ def _render_in_worker(text, tone="neutral", preset="nurlan", steps=10):
                 return data
         except OSError:
             pass
-    if _is_english_speech(text) and _kokoro_enabled():
+    eng_backend = _english_backend_and_voice(preset)[0] if _kokoro_enabled() else "f5"
+    if _is_english_speech(text) and _kokoro_enabled() and eng_backend in ("pocket", "kokoro"):
         audio = _kokoro_pool().submit(_render_spoken, text, steps, tone, preset).result()
     else:
         with _LOCK:
             worker = _pool()
         try:
-            audio = worker.submit(_render_spoken, text, steps, tone, preset).result()
+            if _has_bilingual_english(text) and _kokoro_enabled() and eng_backend in ("pocket", "kokoro"):
+                audio = _kokoro_pool().submit(
+                    _render_spoken, text, steps, tone, preset,
+                    ru_batch_fn=lambda chunks: worker.submit(_render_ru_chunks, chunks, steps, tone, preset).result(),
+                ).result()
+            else:
+                audio = worker.submit(_render_spoken, text, steps, tone, preset).result()
         except BrokenProcessPool as error:
             with _LOCK:
                 if _worker is worker:

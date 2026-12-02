@@ -9,6 +9,24 @@ import re
 import sys
 from typing import Optional
 
+def is_test_runner() -> bool:
+    """Return True only when running under a test runner, even if torch/scipy imported unittest."""
+    if "pytest" in sys.modules:
+        return True
+    main = sys.modules.get("__main__")
+    pkg = getattr(main, "__package__", "") or ""
+    if pkg == "unittest" or pkg.startswith(("unittest.", "pytest.")):
+        return True
+    for candidate in (getattr(main, "__file__", "") or "", sys.argv[0] if sys.argv else ""):
+        norm = str(candidate).replace("\\", "/")
+        if not norm:
+            continue
+        base = norm.rsplit("/", 1)[-1]
+        if base.startswith(("test_", "_test")) or "unittest" in base or "/tests/" in norm:
+            return True
+    return False
+
+
 # The single unified multilingual voice for Sam: ONE real person who natively speaks both English and Russian
 SAM_UNIFIED_VOICE = "en-US-BrianMultilingualNeural"
 
@@ -65,7 +83,7 @@ def synthesize(text: str, tone: str = "neutral", voice: Optional[str] = None, pr
     BOTH Russian and English as one single human being.
     """
     # Keep unit tests fast, fully offline, and deterministic
-    if "unittest" in sys.modules:
+    if is_test_runner():
         return None
 
     if not isinstance(text, str) or not text.strip():
