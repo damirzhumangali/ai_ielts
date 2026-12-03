@@ -22,7 +22,7 @@ import world_reasoning
 from world_reasoning import SMALL, TENS
 
 
-MODEL = os.environ.get("SAM_OLLAMA_MODEL", "gemma3:4b")
+MODEL = os.environ.get("SAM_OLLAMA_MODEL", "qwen3.5:9b")
 PROOFREAD_MODEL = os.environ.get("SAM_PROOFREAD_MODEL", "").strip() or MODEL
 UPGRADE_MODEL = os.environ.get("SAM_UPGRADE_MODEL", "").strip() or MODEL
 _KEEP_ALIVE = "20m"
@@ -30,6 +30,8 @@ _MAX_CONTEXT_CHARS = 6000
 _ASSISTANT_CONTEXT_CHARS = 7000
 _warm_lock = threading.Lock()
 _next_warm = 0.
+_NO_FORMAT_LOCK = threading.Lock()
+_NO_FORMAT_MODELS = set()
 
 _ASSISTANT_SYSTEM = {
     "en": (
@@ -189,6 +191,59 @@ def _use_plain_edgy_assistant(assistant_mode, style, text, blunder):
     return assistant_mode and style == "edgy" and not blunder and not is_hostile(text) and _needs_structured_answer(text)
 
 
+def _uses_native_think_pass(model_name):
+    """Use hidden Ollama `think` on qwen3/r1 when configured, while `qwen3.5` MLX runs faster System-2 Pass 1."""
+    lower = (model_name or "").lower()
+    return reasoning_engine.supports_native_think(lower) and not lower.startswith("qwen3.5")
+
+
+def _strip_json_fences(raw):
+    text = _SERVICE_PREFIX.sub("", raw or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I).strip()
+    if text and not text.startswith("{") and "{" in text:
+        start = text.find("{")
+        end = text.rfind("}")
+        if end > start:
+            text = text[start:end + 1]
+    return text
+
+
+def _parse_json_lenient(raw):
+    """Parse JSON objects, repairing unescaped Russian guillemet delimiters or missing commas from local models."""
+    text = _strip_json_fences(raw)
+    if not text or not text.startswith("{"):
+        return None
+    try:
+        return json.loads(text)
+    except ValueError:
+        repaired = re.sub(
+            r'(?<=:\s)[«„]([^»“"\n]*(?:\n[^»“"\n]*)*)[»“"](?=\s*(?:[,}\n]|"[^"\n]+"\s*:))',
+            lambda m: json.dumps(m[1], ensure_ascii=False),
+            text,
+        )
+        repaired = re.sub(r'(["\]}0-9]|true|false|null)\s*\n\s*(?="[^"\n]+"\s*:)', r"\1,\n", repaired)
+        try:
+            return json.loads(repaired)
+        except ValueError:
+            return None
+
+
+def _json_instruction_for_format(messages, response_format):
+    """Append concise raw-JSON instructions when Ollama's MLX runner rejects structured `format` (HTTP 501)."""
+    schema_str = json.dumps(response_format, ensure_ascii=False)
+    rule = (
+        f"CRITICAL OUTPUT FORMAT: Reply strictly with ONE valid raw JSON object using standard ASCII double quotes \"...\" "
+        f"for all keys/strings (NEVER «...» as JSON quotes, separate all fields with commas, no markdown ```json fences) conforming to schema: {schema_str}"
+    )
+    copied = [dict(m) for m in (messages or ())]
+    if copied and copied[0].get("role") == "system":
+        copied[0]["content"] = f"{copied[0].get('content', '')}\n\n{rule}".strip()
+    else:
+        copied.insert(0, {"role": "system", "content": rule})
+    return copied
+
+
 def _prepare_assistant_reasoning(text, *, language, assistant_mode, blunder, strict_temp, history, grounding):
     """Enrich assistant grounding with Python AST checks, sandbox dry-run traces, and silent System-2 thinking."""
     if not assistant_mode or blunder or is_hostile(text):
@@ -196,7 +251,7 @@ def _prepare_assistant_reasoning(text, *, language, assistant_mode, blunder, str
     ast_notes = reasoning_engine.analyze_python_ast(text)
     trace_notes = reasoning_engine.trace_python_sandbox(text) if ast_notes or "def " in (text or "") else []
     thought_notes = ""
-    if not strict_temp and not ast_notes and not trace_notes and not reasoning_engine.supports_native_think(MODEL):
+    if not strict_temp and not ast_notes and not trace_notes and not _uses_native_think_pass(MODEL):
         if reasoning_engine.needs_deep_thinking(text):
             thought_notes = reasoning_engine.run_thinking_pass(
                 text, language=language, post_fn=_post, history=history, ast_notes=ast_notes,
@@ -566,22 +621,17 @@ def proofread_english(text, *, post_fn=None):
     )
     messages = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": clean}]
     try:
-        kwargs = {"timeout": 14, "response_format": _PROOFREAD_FORMAT, "temperature": .1, "num_ctx": 3072, "num_predict": 160}
+        kwargs = {"timeout": 24, "response_format": _PROOFREAD_FORMAT, "temperature": .1, "num_ctx": 3072, "num_predict": 160}
         if PROOFREAD_MODEL != MODEL:
             kwargs["model"] = PROOFREAD_MODEL
         body = caller(messages, **kwargs)
     except TypeError:
-        body = caller(messages, timeout=14)
+        body = caller(messages, timeout=24)
     except Exception:
         body = None
 
     raw_content = ((body or {}).get("message") or {}).get("content", "")
-    parsed = None
-    if isinstance(raw_content, str) and raw_content.lstrip().startswith("{"):
-        try:
-            parsed = json.loads(raw_content)
-        except ValueError:
-            parsed = None
+    parsed = _parse_json_lenient(raw_content) if isinstance(raw_content, str) else None
     llm_items = parsed.get("corrections") if isinstance(parsed, dict) else None
     final = _merge_verified_corrections(clean, det, llm_items)
     if post_fn is None and parsed is not None:
@@ -704,28 +754,23 @@ def native_upgrade(text, *, post_fn=None):
         "For the user's utterance (even if it contains grammar errors or is in Russian, preserve the exact meaning):\n"
         "1. `casual`: How a real native speaker says this naturally in everyday conversation (fluent, natural contractions/idioms, fix every mistake).\n"
         "2. `advanced`: How a C1 / IELTS Band 8+ speaker expresses this (natural sophisticated vocabulary and clean syntax, not robotic jargon).\n"
-        "3. `note`: 1–2 plain sentences in Cyrillic Russian explaining the grammar/vocabulary upgrade (example: «Исправлено «went to store» → «went to the store» и «very like» → «really like»; в C1 усилена лексика.»). No Latin transliteration in parentheses!\n"
+        "3. `note`: 1–2 plain sentences in Cyrillic Russian explaining the grammar/vocabulary upgrade (example: \"Исправлено «went to store» → «went to the store» и «very like» → «really like»; в C1 усилена лексика.\"). No Latin transliteration in parentheses!\n"
         "4. `corrections`: Any additional real article/tense/preposition errors missed below (exact contiguous `wrong` substring from input, `right`, and 1-line `rule` in Russian), or [].\n"
         f"Already caught fixes: {fix_ctx}"
     )
     messages = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": clean}]
     try:
-        kwargs = {"timeout": 24, "response_format": _NATIVE_UPGRADE_FORMAT, "temperature": .30, "num_ctx": 3072, "num_predict": 260}
+        kwargs = {"timeout": 34, "response_format": _NATIVE_UPGRADE_FORMAT, "temperature": .30, "num_ctx": 3072, "num_predict": 260}
         if UPGRADE_MODEL != MODEL:
             kwargs["model"] = UPGRADE_MODEL
         body = caller(messages, **kwargs)
     except TypeError:
-        body = caller(messages, timeout=24)
+        body = caller(messages, timeout=34)
     except Exception:
         body = None
 
     raw = ((body or {}).get("message") or {}).get("content", "")
-    parsed = None
-    if isinstance(raw, str) and raw.lstrip().startswith("{"):
-        try:
-            parsed = json.loads(raw)
-        except ValueError:
-            parsed = None
+    parsed = _parse_json_lenient(raw) if isinstance(raw, str) else None
 
     if isinstance(parsed, dict):
         casual = re.sub(r"\s+", " ", str(parsed.get("casual") or "").strip())
@@ -2643,80 +2688,142 @@ def _build_payload(messages, *, response_format=None, temperature=.35, stream=Fa
             payload["options"]["num_predict"] = 72 if response_format is _FACT_REVIEW else max(num_predict, 96)
         if response_format in (_SPOKEN_FORMAT, _SPOKEN_EDGY_FORMAT):
             payload["options"]["temperature"] = .25
-    elif reasoning_engine.supports_native_think(active_model) and num_predict >= 512:
-        payload["think"] = True
-        payload["options"]["num_predict"] = max(num_predict, 1024)
+    if reasoning_engine.supports_native_think(active_model):
+        if _uses_native_think_pass(active_model) and not response_format and num_predict >= 512:
+            payload["think"] = True
+            payload["options"]["num_predict"] = max(num_predict, 1024)
+        else:
+            # Ollama defaults qwen3/qwen3.5 models to `think=true`; disable it on fast/formatted/MLX turns so content isn't empty.
+            payload["think"] = False
     return payload
 
 
-def _post(messages, timeout, *, response_format=None, temperature=.35, num_ctx=3072, num_predict=88, repeat_penalty=1.12, model=None):
-    # HTTPConnection goes directly to this socket. Proxy variables and HTTP
-    # redirects cannot forward the learner's messages to another service.
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=.5)
-    payload = _build_payload(
+def _payload_without_format(messages, *, response_format, temperature, stream, num_ctx, num_predict, repeat_penalty, model):
+    boosted_payload = _build_payload(
         messages,
         response_format=response_format,
         temperature=temperature,
-        stream=False,
+        stream=stream,
         num_ctx=num_ctx,
         num_predict=num_predict,
         repeat_penalty=repeat_penalty,
         model=model,
     )
-    try:
-        conn.connect()
-        conn.sock.settimeout(timeout)
-        conn.request("POST", "/api/chat", json.dumps(payload, ensure_ascii=False).encode(),
-                     headers={"Content-Type": "application/json"})
-        response = conn.getresponse()
-        if response.status == 200:
-            body = json.loads(response.read(65_536))
-            if isinstance(body, dict) and body.get("done") is True:
-                return body
-    except (OSError, http.client.HTTPException, ValueError, TypeError):
-        pass
-    finally:
-        conn.close()
+    fallback_msgs = _json_instruction_for_format(messages, response_format)
+    plain_payload = _build_payload(
+        fallback_msgs,
+        response_format=None,
+        temperature=boosted_payload["options"]["temperature"],
+        stream=stream,
+        num_ctx=num_ctx,
+        num_predict=boosted_payload["options"]["num_predict"],
+        repeat_penalty=repeat_penalty,
+        model=model,
+    )
+    return plain_payload
+
+
+def _post(messages, timeout, *, response_format=None, temperature=.35, num_ctx=3072, num_predict=88, repeat_penalty=1.12, model=None):
+    # HTTPConnection goes directly to this socket. Proxy variables and HTTP
+    # redirects cannot forward the learner's messages to another service.
+    active_model = model or MODEL
+    with _NO_FORMAT_LOCK:
+        skip_fmt = bool(response_format and active_model in _NO_FORMAT_MODELS)
+    if skip_fmt:
+        payload = _payload_without_format(
+            messages, response_format=response_format, temperature=temperature, stream=False,
+            num_ctx=num_ctx, num_predict=num_predict, repeat_penalty=repeat_penalty, model=model,
+        )
+    else:
+        payload = _build_payload(
+            messages, response_format=response_format, temperature=temperature, stream=False,
+            num_ctx=num_ctx, num_predict=num_predict, repeat_penalty=repeat_penalty, model=model,
+        )
+    for _attempt in range(2 if (response_format and not skip_fmt) else 1):
+        conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=.5)
+        try:
+            conn.connect()
+            conn.sock.settimeout(timeout)
+            conn.request("POST", "/api/chat", json.dumps(payload, ensure_ascii=False).encode(),
+                         headers={"Content-Type": "application/json"})
+            response = conn.getresponse()
+            if response.status == 200:
+                body = json.loads(response.read(131_072))
+                if isinstance(body, dict) and body.get("done") is True:
+                    return body
+                break
+            if response.status == 501 and response_format and not skip_fmt:
+                response.read(4096)
+                with _NO_FORMAT_LOCK:
+                    _NO_FORMAT_MODELS.add(active_model)
+                payload = _payload_without_format(
+                    messages, response_format=response_format, temperature=temperature, stream=False,
+                    num_ctx=num_ctx, num_predict=num_predict, repeat_penalty=repeat_penalty, model=model,
+                )
+                skip_fmt = True
+                continue
+            break
+        except (OSError, http.client.HTTPException, ValueError, TypeError):
+            break
+        finally:
+            conn.close()
     return None
 
 
 def _stream_post(messages, timeout, *, response_format=None, temperature=.45, num_ctx=4096, num_predict=420):
-    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=.5)
-    payload = _build_payload(
-        messages,
-        response_format=response_format,
-        temperature=temperature,
-        stream=True,
-        num_ctx=num_ctx,
-        num_predict=num_predict,
-    )
-    try:
-        conn.connect()
-        conn.sock.settimeout(timeout)
-        conn.request("POST", "/api/chat", json.dumps(payload, ensure_ascii=False).encode(),
-                     headers={"Content-Type": "application/json"})
-        response = conn.getresponse()
-        if response.status != 200:
-            return
-        while True:
-            raw = response.readline(32_768)
-            if not raw:
-                break
-            text = raw.decode("utf-8", errors="replace").strip()
-            if not text:
+    active_model = MODEL
+    with _NO_FORMAT_LOCK:
+        skip_fmt = bool(response_format and active_model in _NO_FORMAT_MODELS)
+    if skip_fmt:
+        payload = _payload_without_format(
+            messages, response_format=response_format, temperature=temperature, stream=True,
+            num_ctx=num_ctx, num_predict=num_predict, repeat_penalty=1.12, model=None,
+        )
+    else:
+        payload = _build_payload(
+            messages, response_format=response_format, temperature=temperature, stream=True,
+            num_ctx=num_ctx, num_predict=num_predict,
+        )
+    for _attempt in range(2 if (response_format and not skip_fmt) else 1):
+        conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=.5)
+        try:
+            conn.connect()
+            conn.sock.settimeout(timeout)
+            conn.request("POST", "/api/chat", json.dumps(payload, ensure_ascii=False).encode(),
+                         headers={"Content-Type": "application/json"})
+            response = conn.getresponse()
+            if response.status == 501 and response_format and not skip_fmt:
+                response.read(4096)
+                with _NO_FORMAT_LOCK:
+                    _NO_FORMAT_MODELS.add(active_model)
+                payload = _payload_without_format(
+                    messages, response_format=response_format, temperature=temperature, stream=True,
+                    num_ctx=num_ctx, num_predict=num_predict, repeat_penalty=1.12, model=None,
+                )
+                skip_fmt = True
                 continue
-            try:
-                chunk = json.loads(text)
-            except ValueError:
-                continue
-            if isinstance(chunk, dict):
-                yield chunk
-                if chunk.get("done") is True:
+            if response.status != 200:
+                return
+            while True:
+                raw = response.readline(32_768)
+                if not raw:
                     break
-    except (OSError, http.client.HTTPException, ValueError, TypeError):
-        pass
-    finally:
-        conn.close()
+                text = raw.decode("utf-8", errors="replace").strip()
+                if not text:
+                    continue
+                try:
+                    chunk = json.loads(text)
+                except ValueError:
+                    continue
+                if isinstance(chunk, dict):
+                    yield chunk
+                    if chunk.get("done") is True:
+                        break
+            return
+        except (OSError, http.client.HTTPException, ValueError, TypeError):
+            return
+        finally:
+            conn.close()
 
 
 def _english_training_context(text):
@@ -3488,7 +3595,7 @@ def _review_fact_question(line, question, text, previous, problem):
     review = [{"role": "system", "content": prompt},
               *[{"role": "user", "content": turn[-1200:]} for turn in previous[-2:]],
               {"role": "assistant", "content": line[:400]}, {"role": "user", "content": text}]
-    result = _post(review, timeout=2.6, response_format=_FACT_REVIEW)
+    result = _post(review, timeout=8.0, response_format=_FACT_REVIEW)
     fallback = _supported_opening(line, text, previous) if problem else line
     if not result or result.get("done_reason") == "length" or not isinstance(result.get("message"), dict):
         return fallback
@@ -3496,7 +3603,7 @@ def _review_fact_question(line, question, text, previous, problem):
     if message.get("role") != "assistant" or not isinstance(message.get("content"), str):
         return fallback
     try:
-        fields = json.loads(_SERVICE_PREFIX.sub("", message["content"]))
+        fields = json.loads(_strip_json_fences(message["content"]))
     except ValueError:
         return fallback
     if not isinstance(fields, dict):
@@ -3658,7 +3765,7 @@ def generate(text, *, language, style, history=None, question="", previous_answe
         return fallback
 
     for attempt in range(2 if spoken_en else 1):
-        body = _post(messages, timeout=36 if prose_mode else 14, response_format=response_format,
+        body = _post(messages, timeout=52 if prose_mode else 22, response_format=response_format,
                      temperature=temperature, num_ctx=num_ctx, num_predict=num_predict)
         if not body or not isinstance(body.get("message"), dict):
             return blunder_fallback()
@@ -3667,9 +3774,10 @@ def generate(text, *, language, style, history=None, question="", previous_answe
             return blunder_fallback()
         line = message["content"]
         if task != "spoken":
-            if edgy_chat and line.lstrip().startswith("{"):
+            cleaned_json = _strip_json_fences(line)
+            if edgy_chat and cleaned_json.startswith("{"):
                 try:
-                    fields = json.loads(_SERVICE_PREFIX.sub("", line))
+                    fields = json.loads(cleaned_json)
                 except ValueError:
                     fields = None
                 if isinstance(fields, dict) and isinstance(fields.get("reply"), str):
@@ -3679,7 +3787,7 @@ def generate(text, *, language, style, history=None, question="", previous_answe
                         has_model_tone = True
             break
         try:
-            fields = json.loads(_SERVICE_PREFIX.sub("", line))
+            fields = json.loads(_strip_json_fences(line))
         except ValueError:
             return None
         if not isinstance(fields, dict) or not isinstance(fields.get("reply"), str):
@@ -3741,9 +3849,10 @@ def generate(text, *, language, style, history=None, question="", previous_answe
         )
         if retry_body and isinstance(retry_body.get("message"), dict) and isinstance(retry_body["message"].get("content"), str):
             retry_line = retry_body["message"]["content"]
-            if edgy_chat and retry_line.lstrip().startswith("{"):
+            cleaned_retry_json = _strip_json_fences(retry_line)
+            if edgy_chat and cleaned_retry_json.startswith("{"):
                 try:
-                    r_fields = json.loads(_SERVICE_PREFIX.sub("", retry_line))
+                    r_fields = json.loads(cleaned_retry_json)
                 except ValueError:
                     r_fields = None
                 if isinstance(r_fields, dict) and isinstance(r_fields.get("reply"), str):
@@ -4177,7 +4286,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
 
     def filtered_tokens(stream_msgs, stream_temp):
         think_filter = reasoning_engine.ThinkStreamFilter() if prose_mode else None
-        for chunk in _stream_post(stream_msgs, timeout=36, response_format=response_format,
+        for chunk in _stream_post(stream_msgs, timeout=60, response_format=response_format,
                                   temperature=stream_temp, num_ctx=3072, num_predict=num_predict):
             msg = chunk.get("message") or {}
             raw_token = msg.get("content") or ""
@@ -4258,7 +4367,10 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
                 if strip_pending:
                     strip_buf.append(delta)
                     joined = "".join(strip_buf)
-                    if len(joined) < 40 and not re.search(r"[.!?\n]", joined):
+                    head_low = joined.lstrip().lower()
+                    opener_prefix = bool(opener and len(head_low) >= 1 and opener.lower().startswith(head_low[:len(opener)]))
+                    wait_limit = max(40, len(opener) + 4) if opener_prefix else 40
+                    if len(joined) < wait_limit and (opener_prefix or not re.search(r"[.!?\n]", joined)):
                         continue
                     delta = _strip_shocked_prefix(joined, opener=opener)
                     strip_pending = False
@@ -4367,9 +4479,10 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
     full_text = "".join(acc_reply).strip()
     if not full_text and raw_chunks:
         raw_full = "".join(raw_chunks)
-        if edgy and raw_full.lstrip().startswith("{"):
+        cleaned_raw = _strip_json_fences(raw_full)
+        if edgy and cleaned_raw.startswith("{"):
             try:
-                parsed = json.loads(_SERVICE_PREFIX.sub("", raw_full))
+                parsed = json.loads(cleaned_raw)
                 if isinstance(parsed, dict) and isinstance(parsed.get("reply"), str):
                     full_text = parsed["reply"].strip()
                     if blunder:
@@ -4378,6 +4491,12 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
                         parser.tone = parsed["tone"]
             except ValueError:
                 pass
+        elif edgy and cleaned_raw and parser and not parser.tone:
+            # Prompt-JSON fallback answered in plain prose instead of JSON; emit it cleanly rather than dropping.
+            full_text = cleaned_raw
+            acc_reply = [full_text]
+            speech_cursor = 0
+            yield ("delta", full_text)
     if std_filter is not None and std_filter.dropped_any and not full_text and not blunder and prose_mode:
         boundary = _CALM_STANDARD_BOUNDARY["en" if turn_lang == "en" else "ru"]
         yield ("delta", boundary)
@@ -4424,7 +4543,9 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
                 cleaned = complete[1]
     if edgy and not opener_sent and (not effective_tutor or turn_lang == "ru"):
         before_polish = cleaned
-        cleaned, final_tone = _polish_edgy_reply(cleaned, final_tone, text, turn_lang, recent_replies=recent_assistant)
+        cleaned, final_tone = _polish_edgy_reply(
+            cleaned, final_tone, text, turn_lang, recent_replies=recent_assistant, harmless_override=harmless_trans
+        )
         if cleaned != before_polish and speech_cursor > 0:
             if cleaned.endswith(before_polish) and len(cleaned) > len(before_polish):
                 prefix = cleaned[:len(cleaned) - len(before_polish)].strip()
@@ -4456,7 +4577,7 @@ def prewarm():
 
     def load():
         global _next_warm
-        if _post([], timeout=20):
+        if _post([], timeout=45):
             with _warm_lock:
                 _next_warm = time.monotonic() + 15 * 60
 

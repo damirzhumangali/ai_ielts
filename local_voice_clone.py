@@ -490,11 +490,9 @@ def _render_english_f5_chunk(text, steps=10, tone="neutral", preset="nurlan"):
     ref_seconds = ref_samples / rate
     clean = text.strip()
     spoken_seconds, _ = _render_timing(clean, ref_seconds, ref_text, tone)
-    if tone == "angry":
-        spoken_seconds = max(.85, spoken_seconds * .94)
-    nfe_steps = max(10, min(12, steps + (1 if tone == "angry" else 0)))
+    nfe_steps = max(16, min(20, steps + (8 if tone in ("angry", "playful") else 6)))
     seed = {"angry": 777, "playful": 505, "encouraging": 313, "neutral": 202}.get(tone, 202)
-    cfg_strength = 1.95 if tone == "angry" else 1.88
+    cfg_strength = {"angry": 2.22, "playful": 2.12, "encouraging": 2.06}.get(tone, 2.00)
     torch.manual_seed(seed)
     with torch.inference_mode():
         generated, _ = model.sample(
@@ -512,14 +510,17 @@ def _render_english_f5_chunk(text, steps=10, tone="neutral", preset="nurlan"):
         audio = waveform.squeeze().cpu().numpy()
     if not len(audio) or not np.isfinite(audio).all() or np.max(np.abs(audio)) < .001:
         raise VoiceUnavailable("Локальный английский синтезатор вернул пустой звук.")
+    if tone == "angry":
+        audio = _tighten_angry_cadence(audio, rate)
+    audio = _shape_delivery(audio, rate, tone, english=True, text=clean)
     audio = _trim_chunk_silence(audio, rate)
-    audio = _polish_kokoro_english(audio, rate, tone, remove_subbass=True)
+    audio = _polish_kokoro_english(audio, rate, tone, remove_subbass=False)
     return (np.clip(audio, -1., 1.) * 32767).round().astype("<i2").tobytes()
 
 
 def _f5_english_pcm(cleaned, steps=10, tone="neutral", preset="nurlan"):
     chunks = list(_voice_chunks(cleaned, tone))
-    gap = bytes(2 * (2400 if tone == "angry" else 3600))
+    gap = bytes(2 * (1680 if tone == "angry" else 2400))
     frames = [_render_english_f5_chunk(chunk, steps, tone, preset) for chunk in chunks if chunk.strip()]
     if not frames:
         raise VoiceUnavailable("Локальный английский голос вернул пустой звук.")
@@ -1069,13 +1070,13 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
         spoken_seconds += reading.extra_seconds
     else:
         text = _accent_ru(timing_text)
-        steps = max(steps, 18 if is_english else (12 if tone in ("angry", "playful") else 11))
+        steps = max(steps, 18 if is_english else (16 if tone in ("angry", "playful") else 15))
         if not _ALMATY_RU.search(timing_text):
             if is_english and preset == "nurlan" and tone == "playful":
                 seed = 313
             else:
                 seed = {"angry": 777, "playful": 505, "encouraging": 313, "neutral": 202}.get(tone, seed)
-    cfg_strength = (1.98 if tone == "angry" else 1.88) if is_english else {"angry": 2.35, "playful": 2.15, "encouraging": 2.05}.get(tone, 2.)
+    cfg_strength = (2.15 if tone == "angry" else 2.02) if is_english else {"angry": 2.35, "playful": 2.22, "encouraging": 2.12}.get(tone, 2.)
     sway = -1.
     torch.manual_seed(seed)
     # The reference is a complete transcribed mono 24 kHz clip. Run F5's
@@ -1107,10 +1108,10 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
 
 
 _TONE_EQ = {
-    "angry": (.82, .18, .00, .00, .064, 9500.),
-    "playful": (.84, .16, .00, .00, .064, 9500.),
-    "encouraging": (.86, .14, .00, .00, .064, 9600.),
-    "neutral": (.86, .14, .00, .00, .064, 9600.),
+    "angry": (.82, .18, .00, .00, .066, 9400.),
+    "playful": (.85, .15, .00, .00, .066, 10200.),
+    "encouraging": (.86, .14, .00, .00, .066, 10000.),
+    "neutral": (.86, .14, .00, .00, .065, 9800.),
 }
 
 
@@ -1289,12 +1290,82 @@ def _english_lexical_focus(clause, rms_slice, ref_rms):
     return gaussian_filter1d(.70 * (curve - np.mean(curve)) + .55 * syl_mod, sigma=1.6)
 
 
+def _warp_pitch_preserving_formants(pcm, rate, centers, pitch_st):
+    """Apply a local semitone contour while keeping vocal-tract formant resonances intact."""
+    from voice_profile import _preserve_formants
+
+    hop = max(2, int(round((centers[1] - centers[0]))) if len(centers) > 1 else max(1, round(rate * .011)))
+    ratios = 2. ** (np.asarray(pitch_st, dtype=np.float64) / 12.)
+    restored = _preserve_formants(pcm * 32768., rate, centers, ratios) / 32768.
+    source_edges = np.r_[np.arange(0, len(pcm), hop, dtype=np.float64), float(len(pcm))]
+    mid_centers = .5 * (source_edges[:-1] + source_edges[1:])
+    mid_ratios = np.interp(mid_centers, centers, ratios)
+    out_edges = np.r_[0., np.cumsum(np.diff(source_edges) / mid_ratios)]
+    positions = np.interp(np.arange(max(1, round(out_edges[-1]))), out_edges, source_edges)
+    out = np.interp(positions, np.arange(len(pcm)), restored).astype(np.float32)
+    return out if len(out) and np.isfinite(out).all() else pcm
+
+
+def _shape_russian_expression(pcm, rate, tone="neutral", text=""):
+    """Lift flat falling Russian questions and add subtle conversational syllable dynamics."""
+    clean_txt = (text or "").strip().rstrip(" \"'”»)")
+    wants_q_lift = clean_txt.endswith("?")
+    wants_dynamics = tone in ("playful", "encouraging") or clean_txt.endswith("!")
+    if not (wants_q_lift or wants_dynamics) or len(pcm) < max(6, round(rate * .16)):
+        return pcm
+    from scipy.ndimage import gaussian_filter1d
+
+    hop = max(1, round(rate * .011))
+    if len(pcm) < 6 * hop:
+        return pcm
+    f0_smooth, voiced, rms = _yin_f0_track(pcm, rate, hop)
+    n_frames = len(rms)
+    centers = np.arange(n_frames, dtype=np.float64) * hop + hop * .5
+    ref_rms = float(np.percentile(rms, 92)) if len(rms) else 0.
+    if ref_rms <= 1e-4:
+        return pcm
+
+    out = pcm.astype(np.float32, copy=False)
+    active = np.flatnonzero(rms >= max(1e-4, .08 * ref_rms))
+    if wants_dynamics and len(active) >= 8:
+        speech_weight = np.clip((rms - .04 * ref_rms) / max(1e-4, .18 * ref_rms), 0., 1.)
+        slow = gaussian_filter1d(rms, sigma=max(6., n_frames * .09))
+        peak_env = np.clip((rms - slow) / np.maximum(.20 * ref_rms, slow), -.15, .90)
+        strength = .11 if tone == "playful" else (.09 if tone == "encouraging" else .07)
+        dyn = np.clip(1. + strength * gaussian_filter1d(peak_env, sigma=1.8) * speech_weight, .97, 1.13)
+        out = (out * np.interp(np.arange(len(out), dtype=np.float64), centers, dyn)).astype(np.float32)
+
+    if wants_q_lift and f0_smooth is not None and np.sum(voiced) >= 12 and len(active) >= 14:
+        a_lo, a_hi = int(active[0]), int(active[-1])
+        span = a_hi - a_lo + 1
+        split = a_lo + max(6, round(span * .58))
+        frame_ids = np.arange(n_frames)
+        tail_mask = voiced & (frame_ids >= split) & (frame_ids <= a_hi)
+        body_mask = voiced & (frame_ids >= a_lo) & (frame_ids < split)
+        if np.sum(tail_mask) >= 4 and np.sum(body_mask) >= 4:
+            body_hz = float(np.median(f0_smooth[body_mask]))
+            tail_hz = float(np.percentile(f0_smooth[tail_mask], 65))
+            if tail_hz < body_hz * .97:
+                drop_st = 12. * np.log2(max(body_hz, 48.) / max(tail_hz, 48.))
+                gain_scale = min(1.18, max(.55, (drop_st + 1.4) / 3.0))
+                pitch_st = np.zeros(n_frames, dtype=np.float64)
+                win_lo = max(a_lo, a_hi - max(10, round(span * .44)))
+                x_q = np.linspace(0., 1., a_hi - win_lo + 1)
+                q_arch = np.interp(x_q, [0., .22, .52, .80, 1.], [0., .45, 2.10, 3.25, 1.95]) * gain_scale
+                pitch_st[win_lo:a_hi + 1] = q_arch
+                if a_hi < n_frames - 1:
+                    pitch_st[a_hi + 1:] = q_arch[-1] * .85
+                pitch_st = np.clip(gaussian_filter1d(pitch_st, sigma=1.6), 0., 3.8)
+                if float(np.max(pitch_st)) > .25:
+                    out = _warp_pitch_preserving_formants(out, rate, centers, pitch_st)
+    return out
+
+
 def _apply_live_prosody(pcm, rate, tone, *, text="", english=False):
     """Shape expressive formant-preserving English intonation while leaving Russian untouched."""
     if not english:
         return pcm
     from scipy.ndimage import gaussian_filter1d
-    from voice_profile import _preserve_formants
 
     hop = max(1, round(rate * .011))
     if len(pcm) < 6 * hop:
@@ -1315,26 +1386,33 @@ def _apply_live_prosody(pcm, rate, tone, *, text="", english=False):
     spans = _english_clause_spans(text, groups, rms)
     knots_x = np.array([0., .15, .34, .52, .68, .82, .93, 1.])
     profiles = {
-        "yesno_question": [-.2, .5, 0., -.5, 1.1, 3., 4.7, 5.1],
-        "wh_question":    [1.5, 2.7, 1.2, .2, -.5, -1.2, (-1.6 if tone != "playful" else .9), (-1.8 if tone != "playful" else 1.2)],
-        "incredulous_q":  [.6, 2., .4, -.6, 1.4, 3.1, 4.6, 4.9],
-        "exclamation":    [.9, 2.3, 1.2, .5, 1.1, (1.8 if tone == "encouraging" else .8), (1.7 if tone == "encouraging" else .3), (1.5 if tone == "encouraging" else 0.)],
-        "continuation":   [.4, 1.2, .5, .1, .5, 1.1, 1.6, 1.6],
-        "statement":      [1.1, 1.6, .8, .1, -.5, -1.3, -2., -2.3],
+        "yesno_question": [-.2, .6, 0., -.6, 1.2, 3.2, 4.9, 5.2],
+        "wh_question":    [1.6, 2.8, 1.3, .2, -.5, -1.2, (.9 if tone == "playful" else -1.6), (1.2 if tone == "playful" else -1.8)],
+        "incredulous_q":  [.7, 2.2, .5, -.6, 1.5, 3.3, 4.8, 5.1],
+        "exclamation":    [1., 2.5, 1.4, .6, 1.2, (2. if tone in ("encouraging", "playful") else 1.), (1.8 if tone in ("encouraging", "playful") else .4), (1.4 if tone in ("encouraging", "playful") else -.1)],
+        "continuation":   [.5, 1.4, .6, .1, .6, 1.2, 1.8, 1.7],
+        "statement": (
+            [.9, 2.2, 1., .2, .7, 1.4, .8, .2] if tone == "playful"
+            else ([.8, 2., 1., .3, .2, .6, -.2, -.7] if tone == "encouraging"
+                  else ([1.2, 2.5, 1.4, .4, -.5, -1.4, -2.2, -2.5] if tone == "angry"
+                        else [1., 1.7, .8, .1, -.4, -1.1, -1.8, -2.1]))
+        ),
     }
 
-    # Share one baseline anchor per breath-separated group so comma clauses keep natural declination.
+    # Anchor English speech in Sam's natural chest register (~124-143 Hz, or 130-154 Hz when angry).
     g_lo, g_hi = int(groups[0][0]), int(groups[-1][-1])
     final_kind = _english_intonation_kind(spans[-1][2], tone, True)
     rising_final = final_kind in ("yesno_question", "incredulous_q")
+    max_chest = 154. if tone == "angry" else (143. if tone in ("playful", "encouraging") or rising_final else 139.)
+    min_chest = 130. if tone == "angry" else 123.
     utterance_voiced = f0_smooth[g_lo:g_hi + 1] if (f0_smooth is not None and np.sum(voiced[g_lo:g_hi + 1]) >= 5) else None
     if utterance_voiced is not None:
         raw_p = float(np.percentile(utterance_voiced, 44 if rising_final else 52))
-        utterance_anchor = min(148., max(125., raw_p)) if rising_final else max(116., raw_p)
+        utterance_anchor = min(max_chest, max(min_chest, raw_p))
     else:
         utterance_anchor = None
 
-    accent_gain = {"neutral": 1.05, "encouraging": 1.35, "playful": 1.50, "angry": 1.40}.get(tone, 1.10)
+    accent_gain = {"neutral": 1.22, "encouraging": 1.48, "playful": 1.62, "angry": 1.50}.get(tone, 1.15)
     pitch_st = np.zeros(n_frames, dtype=np.float64)
     focus_map = np.zeros(n_frames, dtype=np.float64)
 
@@ -1358,16 +1436,14 @@ def _apply_live_prosody(pcm, rate, tone, *, text="", english=False):
 
         lex_curve = _english_lexical_focus(clause, rms[v_lo:v_hi + 1], ref_rms)
         if kind in ("yesno_question", "wh_question", "incredulous_q", "exclamation"):
-            # Do not pull opening function words downward at question/exclamation onset.
             open_mask = x_span < .26
             lex_curve[open_mask] = np.maximum(0., lex_curve[open_mask])
         focus_map[v_lo:v_hi + 1] = lex_curve
 
         if f0_smooth is not None and np.sum(voiced[v_lo:v_hi + 1]) >= 4:
             grp_f0 = gaussian_filter1d(f0_smooth[v_lo:v_hi + 1], sigma=3.5)
-            anchor = utterance_anchor if (len(groups) == 1 and utterance_anchor is not None) else float(
-                np.percentile(grp_f0, 44 if kind in ("yesno_question", "incredulous_q") else 52)
-            )
+            grp_p = float(np.percentile(grp_f0, 44 if kind in ("yesno_question", "incredulous_q") else 52))
+            anchor = utterance_anchor if (len(groups) == 1 and utterance_anchor is not None) else min(max_chest, max(min_chest, grp_p))
             rel_st = 12. * np.log2(np.maximum(grp_f0, 48.) / max(anchor, 48.))
             raw_shift = .90 * (target - rel_st) + accent_gain * lex_curve
             if kind in ("yesno_question", "wh_question", "incredulous_q", "exclamation"):
@@ -1384,20 +1460,11 @@ def _apply_live_prosody(pcm, rate, tone, *, text="", english=False):
     speech_weight = np.clip((rms - .04 * ref_rms) / max(1e-4, .16 * ref_rms), 0., 1.)
     pitch_st = gaussian_filter1d(pitch_st, sigma=2.1) * (.68 + .32 * speech_weight)
     pitch_st = np.clip(pitch_st, -3.3, 6.)
-    ratios = 2. ** (pitch_st / 12.)
 
-    # Emphasize accented content words dynamically without ducking quiet function words.
-    dyn_curve = np.clip(1. + .13 * np.maximum(0., gaussian_filter1d(focus_map, sigma=3.)) * speech_weight, .98, 1.16)
+    focus_smooth = gaussian_filter1d(focus_map, sigma=2.8)
+    dyn_curve = np.clip(1. + .17 * np.maximum(0., focus_smooth) * speech_weight + .07 * np.minimum(0., focus_smooth) * speech_weight, .92, 1.19)
     shaped_in = (pcm * np.interp(np.arange(len(pcm), dtype=np.float64), centers, dyn_curve)).astype(np.float32)
-
-    restored = _preserve_formants(shaped_in * 32768., rate, centers, ratios) / 32768.
-    source_edges = np.r_[np.arange(0, len(pcm), hop, dtype=np.float64), float(len(pcm))]
-    mid_centers = .5 * (source_edges[:-1] + source_edges[1:])
-    mid_ratios = np.interp(mid_centers, centers, ratios)
-    out_edges = np.r_[0., np.cumsum(np.diff(source_edges) / mid_ratios)]
-    positions = np.interp(np.arange(max(1, round(out_edges[-1]))), out_edges, source_edges)
-    out = np.interp(positions, np.arange(len(pcm)), restored).astype(np.float32)
-    return out if len(out) and np.isfinite(out).all() else pcm
+    return _warp_pitch_preserving_formants(shaped_in, rate, centers, pitch_st)
 
 
 def _tighten_angry_cadence(audio, rate):
@@ -1436,7 +1503,12 @@ def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
     pcm = _apply_live_prosody(pcm, rate, tone) if not english else pcm
     raw_mix, hi_mix, _, _, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
     if english:
-        raw_mix, hi_mix, target_rms, hi_cut = .68, .32, .062, 8800.
+        if tone == "angry":
+            raw_mix, hi_mix, target_rms, hi_cut = .66, .34, .064, 8600.
+        elif tone in ("playful", "encouraging"):
+            raw_mix, hi_mix, target_rms, hi_cut = .74, .26, .064, 9400.
+        else:
+            raw_mix, hi_mix, target_rms, hi_cut = .70, .30, .063, 9000.
 
     if rate > 12000 and len(pcm) > 48:
         from scipy.signal import butter, sosfiltfilt
@@ -1445,6 +1517,9 @@ def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
         hi_order = 3 if english else 2
         hi_b = sosfiltfilt(butter(hi_order, min(hi_cut, rate * .45), btype="low", fs=rate, output="sos"), clean_hp)
         shaped = (raw_mix * clean_hp + hi_mix * hi_b).astype(np.float32)
+        if tone != "angry":
+            chest = sosfiltfilt(butter(1, 230., btype="low", fs=rate, output="sos"), clean_hp)
+            shaped = (shaped + .07 * chest).astype(np.float32)
     else:
         shaped = pcm.copy()
 
@@ -1459,7 +1534,7 @@ def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
         clause_ref = float(np.median(env[active_mask]))
         if clause_ref > 1e-4:
             speech_active = np.clip((env - ref_env * .10) / max(1e-4, ref_env * .16), 0., 1.).astype(np.float32)
-            lo_r, hi_r, exp = (.80, 1.35, .45) if english else (.65, 2.25, .70)
+            lo_r, hi_r, exp = (.80, 1.35, .45) if english else (.72, 2.25, .68)
             raw_ratio = np.clip(clause_ref / np.maximum(clause_ref * .28, slow_env), lo_r, hi_r)
             agc_gain = (1. - speech_active) + speech_active * (raw_ratio ** exp)
             shaped = shaped * agc_gain.astype(np.float32)
@@ -1474,11 +1549,13 @@ def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
         gate_low = max(1e-4, ref_env * .05)
         gate_high = max(gate_low * 2.2, ref_env * .16)
         gate = np.clip((env - gate_low) / (gate_high - gate_low), 0., 1.)
-        floor = .38 if (english or tone != "angry") else .26
+        floor = .52 if tone != "angry" else .28
         shaped = shaped * (floor + (1. - floor) * gate).astype(np.float32)
 
     if english:
         shaped = _apply_live_prosody(_trim_chunk_silence(shaped, rate), rate, tone, text=text, english=True)
+    else:
+        shaped = _shape_russian_expression(shaped, rate, tone, text=text)
 
     peak = float(np.max(np.abs(shaped))) if len(shaped) else 0.
     if english:
@@ -1661,15 +1738,15 @@ def _normalize_raw_for_tts(text):
 
 
 def _render_ru_chunks(chunks, steps=10, tone="neutral", preset="nurlan"):
-    ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 3120)
+    ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 2160)
     frames = [_render_chunk(chunk, steps, tone, preset) for chunk in chunks]
     return ru_gap.join(frames)
 
 
 def _render_bilingual_pcm(cleaned, steps=10, tone="neutral", preset="nurlan", *, ru_batch_fn=None):
     segments = _split_bilingual_segments(cleaned)
-    ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 3120)
-    switch_gap = bytes(2 * 1320)
+    ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 2160)
+    switch_gap = bytes(2 * 1080)
     rules = reference_pronunciation.entries()
     render_ru = ru_batch_fn or (lambda chunks: _render_ru_chunks(chunks, steps, tone, preset))
     pieces = []
@@ -1739,7 +1816,7 @@ def _disk_cache_enabled():
 def _disk_cache_path(text, tone, preset, steps):
     if (_is_english_speech(text) or _has_bilingual_english(text)) and _kokoro_enabled():
         backend, voice = _english_backend_and_voice(preset)
-        tag = f"{backend}4" if _is_english_speech(text) else f"biling4|{backend}|{preset}"
+        tag = f"{backend}5" if _is_english_speech(text) else f"biling5|{backend}|{preset}"
         key = sha256(f"{tag}|{voice}|{tone}|{text}".encode("utf-8")).hexdigest()[:32]
         return _voice_cache_dir() / f"{key}.wav"
     sample, _, _ = _sample_for(text, tone, preset)
@@ -1747,7 +1824,7 @@ def _disk_cache_path(text, tone, preset, steps):
         ref_tag = _reference_id(sample).hex()[:16] if sample.is_file() else "noref"
     except OSError:
         ref_tag = "noref"
-    key = sha256(f"v3|{preset}|{tone}|{steps}|{ref_tag}|{text}".encode("utf-8")).hexdigest()[:32]
+    key = sha256(f"v4|{preset}|{tone}|{steps}|{ref_tag}|{text}".encode("utf-8")).hexdigest()[:32]
     return _voice_cache_dir() / f"{key}.wav"
 
 

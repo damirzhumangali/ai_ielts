@@ -381,6 +381,73 @@ class EnglishTrainerTests(unittest.TestCase):
         self.assertTrue(np.isfinite(lex).all())
         self.assertGreater(float(np.max(lex[16:40])), float(np.min(lex[42:62])))
 
+    def test_lively_english_chest_anchor_russian_question_lift_and_f5_delivery(self):
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import numpy as np
+        import torch
+        import local_voice_clone
+
+        rate = 24000
+        t = np.linspace(0.0, 1.4, int(rate * 1.4), endpoint=False, dtype=np.float32)
+
+        # High-drifted neutral English (162 Hz) is grounded back toward Sam's chest register (~130-150 Hz).
+        high_en = (0.20 * np.sin(2.0 * np.pi * 162.0 * t)).astype(np.float32)
+        grounded = local_voice_clone._apply_live_prosody(
+            high_en, rate, "neutral", text="Honestly, it was great.", english=True
+        )
+        f0_en, voiced_en, _ = local_voice_clone._yin_f0_track(grounded, rate, max(1, round(rate * 0.011)))
+        self.assertIsNotNone(f0_en)
+        self.assertLess(float(np.median(f0_en[voiced_en])), 152.0)
+
+        # Falling Russian question inside _shape_delivery lifts its final focus tail without altering _apply_live_prosody.
+        freq_fall = np.linspace(172.0, 114.0, len(t))
+        ru_fall = (0.18 * np.sin(2.0 * np.pi * np.cumsum(freq_fall) / rate)).astype(np.float32)
+        ru_q = local_voice_clone._shape_delivery(
+            ru_fall, rate, tone="neutral", english=False, text="А ты вообще проверял?"
+        )
+        ru_stmt = local_voice_clone._shape_delivery(
+            ru_fall, rate, tone="neutral", english=False, text="Всё уже готово."
+        )
+        self.assertTrue(np.isfinite(ru_q).all())
+        self.assertGreaterEqual(len(ru_q) / len(ru_fall), 0.85)
+        self.assertLessEqual(len(ru_q) / len(ru_fall), 1.10)
+        f0_rq, v_rq, _ = local_voice_clone._yin_f0_track(ru_q, rate, max(1, round(rate * 0.011)))
+        f0_rs, v_rs, _ = local_voice_clone._yin_f0_track(ru_stmt, rate, max(1, round(rate * 0.011)))
+        vf0_rq, vf0_rs = f0_rq[v_rq], f0_rs[v_rs]
+        tail_rq = float(np.percentile(vf0_rq[int(len(vf0_rq) * 0.72):int(len(vf0_rq) * 0.94)], 70))
+        tail_rs = float(np.percentile(vf0_rs[int(len(vf0_rs) * 0.72):int(len(vf0_rs) * 0.94)], 70))
+        self.assertGreater(tail_rq, tail_rs * 1.08)
+
+        # English F5 chunk rendering uses >=16 Euler steps and applies expressive _shape_delivery.
+        sampled = {}
+        wave_out = torch.from_numpy((0.20 * np.sin(2.0 * np.pi * 145.0 * t)).astype(np.float32)).unsqueeze(0)
+
+        def fake_sample(**kwargs):
+            sampled.update(kwargs)
+            return torch.zeros((1, 400, 100), dtype=torch.float32), None
+
+        fake_model = SimpleNamespace(sample=fake_sample)
+        fake_vocoder = SimpleNamespace(decode=lambda spec: wave_out)
+        local_voice_clone._render_english_f5_chunk.cache_clear()
+        try:
+            with patch("local_voice_clone._load_english_f5", return_value=(fake_model, fake_vocoder, "cpu", rate, 256)), \
+                 patch("local_voice_clone._english_f5_reference", return_value=(Path("/tmp/en.wav"), "Reference sentence.")), \
+                 patch("local_voice_clone._english_f5_conditioning", return_value=(torch.zeros((1, 100, 100)), 24000, torch.tensor(0.15))), \
+                 patch("local_voice_clone._render_timing", return_value=(1.4, "Wait, seriously?")), \
+                 patch("f5_tts.model.utils.convert_char_to_pinyin", side_effect=lambda x: x), \
+                 patch("local_voice_clone._shape_delivery", wraps=local_voice_clone._shape_delivery) as shape_spy:
+                pcm = local_voice_clone._render_english_f5_chunk("Wait, seriously?", steps=10, tone="playful", preset="nurlan")
+            self.assertGreaterEqual(sampled["steps"], 18)
+            self.assertGreater(len(pcm), rate)
+            shape_spy.assert_called_once()
+            _, shape_kwargs = shape_spy.call_args
+            self.assertTrue(shape_kwargs["english"])
+            self.assertEqual(shape_kwargs["text"], "Wait, seriously?")
+        finally:
+            local_voice_clone._render_english_f5_chunk.cache_clear()
+
     def test_deep_english_proofreader_and_native_upgrade_api(self):
         import json
         import sam_qwen

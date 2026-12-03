@@ -950,6 +950,75 @@ class QwenClientTests(unittest.TestCase):
         # Unseen English phrases still receive full Cyrillic phonetic G2P approximation for Gemma.
         self.assertRegex(sam_qwen._en_to_ru_phonetic_approx("peas duck"), r"[а-яё]+\s+[а-яё]+")
 
+    def test_qwen35_think_disabled_and_501_format_fallback(self):
+        # qwen3.5 disables hidden `think` so MLX responses do not burn num_predict or stall 60s.
+        with patch.object(sam_qwen, "MODEL", "qwen3.5:9b"):
+            p_short = sam_qwen._build_payload([{"role": "user", "content": "Привет"}], num_predict=88)
+            p_long = sam_qwen._build_payload([{"role": "user", "content": "2+2"}], num_predict=640)
+            self.assertIs(p_short.get("think"), False)
+            self.assertIs(p_long.get("think"), False)
+            self.assertFalse(sam_qwen._uses_native_think_pass("qwen3.5:9b"))
+
+        self.assertEqual(sam_qwen._strip_json_fences('```json\n{"tone": "playful", "reply": "Ок"}\n```'), '{"tone": "playful", "reply": "Ок"}')
+        repaired_json = sam_qwen._parse_json_lenient(
+            '{\n"casual": "I really love drinking coffee.",\n"advanced": "I have a fondness for coffee.",\n"note": «Исправлено.»\n"corrections": []\n}'
+        )
+        self.assertEqual(repaired_json["note"], "Исправлено.")
+        self.assertEqual(repaired_json["corrections"], [])
+
+        # Long opener exceeding 40 chars is not emitted twice when streamed in small chunks.
+        long_opener = "Are you fucking kidding me with that phrasing?!"
+        with patch.object(sam_qwen, "tutor_roast", return_value=long_opener), \
+             patch.object(sam_qwen, "_stream_post", side_effect=lambda *a, **k: iter([
+                 {"done": False, "message": {"role": "assistant", "content": long_opener[:32]}},
+                 {"done": False, "message": {"role": "assistant", "content": long_opener[32:] + " Use V1 after didn't."}},
+                 {"done": True, "done_reason": "stop", "message": {"role": "assistant", "content": ""}},
+             ])):
+            esl_events = list(sam_qwen.generate_stream("I didn't went yesterday", language="en", style="edgy", task="english_tutor"))
+        esl_done = dict(esl_events)["done"]["text"]
+        self.assertEqual(esl_done.count(long_opener), 1)
+
+        # HTTP 501 ("structured output is unavailable") caches model and retries cleanly via prompt JSON.
+        fake_ok_body = json.dumps({"done": True, "message": {"role": "assistant", "content": '{"tone": "neutral", "reply": "Готово."}'}}).encode()
+        resp_501 = type("R501", (), {"status": 501, "read": lambda self, n=0: b'{"error":"structured output is unavailable"}'})()
+        resp_200 = type("R200", (), {"status": 200, "read": lambda self, n=0: fake_ok_body})()
+        sent_payloads = []
+
+        class FakeConn:
+            def __init__(self, resps):
+                self._resps = resps
+                self.sock = type("S", (), {"settimeout": lambda *a: None})()
+
+            def connect(self):
+                pass
+
+            def request(self, method, path, body, headers=None):
+                sent_payloads.append(json.loads(body.decode("utf-8")))
+
+            def getresponse(self):
+                return self._resps.pop(0)
+
+            def close(self):
+                pass
+
+        resps = [resp_501, resp_200, resp_200]
+        try:
+            with sam_qwen._NO_FORMAT_LOCK:
+                sam_qwen._NO_FORMAT_MODELS.clear()
+            with patch.object(sam_qwen.http.client, "HTTPConnection", side_effect=lambda *a, **kw: FakeConn(resps)):
+                first = sam_qwen._post([{"role": "system", "content": "sys"}, {"role": "user", "content": "hi"}], timeout=10, response_format=sam_qwen._EDGY_CHAT_FORMAT, model="fake-mlx-test:9b")
+                second = sam_qwen._post([{"role": "system", "content": "sys"}, {"role": "user", "content": "hi2"}], timeout=10, response_format=sam_qwen._EDGY_CHAT_FORMAT, model="fake-mlx-test:9b")
+            self.assertIsNotNone(first)
+            self.assertIsNotNone(second)
+            self.assertEqual(len(sent_payloads), 3)
+            self.assertIn("format", sent_payloads[0])
+            self.assertNotIn("format", sent_payloads[1])
+            self.assertNotIn("format", sent_payloads[2])
+            self.assertIn("CRITICAL OUTPUT FORMAT", sent_payloads[1]["messages"][0]["content"])
+        finally:
+            with sam_qwen._NO_FORMAT_LOCK:
+                sam_qwen._NO_FORMAT_MODELS.discard("fake-mlx-test:9b")
+
 
 if __name__ == "__main__":
     unittest.main()
