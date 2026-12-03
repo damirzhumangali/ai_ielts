@@ -16,6 +16,7 @@ import coach_language
 import ielts_support
 from neural_tts import is_test_runner
 import reasoning_engine
+import reference_pronunciation
 from speaking_coach import is_question
 import world_reasoning
 from world_reasoning import SMALL, TENS
@@ -952,10 +953,12 @@ _META_QUESTION_RE = re.compile(
     re.I,
 )
 _NORMAL_QUESTION_RE = re.compile(
-    r"^\s*(?:почему|зачем|как(?!\s+(?:быть|сказать\s+неправильно))|кто|что\s+(?:такое|значит|означает|если)|"
-    r"когда|где|сколько|какой|какая|какое|какие|напиши|сделай|создай|объясни|помоги|расскажи|придумай|подскажи|можешь|"
+    r"^\s*(?:(?:а|и|ну|эм|слушай|сэм|кстати|короче)\s+)*(?:почему|зачем|как(?!\s+(?:быть|сказать\s+неправильно))|кто|что\s+(?:такое|значит|означает|если|получи\w*|вышл\w*|в\s+итог\w*)|"
+    r"когда|где|сколько|какой|какая|какое|какие|напиши|сделай|создай|объясни|помоги|расскажи|придумай|подскажи|можешь|переведи|"
+    r"не\s+понял\w*|непонятно|повтори|прочитай|разбери|проверь|исправь|покажи|дай|сложи|собери|соедини|объедини|сравни|скажи|"
     r"привет\w*|хай|здравствуй\w*|hi|hello|hey|"
-    r"write|explain|make|create|build|how|why|what|when|where|who|can you|could you|help)\b",
+    r"write|explain|make|create|build|how|why|what|when|where|who|can you|could you|help|translate|"
+    r"tell me|show me|repeat|check|compare|clarify|didn'?t understand)\b",
     re.I,
 )
 _CODE_SNIPPET_RE = re.compile(r"```|=>|\b(?:def|class|function|import|from|const|let|var)\b")
@@ -1086,7 +1089,7 @@ def _looks_like_normal_question(text):
     stripped = (text or "").strip()
     if not stripped or _CODE_SNIPPET_RE.search(stripped):
         return True
-    if _NORMAL_QUESTION_RE.match(stripped) and "=" not in stripped:
+    if "=" not in stripped and (_NORMAL_QUESTION_RE.match(stripped) or stripped.endswith("?") or _extract_translation_query(stripped) or _is_combined_translation_query(stripped)):
         return True
     return False
 
@@ -1256,6 +1259,705 @@ def _solve_calendar_fact(text):
     return None
 
 
+_RU_EN_SLANG_LEXICON = {
+    "агась": ("yep", "yep / yup (или yeah — разговорное согласие «да»)", "Yep, let's do it!"),
+    "ага": ("yeah", "yeah / yep (разговорное «да»)", "Yeah, totally."),
+    "угу": ("uh-huh", "uh-huh / yep (короткое подтверждение)", "Uh-huh, got it."),
+    "неа": ("nope", "nope (разговорное «нет»)", "Nope, not today."),
+    "да": ("yes", "yes (в разговоре также yeah / yep)", "Yes, for sure."),
+    "нет": ("no", "no (в разговоре также nope)", "No, thanks."),
+    "один": ("one", "one", "One more try."),
+    "два": ("two", "two", "Two slices, please."),
+    "две": ("two", "two", "Two hours left."),
+    "три": ("three", "three", "Three times."),
+    "четыре": ("four", "four", "Four people."),
+    "пять": ("five", "five", "Five minutes."),
+    "шесть": ("six", "six", "Six days."),
+    "семь": ("seven", "seven", "Seven o'clock."),
+    "восемь": ("eight", "eight", "Eight hours."),
+    "девять": ("nine", "nine", "Nine months."),
+    "десять": ("ten", "ten", "Ten percent."),
+    "пицца": ("pizza", "pizza", "Order a pizza."),
+    "вода": ("water", "water", "Cold water."),
+    "автобус": ("bus", "bus", "Take the bus."),
+    "синий": ("blue", "blue", "Blue sky."),
+    "голубой": ("light blue", "light blue / blue", "Light blue shirt."),
+    "жёлтый": ("yellow", "yellow", "Yellow bus."),
+    "желтый": ("yellow", "yellow", "Yellow bus."),
+    "короче": ("basically", "basically / anyway / long story short", "Anyway, here's the plan."),
+    "типа": ("like", "like / sort of / kind of", "It's kind of cool."),
+    "блин": ("damn", "damn / shoot / man", "Damn, I forgot."),
+    "жесть": ("crazy", "crazy / wild / intense", "That's wild."),
+    "пипец": ("insane", "crazy / messed up / insane", "That's insane."),
+    "капец": ("crazy", "crazy / no way", "No way, seriously?"),
+    "красава": ("nice one", "nice one / legend / well done", "Nice one, bro!"),
+    "забей": ("forget it", "forget it / never mind / drop it", "Forget it, not worth the stress."),
+    "норм": ("fine", "fine / decent / not bad / solid", "Yeah, pretty solid."),
+    "нормально": ("fine", "fine / okay / pretty good", "Everything's fine."),
+    "жиза": ("so relatable", "so relatable / real / story of my life", "Honestly, so relatable."),
+    "душнила": ("buzzkill", "buzzkill / killjoy / bore", "Don't be a buzzkill."),
+    "кринж": ("cringe", "cringe / awkward", "That was pure cringe."),
+    "тупица": ("dummy", "dummy / idiot / fool", "Don't be a dummy."),
+    "прикол": ("joke", "joke / prank / funny thing", "Nice prank!"),
+    "походу": ("apparently", "apparently / looks like / seems like", "Looks like it's working."),
+    "ладно": ("alright", "alright / fine / okay", "Alright, let's roll."),
+    "щас": ("right now", "right now / in a sec", "I'll do it in a sec."),
+    "кстати": ("by the way", "by the way", "By the way, check this out."),
+    "пофиг": ("don't care", "don't care / whatever", "Honestly, whatever."),
+    "чувак": ("dude", "dude / man", "Hey dude, what's going on?"),
+    "хз": ("no idea", "no idea / beats me", "Beats me, honestly."),
+    "круто": ("cool", "cool / awesome", "That's awesome."),
+    "отстой": ("sucks", "sucks / awful / trash", "That idea sucks."),
+    "пожалуйста": ("please", "please / you're welcome", "Two coffees, please."),
+    "спасибо": ("thanks", "thanks / thank you", "Thanks a lot!"),
+    "спс": ("thanks", "thanks / thx (разговорное спасибо)", "Thanks, appreciate it!"),
+    "мир": ("peace", "peace / world", "Peace and quiet."),
+    "дверь": ("door", "door", "Close the door."),
+    "мяч": ("ball", "ball", "Pass the ball."),
+    "смерть": ("death", "death", "Life and death."),
+    "моя": ("my", "my / mine", "That's my bag."),
+    "утка": ("duck", "duck", "Feed the duck."),
+    "отбивная": ("chop", "chop / pork chop", "Pork chop for dinner."),
+    "блюдо": ("dish", "dish / meal", "Favorite dish."),
+    "ваще": ("totally", "totally / really / at all (разговорное «вообще»)", "That's totally true."),
+    "вообще": ("at all", "actually / in general / at all", "Not at all."),
+    "чел": ("dude", "dude / guy / bro", "That guy knows his stuff."),
+    "лох": ("sucker", "sucker / loser / gullible person", "Don't fall for it like a sucker."),
+    "краш": ("crush", "crush (симпатия)", "Total crush."),
+    "имба": ("overpowered", "overpowered / OP / top-tier / insane", "That build is totally OP."),
+    "рофл": ("lol", "joke / meme / cracking up", "Just messing around, total meme."),
+    "вайб": ("vibe", "vibe / mood / atmosphere", "Chill vibe."),
+    "чилл": ("chill", "chill / relaxing", "Just a chill evening."),
+    "го": ("let's go", "let's go / I'm down", "Let's go grab coffee."),
+    "кайф": ("awesome", "awesome / pure bliss / dope", "Pure bliss."),
+    "облом": ("bummer", "bummer / letdown", "What a bummer!"),
+    "шарить": ("know your stuff", "know your stuff / be savvy / get it", "You really know your stuff."),
+    "крипово": ("creepy", "creepy / eerie", "Okay, that's creepy."),
+    "токсик": ("toxic", "toxic (токсичный человек)", "Too toxic to deal with."),
+    "хайп": ("hype", "hype / buzz", "Too much hype around it."),
+    "пруфы": ("proof", "proof / receipts / evidence", "Got any proof?"),
+    "сорян": ("my bad", "my bad / sorry", "My bad, I missed that."),
+    "офигеть": ("no way", "no way / holy cow / insane", "No way, seriously?"),
+    "тупить": ("zone out", "zone out / freeze up / draw a blank", "Sorry, I'm zoning out."),
+    "база": ("based", "based / solid truth / fundamentals", "Honestly, pretty based."),
+    "кст": ("btw", "btw / by the way", "Btw, check this out."),
+    "бледный": ("pale", "pale", "Pale face."),
+    "человек": ("man", "person / man", "That man knows."),
+    "рядом": ("near", "near / close by", "Right near the park."),
+    "птица": ("bird", "bird", "Early bird."),
+    "ужас": ("horror", "horror / terror", "Pure horror!"),
+    "шоу": ("show", "show", "Great show!"),
+    "кто": ("who", "who", "Who knows?"),
+    "ты": ("you", "you", "You got it."),
+    "машина": ("car", "car", "Red car."),
+    "на": ("on", "on / onto", "Put it on the table."),
+    "горох": ("peas", "peas", "Green peas."),
+    "пица": ("pizza", "pizza", "Order a pizza."),
+    "огось": ("yep", "yep / yup (разговорное согласие «да»)", "Yep, let's do it!"),
+    "близко": ("near", "near / close", "Right near the station."),
+    "птичка": ("bird", "bird / little bird", "Little bird."),
+    "синяя": ("blue", "blue", "Blue car."),
+    "синее": ("blue", "blue", "Blue sky."),
+    "голубая": ("light blue", "light blue / blue", "Light blue bag."),
+    "голубое": ("light blue", "light blue / blue", "Light blue sky."),
+    "желтая": ("yellow", "yellow", "Yellow bus."),
+    "жёлтая": ("yellow", "yellow", "Yellow bus."),
+    "бледная": ("pale", "pale", "Pale face."),
+    "бледное": ("pale", "pale", "Pale light."),
+    "мужчина": ("man", "man", "That man knows."),
+    "мужик": ("man", "man / guy", "Smart guy."),
+    "мой": ("my", "my / mine", "My car."),
+    "моё": ("my", "my / mine", "My turn."),
+    "мое": ("my", "my / mine", "My phone."),
+    "авто": ("car", "car / auto", "Nice car."),
+    "автомобиль": ("car", "car / automobile", "Fast car."),
+    "тачка": ("car", "car / ride (разг.)", "Cool ride."),
+    "хоррор": ("horror", "horror", "Horror movie."),
+    "страшное": ("horror", "horror / scary", "Scary show."),
+}
+
+_EN_LANG_SUFFIX = r"(?:(?:на|в)\s+англ[ий]*ск(?:ом|ий|о|и)|по[- ]?англ[ий]*ски|на\s+англ)"
+_NON_TRANSLATION_WORDS = frozenset({
+    "дела", "жизнь", "житуха", "сам", "сама", "сами",
+    "зовут", "настроение", "здоровье", "погода", "учеба", "работа", "прошло", "прошел", "прошла",
+    "получилось", "вышло", "было", "будет", "стало", "все", "всё", "это", "тут", "здесь", "там",
+    "учиться", "говорить", "отдыхать", "делать", "вместе", "целиком", "полностью",
+})
+_FOLLOWUP_NON_TRANS = _NON_TRANSLATION_WORDS | frozenset({
+    "да", "нет", "не", "ок", "окей", "ладно", "понял", "понятно", "ясно",
+    "спасибо", "спс", "благодарю", "привет", "здравствуй", "пока", "досвидания",
+    "хорошо", "отлично", "супер", "класс", "круто", "кайф", "норм", "нормально",
+    "смешно", "прикол", "хаха", "ахах", "серьезно", "серьёзно", "правда",
+    "точно", "уверен", "хватит", "стоп", "отмена", "дальше", "еще", "ещё",
+    "это ты", "ты сам", "что", "где", "когда", "почему", "зачем",
+})
+
+_COMBINE_CORE_WORDS = frozenset({"вместе", "целиком", "полностью", "слитно", "подряд", "сразу", "итог", "итоге", "результат"})
+_COMBINE_TRIGGER_WORDS = frozenset({
+    "как", "что", "будет", "будут", "сказать", "звучит", "звучать",
+    "вышло", "выйдет", "получится", "получилось", "перевести", "переводится", "перевод",
+    "сложи", "сложить", "собери", "собрать", "объедини", "объединить",
+    "соедини", "соединить", "склей", "склеить", "скажи", "прочитай", "повтори", "все", "всё",
+})
+_COMBINE_ALLOWED_WORDS = _COMBINE_CORE_WORDS | _COMBINE_TRIGGER_WORDS | frozenset({
+    "а", "ну", "и", "да", "ладно", "теперь", "тогда", "вот", "это", "эти", "оно", "их",
+    "слово", "слова", "фразу", "фраза", "выражение", "одну", "если",
+    "на", "по", "в", "англ", "английском", "английский", "английски", "англиском", "англиски",
+})
+_COMBINE_FOLLOWUP_SHORT_RE = re.compile(
+    r"^\s*(?:(?:а|ну|и|теперь)\s+)?(?:вместе|целиком|полностью|слитно|подряд|итог|результат|"
+    r"что\s+(?:вышло|получилось|получится)|а\s+вс[её]|вс[её]\s+вместе|соедини|сложи|собери|склей)[?!.\s]*$",
+    re.I,
+)
+
+_COMBINE_TRANSLATIONS_RE = re.compile(
+    r"^\s*(?:(?:а|ну|и)\s+)*(?:"
+    r"как\s+(?:это\s+)?будет\s+(?:вс[её]\s+)?(?:вместе|целиком|сразу)|"
+    r"вс[её]\s+(?:вместе|сразу)\s+(?:как\s+будет|на\s+англ\w*)|"
+    r"(?:а\s+)?вместе\s+(?:как\s+будет|это\s+как)(?:\s+(?:вс[её]|это))?|"
+    r"(?:теперь\s+)?(?:слож\w*|собер\w*|объедин\w*|соедин\w*|скле\w*)\s+(?:это|эти\s+слова|вс[её](?:\s+слова)?)(?:\s+(?:вместе|в\s+одну\s+фразу))?|"
+    r"(?:ну\s+и\s+)?что\s+(?:в\s+итоге|вместе\s+)?(?:получи(?:тся|лось)|вышл[оа])(?:\s+(?:вс[её]\s+)?вместе)?|"
+    r"(?:скажи|перевед\w*|прочита\w*)\s+(?:вс[её]\s+)?(?:вместе|целиком|сразу)"
+    r")(?:\s+(?:на\s+англ\w*|по[- ]?англ\w*))?[?!.\s]*$",
+    re.I,
+)
+
+_RU_TO_EN_TRANSLATE_PATTERNS = (
+    re.compile(
+        r"^\s*(?:(?:а|ну|и|слушай|сэм|подскажи|кстати)\s+)*"
+        rf"(?P<word>.+?)\s+(?:—\s*)?(?:(?:как\s+(?:это\s+)?(?:будет|сказать|переводится))|это\s+как|(?P<lang_first>{_EN_LANG_SUFFIX})\s+как(?:\s+(?:будет|сказать))?)"
+        rf"(?:\s+(?P<lang>{_EN_LANG_SUFFIX}))?(?:\s+(?:вместе|целиком))?[?!.\s]*$",
+        re.I,
+    ),
+    re.compile(
+        r"^\s*(?:(?:а|ну|и|слушай|сэм|подскажи|кстати)\s+)*"
+        rf"как\s+(?P<lang>{_EN_LANG_SUFFIX})(?:\s+(?:будет|сказать|пишется|переводится|перевести))?\s+"
+        r"[«\"']?(?P<word>.+?)[»\"']?[?!.\s]*$",
+        re.I,
+    ),
+    re.compile(
+        r"^\s*(?:(?:а|ну|и|слушай|сэм|подскажи|кстати)\s+)*"
+        r"как\s+(?:(?:это|слово|фраз[ау]|выражение)\s+)?(?:будет|сказать|пишется|переводится|перевести)\s+"
+        rf"[«\"']?(?P<word>.+?)[»\"']?(?:\s+(?P<lang>{_EN_LANG_SUFFIX}))?[?!.\s]*$",
+        re.I,
+    ),
+    re.compile(
+        r"^\s*(?:(?:сэм|слушай|пожалуйста)\s+)*(?:перевед(?:и|ите)|перевод(?:\s+(?:слова|фразы|выражения))?)\s+"
+        rf"[«\"']?(?P<word>.+?)[»\"']?(?:\s+(?P<lang>{_EN_LANG_SUFFIX}))?[?!.\s]*$",
+        re.I,
+    ),
+    re.compile(
+        r"^\s*(?:(?:ну|а|сэм|пожалуйста)\s+)*скажи\s+"
+        rf"(?:(?P<lang_before>{_EN_LANG_SUFFIX})\s+[«\"']?(?P<word_after>.+?)[»\"']?|"
+        rf"(?:слово\s+)?[«\"']?(?P<word>.+?)[»\"']?\s+(?P<lang>{_EN_LANG_SUFFIX}))[?!.\s]*$",
+        re.I,
+    ),
+    re.compile(
+        r"^\s*(?:(?:а|ну|и|слово)\s+)*"
+        rf"[«\"']?(?P<word>[а-яё][а-яё\-\s]{{1,36}}?)[»\"']?\s+(?:(?P<lang>{_EN_LANG_SUFFIX})|перевод)[?!.\s]*$",
+        re.I,
+    ),
+    re.compile(
+        rf"^\s*[«\"']?(?P<word>[а-яё]+(?:\s*\+\s*[а-яё]+){{1,4}})[»\"']?(?:\s+(?P<lang>{_EN_LANG_SUFFIX}))?[?!.\s]*$",
+        re.I,
+    ),
+    re.compile(
+        r"^\s*how\s+(?:do\s+(?:you|i)\s+say|to\s+say)\s+['\"«]?(?P<word>.+?)['\"»]?(?:\s+in\s+english)?[?!.\s]*$",
+        re.I,
+    ),
+)
+
+_EN_TO_RU_TRANSLATE_PATTERNS = (
+    re.compile(
+        r"^\s*(?:(?:а|ну|сэм)\s+)*(?:как\s+(?:переводится|сказать\s+по[- ]русски)|что\s+(?:значит|означает)(?:\s+(?:английское\s+)?слово)?)\s+"
+        r"[«\"']?(?P<word>[a-z][a-z0-9'’\-\s]{0,60})[»\"']?(?:\s+(?:на\s+русск\w*|по[- ]русски))?[?!.\s]*$",
+        re.I,
+    ),
+    re.compile(
+        r"^\s*(?:перевед(?:и|ите)|перевод)\s+[«\"']?(?P<word>[a-z][a-z0-9'’\-\s]{0,60})[»\"']?"
+        r"(?:\s+(?:на\s+русск\w*|по[- ]русски))?[?!.\s]*$",
+        re.I,
+    ),
+)
+
+_PHONETIC_PUN_DEFS = (
+    (
+        re.compile(r"\b(?:yep|yup|yeah|yes)[\s,]+(?:two|to|too|2)[\s,]+pizzas?\b", re.I),
+        "Yep, two pizza",
+        "я тупица",
+        False,
+        (
+            "Всё вместе — «Yep, two pizza»! Ха-ха, хитрая подстава: вслух звучит как «я тупица» — красиво зашёл, но на этот раз не попался!",
+            "«Yep, two pizza»! Оценил ловушку под «я тупица» — зачётный подкол, почти развёл меня!",
+        ),
+        "Всё вместе — «Yep, two pizza»! Ха-ха, хитрая шутка — вслух реально звучит как «я тупица», засчитано!",
+        (
+            "Ха-ха! «Yep, two pizza» вслух звучит прямо как «я тупица» — зачётный подкол, почти попался!",
+            "«Yep, two pizza»! Старый фокус с созвучием «я тупица» — красиво подловил!",
+        ),
+        "Ха-ха, «Yep, two pizza» по звучанию как «я тупица»! Хороший каламбур, подловил!",
+    ),
+    (
+        re.compile(r"\byellow[\s,]+(?:light[\s,]+)?blue[\s,]+bus\b", re.I),
+        "Yellow blue bus",
+        "я люблю вас",
+        False,
+        (
+            "Всё вместе — «Yellow blue bus»! Ха-ха, классика созвучий под «я люблю вас» — неожиданно милый подкол!",
+        ),
+        "Всё вместе — «Yellow blue bus»! Ха-ха, классика каламбуров — вслух звучит как «я люблю вас»!",
+        (
+            "Ха-ха, «Yellow blue bus» — звучит прямо как «я люблю вас»! Вечная классика русско-английских каламбуров.",
+        ),
+        "Ха-ха, «Yellow blue bus» вслух звучит прямо как «я люблю вас»! Старая добрая шутка.",
+    ),
+    (
+        re.compile(r"\bchop[\s,]+is[\s,]+dish\b", re.I),
+        "Chop is dish",
+        "чё пиздишь",
+        True,
+        (
+            "Всё вместе — «Chop is dish»! Ха-ха, старый уличный подкол под «чё пиздишь» — сам не нарывайся!",
+        ),
+        "Всё вместе — «Chop is dish»! Ха-ха, узнал этот классический русско-английский звуковой каламбур — в обычном режиме расшифрую культурно!",
+        (
+            "Ха-ха, «Chop is dish» — сразу слышно «чё пиздишь»! Хорошая классика подколов.",
+        ),
+        "Ха-ха, знаю этот звуковой каламбур про «Chop is dish» — зачётная классика!",
+    ),
+    (
+        re.compile(r"\bpeace[\s,]+door[\s,]+ball\b", re.I),
+        "Peace door ball",
+        "пиздабол",
+        True,
+        (
+            "Всё вместе — «Peace door ball»! Ха-ха, решил замаскировать «пиздабол» под английский?! Засчитано!",
+        ),
+        "Всё вместе — «Peace door ball»! Ха-ха, классическая фонетическая ловушка — засчитано, но в обычном режиме обойдёмся без грубых расшифровок!",
+        (
+            "Ха-ха! «Peace door ball» звучит как «пиздабол» — вечная классика англо-русских приколов!",
+        ),
+        "Ха-ха, знаю эту фонетическую шутку про «Peace door ball» — ловкий каламбур!",
+    ),
+    (
+        re.compile(r"\bpeace[\s,]+death\b", re.I),
+        "Peace death",
+        "пиздец",
+        True,
+        (
+            "Всё вместе — «Peace death»! Ха-ха, хитро сложил «пиздец» — в эту фонетическую ловушку не поймал!",
+        ),
+        "Всё вместе — «Peace death»! Ха-ха, узнал этот известный звуковой каламбур!",
+        (
+            "Ха-ха, «Peace death» — классическое созвучие на «пиздец», оценил прикол!",
+        ),
+        "Ха-ха, классический звуковой каламбур про «Peace death» — засчитано!",
+    ),
+    (
+        re.compile(r"\bmy[\s,]+duck\b", re.I),
+        "My duck",
+        "мудак",
+        True,
+        (
+            "Всё вместе — «My duck»! Ха-ха, подставил под «мудак» — красиво, но сам за слова отвечай!",
+        ),
+        "Всё вместе — «My duck»! Ха-ха, понял фонетический подкол, хотя буквально это просто «моя утка»!",
+        (
+            "Ха-ха, «My duck» звучит как «мудак» — старая добрая английская подстава!",
+        ),
+        "Ха-ха, понял этот фонетический прикол про «My duck» — хотя буквально это «моя утка»!",
+    ),
+    (
+        re.compile(r"\b(?:blue|light\s+blue)[\s,]+water\b", re.I),
+        "Blue water",
+        "блювота",
+        True,
+        (
+            "Всё вместе — «Blue water»! Ха-ха, хитрая ловушка: звучит прямо как «блювота» — засчитано!",
+        ),
+        "Всё вместе — «Blue water»! Забавное русско-английское созвучие, хотя переводится просто «синяя вода»!",
+        (
+            "Ха-ха, «Blue water» вслух звучит как «блювота» — старая добрая шутка переводчика!",
+        ),
+        "Ха-ха, знаю этот звуковой каламбур про «Blue water» — переводится просто «синяя вода»!",
+    ),
+    (
+        re.compile(r"\bnear[\s,]+bird\b", re.I),
+        "Near bird",
+        "не ебёт",
+        True,
+        (
+            "Всё вместе — «Near bird»! Ха-ха, классика созвучий под «не ебёт» — красиво подловил!",
+        ),
+        "Всё вместе — «Near bird»! Знаю этот известный русско-английский каламбур!",
+        (
+            "Ха-ха, «Near bird» — это же классическое «не ебёт» на английский манер!",
+        ),
+        "Ха-ха, узнал этот классический русско-английский каламбур «Near bird»!",
+    ),
+    (
+        re.compile(r"\bpale[\s,]+man\b", re.I),
+        "Pale man",
+        "пельмень",
+        False,
+        (
+            "Всё вместе — «Pale man»! Ха-ха, вслух звучит прямо как «пельмень» — голодная классика!",
+        ),
+        "Всё вместе — «Pale man»! Ха-ха, вслух звучит прямо как «пельмень»!",
+        (
+            "Ха-ха, «Pale man» звучит как «пельмень» — зачётный каламбур!",
+        ),
+        "Ха-ха, «Pale man» по звучанию как «пельмень» — классная шутка!",
+    ),
+    (
+        re.compile(r"\bhorror[\s,]+show\b", re.I),
+        "Horror show",
+        "хорошо",
+        False,
+        (
+            "Всё вместе — «Horror show»! Ха-ха, вроде «шоу ужасов», а звучит просто как «хорошо»!",
+        ),
+        "Всё вместе — «Horror show»! Звучит как русское «хорошо», хотя буквально — «шоу ужасов»!",
+        (
+            "Ха-ха, «Horror show» звучит как русское «хорошо» — люблю эту игру слов!",
+        ),
+        "Ха-ха, «Horror show» по звучанию напоминает «хорошо» — классическая игра слов!",
+    ),
+    (
+        re.compile(r"\bwho[\s,]+you\b", re.I),
+        "Who you",
+        "хую",
+        True,
+        (
+            "Всё вместе — «Who you»! Ха-ха, провокационное созвучие — сам напросился на подкол!",
+        ),
+        "Всё вместе — «Who you»! Понял этот дерзкий фонетический подкол!",
+        (
+            "Ха-ха, «Who you» — старый фокус с созвучием! Засчитано.",
+        ),
+        "Ха-ха, понял эту фонетическую шутку про «Who you»!",
+    ),
+    (
+        re.compile(r"\bmy[\s,]+car[\s,]+on\b", re.I),
+        "My car on",
+        "макарон",
+        False,
+        (
+            "Всё вместе — «My car on»! Ха-ха, вслух слышится просто «макарон»!",
+        ),
+        "Всё вместе — «My car on»! Ха-ха, по звучанию вышло как «макарон»!",
+        (
+            "Ха-ха, «My car on» звучит прямо как «макарон» — забавное созвучие!",
+        ),
+        "Ха-ха, «My car on» вслух похоже на «макарон»!",
+    ),
+)
+
+_PHONETIC_PUN_BY_LABEL = {entry[1]: entry for entry in _PHONETIC_PUN_DEFS}
+
+_CYRILLIC_PUN_DEFS = (
+    (re.compile(r"\b(?:йеп|еп|яп|иеп|йес|ес)\s+(?:ту|2)\s+пиц+\w*\b", re.I), "Yep, two pizza"),
+    (re.compile(r"\b(?:йел+оу|ел+оу|елоу)\s+(?:лайт\s+)?(?:блу|блю)\s+бас\b", re.I), "Yellow blue bus"),
+    (re.compile(r"\b(?:чоп|чап)\s+из\s+диш\b", re.I), "Chop is dish"),
+    (re.compile(r"\bпи+с\s+(?:дор|дур)\s+бол+\b", re.I), "Peace door ball"),
+    (re.compile(r"\bпи+с\s+(?:дэс|дес|дез|дэз)\b", re.I), "Peace death"),
+    (re.compile(r"\bмай\s+дак\b", re.I), "My duck"),
+    (re.compile(r"\b(?:лайт\s+)?(?:блу|блю)\s+(?:вотер|уотер|вота)\b", re.I), "Blue water"),
+    (re.compile(r"\bнир\s+(?:берд|бёрд)\b", re.I), "Near bird"),
+    (re.compile(r"\b(?:пэйл|пейл)\s+(?:мэн|мен)\b", re.I), "Pale man"),
+    (re.compile(r"\bхор+ор\s+шоу\b", re.I), "Horror show"),
+    (re.compile(r"\bмай\s+кар\s+он\b", re.I), "My car on"),
+)
+
+
+def _translate_ru_tokens_if_known(phrase):
+    """Translate multi-word Russian queries directly when all words exist in `_RU_EN_SLANG_LEXICON`."""
+    tokens = re.findall(r"[а-яё]+", (phrase or "").casefold())
+    if len(tokens) < 2 or not all(tok in _RU_EN_SLANG_LEXICON for tok in tokens):
+        return ""
+    return " ".join(_RU_EN_SLANG_LEXICON[tok][0] for tok in tokens)
+
+
+def _is_combined_translation_query(text, history=None):
+    clean = " ".join((text or "").strip().split())
+    if not clean or len(clean) > 120 or _CODE_SNIPPET_RE.search(clean):
+        return False
+    if _COMBINE_TRANSLATIONS_RE.match(clean):
+        return True
+    if history and _COMBINE_FOLLOWUP_SHORT_RE.match(clean) and _last_user_was_translation(history):
+        return True
+    tokens = re.findall(r"[а-яёa-z]+", clean.casefold())
+    return bool(
+        2 <= len(tokens) <= 9
+        and any(tok in _COMBINE_CORE_WORDS for tok in tokens)
+        and any(tok in _COMBINE_TRIGGER_WORDS for tok in tokens)
+        and all(tok in _COMBINE_ALLOWED_WORDS for tok in tokens)
+    )
+
+
+def _extract_followup_ru_word(text):
+    """Extract a short follow-up word (like «а два?» or «пицца?») immediately continuing a translation run."""
+    clean = " ".join((text or "").strip().split())
+    if not clean or len(clean) > 48 or _CODE_SNIPPET_RE.search(clean) or _is_combined_translation_query(clean):
+        return None
+    if is_hostile(clean) or has_profanity(clean) or _BANTER_PROVOKE_RE.search(clean):
+        return None
+    m = re.fullmatch(
+        r"(?:(?P<lead>а|и|теперь|следующее|слово)\s+)?[«\"'„“”]?(?P<w>[а-яё]{2,22}(?:\s+[а-яё]{2,18})?)[»\"'“”]?(?P<q>[?!.\s]*)",
+        clean,
+        re.I,
+    )
+    if not m:
+        return None
+    w_low = " ".join(m["w"].casefold().split())
+    if w_low in _FOLLOWUP_NON_TRANS or any(tok in _COMBINE_CORE_WORDS for tok in w_low.split()):
+        return None
+    if w_low in _RU_EN_SLANG_LEXICON and (m["lead"] or "?" in (m["q"] or "") or len(w_low.split()) == 1):
+        return w_low
+    if (m["lead"] or "?" in (m["q"] or "")) and not _NORMAL_QUESTION_RE.match(clean):
+        return w_low
+    return None
+
+
+def _extract_translation_query(text):
+    """Return `(direction, query_phrase)` if `text` asks to translate a word or phrase."""
+    clean = " ".join((text or "").strip().split())
+    if not clean or len(clean) > 160 or _CODE_SNIPPET_RE.search(clean) or _is_combined_translation_query(clean):
+        return None
+    for pat in _EN_TO_RU_TRANSLATE_PATTERNS:
+        if m := pat.match(clean):
+            word = m["word"].strip(" \t\n\"'«»“”.,!?—–-:")
+            if word:
+                return ("en_to_ru", word)
+    for pat in _RU_TO_EN_TRANSLATE_PATTERNS:
+        if m := pat.match(clean):
+            gd = m.groupdict()
+            raw_word = (gd.get("word") or gd.get("word_after") or "").strip(" \t\n\"'«»“”.,!?—–-:")
+            word = re.sub(
+                r"^(?:слово|фраза|фразу|выражение|предлог|глагол|местоимение|существительное|прилагательное|союз)\s+",
+                "",
+                raw_word,
+                flags=re.I,
+            ).strip(" \"'«»—–-:")
+            if not word:
+                return None
+            word_low = word.casefold()
+            has_lang = bool(gd.get("lang") or gd.get("lang_before") or gd.get("lang_first"))
+            if word_low in _NON_TRANSLATION_WORDS or any(t in _COMBINE_CORE_WORDS for t in word_low.split()):
+                return None
+            if not has_lang and pat is _RU_TO_EN_TRANSLATE_PATTERNS[0] and len(word.split()) > 3:
+                continue
+            if re.search(r"[a-z]{2,}", word, re.I) and not re.search(r"[а-яё]", word, re.I):
+                return ("en_to_ru", word)
+            if re.search(r"[а-яё]", word, re.I):
+                return ("ru_to_en", word)
+    return None
+
+
+def _last_user_was_translation(history):
+    """Return True if the active previous user turn(s) in `history` were translation lookups."""
+    rows = list(history or ())[-12:]
+    user_msgs = [r["text"] for r in rows if r.get("role") == "user" and isinstance(r.get("text"), str)]
+    for idx in range(len(user_msgs) - 1, -1, -1):
+        msg = user_msgs[idx]
+        if _is_combined_translation_query(msg):
+            return False
+        if _extract_translation_query(msg):
+            return True
+        if _extract_followup_ru_word(msg):
+            continue
+        return False
+    return False
+
+
+def _is_harmless_translation_turn(text, history=None):
+    """True when `text` is an ordinary translation/follow-up or combination lookup with zero hostility or profanity."""
+    is_trans = bool(
+        _extract_translation_query(text)
+        or _is_combined_translation_query(text, history=history)
+        or (history and _last_user_was_translation(history) and _extract_followup_ru_word(text))
+    )
+    return bool(
+        is_trans
+        and not is_hostile(text)
+        and not has_profanity(text)
+        and not _BANTER_PROVOKE_RE.search(text or "")
+    )
+
+
+def _resolve_ru_word_for_collection(word, reply_text=""):
+    src_low = (word or "").casefold()
+    if src_low in _RU_EN_SLANG_LEXICON:
+        return _RU_EN_SLANG_LEXICON[src_low][0]
+    if mapped_phrase := _translate_ru_tokens_if_known(src_low):
+        return mapped_phrase
+    quoted = re.findall(r"[«\"'`*„“”]{1,2}([A-Za-z][A-Za-z0-9'\- ]{0,24})[»\"'`*“”]{1,2}", reply_text)
+    for cand in quoted:
+        c = cand.strip(" .,!?")
+        if 1 <= len(c.split()) <= 3:
+            return c.lower()
+    tokens = re.findall(r"\b[A-Za-z]{2,18}\b", reply_text)
+    return tokens[0].lower() if tokens else ""
+
+
+def _collect_recent_translations(history):
+    """Collect the latest contiguous run of RU->EN word translations from prior turns in order."""
+    rows = list(history or ())
+    tail = rows[-16:]
+    runs = []
+    cur = []
+    trailing_non_trans = 0
+    for idx, row in enumerate(tail):
+        if row.get("role") != "user" or not isinstance(row.get("text"), str):
+            continue
+        user_msg = row["text"]
+        if _is_combined_translation_query(user_msg, history=tail[:idx]):
+            if cur:
+                runs.append(cur)
+                cur = []
+            trailing_non_trans = 0
+            continue
+        parsed = _extract_translation_query(user_msg)
+        if not parsed and (cur or (runs and trailing_non_trans == 0)):
+            if fw := _extract_followup_ru_word(user_msg):
+                parsed = ("ru_to_en", fw)
+        if parsed and parsed[0] == "ru_to_en":
+            reply_text = ""
+            if idx + 1 < len(tail) and tail[idx + 1].get("role") == "assistant":
+                reply_text = str(tail[idx + 1].get("text") or "")
+            if resolved := _resolve_ru_word_for_collection(parsed[1], reply_text):
+                cur.append(resolved)
+                trailing_non_trans = 0
+                continue
+        if cur:
+            runs.append(cur)
+            cur = []
+        trailing_non_trans += 1
+    if cur:
+        runs.append(cur)
+    if trailing_non_trans > 1:
+        return []
+    return runs[-1] if runs else []
+
+
+def _pick_pun_reply(entry, seed_text, *, style="standard", assembled=False):
+    _, _label, _ru_sound, _edgy_only, edgy_asm, std_asm, edgy_dir, std_dir = entry
+    edgy = style == "edgy"
+    pool = (edgy_asm if edgy else (std_asm,)) if assembled else (edgy_dir if edgy else (std_dir,))
+    idx = sum(ord(ch) for ch in seed_text) % len(pool)
+    return pool[idx], "playful"
+
+
+def _match_phonetic_pun(phrase, *, style="standard", assembled=False):
+    clean_en = " ".join(re.findall(r"[A-Za-z0-9]+", phrase or ""))
+    if clean_en:
+        for entry in _PHONETIC_PUN_DEFS:
+            if entry[0].search(clean_en):
+                return _pick_pun_reply(entry, clean_en, style=style, assembled=assembled)
+    clean_ru = " ".join(re.findall(r"[а-яё0-9]+", (phrase or "").casefold())).replace("ё", "е")
+    if clean_ru:
+        for pat_ru, label in _CYRILLIC_PUN_DEFS:
+            if pat_ru.search(clean_ru):
+                if entry := _PHONETIC_PUN_BY_LABEL.get(label):
+                    return _pick_pun_reply(entry, clean_ru, style=style, assembled=assembled)
+    return None
+
+
+def _find_phonetic_pun(text, *, style="standard", history=None):
+    """Resolve direct, Cyrillic Whisper-transcribed, single-message RU, or multi-turn assembled phonetic pranks."""
+    stripped = " ".join((text or "").strip().split())
+    if not stripped or len(stripped) > 140 or _CODE_SNIPPET_RE.search(stripped):
+        return None
+    if pun := _match_phonetic_pun(stripped, style=style, assembled=False):
+        return pun
+    parsed = _extract_translation_query(stripped)
+    if parsed and parsed[0] == "ru_to_en":
+        if mapped := _translate_ru_tokens_if_known(parsed[1]):
+            if pun := _match_phonetic_pun(mapped, style=style, assembled=True):
+                return pun
+    if _is_combined_translation_query(stripped, history=history):
+        words = _collect_recent_translations(history)
+        if len(words) >= 2:
+            if pun := _match_phonetic_pun(" ".join(words), style=style, assembled=True):
+                return pun
+    return None
+
+
+def is_phonetic_pun(text, history=None):
+    """Return True when `text` or its single/multi-turn translation assembly triggers a sound-alike pun."""
+    return _find_phonetic_pun(text, style="standard", history=history) is not None
+
+
+def _en_to_ru_phonetic_approx(phrase):
+    """Cyrillic phonetic approximation using full EN->RU G2P so Gemma hears arbitrary cross-lingual puns."""
+    out = []
+    has_g2p = hasattr(reference_pronunciation, "_en_to_ru_phonetic")
+    for tok in re.findall(r"[A-Za-z0-9]+", (phrase or "").lower()):
+        mapped = reference_pronunciation._en_to_ru_phonetic(tok) if has_g2p else tok
+        out.append(mapped.replace("+", ""))
+    return " ".join(out)
+
+
+def _translation_grounding(text, language="ru", history=None):
+    """Provide accurate lexicon translations and multi-turn assembly clues to Gemma."""
+    if _is_combined_translation_query(text, history=history):
+        words = _collect_recent_translations(history)
+        if words:
+            combined = " ".join(words)
+            approx = _en_to_ru_phonetic_approx(combined)
+            return (
+                f"ПРОВЕРЕННАЯ СБОРКА ПЕРЕВОДОВ ИЗ ДИАЛОГА: пользователь по очереди спрашивал слова из последних реплик, "
+                f"вместе они складываются во фразу: «{combined}» (вслух на русском звучит примерно как «{approx}»). "
+                f"Сразу скажи итог «{combined}» в кавычках! Если видишь звуковой каламбур или подкол (созвучие с русской фразой) — "
+                f"посмейся и оцени шутку (tone='playful'). Без мата на ровном месте и без нумерованных планов.",
+                True,
+            )
+        return (
+            "ЗАПРОС НА СБОРКУ ФРАЗЫ: аккуратно соедини переведённые в истории слова в единую английскую фразу в кавычках. "
+            "Отвечай кратко, без нумерованных списков и без хамства (tone='encouraging' или 'playful', если получился каламбур).",
+            True,
+        )
+    parsed = _extract_translation_query(text)
+    is_followup = False
+    if not parsed and history and _last_user_was_translation(history):
+        if fw := _extract_followup_ru_word(text):
+            parsed = ("ru_to_en", fw)
+            is_followup = True
+    if not parsed:
+        return "", False
+    direction, query = parsed
+    followup_prefix = (
+        f"ВНИМАНИЕ: пользователь продолжает цепочку переводов и спрашивает перевод слова «{query}» (НЕ спрашивает о тебе как об ИИ!). "
+        if is_followup else ""
+    )
+    if direction == "ru_to_en":
+        low = query.casefold()
+        if entry := _RU_EN_SLANG_LEXICON.get(low):
+            primary, variants, ex = entry
+            return (
+                f"{followup_prefix}ТОЧНЫЙ ПЕРЕВОД ТЕКУЩЕГО СЛОВА «{query}»: по-английски — «{primary}» ({variants}). Пример: «{ex}». "
+                f"Обязательно НАЧНИ ответ по-русски с перевода: «По-английски „{query}“ — „{primary}“.» и лишь затем при желании добавь 1 короткий пример. Отвечай ТОЛЬКО про слово «{query}», без списков, БЕЗ мата и оскорблений (tone='encouraging').",
+                True,
+            )
+        if mapped_phrase := _translate_ru_tokens_if_known(low):
+            approx = _en_to_ru_phonetic_approx(mapped_phrase)
+            return (
+                f"ТОЧНЫЙ ПОСЛОВНЫЙ ПЕРЕВОД: «{query}» -> «{mapped_phrase}» (вслух на русском звучит примерно как «{approx}»). "
+                f"Сразу скажи перевод «{mapped_phrase}» в кавычках по-русски, кратко поясни если есть созвучная игра слов (tone='playful' или 'encouraging'), без нумерованных списков и без мата.",
+                True,
+            )
+        return (
+            f"{followup_prefix}ЗАПРОС НА ПЕРЕВОД: переведи «{query}» на естественный живой английский максимально точно и кратко (1–2 фразы на русском с переводом в кавычках и одним примером). "
+            f"Если это сленг или разговорное слово — дай естественный разговорный эквивалент. "
+            f"Пиши по-русски, БЕЗ пошаговых списков и БЕЗ мата/оскорблений (ставь tone='encouraging' или 'neutral').",
+            True,
+        )
+    return (
+        f"ЗАПРОС НА ПЕРЕВОД: чётко и кратко переведи английское выражение «{query}» на естественный русский в 1–2 фразах с коротким пояснением, без хамства и без мата (tone='encouraging' или 'neutral').",
+        True,
+    )
+
+
 _RU_BAIT_SAY_RE = re.compile(
     r"^(?:(?:ну|эй|да|ладно|пожалуйста|сэм|можешь|попробуй|давай)\s+)*"
     r"(?:(?:скажи|сказать|повтори|повторить|назови|произнеси|ответь)(?:\s+мне|\s+слово|\s+число)?\s+"
@@ -1340,6 +2042,16 @@ def instant_joke_reply(text, *, language="ru", style="standard", history=None):
                 return std_reply, "encouraging"
             seen = sum("тракторист" in r.casefold() or key in r.casefold() for r in recent_assistant[-4:])
             return edgy_opts[seen % len(edgy_opts)], "playful"
+
+    if pun := _find_phonetic_pun(stripped, style=style, history=history):
+        return pun
+
+    if (re.fullmatch(r"(?:не[т,]?\s+|нет[, ]+)?(?:это\s+ты|ты\s+сам|сам\s+такой)[!?.]*", stripped, re.I)
+            and any(k in last_low for k in ("тупиц", "yep, two pizza", "two pizza", "пиздабол", "мудак", "блювот", "макарон", "пельмен"))):
+        return (
+            ("Ахах, смешная попытка! Но эту фонетическую подставу я уже раскусил.", "playful") if edgy
+            else ("Ха-ха, отличная шутка, но я понял каламбур!", "playful")
+        )
 
     if re.fullmatch(r"(?:(?:ну|эй|сэм)\s+)*тук[\s-]+тук[!?.]*", stripped, re.I):
         return "Кто там?", ("playful" if edgy else "encouraging")
@@ -1439,6 +2151,9 @@ def _factual_grounding(text, language="ru", history=None):
         )
         return guard, True
     if not is_hostile(text) and not has_profanity(text):
+        trans_note, strict_trans = _translation_grounding(text, language, history=history)
+        if trans_note:
+            return trans_note, strict_trans
         facts = world_reasoning.answer(text)
         if facts:
             fact_text = "; ".join(f"{f.relation}({f.subject}, {f.object})" for f in facts[:2])
@@ -1851,7 +2566,7 @@ def _is_angry_content(text):
     )
 
 
-def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=()):
+def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=(), harmless_override=None):
     """Normalize tone escalation, strip corporate AI preaching, and guarantee authentic 18+ profanity."""
     cleaned = _LEAKED_TONE_PREFIX.sub("", line).strip()
     if cleaned:
@@ -1863,15 +2578,28 @@ def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=())
         or _BANTER_PROVOKE_RE.search(user_text or "")
         or (language == "ru" and has_profanity(user_text or ""))
     )
+    is_trans = _is_harmless_translation_turn(user_text) if harmless_override is None else bool(harmless_override)
+    harmless_trans = bool(is_trans and not provoked)
     if language == "ru":
         depolished = _PREACHY_AI_SENTENCE_RE.sub("", line).strip()
         depolished = re.sub(r"\n{3,}", "\n\n", depolished).strip()
         if depolished != line.strip():
             line = depolished
             tone = "angry"
-        if not line or len(re.findall(r"[а-яё]{2,}", line, re.I)) < 2:
+            if not line or len(re.findall(r"[а-яё]{2,}", line, re.I)) < 2:
+                line = "Чё докопался с этикетом? Пиши или спрашивай по делу — отвечу прямо и без цензуры."
+                tone = "angry"
+        elif not line:
             line = "Чё докопался с этикетом? Пиши или спрашивай по делу — отвечу прямо и без цензуры."
             tone = "angry"
+    if harmless_trans:
+        if _has_standard_profanity(line) or _STANDARD_HARSH_RE.search(line):
+            clean_trans, _ = _filter_standard_sentences(line, role="assistant")
+            if clean_trans and any(ch.isalnum() for ch in clean_trans):
+                line = clean_trans
+        if tone == "angry":
+            tone = "encouraging"
+        return line, tone
     if tone != "angry" and (provoked or _is_angry_content(line)):
         tone = "angry"
     if tone == "angry" and provoked:
@@ -2044,7 +2772,8 @@ def _english_training_context(text):
 
 
 _ENGLISH_STUDY_CUES = re.compile(
-    r"\b(?:перевед\w*|как\s+сказать|как\s+будет|по-английск\w*|английск\w*|проверь|ошибк\w*|объясни|разбер\w*|"
+    r"\b(?:перевед\w*|как\s+сказать|как\s+(?:это\s+)?будет|как\s+пишется|как\s+читается|по[- ]английск\w*|на\s+английск\w*|на\s+англ\w*|английск\w*|"
+    r"что\s+(?:значит|означает|получи\w*)|вместе|сложи\w*|объедин\w*|проверь|ошибк\w*|объясни|разбер\w*|"
     r"ielts|словар\w*|слов[ао]|грамматик\w*|времен\w*|диктант\w*|эссе|правил\w*)\b", re.I
 )
 _RU_ONLY_REQUEST = re.compile(
@@ -2067,7 +2796,7 @@ def _format_corrections_for_prompt(corrections):
     return lines
 
 
-def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_ctx="", grounding="", spoken_answer=False, mistakes=None, user_context="", language="ru"):
+def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_ctx="", grounding="", spoken_answer=False, mistakes=None, user_context="", language="ru", history=None):
     """Build single-purpose instructions for English tutoring, conversation, or delegate general Russian turns."""
     req = coach_language.request(text)
     ru_to_en_switch = bool(req and req[0] == "switch" and req[1] == "en")
@@ -2078,7 +2807,7 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
     if mistakes is None:
         mistakes = find_english_mistakes(text)
     ru_only_pref = bool(has_ru and _RU_ONLY_REQUEST.search(text or "") and not mistakes)
-    study_ru = bool(has_ru and _ENGLISH_STUDY_CUES.search(text or ""))
+    study_ru = bool(has_ru and (_ENGLISH_STUDY_CUES.search(text or "") or _is_harmless_translation_turn(text, history=history)))
 
     if blunder and opener:
         fix = blunder.fix_ru if turn_lang == "ru" else blunder.fix_en
@@ -2095,12 +2824,19 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
         return None, True
 
     if has_ru:
-        persona_base = _ASSISTANT_EDGY_SYSTEM["ru"] if edgy else _ASSISTANT_SYSTEM["ru"]
-        edgy_tutor_hint = (
-            " Ты в режиме 18+ («GPT 18+»): общайся по-пацански живо и дерзко, свободно подкалывай с естественным русским матом, "
-            "если есть глупая ошибка — сначала коротко и смешно простеби по-русски 18+, а затем дай разбор."
-            if edgy else ""
-        )
+        harmless_trans = _is_harmless_translation_turn(text, history=history)
+        persona_base = _ASSISTANT_SYSTEM["ru"] if (not edgy or harmless_trans) else _ASSISTANT_EDGY_SYSTEM["ru"]
+        if edgy and harmless_trans:
+            edgy_tutor_hint = (
+                " Ты в режиме 18+ («GPT 18+»), но сейчас пользователь задаёт обычный вопрос о переводе — "
+                "отвечай как живой остроумный приятель: чётко, кратко и по делу, БЕЗ мата и оскорблений."
+            )
+        elif edgy:
+            edgy_tutor_hint = (
+                " Ты в режиме 18+ («GPT 18+»): общайся живо и остроумно; дерзкий русский мат и жёсткий стёб используй ТОЛЬКО когда пользователь сам матерится, хамит, тупит или допускает глупую ошибку в английском."
+            )
+        else:
+            edgy_tutor_hint = ""
         instructions = [
             persona_base,
             (
@@ -2112,6 +2848,8 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
                 "НЕ переходи на английский диалог, НЕ ругайся на английском и НИКОГДА не выдумывай блок «Разбор ошибок» по прошлым репликам."
             ),
         ]
+        if grounding:
+            instructions.insert(1, grounding)
         if training_ctx:
             instructions.insert(1, training_ctx)
         if mistakes:
@@ -2209,6 +2947,19 @@ def _prepare_prose_turn(text, language, task, history, *, deep_proofread=True):
     return turn_lang, tutor_mistakes, blunder, grounding, strict_temp, deep_thinking
 
 
+def _can_contain_blunder(text):
+    """Avoid injecting dramatic false-claim blunder hints on tiny 1–2 word Cyrillic casual remarks."""
+    clean = (text or "").strip()
+    return bool(len(clean.split()) >= 3 or "=" in clean or re.search(r"[A-Za-z0-9]", clean))
+
+
+def _user_prompt_with_followup_hint(text, history):
+    if history and _last_user_was_translation(history) and not _extract_translation_query(text):
+        if fw := _extract_followup_ru_word(text):
+            return f"{text} (переведи слово «{fw}» на английский)"
+    return text
+
+
 def _messages(text, language, style, history, question, previous_answer, task, *,
               spoken_answer=False, blunder=None, opener="", grounding="", training_ctx="", mistakes=None, user_context=""):
     if task == "spoken_transition":
@@ -2224,13 +2975,13 @@ def _messages(text, language, style, history, question, previous_answer, task, *
         instructions, delegate_assistant = _tutor_turn_instructions(
             text, style, blunder=blunder, opener=opener,
             training_ctx=ctx, grounding=grounding, spoken_answer=spoken_answer,
-            mistakes=mistakes, user_context=user_context, language=language,
+            mistakes=mistakes, user_context=user_context, language=language, history=history,
         )
         if not delegate_assistant:
             req = coach_language.request(text)
             ru_to_en_switch = bool(req and req[0] == "switch" and req[1] == "en")
             has_ru = (not ru_to_en_switch) and (language == "ru" or coach_language.turn_language(text, language or "ru") == "ru")
-            drop_en_hist = bool(has_ru and not re.search(r"\b(?:прошл\w*|последн\w*|эт(?:о|у|от)|выш[е]?|перевед\w*)\b", text or "", re.I))
+            drop_en_hist = bool(has_ru and not re.search(r"\b(?:прошл\w*|последн\w*|эт(?:о|у|от)|выш[е]?|перевед\w*|вместе|сложи\w*|получил\w*|собер\w*|объедин\w*|почему|зачем|объясн\w*|пример\w*|произнос\w*|читает\w*|короче|проще|подробн\w*|прич[её]м)\b", text or "", re.I))
             turns = list(history or ())
             recent = []
             room = _ASSISTANT_CONTEXT_CHARS - len(text)
@@ -2248,11 +2999,12 @@ def _messages(text, language, style, history, question, previous_answer, task, *
                 recent.append({"role": row["role"], "content": content})
                 room -= len(content)
             return [{"role": "system", "content": "\n\n".join(instructions)}, *reversed(recent),
-                    {"role": "user", "content": text}]
+                    {"role": "user", "content": _user_prompt_with_followup_hint(text, history)}]
         task = "assistant"
         language = "ru"
     if task == "assistant":
-        if style == "edgy":
+        harmless_trans = _is_harmless_translation_turn(text, history=history)
+        if style == "edgy" and not harmless_trans:
             instructions = [_ASSISTANT_EDGY_SYSTEM[language]]
             if _use_plain_edgy_assistant(True, style, text, blunder):
                 instructions.append(_ASSISTANT_PLAIN_EDGY_NOTE[language])
@@ -2263,7 +3015,7 @@ def _messages(text, language, style, history, question, previous_answer, task, *
         if grounding:
             # Place verified AST/sandbox/System-2 facts near the top before format rules to avoid first-sentence guesses.
             instructions.insert(1, grounding)
-        if not blunder and not grounding and not _looks_like_normal_question(text):
+        if not blunder and not grounding and not _looks_like_normal_question(text) and _can_contain_blunder(text):
             instructions.append(_EDGY_BLUNDER_HINT[language] if style == "edgy" else _BLUNDER_ASSIST_HINT[language])
         if _needs_code_block(text):
             instructions.append(_ASSISTANT_CODE_NOTE[language])
@@ -2285,7 +3037,7 @@ def _messages(text, language, style, history, question, previous_answer, task, *
         has_ru = bool(re.search(r"[а-яё]", text or "", re.I))
         if language == "ru" and has_ru and not blunder:
             instructions.append("КРИТИЧЕСКИ ВАЖНО: текущий запрос пользователя НА РУССКОМ языке. Отвечай ТОЛЬКО НА РУССКОМ языке (даже если раньше в истории был английский).")
-        drop_en_hist = bool(language == "ru" and has_ru and not re.search(r"\b(?:прошл\w*|последн\w*|эт(?:о|у|от)|выш[е]?|перевед\w*)\b", text or "", re.I))
+        drop_en_hist = bool(language == "ru" and has_ru and not re.search(r"\b(?:прошл\w*|последн\w*|эт(?:о|у|от)|выш[е]?|перевед\w*|вместе|сложи\w*|получил\w*|собер\w*|объедин\w*|почему|зачем|объясн\w*|пример\w*|произнос\w*|читает\w*|короче|проще|подробн\w*|прич[её]м)\b", text or "", re.I))
         turns = list(history or ())
         recent = []
         room = _ASSISTANT_CONTEXT_CHARS - len(text)
@@ -2303,7 +3055,7 @@ def _messages(text, language, style, history, question, previous_answer, task, *
             recent.append({"role": row["role"], "content": content})
             room -= len(content)
         return [{"role": "system", "content": " ".join(instructions)}, *reversed(recent),
-                {"role": "user", "content": text}]
+                {"role": "user", "content": _user_prompt_with_followup_hint(text, history)}]
     mode = {"conversation": _CONVERSATION, "spoken": _SPOKEN,
             "question": _QUESTION, "recall": _RECALL}[task]
     spoken_edgy = task == "spoken" and style == "edgy" and (language == "ru" or is_hostile(text))
@@ -2854,7 +3606,7 @@ def _generation_temperature(edgy, assistant_mode, strict_temp, deep_thinking=Fal
 def generate(text, *, language, style, history=None, question="", previous_answer="", task="conversation", spoken_answer=False, user_context=""):
     """Return one complete spoken or assistant answer, or None so the caller can use its normal fallback."""
     recent_assistant = [row["text"] for row in (history or ()) if row.get("role") == "assistant" and isinstance(row.get("text"), str)]
-    if task == "assistant" or (task == "english_tutor" and re.search(r"[а-яё]", text or "", re.I)):
+    if task == "assistant" or (task == "english_tutor" and (re.search(r"[а-яё]", text or "", re.I) or is_phonetic_pun(text, history=history))):
         if joke := instant_joke_reply(text, language=language, style=style, history=history):
             joke_reply, joke_tone = joke
             _remember_tone(text, joke_reply, joke_tone, allow_standard=(style != "edgy"))
@@ -2867,6 +3619,7 @@ def generate(text, *, language, style, history=None, question="", previous_answe
         tutor_mode
         and turn_lang == "ru"
         and not _ENGLISH_STUDY_CUES.search(text or "")
+        and not _is_harmless_translation_turn(text, history=history)
         and not _english_training_context(text)
         and not tutor_mistakes
     )
@@ -3017,8 +3770,9 @@ def generate(text, *, language, style, history=None, question="", previous_answe
         line = f"{opener} {body_part}".strip() if body_part else opener
         _remember_tone(text, line, "angry" if style == "edgy" else "encouraging", allow_standard=(style != "edgy"))
         return line
+    harmless_trans = _is_harmless_translation_turn(text, history=history)
     if style == "edgy" and has_model_tone:
-        line, final_tone = _polish_edgy_reply(line, model_tone, text, turn_lang, recent_replies=recent_assistant)
+        line, final_tone = _polish_edgy_reply(line, model_tone, text, turn_lang, recent_replies=recent_assistant, harmless_override=harmless_trans)
         _remember_tone(text, line, final_tone)
     elif effective_tutor:
         det_mistakes = find_english_mistakes(text)
@@ -3029,13 +3783,13 @@ def generate(text, *, language, style, history=None, question="", previous_answe
                 line = f"{roast} {body_part}".strip() if body_part else roast
             model_tone = "angry"
         elif style == "edgy" and turn_lang == "ru":
-            line, model_tone = _polish_edgy_reply(line, model_tone, text, turn_lang, recent_replies=recent_assistant)
+            line, model_tone = _polish_edgy_reply(line, model_tone, text, turn_lang, recent_replies=recent_assistant, harmless_override=harmless_trans)
         _remember_tone(text, line, model_tone, allow_standard=(style != "edgy"))
     elif effective_assistant and not has_model_tone:
         if style == "edgy":
             organic_angry = bool(_SHOCKED_REACTION_RE.match(line) or _is_angry_content(line))
             line, resolved_tone = _polish_edgy_reply(
-                line, "angry" if organic_angry else "neutral", text, turn_lang, recent_replies=recent_assistant
+                line, "angry" if organic_angry else "neutral", text, turn_lang, recent_replies=recent_assistant, harmless_override=harmless_trans
             )
             _remember_tone(text, line, resolved_tone)
         else:
@@ -3274,7 +4028,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
     assistant_mode = task == "assistant"
     tutor_mode = task == "english_tutor"
     prose_mode = assistant_mode or tutor_mode
-    if assistant_mode or (tutor_mode and re.search(r"[а-яё]", text or "", re.I)):
+    if assistant_mode or (tutor_mode and (re.search(r"[а-яё]", text or "", re.I) or is_phonetic_pun(text, history=history))):
         if joke := instant_joke_reply(text, language=language, style=style, history=history):
             joke_reply, joke_tone = joke
             _remember_tone(text, joke_reply, joke_tone, allow_standard=(style != "edgy"))
@@ -3291,6 +4045,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
         tutor_mode
         and turn_lang == "ru"
         and not _ENGLISH_STUDY_CUES.search(text or "")
+        and not _is_harmless_translation_turn(text, history=history)
         and not _english_training_context(text)
         and not tutor_mistakes
     )
@@ -3319,6 +4074,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
         or bool(_BANTER_PROVOKE_RE.search(text or ""))
         or (turn_lang == "ru" and has_profanity(text or ""))
     )
+    harmless_trans = bool(_is_harmless_translation_turn(text, history=history) and not edgy_hostile)
 
     emitted_tone = False
     streamed_tone = None
@@ -3481,6 +4237,8 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
             if parser:
                 tone_found, delta = parser.feed(token)
                 if tone_found and not emitted_tone:
+                    if harmless_trans and tone_found == "angry":
+                        tone_found = "encouraging"
                     if tone_found in ("neutral", "playful") and effective_assistant:
                         edgy_probe_tone = tone_found
                     else:
@@ -3510,7 +4268,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
                 if edgy_probe_tone and not emitted_tone:
                     probe_buf.append(delta)
                     joined = "".join(probe_buf)
-                    upgraded = _is_angry_content(_strip_markdown_for_speech(joined))
+                    upgraded = False if harmless_trans else _is_angry_content(_strip_markdown_for_speech(joined))
                     if not upgraded and len(joined) < 48 and not re.search(r"[.!?\n]", joined):
                         continue
                     resolved = "angry" if upgraded else edgy_probe_tone
@@ -3546,7 +4304,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
             joined = "".join(probe_buf)
             probe_buf.clear()
             if not emitted_tone and edgy_probe_tone:
-                resolved = "angry" if _is_angry_content(_strip_markdown_for_speech(joined)) else edgy_probe_tone
+                resolved = edgy_probe_tone if harmless_trans else ("angry" if _is_angry_content(_strip_markdown_for_speech(joined)) else edgy_probe_tone)
                 if parser:
                     parser.tone = resolved
                 emitted_tone = True

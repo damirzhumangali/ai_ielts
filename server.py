@@ -870,7 +870,8 @@ def _offline_fallback_reply(text, language, task_name, coach_style):
 def _assistant_turn(text, session, state, language, coach_style, *, history=None, spoken_answer=False,
                     dialogue_model=None, task_name="assistant", user_id=None, session_id="", pronunciation=None, preview=False):
     if instant := _assistant_preflight(text, session, state, language, coach_style,
-                                       history=history, allow_jokes=(task_name == "assistant" or language == "ru")):
+                                       history=history,
+                                       allow_jokes=(task_name == "assistant" or language == "ru" or sam_qwen.is_phonetic_pun(text, history=history))):
         return instant
     model_history = history or []
     ctx_lang = "ru" if (language == "ru" or coach_language.turn_language(text, language) == "ru") else (
@@ -938,7 +939,8 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
             language = req[1]
     task_name = "english_tutor" if chat_mode == "tutor" else "assistant"
     if instant := _assistant_preflight(text, session, state, language, coach_style,
-                                       history=history, allow_jokes=(task_name == "assistant" or language == "ru")):
+                                       history=history,
+                                       allow_jokes=(task_name == "assistant" or language == "ru" or sam_qwen.is_phonetic_pun(text, history=history))):
         yield ("tone", instant["tone"])
         yield ("delta", instant["text"])
         if instant["voiceText"]:

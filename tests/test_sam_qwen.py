@@ -792,6 +792,164 @@ class QwenClientTests(unittest.TestCase):
             self.assertTrue(native_payload.get("think"))
             self.assertEqual(native_payload["options"]["num_predict"], 1024)
 
+    def test_translation_grounding_clean_tone_and_phonetic_pranks(self):
+        for q in ("агась как будет на английском", "а как будет два", "а как будет пицца", "как будет жиза на английском"):
+            self.assertTrue(sam_qwen._looks_like_normal_question(q), q)
+            self.assertTrue(sam_qwen._is_harmless_translation_turn(q), q)
+            grounding, strict = sam_qwen._translation_grounding(q, "ru")
+            self.assertTrue(strict, q)
+            self.assertTrue(grounding, q)
+            msgs_tut = sam_qwen._messages(q, "ru", "edgy", [], "", "", "english_tutor", grounding=grounding)
+            msgs_ast = sam_qwen._messages(q, "ru", "edgy", [], "", "", "assistant", grounding=grounding)
+            self.assertNotIn(sam_qwen._EDGY_BLUNDER_HINT["ru"], msgs_ast[0]["content"])
+            self.assertNotIn(sam_qwen._ASSISTANT_EDGY_SYSTEM["ru"], msgs_tut[0]["content"])
+            self.assertNotIn(sam_qwen._ASSISTANT_EDGY_SYSTEM["ru"], msgs_ast[0]["content"])
+
+        # Short English-heavy translation replies in edgy mode must not be replaced by preachy fallback.
+        for short_reply, src in (("Yep / yup.", "агась как будет на английском"), ("Two.", "а как будет два"), ("Pizza.", "а как будет пицца")):
+            polished, tone = sam_qwen._polish_edgy_reply(short_reply, "encouraging", src, "ru")
+            self.assertEqual(polished, short_reply)
+            self.assertNotEqual(tone, "angry")
+
+        # Unprovoked insult tail leaked on a harmless translation question is stripped cleanly.
+        cleaned, clean_tone = sam_qwen._polish_edgy_reply(
+            "По-английски «пицца» — «pizza». Понял, хуйня?", "angry", "а как будет пицца", "ru"
+        )
+        self.assertIn("pizza", cleaned.lower())
+        self.assertNotIn("хуйн", cleaned.lower())
+        self.assertEqual(clean_tone, "encouraging")
+
+        # Multi-turn word-by-word assembly stops at prior combined queries / unrelated turns and catches "я тупица".
+        hist = [
+            {"role": "user", "text": "как будет жиза на английском"},
+            {"role": "assistant", "text": "«So relatable»."},
+            {"role": "user", "text": "как будет все вместе?"},
+            {"role": "assistant", "text": "«so relatable»."},
+            {"role": "user", "text": "агась как будет на английском"},
+            {"role": "assistant", "text": "«Yep»."},
+            {"role": "user", "text": "а как будет два"},
+            {"role": "assistant", "text": "«Two»."},
+            {"role": "user", "text": "а как будет пицца"},
+            {"role": "assistant", "text": "«Pizza»."},
+        ]
+        self.assertEqual(sam_qwen._collect_recent_translations(hist), ["yep", "two", "pizza"])
+        self.assertTrue(sam_qwen.is_phonetic_pun("YEP two pizza"))
+        self.assertTrue(sam_qwen.is_phonetic_pun("как будет все вместе?", history=hist))
+        self.assertTrue(sam_qwen.is_phonetic_pun("как будет агась два пицца на английском"))
+
+        for task in ("assistant", "english_tutor"):
+            for style in ("edgy", "standard"):
+                assembled = sam_qwen.generate("как будет все вместе?", language="ru", style=style, history=hist, task=task)
+                self.assertIn("Yep, two pizza", assembled)
+                self.assertIn("я тупица", assembled.lower())
+                self.assertEqual(sam_qwen.take_tone(assembled, user_text="как будет все вместе?", style=style), "playful")
+
+                direct_ast = sam_qwen.generate("YEP two pizza", language="en", style=style, history=[], task="assistant")
+                self.assertIn("Yep, two pizza", direct_ast)
+                self.assertIn("я тупица", direct_ast.lower())
+                direct_tut = sam_qwen.generate("YEP two pizza", language="en", style=style, history=[], task="english_tutor")
+                self.assertIn("Yep, two pizza", direct_tut)
+                self.assertIn("я тупица", direct_tut.lower())
+
+        all_in_one = list(sam_qwen.generate_stream(
+            "как будет агась два пицца на английском", language="ru", style="edgy", history=[], task="assistant", spoken_answer=True
+        ))
+        self.assertEqual(dict(all_in_one)["done"]["tone"], "playful")
+        self.assertIn("я тупица", dict(all_in_one)["done"]["text"].lower())
+
+        # Natural word orders, typos ("на англиском"), follow-up turns ("а два?"), and extra pranks work end-to-end.
+        casual_hist = [
+            {"role": "user", "text": "агась как будет на англиском"},
+            {"role": "assistant", "text": "По-английски „агась“ — „yep“."},
+            {"role": "user", "text": "а два?"},
+            {"role": "assistant", "text": "По-английски „два“ — „two“."},
+            {"role": "user", "text": "а как будет пицца"},
+            {"role": "assistant", "text": "По-английски „пицца“ — „pizza“."},
+        ]
+        self.assertEqual(sam_qwen._collect_recent_translations(casual_hist), ["yep", "two", "pizza"])
+        self.assertTrue(sam_qwen._is_combined_translation_query("а вместе как будет все"))
+        self.assertTrue(sam_qwen.is_phonetic_pun("а вместе как будет все", history=casual_hist))
+        self.assertFalse(sam_qwen._is_combined_translation_query("давай вместе учить английский"))
+        self.assertTrue(sam_qwen._is_harmless_translation_turn("а два?", history=casual_hist[:2]))
+        self.assertFalse(sam_qwen._is_harmless_translation_turn("это ты", history=casual_hist))
+        # Casual 2-word remark does not trigger _EDGY_BLUNDER_HINT ("Да ну нахуй, ты серьёзно?!").
+        casual_msgs = sam_qwen._messages("это ты", "ru", "edgy", casual_hist, "", "", "assistant")
+        self.assertNotIn(sam_qwen._EDGY_BLUNDER_HINT["ru"], casual_msgs[0]["content"])
+
+        for q in ("а вместе как будет все",):
+            res = sam_qwen.generate(q, language="ru", style="edgy", history=casual_hist, task="english_tutor")
+            self.assertIn("Yep, two pizza", res)
+            self.assertIn("я тупица", res.lower())
+            self.assertEqual(sam_qwen.take_tone(res, user_text=q, style="edgy"), "playful")
+
+        tease = sam_qwen.generate(
+            "это ты",
+            language="ru",
+            style="edgy",
+            history=[*casual_hist, {"role": "user", "text": "а вместе как будет все"}, {"role": "assistant", "text": "Всё вместе — «Yep, two pizza»! Звучит как «я тупица»!"}],
+            task="english_tutor",
+        )
+        self.assertEqual(sam_qwen.take_tone(tease, user_text="это ты", style="edgy"), "playful")
+
+        for phrase, expected_hint in (
+            ("blue water", "блювота"),
+            ("near bird", "не ебёт"),
+            ("pale man", "пельмень"),
+            ("horror show", "хорошо"),
+            ("who you", "who you"),
+            ("my car on", "макарон"),
+            ("синий + вода", "блювота"),
+            ("кто + ты", "who you"),
+            ("йеп ту пицца", "я тупица"),
+            ("блу вотер", "блювота"),
+            ("пэйл мэн", "пельмень"),
+            ("нир берд", "не ебёт"),
+        ):
+            self.assertTrue(sam_qwen.is_phonetic_pun(phrase), phrase)
+            out = sam_qwen.generate(phrase, language="en", style="edgy", history=[], task="english_tutor")
+            self.assertIn(expected_hint, out.lower())
+            self.assertEqual(sam_qwen.take_tone(out, user_text=phrase, style="edgy"), "playful")
+
+        # Natural RU->EN query forms (including "как на английском X", "X это как", "скажи X на английском", "кто + ты").
+        for q, expected_word in (
+            ("как на английском агась", "агась"),
+            ("агась это как", "агась"),
+            ("скажи пицца на английском", "пицца"),
+            ("скажи по-английски два", "два"),
+            ("пица перевод", "пица"),
+            ("как будет ты", "ты"),
+            ("ты на английском", "ты"),
+            ("как будет предлог на", "на"),
+        ):
+            self.assertEqual(sam_qwen._extract_translation_query(q), ("ru_to_en", expected_word), q)
+        self.assertIsNone(sam_qwen._extract_translation_query("как дела?"))
+        self.assertIsNone(sam_qwen._extract_translation_query("ты как?"))
+        self.assertFalse(sam_qwen.is_phonetic_pun("хорошо"))
+
+        # Multi-turn "кто" + "ты" + short "вместе?" / "что вышло?" assembly + "желтый + голубой + автобус".
+        who_hist = [
+            {"role": "user", "text": "как будет кто"},
+            {"role": "assistant", "text": "По-английски «кто» — «who»."},
+            {"role": "user", "text": "а ты?"},
+            {"role": "assistant", "text": "По-английски «ты» — «you»."},
+        ]
+        self.assertIn("«ты»", sam_qwen._user_prompt_with_followup_hint("а ты?", who_hist[:2]))
+        self.assertTrue(sam_qwen.is_phonetic_pun("вместе?", history=who_hist))
+        who_out = sam_qwen.generate("вместе?", language="ru", style="edgy", history=who_hist, task="english_tutor")
+        self.assertIn("who you", who_out.lower())
+        bus_hist = [
+            {"role": "user", "text": "желтый на английском"},
+            {"role": "assistant", "text": "«yellow»."},
+            {"role": "user", "text": "голубой как будет"},
+            {"role": "assistant", "text": "«light blue»."},
+            {"role": "user", "text": "автобус на английском"},
+            {"role": "assistant", "text": "«bus»."},
+        ]
+        bus_out = sam_qwen.generate("что вышло?", language="ru", style="edgy", history=bus_hist, task="english_tutor")
+        self.assertIn("я люблю вас", bus_out.lower())
+        # Unseen English phrases still receive full Cyrillic phonetic G2P approximation for Gemma.
+        self.assertRegex(sam_qwen._en_to_ru_phonetic_approx("peas duck"), r"[а-яё]+\s+[а-яё]+")
+
 
 if __name__ == "__main__":
     unittest.main()

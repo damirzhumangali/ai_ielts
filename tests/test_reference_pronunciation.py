@@ -106,6 +106,15 @@ class ReferencePronunciationTests(unittest.TestCase):
             pronunciation.for_russian_f5("Бл*дь, на х*й этот п*здец!"),
             "Блядь, на хуй этот пиздец!",
         )
+        # Single-word translation readouts pronounce cleanly without breaking existing Python sentences.
+        self.assertEqual(
+            pronunciation.for_russian_f5("Всё вместе — Yep, two pizza."),
+            "Всё вместе — йеп, ту пицца.",
+        )
+        self.assertEqual(
+            pronunciation.for_russian_f5("Я пишу на Python каждый день."),
+            "Я пишу на пайтон каждый день.",
+        )
 
     def test_for_speech_verbalizes_english_math_currency_numbers_and_acronyms(self):
         self.assertEqual(pronunciation.for_speech("3 + 4 = 7"), "three plus four equals seven")
