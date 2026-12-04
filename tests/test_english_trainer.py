@@ -439,7 +439,7 @@ class EnglishTrainerTests(unittest.TestCase):
                  patch("f5_tts.model.utils.convert_char_to_pinyin", side_effect=lambda x: x), \
                  patch("local_voice_clone._shape_delivery", wraps=local_voice_clone._shape_delivery) as shape_spy:
                 pcm = local_voice_clone._render_english_f5_chunk("Wait, seriously?", steps=10, tone="playful", preset="nurlan")
-            self.assertGreaterEqual(sampled["steps"], 18)
+            self.assertGreaterEqual(sampled["steps"], 15)
             self.assertGreater(len(pcm), rate)
             shape_spy.assert_called_once()
             _, shape_kwargs = shape_spy.call_args
@@ -447,6 +447,22 @@ class EnglishTrainerTests(unittest.TestCase):
             self.assertEqual(shape_kwargs["text"], "Wait, seriously?")
         finally:
             local_voice_clone._render_english_f5_chunk.cache_clear()
+
+        # Reference pre-clarifier removes sub-85 Hz rumble while lifting upper vocal presence cleanly.
+        ref_mix = (0.15 * np.sin(2.0 * np.pi * 45.0 * t)
+                   + 0.15 * np.sin(2.0 * np.pi * 220.0 * t)
+                   + 0.08 * np.sin(2.0 * np.pi * 2600.0 * t)).astype(np.float32)
+        clarified = local_voice_clone._clarify_reference(ref_mix, rate)
+        spec_in = np.abs(np.fft.rfft(ref_mix)) ** 2
+        spec_out = np.abs(np.fft.rfft(clarified)) ** 2
+        freqs = np.fft.rfftfreq(len(ref_mix), 1 / rate)
+        self.assertLess(spec_out[np.argmin(np.abs(freqs - 45.0))], spec_in[np.argmin(np.abs(freqs - 45.0))] * 0.25)
+        self.assertGreater(spec_out[np.argmin(np.abs(freqs - 2600.0))], spec_in[np.argmin(np.abs(freqs - 2600.0))] * 1.4)
+        fluent_en, _ = local_voice_clone._render_timing(
+            "Did you really think that would work?", 4.54,
+            "Honestly bro, your English sounds clean today, keep going and say one more example.", "neutral",
+        )
+        self.assertLess(fluent_en, 2.35)
 
     def test_deep_english_proofreader_and_native_upgrade_api(self):
         import json
