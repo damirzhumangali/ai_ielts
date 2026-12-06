@@ -3717,3 +3717,8 @@ body.nav-open .app-sidebar {
   padding: 2px 8px;
   font-size: 11.5px;
 }
+
+/* Pronunciation training and the owner profile belong to the local workspace. */
+html[data-guest] :is(#coach-voice-words, #coach-pronunciation, #sam-profile-panel, #coach-train-last) {
+  display: none;
+}

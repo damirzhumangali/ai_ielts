@@ -37,6 +37,12 @@ def pronunciation(word):
     raise ValueError("Для этого слова нет английского произношения.")
 
 
+def syllable_count(word):
+    """CMUdict marks each vowel with a stress digit. Keep unknown names at one beat."""
+    phones = _dictionary().get(word.lower().replace("’", "'"), "")
+    return max(1, sum(char.isdigit() for char in phones))
+
+
 def _integer(value):
     if value < 20:
         return SMALL[value]

@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ru" data-guest>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Сэм · AI Ассистент</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/tutor-face.css">
+  <script src="/static/tutor-face.js" defer></script>
+  <script src="/static/review-progress.js" defer></script>
+  <script src="/static/english-trainer.js" defer></script>
+  <script src="/static/voice-turn.js" defer></script>
+  <script src="/static/chat-history.js" defer></script>
+  <script src="/static/talk.js" defer></script>
+  <script src="/static/app.js" defer></script>
+  <script src="/static/voice-words.js" defer></script>
+</head>
+
+<body>
+  <svg class="icon-library" aria-hidden="true">
+    <defs>
+      <symbol id="i-compose" viewBox="0 0 24 24">
+        <path d="M12 5H5.7A1.7 1.7 0 0 0 4 6.7v11.6A1.7 1.7 0 0 0 5.7 20h11.6a1.7 1.7 0 0 0 1.7-1.7V12" />
+        <path d="m15.3 4.5 4.2 4.2M10 14l3.5-.8 7-7a1.5 1.5 0 0 0 0-2.1l-.6-.6a1.5 1.5 0 0 0-2.1 0l-7 7z" />
+      </symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24">
+        <path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.6-.8L4 20.4l1.1-4a8.5 8.5 0 1 1 15.4-4.9Z" />
+        <path d="M8.3 11.7h.1m3.5 0h.1m3.5 0h.1" stroke-width="2.7" />
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path
+          d="M12 6.3C9.6 4.6 6.6 4.4 3 5v13c3.4-.6 6.5-.4 9 1.2 2.5-1.6 5.6-1.8 9-1.2V5c-3.6-.6-6.6-.4-9 1.3Zm0 .2v12" />
+      </symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24">
+        <path d="M20.2 10a8 8 0 1 0-.8 6.2M20.4 4.8V10h-5.2" />
+        <path d="M12 8v4.3l2.6 1.6" />
+      </symbol>
+      <symbol id="i-waves" viewBox="0 0 24 24">
+        <path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path d="M4 7h9m4 0h3M4 17h3m4 0h9" />
+        <circle cx="15" cy="7" r="2" />
+        <circle cx="9" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+        <path d="M9 5v14" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M12 19V5m-6 6 6-6 6 6" />
+      </symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24">
+        <rect x="9" y="3" width="6" height="12" rx="3" />
+        <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 18v3" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12m0-12L6 18" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <ellipse cx="12" cy="12" rx="3.6" ry="8.5" />
+        <path d="M3.5 12h17" />
+      </symbol>
+      <symbol id="i-coffee" viewBox="0 0 24 24">
+        <path d="M4 9h12v5.5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4ZM16 9h1.5a2.5 2.5 0 0 1 0 5H16M3 21h16M7 3v2m4-2v2" />
+      </symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24">
+        <path d="M9 17.5v-1c0-1.7-3-3.1-3-6.6a6 6 0 0 1 12 0c0 3.5-3 4.9-3 6.6v1zM9.8 21h4.4" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-volume-on" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H3v6h3l5 4z" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7m3-9.5a8.5 8.5 0 0 1 0 12" />
+      </symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H3v6h3l5 4z" />
+        <path d="m16 9 5 6m0-6-5 6" />
+      </symbol>
+    </defs>
+  </svg>
+  <button id="nav-scrim" class="nav-scrim" type="button" aria-label="Закрыть историю" hidden></button>
+  <aside id="app-sidebar" class="app-sidebar" aria-label="Меню и история чатов" inert>
+    <div class="sidebar-head"><strong>Обучение</strong><button type="button" id="sidebar-close"
+        class="icon-button" aria-label="Закрыть меню"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#i-close"></use>
+        </svg></button></div>
+    <button type="button" id="talk-reset" class="new-chat"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <use href="#i-compose"></use>
+      </svg><span>Новый чат</span></button>
+    <section id="chat-history-section" class="history-section" aria-label="Сохранённые чаты" hidden>
+      <h2 class="nav-label">История чатов</h2>
+      <div id="chat-history"></div>
+    </section>
+    <p class="history-empty" id="history-empty">Здесь появятся твои чаты с Сэмом.</p>
+    <p class="history-empty" id="chat-save-status" role="status" hidden></p>
+  </aside>
+  <header class="workspace-header">
+    <div class="wordmark"><span class="brand-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span
+        id="view-name">AI Ассистент</span></div>
+    <button type="button" id="sidebar-open" class="header-action" aria-controls="app-sidebar" aria-expanded="false"
+      aria-label="Меню и история" title="Меню и история"><svg class="ui-icon" viewBox="0 0 24 24"
+        aria-hidden="true">
+        <use href="#i-menu"></use>
+      </svg><span>История</span></button>
+    <button type="button" id="talk-settings" class="header-action" aria-haspopup="dialog" aria-label="Настройки"
+      title="Настройки"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <use href="#i-sliders"></use>
+      </svg><span>Настройки</span></button>
+  </header>
+  <main>
+    <section id="lesson" aria-labelledby="lesson-title" hidden>
+      <div class="heading">
+        <div class="eyebrow"><span class="dot"></span> Английский · A1</div>
+        <nav id="lesson-picker" class="lesson-picker" aria-label="Выбрать урок">
+          <a id="pick-intro" href="#lesson" aria-current="true">Знакомство</a>
+          <a id="pick-cafe" href="#cafe">В кафе</a>
+        </nav>
+        <h1 id="lesson-title">Знакомство</h1>
+        <p id="lesson-description">Представься, расскажи, откуда ты, и задай встречный вопрос.</p>
+      </div>
+      <div class="lesson-grid">
+        <div class="lesson-work">
+          <div class="conversation panel">
+            <div class="card-head">
+              <h2>Диалог</h2>
+              <label class="toggle"><input type="checkbox" id="autoplay"><span>Читать вслух</span></label>
+              <div class="voice-pick">
+                <label for="lesson-voice">Голос преподавателя</label>
+                <select id="lesson-voice">
+                  <option value="native">Живые записи</option>
+                  <option value="pack" hidden disabled>Диктор всего урока</option>
+                  <option value="announcer">Мужской голос · BDL</option>
+                  <option value="starter">Женский голос · SLT</option>
+                  <option value="lesson">Голос из студии</option>
+                </select>
+              </div>
+            </div>
+            <div id="messages" role="log" aria-label="Сообщения урока" aria-live="polite" aria-relevant="additions">
+            </div>
+            <div class="composer">
+              <form id="reply-form" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
+                <label for="answer">Твой ответ</label>
+                <div class="answer-row">
+                  <input id="answer" type="text" lang="en" placeholder="Hi, my name is…" maxlength="400"
+                    autocomplete="off" spellcheck="false">
+                  <button class="primary" type="button" id="send">Ответить</button>
+                </div>
+              </form>
+              <div class="mic-row">
+                <button class="secondary" type="button" id="lesson-mic">Записать ответ</button>
+                <button class="secondary" type="button" id="question-mic">Задать свой вопрос голосом</button>
+                <button class="secondary" type="button" id="live-talk" aria-pressed="false"
+                  aria-describedby="live-help">Разговор без нажатий</button>
+              </div>
+              <p id="live-help">В этом режиме слушай вопрос и отвечай после него. Пауза завершит запись. Уверенно
+                распознанный ответ отправится автоматически.</p>
+              <div id="lesson-level" class="meter-row" hidden>
+                <span>Микрофон</span><meter id="lesson-meter" min="0" max="1" value="0"
+                  aria-label="Уровень сигнала с микрофона"></meter><span id="lesson-time"></span>
+              </div>
+              <div id="last-take" class="last-take" hidden>
+                <span id="take-duration"></span>
+                <audio id="lesson-preview" controls aria-label="Прослушать свой последний ответ"></audio>
+              </div>
+              <p id="lesson-status" class="status" role="status"></p>
+              <div id="heard-options" role="group" aria-label="Вставить в поле ответа" hidden>
+                <button class="secondary" type="button" id="use-suggestion" hidden></button>
+                <span id="heard-examples"></span>
+              </div>
+              <details id="supported">
+                <summary>Подсказки для микрофона</summary>
+                <p>Нажми на фразу и повтори вслух. У живых записей указано имя диктора. Остальные образцы озвучивает
+                  синтезатор.</p>
+                <ul id="supported-lines"></ul>
+                <p id="no-supported-lines" hidden>Для этого вопроса пока нет записанных фраз.</p>
+                <p id="supported-status" class="status" role="status"></p>
+              </details>
+              <a href="#studio" id="to-studio" hidden>Перейти к записям</a>
+              <p id="lesson-review" hidden>Можно ещё раз потренировать сложные фразы. <a href="#review">Перейти к
+                  повторению</a></p>
+              <button id="restart" class="primary" type="button" hidden>Начать сначала</button>
+            </div>
+          </div>
+          <details id="grammar" class="panel grammar">
+            <summary>Спросить о грамматике</summary>
+            <div class="grammar-body">
+              <form id="grammar-form" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
+                <label for="grammar-query">Вопрос на русском или английском</label>
+                <div class="grammar-input">
+                  <input id="grammar-query" name="query" type="text" maxlength="400" autocomplete="off"
+                    placeholder="Например, когда говорят went?" aria-describedby="grammar-status">
+                  <button class="primary" type="submit">Спросить</button>
+                </div>
+              </form>
+              <div id="grammar-prompts" class="grammar-prompts" role="group" aria-label="Примеры вопросов">
+                <button type="button">Почему went, а не go?</button>
+                <button type="button">Когда нужен an?</button>
+                <button type="button">Как сказать, откуда я?</button>
+              </div>
+              <p id="grammar-status" class="status" role="status"></p>
+              <div id="grammar-result" class="grammar-result" aria-live="polite" aria-atomic="true"></div>
+            </div>
+          </details>
+        </div>
+        <aside class="route">
+          <div class="route-inner">
+            <h2>Ход урока</h2>
+            <ol id="steps"></ol>
+            <div id="step-note" class="route-note" hidden><i class="quote-sign" aria-hidden="true">“</i>
+              <div><span id="step-example" lang="en"></span>
+                <p>Один из вариантов ответа.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="talk" class="chat-view coaching" aria-label="Чат с ИИ-ассистентом Сэмом">
+      <section id="coach-stage" class="coach-stage" aria-labelledby="coach-title">
+        <div class="session-bar">
+          <div class="session-controls">
+            <div id="coach-style-group" class="coach-style" role="group" aria-label="Режим общения Сэма">
+              <button id="coach-style-standard" type="button" data-coach-style="standard" aria-pressed="false"
+                title="Чёткий и дружелюбный стиль без мата">Обычный</button>
+              <button id="coach-style-edgy" type="button" data-coach-style="edgy" aria-pressed="true"
+                title="Живой стиль без цензуры и с характером">GPT 18+</button>
+            </div>
+          </div>
+          <div class="session-actions">
+            <div id="coach-sound-group" class="coach-style sound-switch" role="group" aria-label="Звук голоса Сэма">
+              <button id="coach-sound-on" type="button" data-coach-sound="on" aria-pressed="true"
+                title="Озвучивать ответы Сэма вслух">Со звуком</button>
+              <button id="coach-mute" type="button" data-coach-sound="off" aria-pressed="false"
+                title="Общаться в переписке без звука (только текст)">Без звука</button>
+            </div>
+            <button id="coach-history" class="header-action" type="button" aria-controls="talk-scroll" aria-expanded="false"
+              title="Показать или скрыть переписку с Сэмом">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"></use></svg>
+              <span>Переписка</span>
+            </button>
+          </div>
+        </div>
+        <div class="coach-center">
+          <div class="coach-portrait"><tutor-face id="coach-face" aria-hidden="true" data-phase="idle"></tutor-face>
+          </div>
+          <h1 id="coach-title">Сэм</h1>
+          <p id="coach-phase" role="status">Микрофон выключен</p>
+        </div>
+      </section>
+      <div id="talk-scroll" class="chat-scroll">
+        <div id="talk-messages" role="log" aria-label="Переписка с Сэмом" aria-live="polite" aria-relevant="additions">
+        </div>
+        <div class="transcript-tools">
+          <details id="unheard-take" hidden>
+            <summary>Последняя неразобранная запись</summary>
+            <audio id="unheard-preview" controls aria-label="Прослушать неразобранную реплику"></audio>
+            <button id="unheard-edit" type="button" class="secondary">Ввести свои слова</button>
+          </details>
+          <div id="talk-last-take" class="last-take" hidden><span id="talk-take-duration"></span><audio
+              id="talk-preview" controls aria-label="Прослушать свою реплику"></audio><button id="coach-train-last"
+              class="play" type="button" hidden>Научить этой фразе</button></div>
+          <button id="coach-feedback" type="button" class="play" hidden>Разбор ответа</button>
+        </div>
+      </div>
+      <div class="chat-bottom">
+        <div class="chat-compose-wrap">
+          <div id="talk-level" class="meter-row" hidden><span>Микрофон</span><meter id="talk-meter" min="0" max="1"
+              value="0" aria-label="Уровень сигнала с микрофона"></meter><span id="talk-time"></span></div>
+          <p id="talk-status" class="status" role="status"></p>
+          <button type="button" id="coach-retry" class="secondary" hidden>Открыть тренировку снова</button>
+          <p id="talk-audio-status" class="status" role="status"></p>
+          <div id="talk-heard-options" role="group" aria-label="Предложенная расшифровка" hidden><button
+              class="secondary" type="button" id="talk-use-suggestion" hidden></button><span
+              id="talk-heard-examples"></span></div>
+          <form id="talk-form" class="chat-compose" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
+            <label for="talk-answer" class="sr-only">Твой вопрос или сообщение для Сэма</label>
+            <textarea id="talk-answer" lang="ru" rows="1" maxlength="4000" placeholder="Напиши по-английски, попроси IELTS/слова или зажми «Зажми и говори»…"
+              autocomplete="off"></textarea>
+            <div class="compose-actions">
+              <button id="talk-hold" class="hold-talk-button" type="button" aria-pressed="false"
+                title="Удерживай кнопку, пока говоришь по-английски — отпусти, чтобы Сэм сразу разобрал ошибки и ответил"><svg class="ui-icon"
+                  viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-mic"></use>
+                </svg><span id="talk-hold-label">Зажми и говори</span></button>
+              <button id="talk-live" class="voice-button" type="button" aria-pressed="false"
+                aria-describedby="talk-live-help" aria-label="Начать голосовой разговор"><svg class="ui-icon"
+                  viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-waves"></use>
+                </svg><span id="talk-live-label">Голосовой режим</span></button>
+              <div class="compose-end">
+                <button id="talk-compose-mute" class="compose-mute-btn" type="button" aria-pressed="false"
+                  title="Без звука: Сэм отвечает только текстом в переписке"><svg class="ui-icon" viewBox="0 0 24 24"
+                    aria-hidden="true"><use href="#i-volume-off"></use></svg><span>Без звука</span></button>
+                <button id="coach-stop-voice" class="icon-button" type="button" aria-label="Остановить озвучку"
+                  title="Остановить озвучку" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />
+                  </svg></button>
+                <button id="talk-mic" class="icon-button mic-button" type="button" aria-label="Записать реплику"
+                  title="Записать одну реплику" hidden><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-mic"></use>
+                  </svg></button>
+                <button id="talk-send" class="send-button" type="button" aria-label="Отправить" title="Отправить"><svg
+                    class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-arrow"></use>
+                  </svg></button>
+              </div>
+            </div>
+          </form>
+
+        </div>
+      </div>
+      <dialog id="talk-tools" aria-labelledby="talk-tools-title">
+        <div class="tools-heading">
+          <h2 id="talk-tools-title">Настройки</h2><button type="button" id="talk-tools-close" class="icon-button"
+            aria-label="Закрыть настройки"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#i-close"></use>
+            </svg></button>
+        </div>
+        <label class="toggle"><input id="talk-autoplay" type="checkbox" checked>Читать ответы вслух</label>
+        <div id="coach-voice-settings" hidden>
+          <label for="coach-voice-preset">Голос Сэма</label>
+          <select id="coach-voice-preset">
+            <option value="nurlan">Голос из записи</option>
+            <option value="video2">Озвучка из ролика</option>
+          </select>
+          <a class="voice-credits" href="/voice-credits.txt" target="_blank" rel="noopener">Записи и лицензии</a>
+          <details class="talk-teaching" id="coach-voice-words">
+            <summary>Произношение слов Сэма</summary>
+            <p>Укажи имя или выражение до пяти слов, например Almaty или grew up. Сохрани и нажми «Послушать», чтобы услышать, как его произносит Сэм.</p>
+            <form id="coach-word-form">
+              <label for="coach-word">Слово или фраза в тексте</label>
+              <input id="coach-word" type="text" maxlength="120" placeholder="grew up" required>
+              <label for="coach-word-spoken">Как произносить</label>
+              <input id="coach-word-spoken" type="text" maxlength="120" required>
+              <button class="secondary" type="submit">Сохранить</button>
+            </form>
+            <p id="coach-word-status" role="status"></p>
+            <ul id="coach-word-list" aria-label="Сохранённые произношения"></ul>
+            <audio id="coach-word-preview" aria-label="Звучание слова или фразы" controls hidden></audio>
+          </details>
+        </div>
+        <p id="talk-live-help">Говори по-русски или по-английски. После ответа Сэма микрофон включится снова.
+          Чтобы закончить, скажи «Останови разговор» или «Stop listening».</p>
+        <details id="talk-speech">
+          <summary>Подсказки для микрофона</summary>
+          <p id="talk-speech-guide">Ответь своими словами. Если Сэм переспросит, можешь объяснить мысль по-другому.
+            Через кнопку микрофона можно записать одну реплику и исправить текст перед отправкой.</p>
+          <ul id="talk-phrases"></ul>
+        </details>
+        <details id="coach-pronunciation" hidden>
+          <summary>Научить микрофон своей фразе</summary>
+          <p>Запиши русскую реплику кнопкой микрофона рядом с полем ввода. Здесь напиши точные слова и сохрани образец
+            произношения на этом компьютере.</p>
+          <form id="coach-enroll-form">
+            <label for="coach-enroll-text">Что ты сказал?</label>
+            <input id="coach-enroll-text" type="text" lang="ru" maxlength="120" required>
+            <button id="coach-enroll-save" type="submit" class="secondary">Сохранить произношение</button>
+          </form>
+          <p id="coach-enroll-status" role="status"></p>
+          <ul id="coach-enrolled" aria-label="Мои сохранённые фразы"></ul>
+        </details>
+        <details><summary>Примеры голоса</summary>
+  <p>Русский</p><audio controls preload="none" src="/audio/ru.wav" aria-label="Русский голос Сэма"></audio>
+  <p>English</p><audio controls preload="none" src="/audio/en.wav" aria-label="English voice sample"></audio>
+</details><details id="sam-profile-panel">
+          <summary>Мой профиль и память Сэма</summary>
+          <p class="profile-panel-note">Сэм запоминает имя, уровень, факты из диалога и частые ошибки между сессиями.</p>
+          <form id="sam-profile-form">
+            <label for="profile-name">Имя</label>
+            <input id="profile-name" type="text" maxlength="80" placeholder="Например: Дамир">
+            <div class="profile-row">
+              <div>
+                <label for="profile-cefr">Уровень CEFR</label>
+                <select id="profile-cefr">
+                  <option value="A1">A1</option>
+                  <option value="A2">A2</option>
+                  <option value="B1">B1</option>
+                  <option value="B2">B2</option>
+                  <option value="C1">C1</option>
+                  <option value="C2">C2</option>
+                </select>
+              </div>
+              <div>
+                <label for="profile-band">Цель IELTS</label>
+                <select id="profile-band">
+                  <option value="5.5">5.5</option>
+                  <option value="6.0">6.0</option>
+                  <option value="6.5">6.5</option>
+                  <option value="7.0">7.0</option>
+                  <option value="7.5">7.5</option>
+                  <option value="8.0">8.0</option>
+                  <option value="8.5">8.5</option>
+                  <option value="9.0">9.0</option>
+                </select>
+              </div>
+            </div>
+            <label for="profile-goal">Цель обучения</label>
+            <input id="profile-goal" type="text" maxlength="200" placeholder="Разговорный английский, IELTS 7.5">
+            <button id="profile-save" class="secondary" type="submit">Сохранить профиль</button>
+          </form>
+          <p id="profile-status" role="status"></p>
+          <div id="profile-memory-facts"></div>
+          <div id="profile-memory-mistakes"></div>
+        </details>
+      </dialog>
+    </section>
+
+    <section id="review" aria-labelledby="review-title" hidden>
+      <div class="heading">
+        <h1 id="review-title">Повторение</h1>
+        <p>Здесь можно ещё раз проговорить то, что вызвало трудности в диалоге.</p>
+      </div>
+      <div class="panel review-card">
+        <div id="review-summary" role="status" tabindex="-1"></div>
+        <button id="review-retry" class="secondary" type="button" hidden>Открыть задание ещё раз</button>
+        <button id="review-demo" class="secondary" type="button" hidden>Попробовать заказ в кафе</button>
+        <div id="review-task" hidden>
+          <h2 id="review-skill" tabindex="-1"></h2>
+          <p id="review-prompt"></p>
+          <form id="review-form" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
+            <label for="review-answer">Твой ответ на английском</label>
+            <div class="answer-row">
+              <input id="review-answer" type="text" lang="en" maxlength="400" autocomplete="off" spellcheck="false"
+                aria-describedby="review-prompt">
+              <button id="review-send" class="primary" type="button">Ответить</button>
+            </div>
+          </form>
+          <div class="mic-row"><button id="review-mic" class="secondary" type="button">Записать ответ</button></div>
+          <div id="review-level" class="meter-row" hidden>
+            <span>Микрофон</span><meter id="review-meter" min="0" max="1" value="0"
+              aria-label="Уровень сигнала с микрофона"></meter><span id="review-time"></span>
+          </div>
+          <div id="review-last-take" class="last-take" hidden>
+            <span id="review-take-duration"></span>
+            <audio id="review-preview" controls aria-label="Прослушать свой ответ в повторении"></audio>
+          </div>
+          <p id="review-status" class="status" role="status"></p>
+          <div id="review-heard-options" role="group" aria-label="Вставить в поле ответа" hidden>
+            <button class="secondary" type="button" id="review-use-suggestion" hidden></button>
+            <span id="review-heard-examples"></span>
+          </div>
+          <details id="review-example">
+            <summary>Пример ответа</summary>
+            <div><span id="review-example-text" lang="en"></span>
+              <button id="review-play" class="play" type="button">Слушать</button>
+            </div>
+            <p id="review-audio-status" class="status" role="status"></p>
+          </details>
+          <p id="review-feedback" role="status"></p>
+          <button id="review-next" class="primary" type="button" hidden>Дальше</button>
+        </div>
+        <a id="review-return" href="#lesson">Вернуться к уроку</a>
+      </div>
+    </section>
+
+    <section id="studio" aria-labelledby="studio-title" hidden>
+      <div class="heading">
+        <div class="eyebrow"><span class="dot"></span> Голос · Обучение</div>
+        <h1 id="studio-title">Записи</h1>
+        <p>Прочитай фразы в микрофон, чтобы обучить голосовые модели на своём компьютере.</p>
+      </div>
+      <div class="lesson-grid">
+        <div class="studio-work">
+          <div class="studio panel">
+            <h2>Записать пример</h2>
+            <label for="kind">Модель</label>
+            <select id="kind">
+              <option value="learner">Распознавание ответов ученика</option>
+              <option value="teacher">Голос преподавателя</option>
+            </select>
+            <p id="teacher-primer" class="record-tip" hidden></p>
+            <label for="line">Фраза для записи</label>
+            <select id="line" lang="en"></select>
+            <blockquote id="record-line" lang="en"></blockquote>
+            <div id="line-count" class="meta"></div>
+            <div class="record-buttons">
+              <button id="studio-mic" type="button" class="primary">Начать запись</button>
+              <button id="save-example" type="button" class="secondary" disabled>Сохранить пример</button>
+            </div>
+            <div id="studio-level" class="meter-row" hidden>
+              <span>Микрофон</span><meter id="studio-meter" min="0" max="1" value="0"
+                aria-label="Уровень сигнала с микрофона"></meter><span id="studio-time"></span>
+            </div>
+            <audio id="preview" controls hidden aria-label="Прослушать свою запись"></audio>
+            <p id="studio-status" class="status" role="status"></p>
+          </div>
+          <section id="voice-compare" class="studio panel" aria-labelledby="compare-title" hidden>
+            <h2 id="compare-title">Сравнить голоса</h2>
+            <label for="compare-line">Одна реплика для двух голосов</label>
+            <select id="compare-line" lang="en"></select>
+            <div class="record-buttons">
+              <button id="compare-starter" type="button" class="secondary">Стартовый голос</button>
+              <button id="compare-profile" type="button" class="secondary">Мой тембр</button>
+            </div>
+            <p id="compare-note" class="meta"></p>
+            <div id="voice-demo" hidden>
+              <button type="button" id="play-voice-demo" class="play" aria-describedby="voice-demo-caption">Послушать
+                пример обучения</button>
+              <p id="voice-demo-caption" class="meta">В примере одна фраза звучит дважды. Сначала слышен стартовый
+                голос, затем учебный тембр.</p>
+            </div>
+            <p id="compare-status" class="status" role="status"></p>
+          </section>
+        </div>
+        <aside class="route training">
+          <div class="route-inner">
+            <h2>Обучение модели</h2>
+            <dl>
+              <div>
+                <dt>Примеров в коллекции</dt>
+                <dd id="total-count">—</dd>
+              </div>
+              <div>
+                <dt>Состояние модели</dt>
+                <dd id="trained">—</dd>
+              </div>
+            </dl>
+            <div id="timbre-progress" hidden>
+              <label for="timbre-meter">Фразы для обучения тембра</label>
+              <progress id="timbre-meter" value="0" max="3"></progress>
+              <p id="timbre-count"></p>
+            </div>
+            <p id="collection-tip"></p>
+            <button id="train" class="inverse" type="button">Обучить на записях</button>
+            <p id="training-status" class="status" role="status"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section id="english" class="english-view" aria-labelledby="english-title" hidden>
+      <div class="english-hero">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Курс английского · A2 → C1 · IELTS 8.0+</div>
+          <h1 id="english-title">Подготовка к английскому и IELTS</h1>
+          <p class="english-subtitle">Словарь C1–C2, грамматика с разбором ошибок, перевод и письмо с проверкой ИИ, аудирование и академическое чтение в одном месте.</p>
+        </div>
+        <div class="english-hero-actions">
+          <button type="button" id="english-start-ielts" class="primary">Тренировать IELTS Speaking</button>
+          <button type="button" id="english-start-free" class="secondary">Свободный разговор EN</button>
+        </div>
+      </div>
+      <div id="english-stats-bar" class="english-stats-bar"></div>
+      <div id="english-tabs" class="english-tabs" role="tablist" aria-label="Разделы подготовки к английскому">
+        <button type="button" role="tab" id="eng-tab-overview" data-eng-tab="overview" aria-selected="true">План и критерии</button>
+        <button type="button" role="tab" id="eng-tab-vocab" data-eng-tab="vocab" aria-selected="false">Словарь и C1</button>
+        <button type="button" role="tab" id="eng-tab-grammar" data-eng-tab="grammar" aria-selected="false">Грамматика</button>
+        <button type="button" role="tab" id="eng-tab-writing" data-eng-tab="writing" aria-selected="false">Письмо и перевод</button>
+        <button type="button" role="tab" id="eng-tab-practice" data-eng-tab="practice" aria-selected="false">Аудирование и чтение</button>
+      </div>
+      <p id="english-status" class="status" role="status"></p>
+      <div id="eng-panel-overview" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-overview"></div>
+      <div id="eng-panel-vocab" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-vocab" hidden></div>
+      <div id="eng-panel-grammar" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-grammar" hidden></div>
+      <div id="eng-panel-writing" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-writing" hidden></div>
+      <div id="eng-panel-practice" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-practice" hidden></div>
+    </section>
+    <noscript>Для урока включи JavaScript в браузере.</noscript>
+  </main>
+</body>
+
+</html>

@@ -497,6 +497,7 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
   const replyVoiceUrl = TalkPane.voiceUrl("/api/coach/voice", rate, dynamicReply);
   const outputContext = live?.context || talkOutputContext;
   let currentTone = initialTone;
+  let firstPart = true;
   let playChain = Promise.resolve();
   let lastScheduledDone = Promise.resolve();
   let ended = false;
@@ -677,6 +678,13 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
     },
     push(spoken, toneOverride) {
       if (ended || controller.signal.aborted || ticket !== playVersion) return;
+      if (firstPart) {
+        firstPart = false;
+        const [first, ...rest] = VoiceTurn.referenceVoiceParts(spoken, toneOverride || currentTone, dynamicReply);
+        enqueuePart(first, toneOverride || currentTone);
+        if (!rest.length) return;
+        spoken = rest.join(" ");
+      }
       pendingQueue.push({ text: spoken, tone: toneOverride || currentTone });
       const total = pendingQueue.reduce((sum, item) => sum + item.text.length, 0);
       schedulePump(pendingQueue.length === 1 && total < 75 ? 240 : 0);
@@ -1717,7 +1725,7 @@ function updateMeter(session, captured) {
     session.early.observe(session.endpoint, elapsed, captured.peak, session.ending ? null : () => ({
       url: TalkPane.listenURL(false, session.early.recognitionLanguage()), blob: talkRecognitionBlob(session)
     }));
-    if (session.early.waitForSpeech(session.ending, elapsed)) session.ending = null;
+    if (!session.assistantTurn && session.early.waitForSpeech(session.ending, elapsed)) session.ending = null;
   }
   if (area === "talk" && session.endpoint) {
     if (session.endpoint.hasSpeech && byId("coach-face")?.dataset.phase === "speaking") {
@@ -2018,7 +2026,7 @@ async function record(area, live = null, freeQuestion = false, options = {}) {
   const interviewAnswer = liveTalk && !live.check && !assistantTurn;
   const maxSeconds = area === "talk" && !live?.check ? 90 : 8;
   const session = {
-    area, ticket: ++micGeneration, live, freeQuestion, autoSend, holdToken, onRecordedBlob, releaseRequested: false, check: live?.check, maxSeconds,
+    area, ticket: ++micGeneration, live, freeQuestion, autoSend, holdToken, onRecordedBlob, releaseRequested: false, check: live?.check, maxSeconds, assistantTurn,
     endpoint: live ? new VoiceTurn.SpeechEndpoint(liveTalk, maxSeconds, interviewAnswer, false, interviewAnswer, assistantTurn) : null
   };
   pendingMic = session;
@@ -2060,9 +2068,9 @@ async function record(area, live = null, freeQuestion = false, options = {}) {
       if (liveTalk && !session.analyser) throw new Error("Браузер не смог измерить сигнал микрофона. Попробуй записать реплику вручную.");
       const captured = liveTalk && await startTalkPCM(session);
       if (pendingMic !== session) return;
-      if (captured && interviewAnswer && TalkPane.coaching()) {
+      if (captured && (interviewAnswer || assistantTurn) && TalkPane.coaching()) {
         session.early = new VoiceTurn.PauseRecognition(listenToRecording, session.context.sampleRate,
-          (heard, controller) => TalkPane.prepareReply(heard, live, controller));
+          interviewAnswer ? (heard, controller) => TalkPane.prepareReply(heard, live, controller) : null);
         const listen = new URL(TalkPane.listenURL(), location.href);
         session.probeLanguage = listen.searchParams.get("phase") === "interview";
       }

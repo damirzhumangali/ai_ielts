@@ -1,0 +1,5 @@
+.runtime/
+public/.vercel/
+public/vercel.json
+public/static/
+public/voice-credits.txt

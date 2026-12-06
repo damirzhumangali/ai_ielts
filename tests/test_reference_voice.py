@@ -99,7 +99,8 @@ class ReferenceVoiceTests(unittest.TestCase):
                 sharp.with_suffix(".txt").write_text("Точно.", encoding="utf-8")
                 self.assertEqual(voice._angry_reference_for(text), sharp)
                 self.assertNotEqual(voice.greeting_path(text, "angry"), steady_key)
-                for other in ("Куда.", "Уже всё. Точно?", "Are you serious?", "Ты сказал what?", "Одно!"):
+                self.assertEqual(voice._angry_reference_for("Are you serious?"), sharp)
+                for other in ("Куда.", "Уже всё. Точно?", "Ты сказал what?", "Одно!"):
                     self.assertEqual(voice._angry_reference_for(other), steady, other)
 
     def test_emphatic_echo_is_rendered_together_with_enough_frames_for_the_last_word(self):
@@ -157,14 +158,28 @@ class ReferenceVoiceTests(unittest.TestCase):
         quiet_take = speech.astype(np.float32)
         np.testing.assert_array_equal(local_voice_clone._clean_stage_reference(quiet_take), quiet_take)
 
-    def test_old_noisy_pack_is_invalidated_only_for_angry_lines(self):
+    def test_old_russian_pack_is_invalidated_only_for_angry_lines(self):
         with patch.object(local_voice_clone, "_reference_id", return_value=b"reference"):
-            text = "Please listen."
+            text = "Послушай."
             for previous in (b"angry", b"angry-clean-stage-v1"):
                 old_angry = sha256(b"reference\0" + previous + b"\0reference" + text.encode()).hexdigest()
                 self.assertNotEqual(local_voice_clone.greeting_path(text, "angry").stem, old_angry)
             self.assertEqual(local_voice_clone.greeting_path(text).stem,
                              sha256(b"reference" + text.encode()).hexdigest())
+            self.assertNotEqual(local_voice_clone.greeting_path("Please listen.").stem,
+                                sha256(b"referencePlease listen.").hexdigest())
+
+    def test_english_expressive_reference_pairs_only_the_second_speakers_words_with_the_cut(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            neutral = Path(tmp) / "neutral.wav"
+            expressive = neutral.with_name("expressive.wav")
+            expressive.touch()
+            expressive.with_suffix(".txt").write_text("Вступление. " + local_voice_clone._EXPRESSIVE_TAIL_TEXT)
+            with patch.object(local_voice_clone, "EXTRA_REFERENCE", neutral):
+                sample, transcript, start = local_voice_clone._english_f5_reference("video2", "angry")
+            self.assertEqual(sample, expressive)
+            self.assertEqual(start, local_voice_clone._EXPRESSIVE_TAIL_START)
+            self.assertTrue(transcript.startswith("predstavlyaesh"))
 
     def test_server_restarts_in_installed_voice_environment_with_original_arguments(self):
         argv = ["python", "-u", "server.py", "--port", "9876"]

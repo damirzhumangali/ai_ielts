@@ -386,10 +386,12 @@ def _call_dialogue_model(dialogue_model, text, *, language, style, history, task
             return dialogue_model(text, language=language, style=style, history=history, task="conversation")
 
 
-def _call_stream_model(streamer, text, *, language, style, history, task, spoken_answer=False, user_context=""):
+def _call_stream_model(streamer, text, *, language, style, history, task, spoken_answer=False, user_context="", read_aloud=False):
     kwargs = {"language": language, "style": style, "history": history, "task": task, "spoken_answer": spoken_answer}
     if user_context:
         kwargs["user_context"] = user_context
+    if read_aloud:
+        kwargs["read_aloud"] = True
     try:
         return streamer(text, **kwargs)
     except TypeError:
@@ -821,11 +823,12 @@ def _assistant_preflight(text, session, state, language, coach_style, *, history
         if requested_style == "standard":
             line = "Хорошо, переходим на обычный спокойный стиль." if help_language == "ru" else "Sure, switched to normal style."
         elif coach_style == "edgy":
-            line = ("«GPT 18+» включён. Погнали." if help_language == "ru" else "GPT 18+ is on. Let's roll.")
+            line = ("«GPT 18+» включён. Погнали." if help_language == "ru" else "Fuck yeah. What's on your mind?")
         else:
             line = ("Сейчас вклюён «Обычный» стиль. Для мата выбери «GPT 18+»."
                     if help_language == "ru" else "Normal mode is on. Choose GPT 18+ above the chat for edgy mode.")
-        return _coach_view(conversation._reply(session, line, source="coach", awaiting=""), state, language, "encouraging", coach_style)
+        tone = "playful" if coach_style == "edgy" and help_language == "en" else "encouraging"
+        return _coach_view(conversation._reply(session, line, source="coach", awaiting=""), state, language, tone, coach_style)
     if sensitive := delivery.sensitive_reply(text, help_language):
         return _coach_view(conversation._reply(session, sensitive, source="coach", awaiting=""), state, language, "encouraging", coach_style)
     if allow_jokes and (joke := sam_qwen.instant_joke_reply(text, language=language, style=coach_style, history=history)):
@@ -917,7 +920,7 @@ def _assistant_turn(text, session, state, language, coach_style, *, history=None
 
 def coach_stream_events(text, memory, state, language, *, spoken_answer=False, coach_style="standard",
                         history=None, auto_language=False, chat_mode="assistant", stream_model=None,
-                        user_id=None, session_id="", pronunciation=None):
+                        user_id=None, session_id="", pronunciation=None, read_aloud=False):
     """Yield `(event, payload)` SSE messages for live streaming and pipelined TTS."""
     _coach_language(language)
     delivery.validate(coach_style)
@@ -959,7 +962,7 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
     done_payload = None
     for event, data in _call_stream_model(streamer, text, language=language, style=coach_style,
                                           history=history or [], task=task_name,
-                                          spoken_answer=spoken_answer, user_context=user_context):
+                                          spoken_answer=spoken_answer, user_context=user_context, read_aloud=read_aloud):
         if event == "tone":
             yield ("tone", _safe_style_tone(data, coach_style))
         elif event == "delta":
@@ -1420,6 +1423,7 @@ class TutorHandler(BaseHTTPRequestHandler):
                 for event, data in coach_stream_events(
                         body["text"], body.get("memory"), body["coachState"], body["language"],
                         spoken_answer=body.get("spokenAnswer", False),
+                        read_aloud=query.get("readAloud") == ["yes"],
                         coach_style=body.get("coachStyle", "standard"),
                         history=body.get("history"),
                         auto_language=body.get("autoLanguage", False),
@@ -1471,6 +1475,7 @@ class TutorHandler(BaseHTTPRequestHandler):
         elif path == "/api/coach/voice/prepare":
             self._fields()
             import local_voice_clone
+            sam_qwen.prewarm()
             local_voice_clone.prepare()
             self._json({"preparing": True}, 202)
         elif path in ("/api/coach/voice", "/api/talk/voice"):

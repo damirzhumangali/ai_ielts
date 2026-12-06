@@ -7,6 +7,17 @@ import server
 
 
 class EnglishTrainerTests(unittest.TestCase):
+    def test_long_english_words_have_time_to_finish(self):
+        from local_voice_clone import _render_timing
+
+        def seconds(line):
+            return _render_timing(line, 5.7, "reference " * 10, "neutral")[0]
+
+        self.assertGreater(seconds("Communication takes practice."), 1.9)
+        self.assertGreater(seconds("Could you describe your responsibilities?"),
+                           seconds("Could you describe your day?") + .6)
+        self.assertLess(seconds("How was your day?"), 1.5)
+
     def test_load_curriculum_includes_all_training_modules(self):
         data = english_trainer.load_curriculum()
         self.assertGreaterEqual(len(data["vocabTopics"]), 6)
@@ -190,7 +201,9 @@ class EnglishTrainerTests(unittest.TestCase):
 
         t = np.linspace(0, 1.0, 24000, dtype=np.float32)
         wave_in = 0.25 * np.sin(2 * np.pi * 220 * t) + 0.08 * np.sin(2 * np.pi * 9000 * t)
-        shaped = local_voice_clone._shape_delivery(wave_in, 24000, tone="angry", english=True)
+        with patch.object(local_voice_clone, "_warp_pitch_preserving_formants") as pitch_warp:
+            shaped = local_voice_clone._shape_delivery(wave_in, 24000, tone="angry", english=True, text="Are you sure?")
+            pitch_warp.assert_not_called()
         self.assertLessEqual(float(np.max(np.abs(shaped))), 0.85)
         self.assertGreater(float(np.max(np.abs(shaped))), 0.05)
 
@@ -420,9 +433,10 @@ class EnglishTrainerTests(unittest.TestCase):
         tail_rs = float(np.percentile(vf0_rs[int(len(vf0_rs) * 0.72):int(len(vf0_rs) * 0.94)], 70))
         self.assertGreater(tail_rq, tail_rs * 1.08)
 
-        # English F5 chunk rendering uses >=16 Euler steps and applies expressive _shape_delivery.
+        # Preserve the vocoder's contrast between a stressed syllable and its quiet ending.
         sampled = {}
         wave_out = torch.from_numpy((0.20 * np.sin(2.0 * np.pi * 145.0 * t)).astype(np.float32)).unsqueeze(0)
+        wave_out[:, rate:] *= .08
 
         def fake_sample(**kwargs):
             sampled.update(kwargs)
@@ -433,18 +447,17 @@ class EnglishTrainerTests(unittest.TestCase):
         local_voice_clone._render_english_f5_chunk.cache_clear()
         try:
             with patch("local_voice_clone._load_english_f5", return_value=(fake_model, fake_vocoder, "cpu", rate, 256)), \
-                 patch("local_voice_clone._english_f5_reference", return_value=(Path("/tmp/en.wav"), "Reference sentence.")), \
+                 patch("local_voice_clone._english_f5_reference", return_value=(Path("/tmp/en.wav"), "Reference sentence.", 0.)), \
                  patch("local_voice_clone._english_f5_conditioning", return_value=(torch.zeros((1, 100, 100)), 24000, torch.tensor(0.15))), \
                  patch("local_voice_clone._render_timing", return_value=(1.4, "Wait, seriously?")), \
-                 patch("f5_tts.model.utils.convert_char_to_pinyin", side_effect=lambda x: x), \
-                 patch("local_voice_clone._shape_delivery", wraps=local_voice_clone._shape_delivery) as shape_spy:
+                 patch("f5_tts.model.utils.convert_char_to_pinyin", side_effect=lambda x: x):
                 pcm = local_voice_clone._render_english_f5_chunk("Wait, seriously?", steps=10, tone="playful", preset="nurlan")
             self.assertGreaterEqual(sampled["steps"], 15)
             self.assertGreater(len(pcm), rate)
-            shape_spy.assert_called_once()
-            _, shape_kwargs = shape_spy.call_args
-            self.assertTrue(shape_kwargs["english"])
-            self.assertEqual(shape_kwargs["text"], "Wait, seriously?")
+            samples = np.frombuffer(pcm, dtype="<i2").astype(np.float32)
+            loud = samples[rate // 4:rate // 2]
+            quiet = samples[rate + rate // 10:rate + rate // 4]
+            self.assertAlmostEqual(float(np.std(quiet) / np.std(loud)), .08, delta=.004)
         finally:
             local_voice_clone._render_english_f5_chunk.cache_clear()
 

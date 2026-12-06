@@ -9,6 +9,7 @@ const TalkPane = (() => {
   let opened = false;
   let enrollmentBusy = false;
   let replyPlaying = null;
+  const guest = document.documentElement.hasAttribute("data-guest");
   let coachStyle = "edgy";
   let ieltsHudPart = "part1";
   let ieltsCardIndex = 0;
@@ -844,7 +845,7 @@ const TalkPane = (() => {
     pending = controller;
     byId("coach-retry").hidden = true;
     if (live) live.exchange = controller;
-    let timer = setTimeout(() => controller.abort(), 35000);
+    let timer = setTimeout(() => controller.abort(), guest ? 90000 : 35000);
     const bumpTimer = () => {
       clearTimeout(timer);
       timer = setTimeout(() => controller.abort(), 35000);
@@ -907,7 +908,7 @@ const TalkPane = (() => {
           voicePhrases: currentChat.phrases || [],
         };
       }
-      const canStream = !reply && (serverMode === "assistant" || serverMode === "tutor") && isTurn && !extra.skipUnclear && !extra.pronunciationTrial && !extra.partialExcerpt
+      const canStream = !guest && !reply && (serverMode === "assistant" || serverMode === "tutor") && isTurn && !extra.skipUnclear && !extra.pronunciationTrial && !extra.partialExcerpt
         && !extra.longTurnTranscript && (!preview || !preview.claimed);
       if (canStream && typeof createCoachSpeechQueue === "function") {
         const log = byId("talk-messages");
@@ -939,7 +940,7 @@ const TalkPane = (() => {
           activeSpeechQueue = speechQueue;
         }
 
-        const response = await fetch("/api/coach/stream", {
+        const response = await fetch(wantsAudio && !live ? "/api/coach/stream?readAloud=yes" : "/api/coach/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: requestBody,
@@ -1439,7 +1440,7 @@ const TalkPane = (() => {
   }
 
   function init() {
-    try { setCoachStyle(localStorage.getItem(styleKey)); } catch { }
+    try { setCoachStyle(localStorage.getItem(styleKey) || (guest ? "standard" : "edgy")); } catch { if (guest) setCoachStyle("standard"); }
     const voice = byId("coach-voice-preset");
     try {
       voice.value = localStorage.getItem(voiceKey) === "video2" ? "video2" : "nurlan";
@@ -1561,8 +1562,10 @@ const TalkPane = (() => {
     const tools = byId("talk-tools");
     byId("talk-settings").onclick = () => {
       tools.showModal();
-      if (coaching()) refreshEnrollment();
-      refreshUserProfile();
+      if (!guest) {
+        if (coaching()) refreshEnrollment();
+        refreshUserProfile();
+      }
     };
     const profilePanel = byId("sam-profile-panel");
     if (profilePanel) {

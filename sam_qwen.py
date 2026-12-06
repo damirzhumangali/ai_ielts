@@ -3008,7 +3008,9 @@ def _tutor_turn_instructions(text, style, *, blunder=None, opener="", training_c
             "You are Sam — a razor-sharp, fluent native-level English conversational partner (18+ unfiltered wit). "
             "Reply STRICTLY in natural idiomatic English with ZERO Russian words. Do NOT invent fake mistakes, do NOT insert canned grammar headers, and NEVER drop random textbook cue-card topics. "
             "Respond directly with real personality, substance, or sharp humor in 2–4 natural sentences tied to what the user said, plus ONE genuinely engaging follow-up question. "
-            "(Only if they made a genuine subtle English error, mention one quick correction inline; swear only when teasing nonsense or provoked.)"
+            "If they ask for swearing or use it to express delight or frustration, match that register with idiomatic, uncensored English. "
+            "Aim the joke at what happened. For example, a vanishing file can be a 'what the fuck' moment. "
+            "Only mention a correction if they actually made an error."
             if edgy else
             "You are Sam — an articulate, insightful English conversation partner. Reply STRICTLY in natural English with ZERO Russian words. "
             "Do NOT invent fake corrections or random exam topics. Engage directly with what the user said in 2–4 vivid sentences (insight, wit, or perspective) + ONE meaningful follow-up question directly tied to their point."
@@ -3995,14 +3997,29 @@ def _strip_markdown_for_speech(text):
     return " ".join(clean.split())
 
 
-def _extract_spoken_sentences(full, speech_cursor, *, edgy=False, final=False):
+_OPENING_CLAUSE_END = re.compile(
+    r"(?:;\s+|\s+[—–]\s+|,\s+(?=(?:but|because|which|while|although|но|потому|когда|хотя|котор\w*)\b))", re.I
+)
+
+
+def _extract_spoken_sentences(full, speech_cursor, *, edgy=False, final=False, read_aloud=False):
     """Split newly completed prose sentences for pipelined F5 TTS outside fenced code blocks."""
     segment = full[speech_cursor:]
     if not segment:
         return [], speech_cursor
     sentences = []
     pos = 0
-    for match in _SPOKEN_BOUNDARY_RE.finditer(segment):
+    if read_aloud and speech_cursor == 0:
+        boundary = _OPENING_CLAUSE_END.search(segment)
+        if boundary:
+            first = segment[:boundary.start()]
+            if (len(first.split()) >= 4 and not _SPOKEN_BOUNDARY_RE.search(first)
+                    and not any(mark in first for mark in ('`', '"', '«', '“', '[', '<', '://'))):
+                spoken = _strip_markdown_for_speech(_unmask_profanity(first) if edgy else first)
+                if spoken:
+                    sentences.append(_normalize_ru_caps_prose(spoken))
+                    pos = boundary.end()
+    for match in _SPOKEN_BOUNDARY_RE.finditer(segment, pos):
         abs_end = speech_cursor + match.end()
         if full[:abs_end].count("```") % 2 == 1:
             continue
@@ -4132,7 +4149,7 @@ def _strip_dangling_json_close(parser, text):
     return text
 
 
-def generate_stream(text, *, language, style, history=None, task="assistant", spoken_answer=False, user_context=""):
+def generate_stream(text, *, language, style, history=None, task="assistant", spoken_answer=False, user_context="", read_aloud=False):
     """Yield `(event, data)` tuples: `tone`, `delta`, `sentence`, and `done`."""
     assistant_mode = task == "assistant"
     tutor_mode = task == "english_tutor"
@@ -4216,6 +4233,11 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
     messages = _messages(text, turn_lang, style, history, "", "", task,
                          spoken_answer=spoken_answer, blunder=blunder, opener=opener, grounding=grounding,
                          mistakes=tutor_mistakes, user_context=user_context)
+    if read_aloud:
+        messages[0]["content"] += (
+            "\nThe reply will be read aloud. Open with a short complete sentence that answers the user "
+            "directly, ideally 3 to 8 words. Then give the requested detail. Preserve any exact wording requested."
+        )
 
     raw_chunks = []
     acc_reply = []
@@ -4281,7 +4303,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
         return "".join(out)
 
     def emit_sentences(source, cursor, *, final):
-        ready, next_cursor = _extract_spoken_sentences(source, cursor, edgy=edgy, final=final)
+        ready, next_cursor = _extract_spoken_sentences(source, cursor, edgy=edgy, final=final, read_aloud=read_aloud)
         return [("sentence", spoken) for spoken in ready], next_cursor
 
     def filtered_tokens(stream_msgs, stream_temp):

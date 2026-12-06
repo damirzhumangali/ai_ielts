@@ -492,11 +492,17 @@ class BilingualAutoDetectionTests(unittest.TestCase):
         fake_prod_main = SimpleNamespace(__package__=None, __file__=str(local_voice_clone.ROOT / "server.py"))
         with patch.dict(sys.modules, {"__main__": fake_prod_main}), \
              patch.object(sys, "argv", ["server.py"]), \
+             patch.dict(os.environ, {"SAM_ENGLISH_TTS": "auto", "SAM_ENGLISH_VOICE": ""}), \
+             patch.object(local_voice_clone, "MODEL_V4", Path(__file__)), \
              patch.object(local_voice_clone, "_english_f5_available", return_value=True), \
              patch.object(local_voice_clone, "_pocket_tts_available", return_value=True):
             self.assertFalse(neural_tts.is_test_runner())
             self.assertTrue(local_voice_clone._kokoro_enabled())
-            self.assertEqual(local_voice_clone._english_backend_and_voice("nurlan")[0], "f5_en")
+            for preset in ("nurlan", "video2"):
+                self.assertEqual(local_voice_clone._english_backend_and_voice(preset)[0], "f5")
+                with patch.object(local_voice_clone, "_render_chunk", return_value=b"same speaker") as render:
+                    self.assertEqual(local_voice_clone._kokoro_english_pcm("Seriously, Sam?", tone="playful", preset=preset), b"same speaker")
+                    render.assert_called_once_with("Seriously, Sam?", 10, "playful", preset)
             self.assertTrue(server._profile_persistence_enabled())
             self.assertTrue(sam_qwen._can_call_live_post(None))
 
@@ -504,11 +510,11 @@ class BilingualAutoDetectionTests(unittest.TestCase):
              patch.object(sys, "argv", ["server.py"]), \
              patch.object(local_voice_clone, "_english_f5_available", return_value=False), \
              patch.object(local_voice_clone, "_pocket_tts_available", return_value=True):
-            self.assertEqual(local_voice_clone._english_backend_and_voice("nurlan"), ("pocket", "bill_boerst"))
+            self.assertEqual(local_voice_clone._english_backend_and_voice("nurlan"), ("f5", ""))
 
         # English F5 (F5TTS_v1_Base) uses Sam's English reference while keeping Russian F5 untouched.
-        ref_path, ref_txt = local_voice_clone._english_f5_reference("nurlan")
-        self.assertTrue(ref_path.is_file())
+        ref_path, ref_txt, _ = local_voice_clone._english_f5_reference("nurlan")
+        self.assertEqual(ref_path, local_voice_clone.REF_AUDIO)
         self.assertTrue(bool(ref_txt))
         with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "f5_en"}, clear=False), \
              patch.object(local_voice_clone, "_english_f5_available", return_value=True), \
@@ -517,6 +523,14 @@ class BilingualAutoDetectionTests(unittest.TestCase):
             pcm_en = local_voice_clone._kokoro_english_pcm("Honestly, your English sounds clean.", tone="neutral")
             f5_en_chunk.assert_called_once()
             self.assertEqual(pcm_en, b"\x03\x00" * 120)
+
+            # A failed English model must not silently switch to another speaker.
+            with patch.object(local_voice_clone, "_f5_english_pcm", side_effect=RuntimeError("model failed")), \
+                 patch.object(local_voice_clone, "_render_ru_chunks", return_value=b"same voice") as fallback, \
+                 patch.object(local_voice_clone, "_pocket_english_pcm") as pocket:
+                self.assertEqual(local_voice_clone._kokoro_english_pcm("Hello there."), b"same voice")
+                fallback.assert_called_once()
+                pocket.assert_not_called()
 
         # English backend prefers Pocket-TTS human voices (bill_boerst/paul) and falls back cleanly to unblended Kokoro.
         self.assertEqual(local_voice_clone._POCKET_ENGLISH_VOICES, {"nurlan": "bill_boerst", "video2": "paul"})
