@@ -1934,10 +1934,17 @@ main>section:not(#talk) {
 
 .coaching.show-transcript .coach-center {
   flex-direction: row;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
+  gap: 6px 12px;
   padding: 2px 0;
   width: auto
+}
+
+.coaching.show-transcript .coach-subtitle-stage {
+  flex: 1 0 100%;
+  height: 44px;
+  margin-top: 2px;
 }
 
 .coaching.show-transcript .coach-portrait {
@@ -2302,7 +2309,7 @@ body.nav-open .app-sidebar {
 }
 
 .session-bar {
-  width: min(100%, 760px);
+  width: min(100%, 840px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3374,6 +3381,112 @@ body.nav-open .app-sidebar {
   font-weight: 600
 }
 
+.eng-criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.eng-criterion {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid rgba(20, 102, 90, .14);
+}
+
+.eng-criterion-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.eng-criterion p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.eng-plan-box {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f5faf7;
+  border: 1px solid rgba(20, 102, 90, .2);
+}
+
+.eng-plan-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.eng-plan-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid rgba(20, 102, 90, .12);
+}
+
+.eng-plan-copy strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.eng-plan-copy p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+}
+
+.eng-timer-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f5faf7;
+  border: 1px solid rgba(20, 102, 90, .18);
+}
+
+.eng-timer-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--room-teal);
+  min-width: 52px;
+}
+
+.talk-scorecard-criteria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.talk-scorecard-item {
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid rgba(20, 102, 90, .16);
+  font-size: 12.5px;
+}
+
+.talk-scorecard-item strong {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: #145233;
+}
+
 .session-actions {
   display: flex;
   align-items: center;
@@ -3385,6 +3498,102 @@ body.nav-open .app-sidebar {
   background: #fff0ed;
   color: #9f2c1f;
   box-shadow: 0 1px 4px rgba(159, 44, 31, .16);
+}
+
+.subs-switch button[data-coach-subs="on"][aria-pressed="true"] {
+  background: #e1ece6;
+  color: #13554b;
+  box-shadow: 0 1px 4px rgba(20, 102, 90, .14);
+}
+
+.subs-switch button[data-coach-subs="off"][aria-pressed="true"] {
+  background: #eff2f1;
+  color: #5b6965;
+}
+
+.coach-subtitle-stage {
+  height: 64px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 500px);
+  padding-inline: 8px;
+  pointer-events: none;
+  flex: none;
+}
+
+.coach-subtitle-stage[hidden] {
+  display: none;
+}
+
+.coach-subtitle-word {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(20, 102, 90, .18);
+  box-shadow: 0 12px 30px rgba(15, 45, 38, .12), 0 1px 0 rgba(255, 255, 255, .98) inset;
+  font: 800 clamp(24px, 3.4vw, 33px)/1.14 Inter, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -.03em;
+  color: #0e3029;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  will-change: transform, opacity, filter;
+  animation: sam-sub-word-pop var(--word-ms, 360ms) cubic-bezier(.22, .9, .3, 1) forwards;
+}
+
+.coach-subtitle-word[hidden] {
+  display: none;
+}
+
+.coach-subtitle-word[data-tone="encouraging"],
+.coach-subtitle-word[data-tone="playful"] {
+  color: #0c5f50;
+  border-color: rgba(20, 138, 118, .22);
+  box-shadow: 0 10px 26px rgba(14, 96, 82, .11), 0 1px 0 rgba(255, 255, 255, .95) inset;
+}
+
+.coach-subtitle-word[data-tone="angry"] {
+  color: #a6271a;
+  background: rgba(255, 247, 245, .92);
+  border-color: rgba(229, 73, 46, .24);
+  box-shadow: 0 10px 26px rgba(178, 42, 24, .13), 0 1px 0 rgba(255, 255, 255, .95) inset;
+}
+
+@keyframes sam-sub-word-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(7px) scale(.9);
+    filter: blur(3px);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1.03);
+    filter: blur(0);
+  }
+  34%, 78% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px) scale(.96);
+    filter: blur(1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach-subtitle-word {
+    animation: none;
+  }
 }
 
 #coach-history[aria-expanded="true"] {
@@ -3632,6 +3841,57 @@ body.nav-open .app-sidebar {
 }
 
 .pron-drill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.pron-suggest-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #fff7e6;
+  border: 1px solid rgba(180, 110, 12, .24);
+  font-size: 12px;
+  color: #5c3a04;
+}
+
+.pron-word-card {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 102, 90, .2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pron-word-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pron-ipa {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #13554b;
+  background: rgba(20, 102, 90, .08);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.pron-ru-guide {
+  font-weight: 600;
+  color: #1f3530;
+}
   display: flex;
   flex-wrap: wrap;
   align-items: center;

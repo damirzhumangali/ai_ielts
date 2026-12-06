@@ -18,6 +18,29 @@ class EnglishTrainerTests(unittest.TestCase):
                            seconds("Could you describe your day?") + .6)
         self.assertLess(seconds("How was your day?"), 1.5)
 
+    def test_long_russian_words_and_soft_tail_release_preserved(self):
+        import numpy as np
+        import local_voice_clone
+
+        ru_long, _ = local_voice_clone._render_timing(
+            "Просто скажи мне честно, как переводится слово достопримечательность?",
+            1.54, "Я рядом и помогу, чем смогу.", "neutral",
+        )
+        self.assertGreaterEqual(ru_long, 4.85)
+
+        ru_playful, _ = local_voice_clone._render_timing(
+            "Повтори слово программирование ещё раз.",
+            2.98, "Давай спокойно обсудим, что нужно сделать дальше.", "playful",
+        )
+        self.assertGreaterEqual(ru_playful, 3.10)
+
+        rate = 24000
+        pcm = np.zeros(int(rate * 1.4), dtype=np.float32)
+        pcm[int(rate * .30):int(rate * .85)] = 0.25 * np.sin(2.0 * np.pi * 140.0 * np.arange(int(rate * .55)) / rate)
+        pcm[int(rate * .92):int(rate * 1.00)] = 0.014 * np.sin(2.0 * np.pi * 3200.0 * np.arange(int(rate * .08)) / rate)
+        trimmed = local_voice_clone._trim_chunk_silence(pcm, rate)
+        self.assertGreater(len(trimmed), int(rate * .78))
+
     def test_load_curriculum_includes_all_training_modules(self):
         data = english_trainer.load_curriculum()
         self.assertGreaterEqual(len(data["vocabTopics"]), 6)
@@ -279,8 +302,15 @@ class EnglishTrainerTests(unittest.TestCase):
         html = (root / "static" / "lesson.html").read_text(encoding="utf-8")
         talk_js = (root / "static" / "talk.js").read_text(encoding="utf-8")
         app_js = (root / "static" / "app.js").read_text(encoding="utf-8")
-        for token in ('id="talk-hold"', 'id="coach-mute"', 'id="coach-sound-on"', 'id="talk-compose-mute"', 'id="coach-history"'):
+        for token in (
+            'id="talk-hold"', 'id="coach-mute"', 'id="coach-sound-on"', 'id="talk-compose-mute"', 'id="coach-history"',
+            'id="coach-subs-on"', 'id="coach-subs-off"', 'id="coach-subtitle-stage"', 'id="coach-subtitle-word"',
+        ):
             self.assertIn(token, html)
+        tutor_face_js = (root / "static" / "tutor-face.js").read_text(encoding="utf-8")
+        self.assertNotIn("sam-torso", tutor_face_js)
+        self.assertIn("syncClipSubtitles", talk_js)
+        self.assertIn("syncClipSubtitles", app_js)
         self.assertNotIn('id="workspace-nav"', html)
         self.assertNotIn('id="coach-mode-picker"', html)
         self.assertIn("submitHoldAnalysis", app_js)
@@ -564,6 +594,223 @@ class EnglishTrainerTests(unittest.TestCase):
         talk_js = (Path(__file__).resolve().parent.parent / "static" / "talk.js").read_text(encoding="utf-8")
         self.assertIn("native-upgrade-btn", talk_js)
         self.assertIn("/api/english/native-upgrade", talk_js)
+
+    def test_evaluate_writing_four_criteria_and_daily_study_plan(self):
+        import os
+        import tempfile
+        import user_profiles
+        from pathlib import Path
+
+        det = english_trainer.evaluate_writing(
+            "Discuss remote work",
+            (
+                "However, remote work allows professionals to balance family commitments because it saves commuting hours. "
+                "For example, workers often feel more productive in a quiet environment, although clear communication remains essential."
+            ),
+            mode="writing",
+        )
+        self.assertIn("bandEstimate", det)
+        self.assertIsInstance(det["bandEstimate"], float)
+        for key in ("taskResponse", "coherence", "lexicalResource", "grammarAccuracy"):
+            self.assertIn(key, det["criteria"])
+            self.assertGreaterEqual(det["criteria"][key]["band"], 4.0)
+            self.assertLessEqual(det["criteria"][key]["band"], 9.0)
+            self.assertTrue(det["criteria"][key]["note"])
+
+        llm_post = Mock(return_value={
+            "message": {
+                "content": json.dumps({
+                    "scoreLabel": "C1 · Band ~8.0",
+                    "summary": "Сильный развёрнутый абзац.",
+                    "corrections": [],
+                    "improvedVersion": "Remote work substantially enhances productivity.",
+                    "criteria": {
+                        "taskResponse": {"band": 7.8, "note": "Позиция аргументирована."},
+                        "coherence": {"band": 9.5, "note": "Логичные переходы."},
+                        "lexicalResource": {"band": 7.5, "note": "Точные коллокации."},
+                        "grammarAccuracy": {"band": 7.5, "note": "Без сбоев."},
+                    },
+                }, ensure_ascii=False)
+            }
+        })
+        ai = english_trainer.evaluate_writing("Prompt", "Remote work saves time every day.", mode="writing", post_fn=llm_post)
+        self.assertEqual(ai["criteria"]["taskResponse"]["band"], 8.0)
+        self.assertEqual(ai["criteria"]["coherence"]["band"], 9.0)
+        self.assertEqual(ai["bandEstimate"], 8.0)
+
+        starter_plan = english_trainer.daily_study_plan({})
+        self.assertEqual(len(starter_plan["tasks"]), 3)
+        self.assertEqual(starter_plan["weakSpotsCount"], 0)
+
+        weak_plan = english_trainer.daily_study_plan({
+            "cefrLevel": "B2",
+            "targetBand": "8.0",
+            "stats": {"turns": 5, "masteredCount": 1},
+            "topMistakes": [
+                {
+                    "wrong": "depends of weather",
+                    "right": "depends on weather",
+                    "rule": "depend on preposition",
+                    "hits": 3,
+                    "masteredStreak": 0,
+                },
+                {
+                    "wrong": "I am agree",
+                    "right": "I agree",
+                    "rule": "agree verb",
+                    "hits": 2,
+                    "masteredStreak": 3,
+                },
+            ],
+        })
+        self.assertEqual(weak_plan["weakSpotsCount"], 1)
+        self.assertEqual(weak_plan["tasks"][0]["id"], "plan_weak_spot")
+        self.assertEqual(weak_plan["tasks"][0]["topicId"], "articles_prepositions")
+
+        tense_plan = english_trainer.daily_study_plan({
+            "topMistakes": [{"wrong": "didn't went", "right": "didn't go", "rule": "Past Simple V1", "hits": 2, "masteredStreak": 0}],
+        })
+        self.assertEqual(tense_plan["tasks"][0]["topicId"], "tenses_past_perfect")
+
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"SAM_DB_PATH": str(Path(tmp) / "db.sqlite")}):
+            user_profiles.record_turn(
+                user_text="It depends of the city and I would go yesterday",
+                corrections=[{"wrong": "depends of", "right": "depends on", "rule": "preposition depend on"}],
+            )
+            handler = server.TutorHandler.__new__(server.TutorHandler)
+            handler._check_origin = Mock()
+            handler._json = Mock()
+            handler._send = Mock()
+            handler.headers = {}
+            handler.path = "/api/profile"
+            server.TutorHandler._dispatch(handler, False)
+            payload = handler._json.call_args.args[0]
+            self.assertIn("dailyPlan", payload)
+            self.assertEqual(payload["dailyPlan"]["weakSpotsCount"], 1)
+            self.assertEqual(payload["dailyPlan"]["tasks"][0]["tab"], "grammar")
+
+        trainer_js = (Path(__file__).resolve().parent.parent / "static" / "english-trainer.js").read_text(encoding="utf-8")
+        self.assertIn("eng-criteria-grid", trainer_js)
+        self.assertIn("eng-plan-box", trainer_js)
+
+    def test_expanded_ielts_bank_speaking_scorecard_and_profile_sync(self):
+        import io
+        import os
+        import tempfile
+        import user_profiles
+        from pathlib import Path
+
+        english_trainer.load_curriculum.cache_clear()
+        english_trainer._load_bank.cache_clear()
+        data = english_trainer.load_curriculum()
+        self.assertGreaterEqual(len(data["grammarTopics"]), 6)
+        self.assertGreaterEqual(len(data["listeningItems"]), 10)
+        self.assertGreaterEqual(len(data["readingPassages"]), 6)
+        self.assertGreaterEqual(len(data["writingPrompts"]), 6)
+        self.assertGreaterEqual(len(data["speakingCards"]), 8)
+        for card in data["speakingCards"]:
+            self.assertTrue(card.get("part1"))
+            self.assertTrue(card.get("part3"))
+        self.assertEqual(
+            english_trainer.grade_dictation(
+                "l6",
+                "Although public buses can be crowded, they remain far cheaper than owning a car.",
+            )["accuracy"],
+            100,
+        )
+
+        # Text-only Speaking session evaluation
+        det_speaking = english_trainer.evaluate_speaking_session([
+            {"part": "part1", "question": "Where are you from?", "answer": "I am from Almaty, and I work in software."},
+            {"part": "part2", "question": "Describe a skill", "answer": "However, learning Python helped me save hours every week because I automated reports cleanly."},
+        ])
+        self.assertFalse(det_speaking["hasVoiceMetrics"])
+        self.assertGreaterEqual(det_speaking["overallBand"], 5.0)
+        for key in ("fluencyCoherence", "lexicalResource", "grammarAccuracy", "pronunciation"):
+            self.assertIn(key, det_speaking["criteria"])
+
+        # Voice metrics present: measured acoustic pronunciation band must be preserved over LLM overrides
+        llm_post = Mock(return_value={
+            "message": {
+                "content": json.dumps({
+                    "scoreLabel": "IELTS Speaking · Band ~7.5",
+                    "summary": "Уверенный развёрнутый ответ.",
+                    "strengths": ["Чёткая логика PPF"],
+                    "corrections": [],
+                    "improvedVersion": "Learning automation proved remarkably rewarding over time.",
+                    "criteria": {
+                        "fluencyCoherence": {"band": 7.5, "note": "Беглый ответ"},
+                        "lexicalResource": {"band": 7.5, "note": "Хорошая лексика"},
+                        "grammarAccuracy": {"band": 7.5, "note": "Чисто"},
+                        "pronunciation": {"band": 9.0, "note": "Завышение модели"},
+                    },
+                }, ensure_ascii=False)
+            }
+        })
+        voiced = english_trainer.evaluate_speaking_session(
+            [{
+                "part": "part2",
+                "question": "Describe a practical skill",
+                "answer": "Although the learning curve felt steep, I stayed consistent and automated repetitive tasks.",
+                "pronunciationReport": {"overallScore": 60, "wpm": 132, "pauseCount": 1, "weakWords": [{"word": "curve"}], "tip": "Чётче [ɜː]"},
+            }],
+            post_fn=llm_post,
+        )
+        self.assertTrue(voiced["hasVoiceMetrics"])
+        # 4.5 + 4.5 * 0.60 = 7.2 -> nearest 0.5 is 7.0
+        self.assertEqual(voiced["criteria"]["pronunciation"]["band"], 7.0)
+        self.assertIn("curve", voiced["criteria"]["pronunciation"]["note"])
+
+        # HTTP routes: /api/english/speaking-scorecard & /api/english/progress -> closes weak spot in dailyPlan
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"SAM_DB_PATH": str(Path(tmp) / "db.sqlite")}):
+            user_profiles.record_turn(
+                user_text="Yesterday I didn't went to the gym.",
+                corrections=[{"wrong": "didn't went", "right": "didn't go", "rule": "Past Simple V1 after didn't"}],
+            )
+            handler = server.TutorHandler.__new__(server.TutorHandler)
+            handler._check_origin = Mock()
+            handler._json = Mock()
+            handler._send = Mock()
+            handler.headers = {"Host": "127.0.0.1:8765"}
+
+            def call_post(route, obj):
+                raw = json.dumps(obj).encode("utf-8")
+                handler.path = route
+                handler.rfile = io.BytesIO(raw)
+                handler.headers = Mock()
+                handler.headers.get_content_type = lambda: "application/json"
+                handler.headers.get = lambda k, d=None: {"Host": "127.0.0.1:8765"}.get(k, d)
+                handler.headers.get_all = lambda k, d=None: [str(len(raw))] if k == "Content-Length" else (d or [])
+                server.TutorHandler._dispatch(handler, True)
+                return handler._json.call_args.args[0]
+
+            score_res = call_post("/api/english/speaking-scorecard", {
+                "turns": [{"part": "part1", "question": "Do you like cities?", "answer": "I enjoy peaceful parks because they help me relax."}],
+            })
+            self.assertIn("criteria", score_res)
+
+            with self.assertRaises(server.RequestError):
+                call_post("/api/english/speaking-scorecard", {"turns": []})
+
+            # Solve 3 grammar questions matching tenses_past_perfect (+ duplicate retry shouldn't double count)
+            p1 = call_post("/api/english/progress", {"kind": "grammar", "topicId": "tenses_past_perfect", "itemId": "q0", "passed": True})
+            call_post("/api/english/progress", {"kind": "grammar", "topicId": "tenses_past_perfect", "itemId": "q0", "passed": True})
+            call_post("/api/english/progress", {"kind": "grammar", "topicId": "tenses_past_perfect", "itemId": "q1", "passed": True})
+            p3 = call_post("/api/english/progress", {"kind": "grammar", "topicId": "tenses_past_perfect", "itemId": "q2", "passed": True})
+            self.assertEqual(p1["stats"]["grammarSolved"], 1)
+            self.assertEqual(p3["stats"]["grammarSolved"], 3)
+            self.assertEqual(p3["stats"]["masteredCount"], 1)
+            self.assertEqual(p3["dailyPlan"]["weakSpotsCount"], 0)
+
+            p4 = call_post("/api/english/progress", {"kind": "speaking_mock", "topicId": "card_skill", "itemId": "m1", "passed": True, "band": 7.5})
+            self.assertEqual(p4["stats"]["mockCompleted"], 1)
+            self.assertEqual(p4["stats"]["lastSpeakingBand"], 7.5)
+
+        html = (Path(__file__).resolve().parent.parent / "static" / "lesson.html").read_text(encoding="utf-8")
+        self.assertIn("eng-tab-mock", html)
+        self.assertIn("eng-panel-mock", html)
+        talk_js = (Path(__file__).resolve().parent.parent / "static" / "talk.js").read_text(encoding="utf-8")
+        self.assertIn("/api/english/speaking-scorecard", talk_js)
 
 
 if __name__ == "__main__":

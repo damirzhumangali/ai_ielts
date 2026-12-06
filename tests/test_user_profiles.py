@@ -694,6 +694,58 @@ class BilingualAutoDetectionTests(unittest.TestCase):
         self.assertNotIn('TalkPane.phase("thinking");', app_js)
         self.assertIn('TalkPane.phase("thinking", "neutral")', app_js)
 
+    def test_pronunciation_bank_drill_mastery_slow_rate_and_lookup_api(self):
+        import english_trainer
+        import pronunciation as _pron
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"SAM_DB_PATH": str(Path(tmp) / "db.sqlite")}):
+            user_profiles.record_turn(
+                "local_default",
+                user_text="I think weather changes quickly.",
+                pronunciation={
+                    "overallScore": 62,
+                    "weakWords": [{"word": "think", "score": 55, "ipa": "/θɪŋk/", "ruGuide": "θИНК", "issueType": "th"}],
+                },
+            )
+            prof = user_profiles.get_profile("local_default")
+            self.assertEqual(prof["weakSounds"][0]["word"], "think")
+            self.assertEqual(prof["weakSounds"][0]["masteredStreak"], 0)
+            plan = english_trainer.daily_study_plan(prof)
+            self.assertTrue(any(t["id"] == "plan_pronunciation" for t in plan["tasks"]))
+
+            # Practice drill with >= 82% score twice marks the word mastered in weakSounds.
+            wav = coach_audio.wave_bytes(np.ones(16000, dtype=np.float32) * 0.05)
+            h1 = _make_handler("/api/coach/pronunciation/drill?target=think")
+            h1._body = lambda ct, mx: wav
+            with patch.object(server.coach_audio, "assess_drill", return_value={
+                "target": "think", "recognizedText": "think",
+                "pronunciationReport": {"overallScore": 88, "words": [{"word": "think", "score": 88}], "weakWords": []},
+            }):
+                server.TutorHandler._dispatch(h1, True)
+                server.TutorHandler._dispatch(h1, True)
+            res = h1._json.call_args.args[0]
+            self.assertGreaterEqual(res["weakSounds"][0]["masteredStreak"], 2)
+            self.assertEqual(english_trainer.daily_study_plan(user_profiles.get_profile("local_default"))["weakSoundsCount"], 0)
+
+            # /api/english/pronounce endpoint returns articulation card.
+            h_pron = _make_handler("/api/english/pronounce?word=environment")
+            server.TutorHandler._dispatch(h_pron, False)
+            card = h_pron._json.call_args.args[0]
+            self.assertEqual(card["word"], "environment")
+            self.assertEqual(card, _pron.articulation_card("environment"))
+
+            # /api/coach/voice supports rate=0.72 slow articulation playback.
+            h_voice = _make_handler("/api/coach/voice?rate=0.72", {"text": "think", "tone": "encouraging"})
+            with patch.object(local_voice_clone, "synthesize", return_value=b"wav"), \
+                 patch.object(local_voice_clone, "has_reference_timing", return_value=False), \
+                 patch("voice_profile.change_tempo", return_value=b"slow72") as tempo:
+                server.TutorHandler._dispatch(h_voice, True)
+            tempo.assert_called_once_with(b"wav", 0.72)
+
+        talk_js = (Path(__file__).resolve().parent.parent / "static" / "talk.js").read_text(encoding="utf-8")
+        self.assertIn("0.72x", talk_js)
+        self.assertIn("pron-word-card", talk_js)
+        self.assertIn("pron-suggest-box", talk_js)
+
 
 if __name__ == "__main__":
     unittest.main()

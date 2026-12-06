@@ -440,31 +440,68 @@ def build_spoken_drill(weak_words, *, transcript="", word_items=()):
     }
 
 
-def assess_utterance(samples, transcript, *, intervals=None, frames=None, whisper_words=None):
-    """Score per-word acoustic + Whisper-confidence pronunciation and fluency for English speech."""
-    if not transcript or re.search(r"[а-яё]", transcript, re.I):
+def _enrich_word_item(item):
+    import pronunciation as _pron_dict
+    card = _pron_dict.articulation_card(item["word"], item.get("issueType", ""))
+    if card.get("ipa"):
+        item["ipa"] = card["ipa"]
+    if card.get("ruGuide"):
+        item["ruGuide"] = card["ruGuide"]
+    item["syllableCount"] = card.get("syllableCount", 1)
+    item["stressedSyllable"] = card.get("stressedSyllable", 1)
+    if card.get("soundTips"):
+        item["soundTips"] = card["soundTips"]
+    return item
+
+
+def _mixed_clip_for_words(samples, words, whisper_words):
+    if samples is None or not whisper_words:
+        return None
+    low_set = {w.lower() for w in words}
+    starts, ends = [], []
+    for entry in whisper_words:
+        if not isinstance(entry, dict):
+            continue
+        tok = re.sub(r"[^a-z']", "", str(entry.get("word") or "").lower().replace("’", "'"))
+        if tok in low_set and isinstance(entry.get("start"), (int, float)) and isinstance(entry.get("end"), (int, float)):
+            starts.append(int(max(0.0, float(entry["start"]) - 0.08) * 16000))
+            ends.append(int(min(len(samples) / 16000.0, float(entry["end"]) + 0.08) * 16000))
+    if not starts or max(ends) - min(starts) < 3200:
+        return None
+    return np.asarray(samples[min(starts):max(ends)], dtype=np.float32)
+
+
+def assess_utterance(samples, transcript, *, intervals=None, frames=None, whisper_words=None, question=""):
+    """Score per-word acoustic + Whisper pronunciation, articulation cards, and recovery suggestions."""
+    if not transcript:
         return None
     words = [m.group(0) for m in re.finditer(r"[A-Za-z]+(?:'[A-Za-z]+)?", transcript)]
-    if not 2 <= len(words) <= 45:
+    if not 1 <= len(words) <= 45:
         return None
+    has_cyrillic = bool(re.search(r"[а-яё]", transcript, re.I))
     sample_rate = 16000
+    aligned_samples = samples
     if frames is None:
-        if samples is None or len(samples) < 4800 or not english_phone_model.available():
+        if has_cyrillic:
+            aligned_samples = _mixed_clip_for_words(samples, words, whisper_words)
+        if aligned_samples is None or len(aligned_samples) < (2400 if len(words) == 1 else 4800) or not english_phone_model.available():
+            if has_cyrillic and whisper_words:
+                return _whisper_only_report(words, whisper_words, transcript=transcript, question=question)
             return None
-        audio = np.asarray(samples, dtype=np.float32)
-        if intervals:
+        audio = np.asarray(aligned_samples, dtype=np.float32)
+        if not has_cyrillic and intervals:
             start = max(0, int(intervals[0][0]) - 1600)
             end = min(len(audio), int(intervals[-1][1]) + 1600)
             audio = audio[start:end]
-        if len(audio) < 4800 or float(np.sqrt(np.mean(audio * audio))) < 1e-4:
+        if len(audio) < 2400 or float(np.sqrt(np.mean(audio * audio))) < 1e-4:
             return None
         spectrum = starter._spectrum(audio)
-        if len(spectrum) < 16:
+        if len(spectrum) < 12:
             return None
         frames = english_phone_model.scores(spectrum)
     else:
         frames = np.asarray(frames, dtype=np.float32)
-        if len(frames) < 12:
+        if len(frames) < 10:
             return None
 
     ids = _phone_ids()
@@ -472,7 +509,8 @@ def assess_utterance(samples, transcript, *, intervals=None, frames=None, whispe
     argmax = frames.argmax(1)
     top_phones = set(int(x) for x in argmax if int(x) != pau_id)
     counts = np.bincount(argmax)
-    if len(top_phones) < min(4, len(words)) or int(counts.max()) > 0.78 * len(frames):
+    min_phones = 2 if len(words) == 1 else min(4, len(words))
+    if len(top_phones) < min_phones or int(counts.max()) > 0.78 * len(frames):
         return None
 
     path = tuple(w.lower() for w in words)
@@ -500,12 +538,15 @@ def assess_utterance(samples, transcript, *, intervals=None, frames=None, whispe
         if w_conf is not None:
             item["whisperConfidence"] = round(w_conf, 2)
         threshold = 58 if is_func else 78
-        if score < threshold or (w_conf is not None and w_conf < 0.55 and not is_func):
+        if score < threshold or (w_conf is not None and w_conf < 0.58 and not is_func):
             issue_type, phoneme_hint, tip = _phoneme_hint_for_word(word_key, w_runs)
             item["issueType"] = issue_type
             item["phonemeHint"] = phoneme_hint
             item["tip"] = tip
+            _enrich_word_item(item)
             weak_words.append(item)
+        else:
+            _enrich_word_item(item)
         word_items.append(item)
 
     if not word_items:
@@ -516,11 +557,11 @@ def assess_utterance(samples, transcript, *, intervals=None, frames=None, whispe
     min_score = min(content_scores)
     overall = int(max(15, min(99, round(0.75 * mean_score + 0.25 * min_score))))
 
-    if intervals:
+    if intervals and not has_cyrillic:
         active_seconds = round(sum(e - s for s, e in intervals) / sample_rate, 2)
         pauses = sum(1 for (_, e), (s, _) in zip(intervals, intervals[1:]) if (s - e) >= 12000)
     else:
-        total_len = len(samples) if samples is not None else len(frames) * 160
+        total_len = len(aligned_samples) if aligned_samples is not None else len(frames) * 160
         active_seconds = round(total_len / sample_rate, 2)
         pauses = 0
     wpm = int(min(260, round(len(words) * 60.0 / max(0.8, active_seconds))))
@@ -535,7 +576,52 @@ def assess_utterance(samples, transcript, *, intervals=None, frames=None, whispe
         "weakWords": weak_words[:5],
         "tip": weak_words[0]["tip"] if weak_words else "Звучание чистое и разборчивое.",
     }
+    import english_word_recovery
+    suggestions = english_word_recovery.suggest_words(word_items, whisper_words=whisper_words, question=question)
+    if suggestions:
+        report["wordSuggestions"] = suggestions
     drill = build_spoken_drill(weak_words, transcript=transcript, word_items=word_items)
+    if drill:
+        report["drill"] = drill
+    return report
+
+
+def _whisper_only_report(words, whisper_words, *, transcript="", question=""):
+    """Build word-level articulation and recovery guidance when mixed RU+EN lacks clean English-only frames."""
+    whisper_confs = _align_whisper_confidences(words, whisper_words)
+    word_items = []
+    weak_words = []
+    for display_word, w_conf in zip(words, whisper_confs):
+        conf = w_conf if w_conf is not None else 0.85
+        score = int(max(25, min(96, round(40 + conf * 56))))
+        is_func = display_word.lower() in _FUNCTION_WORDS
+        item = {"word": display_word, "score": score, "isFunction": is_func, "whisperConfidence": round(conf, 2)}
+        if not is_func and conf < 0.72:
+            issue_type, phoneme_hint, tip = _phoneme_hint_for_word(display_word.lower())
+            item.update({"issueType": issue_type, "phonemeHint": phoneme_hint, "tip": tip})
+            _enrich_word_item(item)
+            weak_words.append(item)
+        else:
+            _enrich_word_item(item)
+        word_items.append(item)
+    if not word_items:
+        return None
+    overall = int(round(sum(w["score"] for w in word_items) / len(word_items)))
+    report = {
+        "overallScore": overall,
+        "wpm": 0,
+        "activeSeconds": 0.0,
+        "pauseCount": 0,
+        "wordCount": len(words),
+        "words": word_items[:30],
+        "weakWords": weak_words[:5],
+        "tip": weak_words[0]["tip"] if weak_words else "Хорошая чёткость английских слов в смешанной реплике.",
+    }
+    import english_word_recovery
+    suggestions = english_word_recovery.suggest_words(word_items, whisper_words=whisper_words, question=question)
+    if suggestions:
+        report["wordSuggestions"] = suggestions
+    drill = build_spoken_drill(weak_words or word_items[:1], transcript=transcript, word_items=word_items)
     if drill:
         report["drill"] = drill
     return report

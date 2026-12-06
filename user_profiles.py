@@ -121,8 +121,23 @@ def _ensure_schema(conn):
             created_at INTEGER NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS pronunciation_bank (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            word TEXT NOT NULL,
+            ipa TEXT NOT NULL DEFAULT '',
+            ru_guide TEXT NOT NULL DEFAULT '',
+            issue_type TEXT NOT NULL DEFAULT '',
+            hits INTEGER NOT NULL DEFAULT 1,
+            best_score INTEGER NOT NULL DEFAULT 0,
+            mastered_streak INTEGER NOT NULL DEFAULT 0,
+            last_seen_at INTEGER NOT NULL,
+            UNIQUE(user_id, word)
+        );
+
         CREATE INDEX IF NOT EXISTS idx_mistake_bank_user ON mistake_bank(user_id, hits DESC, last_seen_at DESC);
         CREATE INDEX IF NOT EXISTS idx_turns_user_session ON session_turns(user_id, session_id, created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_pron_bank_user ON pronunciation_bank(user_id, hits DESC, last_seen_at DESC);
         """
     )
 
@@ -151,14 +166,20 @@ def _parse_json_list(raw):
 
 
 def _parse_stats(raw):
-    defaults = {"turns": 0, "mistakesCaught": 0, "masteredCount": 0}
+    defaults = {"turns": 0, "mistakesCaught": 0, "masteredCount": 0, "grammarSolved": 0, "mockCompleted": 0}
     try:
         data = json.loads(raw or "{}")
     except (ValueError, TypeError):
-        return defaults
+        data = {}
     if not isinstance(data, dict):
-        return defaults
-    return {k: int(data.get(k, defaults[k]) or 0) for k in defaults}
+        data = {}
+    parsed = {k: int(data.get(k, defaults[k]) or 0) for k in defaults}
+    try:
+        band = float(data.get("lastSpeakingBand") or 0.0)
+    except (ValueError, TypeError):
+        band = 0.0
+    parsed["lastSpeakingBand"] = round(band, 1) if 4.0 <= band <= 9.0 else 0.0
+    return parsed
 
 
 def _row_to_profile(conn, row):
@@ -170,6 +191,16 @@ def _row_to_profile(conn, row):
         WHERE user_id = ?
         ORDER BY (mastered_streak >= 3) ASC, hits DESC, last_seen_at DESC
         LIMIT 12
+        """,
+        (uid,),
+    ).fetchall()
+    weak_sounds = conn.execute(
+        """
+        SELECT word, ipa, ru_guide, issue_type, hits, best_score, mastered_streak, last_seen_at
+        FROM pronunciation_bank
+        WHERE user_id = ?
+        ORDER BY (mastered_streak >= 2) ASC, hits DESC, last_seen_at DESC
+        LIMIT 8
         """,
         (uid,),
     ).fetchall()
@@ -196,6 +227,19 @@ def _row_to_profile(conn, row):
                 "lastSeenAt": int(m["last_seen_at"]),
             }
             for m in mistakes
+        ],
+        "weakSounds": [
+            {
+                "word": s["word"],
+                "ipa": s["ipa"],
+                "ruGuide": s["ru_guide"],
+                "issueType": s["issue_type"],
+                "hits": int(s["hits"]),
+                "bestScore": int(s["best_score"]),
+                "masteredStreak": int(s["mastered_streak"]),
+                "lastSeenAt": int(s["last_seen_at"]),
+            }
+            for s in weak_sounds
         ],
     }
 
@@ -264,6 +308,92 @@ def update_profile(
                 clean_name, clean_goal, clean_cefr, clean_band, json.dumps(current_facts, ensure_ascii=False),
                 clean_email, clean_avatar, clean_plan, clean_sub, int(time.time()), uid,
             ),
+        )
+        updated = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+        return _row_to_profile(conn, updated)
+
+
+def _rule_matches_topic(rule_text, wrong_text, right_text, topic_id):
+    text = f"{rule_text} {wrong_text} {right_text}".lower()
+    keywords = {
+        "tenses_past_perfect": ("didn't", "did not", "past", "perfect", "tense", "времен", "v1", "v2", "went", "глагол"),
+        "articles_prepositions": ("article", "артикль", "preposition", "предлог", "depend", "discuss", "agree", "listen", "in ", "on ", "at ", "morning"),
+        "conditionals_band8": ("if ", "conditional", "услов", "had i", "were i"),
+        "passive_complex": ("passive", "пассив", "not only", "инверс", "inversion"),
+        "modals_hedging": ("should have", "must have", "tend to", "likely to", "hedging", "модаль"),
+        "relative_clauses_linking": ("which", "who", "thereby", "relative", "придаточ"),
+    }
+    return any(k in text for k in keywords.get(topic_id, ()))
+
+
+def record_trainer_progress(
+    user_id=DEFAULT_USER_ID,
+    *,
+    kind="grammar",
+    topic_id="",
+    item_id="",
+    passed=True,
+    band=None,
+    db_path=None,
+):
+    """Sync completed trainer exercises back into learner stats and active mistake mastery."""
+    clean_kind = str(kind or "grammar").strip()[:32]
+    clean_topic = str(topic_id or "").strip()[:64]
+    clean_item = str(item_id or "").strip()[:80]
+    marker = f"trainer:{clean_kind}:{clean_topic}:{clean_item}"[:180]
+    now = int(time.time())
+    with _connect(db_path) as conn:
+        row = _ensure_user_row(conn, user_id)
+        uid = row["user_id"]
+        stats = _parse_stats(row["stats_json"])
+        already = False
+        if clean_item:
+            already = bool(conn.execute(
+                "SELECT 1 FROM session_turns WHERE user_id = ? AND session_id = 'trainer_progress' AND text = ? LIMIT 1",
+                (uid, marker),
+            ).fetchone())
+
+        if passed and not already:
+            if clean_item:
+                conn.execute(
+                    "INSERT INTO session_turns (user_id, session_id, role, text, created_at) VALUES (?, 'trainer_progress', 'system', ?, ?)",
+                    (uid, marker, now),
+                )
+            if clean_kind == "grammar":
+                stats["grammarSolved"] += 1
+            else:
+                stats["mockCompleted"] += 1
+
+            active_rows = conn.execute(
+                "SELECT id, rule_text, wrong_example, right_example FROM mistake_bank WHERE user_id = ? AND mastered_streak < 3 ORDER BY hits DESC, last_seen_at DESC",
+                (uid,),
+            ).fetchall()
+            matched_ids = [
+                r["id"] for r in active_rows
+                if clean_topic and _rule_matches_topic(r["rule_text"], r["wrong_example"], r["right_example"], clean_topic)
+            ]
+            if not matched_ids and clean_kind in ("speaking_mock", "writing") and active_rows:
+                matched_ids = [active_rows[0]["id"]]
+            for mid in matched_ids[:3]:
+                conn.execute(
+                    "UPDATE mistake_bank SET mastered_streak = mastered_streak + 1 WHERE id = ? AND mastered_streak < 5",
+                    (mid,),
+                )
+        elif passed and already and clean_kind == "speaking_mock":
+            stats["mockCompleted"] += 1
+
+        if isinstance(band, (int, float)) and not isinstance(band, bool) and 4.0 <= float(band) <= 9.0:
+            stats["lastSpeakingBand"] = round(float(band) * 2.0) / 2.0
+
+        mastered = conn.execute(
+            "SELECT COUNT(*) FROM mistake_bank WHERE user_id = ? AND mastered_streak >= 3",
+            (uid,),
+        ).fetchone()[0]
+        stats["masteredCount"] = int(mastered)
+
+        conn.execute(
+            "UPDATE users SET stats_json = ?, updated_at = ? WHERE user_id = ?",
+            (json.dumps(stats), now, uid),
         )
         updated = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
         return _row_to_profile(conn, updated)
@@ -370,6 +500,38 @@ def record_turn(
         ).fetchone()[0]
         stats["masteredCount"] = int(mastered)
 
+        if isinstance(pronunciation, dict):
+            for w in (pronunciation.get("weakWords") or ())[:5]:
+                if not isinstance(w, dict) or not w.get("word"):
+                    continue
+                low_w = re.sub(r"[^a-z']", "", str(w["word"]).lower())[:48]
+                if len(low_w) < 2:
+                    continue
+                score_val = int(w.get("score") or 0)
+                conn.execute(
+                    """
+                    INSERT INTO pronunciation_bank (user_id, word, ipa, ru_guide, issue_type, hits, best_score, mastered_streak, last_seen_at)
+                    VALUES (?, ?, ?, ?, ?, 1, ?, 0, ?)
+                    ON CONFLICT(user_id, word) DO UPDATE SET
+                        ipa = COALESCE(NULLIF(excluded.ipa, ''), pronunciation_bank.ipa),
+                        ru_guide = COALESCE(NULLIF(excluded.ru_guide, ''), pronunciation_bank.ru_guide),
+                        issue_type = COALESCE(NULLIF(excluded.issue_type, ''), pronunciation_bank.issue_type),
+                        hits = pronunciation_bank.hits + 1,
+                        best_score = MAX(pronunciation_bank.best_score, excluded.best_score),
+                        mastered_streak = 0,
+                        last_seen_at = excluded.last_seen_at
+                    """,
+                    (
+                        uid,
+                        low_w,
+                        str(w.get("ipa") or "")[:64],
+                        str(w.get("ruGuide") or "")[:64],
+                        str(w.get("issueType") or "")[:24],
+                        score_val,
+                        now,
+                    ),
+                )
+
         conn.execute(
             """
             UPDATE users SET name = ?, goal = ?, facts_json = ?, stats_json = ?, updated_at = ?
@@ -393,18 +555,233 @@ def record_turn(
         return _row_to_profile(conn, updated)
 
 
-def forget_memory(user_id=DEFAULT_USER_ID, *, rule_key=None, fact=None, db_path=None):
+def _rule_matches_topic(rule_text, wrong_text, right_text, topic_id):
+    text = f"{rule_text} {wrong_text} {right_text}".lower()
+    keywords = {
+        "tenses_past_perfect": ("didn't", "did not", "past", "perfect", "tense", "времен", "v1", "v2", "went", "глагол"),
+        "articles_prepositions": ("article", "артикль", "preposition", "предлог", "depend", "discuss", "agree", "listen", "in ", "on ", "at ", "morning"),
+        "conditionals_band8": ("if ", "conditional", "услов", "had i", "were i"),
+        "passive_complex": ("passive", "пассив", "not only", "инверс", "inversion"),
+        "modals_hedging": ("should have", "must have", "tend to", "likely to", "hedging", "модаль"),
+        "relative_clauses_linking": ("which", "who", "thereby", "relative", "придаточ"),
+    }
+    return any(k in text for k in keywords.get(topic_id, ()))
+
+
+def record_trainer_progress(
+    user_id=DEFAULT_USER_ID,
+    *,
+    kind="grammar",
+    topic_id="",
+    item_id="",
+    passed=True,
+    band=None,
+    db_path=None,
+):
+    """Sync completed trainer exercises back into learner stats and active mistake mastery."""
+    clean_kind = str(kind or "grammar").strip()[:32]
+    clean_topic = str(topic_id or "").strip()[:64]
+    clean_item = str(item_id or "").strip()[:80]
+    marker = f"trainer:{clean_kind}:{clean_topic}:{clean_item}"[:180]
+    now = int(time.time())
+    with _connect(db_path) as conn:
+        row = _ensure_user_row(conn, user_id)
+        uid = row["user_id"]
+        stats = _parse_stats(row["stats_json"])
+        already = False
+        if clean_item:
+            already = bool(conn.execute(
+                "SELECT 1 FROM session_turns WHERE user_id = ? AND session_id = 'trainer_progress' AND text = ? LIMIT 1",
+                (uid, marker),
+            ).fetchone())
+
+        if passed and not already:
+            if clean_item:
+                conn.execute(
+                    "INSERT INTO session_turns (user_id, session_id, role, text, created_at) VALUES (?, 'trainer_progress', 'system', ?, ?)",
+                    (uid, marker, now),
+                )
+            if clean_kind == "grammar":
+                stats["grammarSolved"] += 1
+            else:
+                stats["mockCompleted"] += 1
+
+            active_rows = conn.execute(
+                "SELECT id, rule_text, wrong_example, right_example FROM mistake_bank WHERE user_id = ? AND mastered_streak < 3 ORDER BY hits DESC, last_seen_at DESC",
+                (uid,),
+            ).fetchall()
+            matched_ids = [
+                r["id"] for r in active_rows
+                if clean_topic and _rule_matches_topic(r["rule_text"], r["wrong_example"], r["right_example"], clean_topic)
+            ]
+            if not matched_ids and clean_kind in ("speaking_mock", "writing") and active_rows:
+                matched_ids = [active_rows[0]["id"]]
+            for mid in matched_ids[:3]:
+                conn.execute(
+                    "UPDATE mistake_bank SET mastered_streak = mastered_streak + 1 WHERE id = ? AND mastered_streak < 5",
+                    (mid,),
+                )
+        elif passed and already and clean_kind == "speaking_mock":
+            stats["mockCompleted"] += 1
+
+        if isinstance(band, (int, float)) and not isinstance(band, bool) and 4.0 <= float(band) <= 9.0:
+            stats["lastSpeakingBand"] = round(float(band) * 2.0) / 2.0
+
+        mastered = conn.execute(
+            "SELECT COUNT(*) FROM mistake_bank WHERE user_id = ? AND mastered_streak >= 3",
+            (uid,),
+        ).fetchone()[0]
+        stats["masteredCount"] = int(mastered)
+
+        conn.execute(
+            "UPDATE users SET stats_json = ?, updated_at = ? WHERE user_id = ?",
+            (json.dumps(stats), now, uid),
+        )
+        updated = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+        return _row_to_profile(conn, updated)
+
+
+def record_pronunciation_practice(
+    user_id=DEFAULT_USER_ID,
+    word="",
+    score=0,
+    *,
+    ipa="",
+    ru_guide="",
+    issue_type="",
+    db_path=None,
+):
+    """Record a spoken drill attempt on a word and advance mastery streak when score >= 82."""
+    low_w = re.sub(r"[^a-z']", "", str(word or "").lower())[:48]
+    if len(low_w) < 2:
+        return get_profile(user_id, db_path=db_path)
+    clean_score = max(0, min(100, int(score or 0)))
+    streak_inc = 1 if clean_score >= 82 else 0
+    now = int(time.time())
+    with _connect(db_path) as conn:
+        row = _ensure_user_row(conn, user_id)
+        uid = row["user_id"]
+        conn.execute(
+            """
+            INSERT INTO pronunciation_bank (user_id, word, ipa, ru_guide, issue_type, hits, best_score, mastered_streak, last_seen_at)
+            VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)
+            ON CONFLICT(user_id, word) DO UPDATE SET
+                ipa = COALESCE(NULLIF(excluded.ipa, ''), pronunciation_bank.ipa),
+                ru_guide = COALESCE(NULLIF(excluded.ru_guide, ''), pronunciation_bank.ru_guide),
+                issue_type = COALESCE(NULLIF(excluded.issue_type, ''), pronunciation_bank.issue_type),
+                best_score = MAX(pronunciation_bank.best_score, excluded.best_score),
+                mastered_streak = CASE
+                    WHEN excluded.mastered_streak > 0 THEN MIN(5, pronunciation_bank.mastered_streak + 1)
+                    ELSE pronunciation_bank.mastered_streak
+                END,
+                last_seen_at = excluded.last_seen_at
+            """,
+            (uid, low_w, str(ipa or "")[:64], str(ru_guide or "")[:64], str(issue_type or "")[:24], clean_score, streak_inc, now),
+        )
+        updated = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+        return _row_to_profile(conn, updated)
+
+
+def forget_memory(user_id=DEFAULT_USER_ID, *, rule_key=None, fact=None, sound_word=None, db_path=None):
     with _connect(db_path) as conn:
         row = _ensure_user_row(conn, user_id)
         uid = row["user_id"]
         if rule_key:
             conn.execute("DELETE FROM mistake_bank WHERE user_id = ? AND rule_key = ?", (uid, str(rule_key)))
+        if sound_word:
+            conn.execute("DELETE FROM pronunciation_bank WHERE user_id = ? AND word = ?", (uid, str(sound_word).lower()))
         if fact:
             facts = [f for f in _parse_json_list(row["facts_json"]) if f != fact]
             conn.execute(
                 "UPDATE users SET facts_json = ?, updated_at = ? WHERE user_id = ?",
                 (json.dumps(facts, ensure_ascii=False), int(time.time()), uid),
             )
+        updated = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
+        return _row_to_profile(conn, updated)
+
+
+def _rule_matches_topic(rule_text, wrong_text, right_text, topic_id):
+    text = f"{rule_text} {wrong_text} {right_text}".lower()
+    keywords = {
+        "tenses_past_perfect": ("didn't", "did not", "past", "perfect", "tense", "времен", "v1", "v2", "went", "глагол"),
+        "articles_prepositions": ("article", "артикль", "preposition", "предлог", "depend", "discuss", "agree", "listen", "in ", "on ", "at ", "morning"),
+        "conditionals_band8": ("if ", "conditional", "услов", "had i", "were i"),
+        "passive_complex": ("passive", "пассив", "not only", "инверс", "inversion"),
+        "modals_hedging": ("should have", "must have", "tend to", "likely to", "hedging", "модаль"),
+        "relative_clauses_linking": ("which", "who", "thereby", "relative", "придаточ"),
+    }
+    return any(k in text for k in keywords.get(topic_id, ()))
+
+
+def record_trainer_progress(
+    user_id=DEFAULT_USER_ID,
+    *,
+    kind="grammar",
+    topic_id="",
+    item_id="",
+    passed=True,
+    band=None,
+    db_path=None,
+):
+    """Sync completed trainer exercises back into learner stats and active mistake mastery."""
+    clean_kind = str(kind or "grammar").strip()[:32]
+    clean_topic = str(topic_id or "").strip()[:64]
+    clean_item = str(item_id or "").strip()[:80]
+    marker = f"trainer:{clean_kind}:{clean_topic}:{clean_item}"[:180]
+    now = int(time.time())
+    with _connect(db_path) as conn:
+        row = _ensure_user_row(conn, user_id)
+        uid = row["user_id"]
+        stats = _parse_stats(row["stats_json"])
+        already = False
+        if clean_item:
+            already = bool(conn.execute(
+                "SELECT 1 FROM session_turns WHERE user_id = ? AND session_id = 'trainer_progress' AND text = ? LIMIT 1",
+                (uid, marker),
+            ).fetchone())
+
+        if passed and not already:
+            if clean_item:
+                conn.execute(
+                    "INSERT INTO session_turns (user_id, session_id, role, text, created_at) VALUES (?, 'trainer_progress', 'system', ?, ?)",
+                    (uid, marker, now),
+                )
+            if clean_kind == "grammar":
+                stats["grammarSolved"] += 1
+            else:
+                stats["mockCompleted"] += 1
+
+            active_rows = conn.execute(
+                "SELECT id, rule_text, wrong_example, right_example FROM mistake_bank WHERE user_id = ? AND mastered_streak < 3 ORDER BY hits DESC, last_seen_at DESC",
+                (uid,),
+            ).fetchall()
+            matched_ids = [
+                r["id"] for r in active_rows
+                if clean_topic and _rule_matches_topic(r["rule_text"], r["wrong_example"], r["right_example"], clean_topic)
+            ]
+            if not matched_ids and clean_kind in ("speaking_mock", "writing") and active_rows:
+                matched_ids = [active_rows[0]["id"]]
+            for mid in matched_ids[:3]:
+                conn.execute(
+                    "UPDATE mistake_bank SET mastered_streak = mastered_streak + 1 WHERE id = ? AND mastered_streak < 5",
+                    (mid,),
+                )
+        elif passed and already and clean_kind == "speaking_mock":
+            stats["mockCompleted"] += 1
+
+        if isinstance(band, (int, float)) and not isinstance(band, bool) and 4.0 <= float(band) <= 9.0:
+            stats["lastSpeakingBand"] = round(float(band) * 2.0) / 2.0
+
+        mastered = conn.execute(
+            "SELECT COUNT(*) FROM mistake_bank WHERE user_id = ? AND mastered_streak >= 3",
+            (uid,),
+        ).fetchone()[0]
+        stats["masteredCount"] = int(mastered)
+
+        conn.execute(
+            "UPDATE users SET stats_json = ?, updated_at = ? WHERE user_id = ?",
+            (json.dumps(stats), now, uid),
+        )
         updated = conn.execute("SELECT * FROM users WHERE user_id = ?", (uid,)).fetchone()
         return _row_to_profile(conn, updated)
 

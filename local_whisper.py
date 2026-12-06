@@ -40,7 +40,7 @@ class _WhisperServer:
             self.process = subprocess.Popen(
                 [binary, "-m", str(model), "--host", "127.0.0.1", "--port", str(self.port),
                  "--request-path", self.prefix, "--public", self.public.name, "-t", "6",
-                 "--no-fallback", "--no-language-probabilities", "--best-of", "1", "--beam-size", "1"],
+                 "--no-language-probabilities", "--best-of", "1", "--beam-size", "1", "-sns"],
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
         except OSError:
@@ -74,10 +74,13 @@ class _WhisperServer:
             time.sleep(.06)
         raise OSError("Local whisper.cpp did not start")
 
-    def transcribe(self, wav, language):
+    def transcribe(self, wav, language, prompt=""):
         self.await_ready()
         boundary = "SamWav" + secrets.token_hex(16)
         fields = {"language": language, "response_format": "verbose_json"}
+        clean_prompt = " ".join(str(prompt or "").split())[:240]
+        if clean_prompt:
+            fields["prompt"] = clean_prompt
         chunks = [
             (f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n').encode()
             for key, value in fields.items()
@@ -227,16 +230,31 @@ def _reading(body, source=SOURCE):
     return result
 
 
-def _decode(model, wav, language, *, bilingual):
+def _has_weak_words(result, threshold=0.72):
+    """Return True when Whisper per-word confidence indicates accented or ambiguous speech."""
+    if not isinstance(result, dict):
+        return False
+    scores = result.get("wordScores")
+    if not isinstance(scores, list) or not scores:
+        return False
+    return any(
+        isinstance(item, dict) and float(item.get("confidence", 1.0)) < threshold
+        and len(re.sub(r"[^A-Za-z]", "", str(item.get("word") or ""))) >= 2
+        for item in scores
+    )
+
+
+def _decode(model, wav, language, *, bilingual, prompt=""):
     try:
         service = _get_service(model)
         if service is None:
             return None
-        body = service.transcribe(wav, "auto" if bilingual else language)
+        lang = "auto" if bilingual else language
+        body = service.transcribe(wav, lang, prompt=prompt) if prompt else service.transcribe(wav, lang)
         if bilingual and isinstance(body, dict) and body.get("segments") and body.get("language") not in _LANGUAGES:
             joined = " ".join(seg.get("text", "") for seg in body["segments"] if isinstance(seg, dict))
             retry_lang = "ru" if re.search(r"[а-яё]", joined, re.I) else language
-            body = service.transcribe(wav, retry_lang)
+            body = service.transcribe(wav, retry_lang, prompt=prompt) if prompt else service.transcribe(wav, retry_lang)
         return _reading(body, SOURCE if model == MODEL else "local-whisper-turbo")
     except (OSError, ValueError, TypeError, KeyError, http.client.HTTPException):
         _close(model)
@@ -278,29 +296,43 @@ def _long_english_turn(wav, language, bilingual, language_hint):
     return russian is not None and russian <= (.6 if language_hint == "en" else .1)
 
 
-def recognize(wav, language, *, bilingual, language_hint=None):
-    """Read a developed English turn once when the local acoustic evidence is clear."""
+def recognize(wav, language, *, bilingual, language_hint=None, prompt=""):
+    """Read spoken turns cleanly, escalating to Turbo when long or when any word sounds accented/unclear."""
+    decode_kw = {"prompt": prompt} if prompt else {}
     with _LOCK:
         accurate = None
         direct_english = _long_english_turn(wav, language, bilingual, language_hint)
         if direct_english:
-            accurate = _decode(TURBO_MODEL, wav, "en", bilingual=False)
-            if accurate and accurate.get("firstPass") and accurate["confidence"] >= .70:
+            accurate = _decode(TURBO_MODEL, wav, "en", bilingual=False, **decode_kw)
+            if accurate and accurate.get("firstPass") and accurate["confidence"] >= .70 and not _has_weak_words(accurate):
                 return accurate
         # If the language hint or transcript is uncertain, let Whisper detect
         # the language freely. This also handles a Russian answer in an English lesson.
-        first = _decode(MODEL, wav, language, bilingual=bilingual)
-        if first and first.get("firstPass") and first["confidence"] >= .86:
+        first = _decode(MODEL, wav, language, bilingual=bilingual, **decode_kw)
+        if first and first.get("heardLanguage") == "ru" and bilingual and language != "ru":
+            try:
+                samples = starter.read_wav(wav)
+            except Exception:
+                samples = None
+            p_ru = coach_language_id.probability(samples) if samples is not None else None
+            if p_ru is not None and p_ru <= 0.48:
+                en_rescue = _decode(TURBO_MODEL, wav, "en", bilingual=False, **decode_kw)
+                if en_rescue and en_rescue.get("text") and en_rescue.get("confidence", 0) >= 0.50 and re.search(r"[A-Za-z]{2,}", en_rescue["text"]):
+                    return en_rescue
+        if first and first.get("firstPass") and first["confidence"] >= .86 and not _has_weak_words(first):
             return first
         heard_language = first and first.get("heardLanguage")
-        reuse_english = direct_english and (heard_language == "en" or not bilingual)
+        reuse_english = direct_english and (heard_language == "en" or not bilingual) and accurate is not None
         second = accurate if reuse_english else _decode(
-            TURBO_MODEL, wav, heard_language or language, bilingual=bilingual and not heard_language)
+            TURBO_MODEL, wav, heard_language or language, bilingual=bilingual and not heard_language, **decode_kw)
         if not first or not first.get("text"):
             return second or accurate or first
         if second and second.get("firstPass"):
             # A much shorter reading can lose a clause even if its few words
             # are clear. Preserve the longer reading for review in that case.
+            if len(second["text"].split()) * 2 >= len(first["text"].split()):
+                return second
+        if second and second.get("text") and _has_weak_words(first) and not _has_weak_words(second):
             if len(second["text"].split()) * 2 >= len(first["text"].split()):
                 return second
         return first

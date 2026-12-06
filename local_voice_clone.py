@@ -864,12 +864,12 @@ def _split_bilingual_segments(text):
         # Do not hijack known transliterated/brand labels unless clearly a phrase.
         if len(words) == 2 and all(w.isupper() for w in words):
             continue
-        before = clean[pos:match.start()].strip(' \t\r\n"«»\'')
+        before = re.sub(r'^[,.;:!?…)\]\s"«»\'\(]+', "", clean[pos:match.start()]).strip(' \t\r\n"«»\'(')
         if before and re.search(r"[а-яё0-9]", before, re.I):
             segments.append(("ru", before))
         segments.append(("en", span))
         pos = match.end()
-    tail = clean[pos:].strip(' \t\r\n"«»\'')
+    tail = re.sub(r'^[,.;:!?…)\]\s"«»\'\(]+', "", clean[pos:]).strip(' \t\r\n"«»\'(')
     if tail and re.search(r"[а-яё0-9]", tail, re.I):
         segments.append(("ru", tail))
     if not any(lang == "en" for lang, _ in segments):
@@ -891,6 +891,11 @@ def _has_bilingual_english(text):
 def _is_english_speech(text):
     clean = (text or "").strip()
     return bool(re.search(r"[a-z]{2,}", clean, re.I)) and not re.search(r"[а-яё]", clean, re.I)
+
+
+def _russian_syllable_count(word):
+    """Count Russian vowel nuclei cleanly so polysyllabic words get full time."""
+    return max(1, sum(char in "аеёиоуыэюя" for char in word.lower()))
 
 
 def _spoken_seconds(text, ref_seconds, reference_text=REF_TEXT):
@@ -953,9 +958,33 @@ def _render_timing(text, ref_seconds, reference_text, tone):
         if re.search(r"[а-яё]", text, re.I) and len(re.findall(r"[^\W\d_]+", text)) <= 4:
             seconds += .12 if short_echo else .12
     elif tone == "playful":
-        seconds = max(seconds * .98 + .14 + .09 * commas + .16 * sentence_breaks, seconds)
+        seconds = max(seconds * 1.03 + .24 + .09 * commas + .16 * sentence_breaks, seconds)
     else:
-        seconds = max(seconds, seconds * 1.03 + .22 + .11 * commas + .20 * sentence_breaks)
+        seconds = max(seconds, seconds * 1.05 + .26 + .11 * commas + .20 * sentence_breaks)
+    ru_words = re.findall(r"[а-яё]+(?:-[а-яё]+)*", text, re.I)
+    en_words = re.findall(r"[a-z]+(?:'[a-z]+)*", text, re.I)
+    if ru_words:
+        ru_syls = [_russian_syllable_count(word) for word in ru_words]
+        if tone == "angry":
+            if max(ru_syls, default=0) >= 5 or ru_syls[-1] >= 4:
+                seconds = max(seconds, .155 * sum(ru_syls) + .05 * len(ru_words) + .18 + (.16 if ru_syls[-1] >= 4 else 0.))
+        elif max(ru_syls, default=0) >= 4 or ru_syls[-1] >= 3:
+            tail_guard = .22 if ru_syls[-1] >= 4 else (.12 if ru_syls[-1] >= 3 else 0.)
+            seconds = max(
+                seconds,
+                .185 * sum(ru_syls) + .065 * len(ru_words) + .22 + tail_guard + .10 * commas + .16 * sentence_breaks,
+            )
+        if en_words:
+            en_syls = sum(syllable_count(word) for word in en_words)
+            switches = min(6, len(re.findall(r"[а-яё][\"'«»\s,:;-]+[a-z]|[a-z][\"'«»\s,:;-]+[а-яё]", text, re.I)))
+            tail_word = ru_words[-1] if re.search(r"[а-яё][^.!?]*$", text, re.I) else ""
+            mixed_tail = .32 if (tail_word and _russian_syllable_count(tail_word) >= 3) else .24
+            mixed_floor = (
+                .185 * sum(ru_syls) + .065 * len(ru_words)
+                + .20 * en_syls + .09 * len(en_words)
+                + .10 * switches + .11 * commas + .18 * sentence_breaks + mixed_tail
+            )
+            seconds = max(seconds, mixed_floor)
     return seconds, boundary
 
 
@@ -1088,11 +1117,12 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
     sample, start, seconds = _sample_for(text, tone, preset)
     clean_ref = False
     reference_text = None
+    is_english = _is_english_speech(text)
     if (preset == "nurlan" and tone != "angry" and sample == REF_AUDIO
             and REF_AUDIO.parent == VIDEO_VOICE and _using_video):
         trim_start, trim_secs, trim_text = (
             (_LIVELY_TRIM_START, _LIVELY_TRIM_SECONDS, _LIVELY_TRIM_TEXT)
-            if tone in ("playful", "encouraging")
+            if (tone in ("playful", "encouraging") and not is_english)
             else (_NEUTRAL_TRIM_START, _NEUTRAL_TRIM_SECONDS, _NEUTRAL_TRIM_TEXT)
         )
         with wave.open(str(sample), "rb") as probe:
@@ -1139,13 +1169,14 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
         spoken_seconds += reading.extra_seconds
     else:
         text = _accent_ru(timing_text)
-        steps = max(steps, 18 if is_english else (15 if tone in ("angry", "playful") else 14))
+        if steps > 12:
+            steps = max(steps, (15 if tone in ("angry", "playful") else 14) if is_english else (14 if tone in ("angry", "playful") else 13))
         if not _ALMATY_RU.search(timing_text):
-            if is_english and preset == "nurlan" and tone == "playful":
-                seed = 313
+            if is_english and preset == "nurlan":
+                seed = {"angry": 212, "playful": 202, "encouraging": 202, "neutral": 202}.get(tone, 202)
             else:
                 seed = {"angry": 777, "playful": 505, "encouraging": 313, "neutral": 202}.get(tone, seed)
-    cfg_strength = (2.10 if tone == "angry" else 1.98) if is_english else {"angry": 2.35, "playful": 2.15, "encouraging": 2.05}.get(tone, 2.)
+    cfg_strength = (2.16 if tone == "angry" else 2.08) if is_english else {"angry": 2.35, "playful": 2.15, "encouraging": 2.05}.get(tone, 2.)
     sway = -1.
     torch.manual_seed(seed)
     # The reference is a complete transcribed mono 24 kHz clip. Run F5's
@@ -1567,7 +1598,7 @@ def _tighten_angry_cadence(audio, rate):
         fade = min(round(rate * .005), hop)
         mix = np.linspace(0., 1., fade, endpoint=False, dtype=np.float32) if fade > 0 else None
         for start, end in edges:
-            if start == 0 or end == n_frames or (end - start) <= 14:
+            if start == 0 or end == n_frames or (end - start) <= 18:
                 continue
             left = (start + 3) * hop
             right = (end - 3) * hop
@@ -1590,11 +1621,11 @@ def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
     raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
     if english:
         if tone == "angry":
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .06, .00, .064, 9800.
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .88, .12, .12, .04, .064, 9800.
         elif tone in ("playful", "encouraging"):
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .92, .08, .10, .04, .064, 10600.
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .20, .12, .065, 10600.
         else:
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .92, .08, .08, .04, .063, 10400.
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .18, .10, .064, 10400.
 
     if rate > 12000 and len(pcm) > 48:
         from scipy.signal import butter, sosfiltfilt
@@ -1678,12 +1709,12 @@ def _trim_chunk_silence(audio, rate):
     ref = float(np.percentile(env, 92))
     if ref < 1e-4:
         return pcm
-    thresh = max(.0006, ref * .016)
+    thresh = max(.00045, ref * .010)
     active = np.flatnonzero(env > thresh)
     if not len(active):
         return pcm
-    start = max(0, int(active[0]) - round(rate * .045))
-    end = min(len(pcm), int(active[-1]) + 1 + round(rate * .095))
+    start = max(0, int(active[0]) - round(rate * .060))
+    end = min(len(pcm), int(active[-1]) + 1 + round(rate * .125))
     if end - start < max(1, rate // 8):
         return pcm
     trimmed = pcm[start:end].copy()
@@ -1712,12 +1743,33 @@ def _stretch_exclamations(text):
     return _STRETCHED_EXCLAMATION.sub(lambda m: f"{m[1]}-{m[1].lower()}-{m[1].lower()}-{m[1].lower()}", text)
 
 
+_LIST_ORDINAL_RU = {
+    "1": "В первую очередь,",
+    "2": "Во вторую очередь,",
+    "3": "В третью очередь,",
+    "4": "В четвёртую очередь,",
+    "5": "В пятую очередь,",
+    "6": "В шестую очередь,",
+    "7": "В седьмую очередь,",
+    "8": "В восьмую очередь,",
+    "9": "В девятую очередь,",
+}
+
+
+def _replace_list_ordinals(line):
+    return re.sub(
+        r"(?:^|(?<=\n)|(?<=[.!?\u2026:\n]\s))([1-9])\.\s+",
+        lambda m: _LIST_ORDINAL_RU[m.group(1)] + " ",
+        line,
+    )
+
+
 def _spoken_form(text, rules=None):
     # Whitespace cleanup is per line so consecutive list items never turn
     # into a single dictionary phrase.
     lines = (
         reference_pronunciation.for_speech(
-            _stretch_exclamations(_normalize_russian_f5_case(clean_text_for_speech(line))),
+            _stretch_exclamations(_normalize_russian_f5_case(clean_text_for_speech(_replace_list_ordinals(line)))),
             rules,
         )
         for line in text.splitlines()
@@ -1813,7 +1865,7 @@ def _coalesced_chunks(cleaned, tone, preset):
             prev_tail.endswith("?") or (prev_tail.endswith("!") and len(prev_tail) > 32)
         )
         echo_split = tone == "angry" and (_SENTENCE_BREAK.search(prev) or _SENTENCE_BREAK.search(chunk))
-        if (len(prev) + 1 + len(chunk) <= 135
+        if (len(prev) + 1 + len(chunk) <= 155
                 and not prev_expressive
                 and not echo_split
                 and _acted_reading(prev, tone) is None
@@ -1825,13 +1877,28 @@ def _coalesced_chunks(cleaned, tone, preset):
     return merged
 
 
+def _smooth_bilingual_quotes(text):
+    """Turn inline quote/colon junctions into natural comma breaths so unified F5 speaks RU+EN without stalling."""
+    if not text or not (re.search(r"[а-яё]", text, re.I) and re.search(r"[A-Za-z]{2,}", text)):
+        return text
+    # Colon directly before quoted English flows cleaner as a comma pause: `Ты написал: "Hello"` -> `Ты написал, Hello`
+    out = re.sub(r':\s*"', ', ', text)
+    # Period inside quotes before lowercase Russian continuation becomes a comma breath.
+    out = re.sub(r'([A-Za-z0-9])\."\s+(?=[а-яё])', r'\1, ', out)
+    # Strip remaining double quotes cleanly while preserving surrounding spacing/punctuation.
+    out = out.replace('"', '')
+    out = re.sub(r',\s*,', ',', out)
+    out = re.sub(r'\s+([,.!?])', r'\1', out)
+    return " ".join(out.split())
+
+
 def _normalize_raw_for_tts(text):
-    lines = (_stretch_exclamations(clean_text_for_speech(line)) for line in (text or "").splitlines())
+    lines = (_stretch_exclamations(_smooth_bilingual_quotes(clean_text_for_speech(_replace_list_ordinals(line)))) for line in (text or "").splitlines())
     return " ".join(filter(None, lines))
 
 
 def _render_ru_chunks(chunks, steps=10, tone="neutral", preset="nurlan"):
-    ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 2160)
+    ru_gap = bytes(2 * 480) if tone == "angry" else bytes(2 * 600)
     frames = [_render_chunk(chunk, steps, tone, preset) for chunk in chunks]
     return ru_gap.join(frames)
 
@@ -1839,7 +1906,7 @@ def _render_ru_chunks(chunks, steps=10, tone="neutral", preset="nurlan"):
 def _render_bilingual_pcm(cleaned, steps=10, tone="neutral", preset="nurlan", *, ru_batch_fn=None):
     segments = _split_bilingual_segments(cleaned)
     ru_gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 2160)
-    switch_gap = bytes(2 * 1080)
+    switch_gap = bytes(2 * 2400)
     rules = reference_pronunciation.entries()
     render_ru = ru_batch_fn or (lambda chunks: _render_ru_chunks(chunks, steps, tone, preset))
     pieces = []
@@ -1864,18 +1931,20 @@ def _render_spoken(cleaned, steps=10, tone="neutral", preset="nurlan", *, ru_bat
     if not cleaned or not re.search(r"\w", cleaned):
         raise ValueError("Для озвучки нужны слова.")
     pause = None
+    eng_backend = _english_backend_and_voice(preset)[0] if _kokoro_enabled() else "f5"
+    unified_f5_bilingual = (eng_backend == "f5" and not is_test_runner())
     if preset == "video2" and tone == "neutral" and _tony_question(cleaned):
         pcm, pause = _tony_phrasing()
     elif _is_english_speech(cleaned) and _kokoro_enabled():
         pcm = _kokoro_english_pcm(cleaned, tone=tone, preset=preset)
-    elif _kokoro_enabled() and _has_bilingual_english(cleaned):
+    elif _kokoro_enabled() and _has_bilingual_english(cleaned) and not unified_f5_bilingual:
         pcm = _render_bilingual_pcm(cleaned, steps=steps, tone=tone, preset=preset, ru_batch_fn=ru_batch_fn)
     else:
         frames = [_render_chunk(chunk, steps, tone, preset) for chunk in _coalesced_chunks(cleaned, tone, preset)]
         if _is_english_speech(cleaned):
-            gap = bytes(2 * (2280 if tone == "angry" else 3840))
+            gap = bytes(2 * (960 if tone == "angry" else 1440))
         else:
-            gap = bytes(2 * 840) if tone == "angry" else bytes(2 * 3120)
+            gap = bytes(2 * 480) if tone == "angry" else bytes(2 * 600)
         pcm = gap.join(frames)
     out = io.BytesIO()
     with wave.open(out, "wb") as dest:
@@ -1909,7 +1978,7 @@ def _disk_cache_enabled():
 def _disk_cache_path(text, tone, preset, steps):
     if (_is_english_speech(text) or _has_bilingual_english(text)) and _kokoro_enabled():
         backend, voice = _english_backend_and_voice(preset)
-        version = {"f5_en": 14, "f5": 15}.get(backend, 11)
+        version = {"f5_en": 15, "f5": 17}.get(backend, 11)
         tag = f"{backend}{version}" if _is_english_speech(text) else f"biling{version}|{backend}|{preset}"
         sample = (_english_f5_reference(preset, tone) if backend == "f5_en" else _sample_for(text, tone, preset))[0]
         ref_tag = _reference_id(sample).hex() if sample.is_file() else "noref"
@@ -1920,7 +1989,7 @@ def _disk_cache_path(text, tone, preset, steps):
         ref_tag = _reference_id(sample).hex()[:16] if sample.is_file() else "noref"
     except OSError:
         ref_tag = "noref"
-    version = "v9" if any(_is_english_speech(chunk) for chunk in _coalesced_chunks(text, tone, preset)) else "v8"
+    version = "v12" if any(_is_english_speech(chunk) for chunk in _coalesced_chunks(text, tone, preset)) else "v11"
     key = sha256(f"{version}|{preset}|{tone}|{steps}|{ref_tag}|{text}".encode("utf-8")).hexdigest()[:32]
     return _voice_cache_dir() / f"{key}.wav"
 

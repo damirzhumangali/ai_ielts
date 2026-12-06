@@ -151,3 +151,40 @@ class WhisperTests(unittest.TestCase):
         self.assertEqual((heard["text"], heard["heardLanguage"]), ("Ты вообще тупой.", "ru"))
         self.assertEqual([c.args for c in service.transcribe.call_args_list],
                          [(b"wav_cyr", "auto"), (b"wav_cyr", "ru")])
+
+    def test_weak_per_word_probability_escalates_to_turbo_and_forwards_context_prompt(self):
+        small_raw = {
+            "language": "en",
+            "segments": [{
+                "text": "I sink about it.",
+                "avg_logprob": -0.10,
+                "no_speech_prob": 0.01,
+                "words": [
+                    {"word": " I", "start": 0.0, "end": 0.1, "probability": 0.99},
+                    {"word": " sink", "start": 0.1, "end": 0.35, "probability": 0.41},
+                    {"word": " about", "start": 0.35, "end": 0.55, "probability": 0.95},
+                    {"word": " it.", "start": 0.55, "end": 0.7, "probability": 0.97},
+                ],
+            }],
+        }
+        turbo_raw = self.output("I think about it.", language="en", logprob=-0.09)
+        small_svc, turbo_svc = Mock(), Mock()
+        small_svc.transcribe.return_value = small_raw
+        turbo_svc.transcribe.return_value = turbo_raw
+        with patch.object(whisper, "_get_service", side_effect=[small_svc, turbo_svc]):
+            heard = whisper.recognize(b"short_wav", "en", bilingual=True, prompt="IELTS question: Why?")
+        self.assertEqual(heard["text"], "I think about it.")
+        self.assertEqual(heard["source"], "local-whisper-turbo")
+        self.assertEqual(small_svc.transcribe.call_args.kwargs.get("prompt"), "IELTS question: Why?")
+        self.assertEqual(turbo_svc.transcribe.call_args.kwargs.get("prompt"), "IELTS question: Why?")
+
+        # Confirm _WhisperServer sends prompt in multipart body only when non-empty.
+        srv = whisper._WhisperServer.__new__(whisper._WhisperServer)
+        srv.ready, srv.port, srv.prefix = True, 29150, "/unique"
+        with patch.object(whisper.http.client, "HTTPConnection") as connection:
+            conn = connection.return_value
+            conn.getresponse.return_value.status = 200
+            conn.getresponse.return_value.read.return_value = json.dumps(self.output()).encode()
+            srv.transcribe(b"WAV", "en", prompt="Topic: travel")
+            body = conn.request.call_args.kwargs["body"]
+            self.assertIn(b'name="prompt"\r\n\r\nTopic: travel\r\n', body)

@@ -507,13 +507,16 @@ def _pronunciation_tip(term, russian):
         return None
     tips = []
     for word in parts:
-        vowels = [phone for phone in entries[word].split() if phone[-1:].isdigit()]
-        stressed = next((n for n, vowel in enumerate(vowels, 1) if vowel.endswith("1")), None)
-        if len(vowels) == 1:
-            tips.append(f'«{word}» произносится в один слог.' if russian else f'“{word}” is one syllable.')
-        elif stressed:
-            tips.append(f'«{word}» — слогов {len(vowels)}, под ударением слог номер {stressed}.' if russian else
-                        f'In “{word}”, stress syllable {stressed} of {len(vowels)}.')
+        card = pronunciation.articulation_card(word)
+        if russian:
+            syll = f"слог {card['stressedSyllable']} из {card['syllableCount']}" if card["syllableCount"] > 1 else "1 слог"
+            sound_note = f" ({card['soundTips'][0]})" if card["soundTips"] else ""
+            tips.append(f"«{word}» {card['ipa']} — по-русски примерно [{card['ruGuide']}], ударение: {syll}.{sound_note}")
+        else:
+            if card["syllableCount"] == 1:
+                tips.append(f"“{word}” {card['ipa']} is one syllable.")
+            else:
+                tips.append(f"In “{word}” {card['ipa']}, stress syllable {card['stressedSyllable']} of {card['syllableCount']}.")
     if tips:
         return " ".join(tips) + (f' Повтори за мной «{term}».' if russian else f' Say “{term}” with me.')
     return None

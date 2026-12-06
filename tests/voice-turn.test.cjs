@@ -201,10 +201,10 @@ test("uncached short dialogue plays the first sentence while its follow-up rende
     assert.deepEqual(referenceVoiceParts(text, "neutral", true), [text]);
   }
   const twoClauses = ["When the wind carried your hat away,", "where did it land?"];
-  assert.deepEqual(referenceVoiceParts(twoClauses.join(" "), "encouraging", true), twoClauses);
+  assert.deepEqual(referenceVoiceParts(twoClauses.join(" "), "encouraging", true), [twoClauses.join(" ")]);
   for (const parts of [["You kept those tickets", "even though the show was postponed."],
                        ["The library stayed open", "so you could finish the assignment."]]) {
-    assert.deepEqual(referenceVoiceParts(parts.join(" "), "encouraging", true), parts);
+    assert.deepEqual(referenceVoiceParts(parts.join(" "), "encouraging", true), [parts.join(" ")]);
   }
   const angry = "Я объяснял. Дважды!";
   assert.deepEqual(referenceVoiceParts(angry, "angry", true), [angry]);
@@ -453,4 +453,25 @@ test("conversational ChatGPT turns end quickly after speech pauses instead of wa
   for (let t = .5; t < 1.25; t += .125) assert.equal(mic.update(t, .025), null);
   for (let t = 1.25; t < 2.15; t += .125) assert.equal(mic.update(t, .0004), null);
   assert.equal(mic.update(2.25, .0004), "pause");
+});
+
+test("subtitleWords cleans markdown into single words and subtitleTimeline tracks active speech window", () => {
+  const {subtitleWords, subtitleTimeline} = require("../static/voice-turn.js");
+  assert.deepEqual(
+    subtitleWords("❌ **I am agree** → ✅ **I agree**, try `never`!"),
+    ["I", "am", "agree", "I", "agree,", "try", "never!"]
+  );
+  const rate = 24000;
+  const samples = new Float32Array(rate * 2);
+  // Active speech runs from 0.25s to 1.65s inside a 2.0s padded WAV
+  samples.fill(0.15, Math.round(rate * 0.25), Math.round(rate * 1.65));
+  const items = subtitleTimeline("Hello, how are you?", 2.0, samples, rate);
+  assert.equal(items.length, 4);
+  assert.deepEqual(items.map(i => i.text), ["Hello,", "how", "are", "you?"]);
+  assert.ok(items[0].start >= 0.18 && items[0].start <= 0.35);
+  for (let i = 0; i < items.length; i++) {
+    assert.ok(items[i].end > items[i].start);
+    if (i > 0) assert.ok(items[i].start >= items[i - 1].start);
+  }
+  assert.ok(items.at(-1).end <= 1.75);
 });

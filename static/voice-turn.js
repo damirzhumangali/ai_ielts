@@ -191,17 +191,11 @@
       }
       const punctuation = /[,;:—–][”’"»)]*$/u.test(word);
       const clause = clauseStart.test(remaining);
-      const minPhrase = parts.length ? 48 : 26;
-      // Two substantial clauses can fit into a single short question. Wait
-      // for a natural break so a name or a two-word ending stays connected.
-      const englishBreath = dynamicReply && !parts.length && length >= 20 &&
-        /^(?:[a-z’'-]+\s+){3,}[a-z’'-]+[,;:]?$/iu.test(text.slice(start, end));
-      const shortClause = dynamicReply && !parts.length && (length >= minPhrase || englishBreath) &&
-        /^(?:\S+\s+){3}\S+/u.test(remaining) && (punctuation || clause);
-      const longPhrase = text.length - start > 155 && length >= 58 && preposition.test(remaining);
+      const minPhrase = dynamicReply ? 90 : (parts.length ? 48 : 26);
+      const longPhrase = !dynamicReply && text.length - start > 155 && length >= 58 && preposition.test(remaining);
       const quickSentence = dynamicReply && /[.!?][”’"»)]*$/u.test(word) && !/\.\.\.[”’"»)]*$/u.test(word);
-      if ((sentence && (quickSentence || (text.length > 72 && length >= 16))) ||
-          shortClause || (text.length > 72 && length >= minPhrase && (punctuation || clause)) || longPhrase) {
+      if ((sentence && (quickSentence || (!dynamicReply && text.length > 72 && length >= 16))) ||
+          (!dynamicReply && text.length > 72 && length >= minPhrase && (punctuation || clause)) || longPhrase) {
         parts.push(text.slice(start, end));
         start = next;
       }
@@ -559,8 +553,82 @@
     return Math.min(300000, Math.max(90000, 30000 + 2000 * seconds));
   }
 
+  function subtitleWords(text) {
+    if (typeof text !== "string" || !text.trim()) return [];
+    const cleaned = text
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/[*_~]+/g, "")
+      .replace(/[❌✅→•]+/g, " ");
+    const raw = cleaned.trim().split(/\s+/);
+    const words = [];
+    for (const token of raw) {
+      if (!token) continue;
+      if (/[\p{L}\p{N}]/u.test(token)) {
+        words.push(token);
+      } else if (words.length && /^[,.;:!?…»”"')\]-]+$/u.test(token)) {
+        words[words.length - 1] += token;
+      }
+    }
+    return words;
+  }
+
+  function activeSpeechWindow(samples, sampleRate, duration) {
+    if (!samples?.length || !sampleRate || !Number.isFinite(duration) || duration <= 0) {
+      return [0, Math.max(0, Number(duration) || 0)];
+    }
+    const hop = Math.max(1, Math.round(sampleRate * 0.015));
+    const bins = [];
+    let peak = 0;
+    for (let i = 0; i < samples.length; i += hop) {
+      const end = Math.min(samples.length, i + hop);
+      let sum = 0;
+      for (let j = i; j < end; j += 2) sum += samples[j] * samples[j];
+      const rms = Math.sqrt(sum / Math.max(1, Math.ceil((end - i) / 2)));
+      if (rms > peak) peak = rms;
+      bins.push(rms);
+    }
+    if (!bins.length || peak < 0.002) return [0, duration];
+    const threshold = Math.max(0.006, peak * 0.065);
+    let first = 0;
+    while (first < bins.length && bins[first] < threshold) first++;
+    let last = bins.length - 1;
+    while (last > first && bins[last] < threshold) last--;
+    const hopSec = hop / sampleRate;
+    const startSec = Math.max(0, first * hopSec - 0.02);
+    const endSec = Math.min(duration, (last + 1) * hopSec + 0.05);
+    if (endSec - startSec < 0.08) return [0, duration];
+    return [startSec, endSec];
+  }
+
+  function subtitleTimeline(text, duration, samples = null, sampleRate = 24000) {
+    const words = subtitleWords(text);
+    const total = Number(duration);
+    if (!words.length || !Number.isFinite(total) || total <= 0) return [];
+    const [speechStart, speechEnd] = activeSpeechWindow(samples, sampleRate, total);
+    const span = Math.max(0.08, speechEnd - speechStart);
+    const weights = words.map(word => {
+      const bare = word.replace(/[^\p{L}\p{N}]/gu, "");
+      const vowelGroups = (bare.match(/[aeiouyаеёиоуыэюя]+/giu) || []).length;
+      const base = Math.max(2.0, Math.pow(Math.max(1, bare.length), 0.72) + vowelGroups * 0.55);
+      const pause = /[.!?…][»”"')]*$/u.test(word) ? 1.15 : /[,;:—–][»”"')]*$/u.test(word) ? 0.65 : 0;
+      return { word, speak: base, total: base + pause };
+    });
+    const sumWeight = weights.reduce((acc, item) => acc + item.total, 0);
+    let cursor = speechStart;
+    return weights.map((item, idx) => {
+      const slot = (item.total / sumWeight) * span;
+      const activeDur = Math.max(0.14, (item.speak / item.total) * slot);
+      const start = cursor;
+      const end = idx === weights.length - 1 ? speechEnd : Math.min(speechEnd, start + Math.max(activeDur, slot * 0.86));
+      cursor += slot;
+      return { text: item.word, start, end: Math.max(start + 0.12, end) };
+    });
+  }
+
   const api = {SpeechEndpoint, nextAction, confirmation, talkAction, speechPCM, referenceVoiceParts,
-    referencePlaybackSamples, playReferenceClips, voiceClips, recognitionTimeout, PauseRecognition, claimReply};
+    referencePlaybackSamples, playReferenceClips, voiceClips, recognitionTimeout, PauseRecognition, claimReply,
+    subtitleWords, subtitleTimeline};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.VoiceTurn = api;
 })();

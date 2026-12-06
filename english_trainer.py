@@ -262,6 +262,50 @@ _SPEAKING_CARDS = (
     },
 )
 
+_PART1_DEFAULTS = {
+    "card_skill": [
+        "What kinds of practical skills are most useful in your daily work?",
+        "Did you enjoy learning hands-on skills when you were at school?",
+    ],
+    "card_place": [
+        "Do you like living in a big busy city or a quieter town?",
+        "How do you usually spend a free afternoon near your home?",
+    ],
+    "card_tech": [
+        "Which apps or tools do you rely on most on a normal workday?",
+        "Could you manage a full week without your smartphone?",
+    ],
+}
+
+_SPEAKING_CRITERIA_META = (
+    ("fluencyCoherence", "Fluency & Coherence"),
+    ("lexicalResource", "Lexical Resource"),
+    ("grammarAccuracy", "Grammar & Accuracy"),
+    ("pronunciation", "Pronunciation"),
+)
+
+
+def _criteria_schema(meta):
+    return {
+        "type": "object",
+        "properties": {
+            key: {
+                "type": "object",
+                "properties": {"band": {"type": "number"}, "note": {"type": "string"}},
+                "required": ["band", "note"],
+            }
+            for key, _ in meta
+        },
+    }
+
+
+_CRITERIA_META = (
+    ("taskResponse", "Task Response"),
+    ("coherence", "Coherence & Cohesion"),
+    ("lexicalResource", "Lexical Resource"),
+    ("grammarAccuracy", "Grammar & Accuracy"),
+)
+
 _EVAL_FORMAT = {
     "type": "object",
     "properties": {
@@ -269,9 +313,64 @@ _EVAL_FORMAT = {
         "summary": {"type": "string"},
         "corrections": {"type": "array", "items": {"type": "string"}},
         "improvedVersion": {"type": "string"},
+        "criteria": _criteria_schema(_CRITERIA_META),
     },
     "required": ["scoreLabel", "summary", "corrections", "improvedVersion"],
 }
+
+_SPEAKING_FORMAT = {
+    "type": "object",
+    "properties": {
+        "scoreLabel": {"type": "string"},
+        "summary": {"type": "string"},
+        "strengths": {"type": "array", "items": {"type": "string"}},
+        "corrections": {"type": "array", "items": {"type": "string"}},
+        "improvedVersion": {"type": "string"},
+        "criteria": _criteria_schema(_SPEAKING_CRITERIA_META),
+    },
+    "required": ["scoreLabel", "summary", "corrections", "improvedVersion"],
+}
+
+
+@lru_cache(maxsize=1)
+def _load_bank():
+    bank_path = _ROOT / "ielts_bank.json"
+    if not bank_path.is_file():
+        return {}
+    try:
+        data = json.loads(bank_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except ValueError:
+        return {}
+
+
+def _all_grammar_topics():
+    return list(_GRAMMAR_TOPICS) + list(_load_bank().get("grammarTopics") or ())
+
+
+def _all_listening_items():
+    return list(_LISTENING_ITEMS) + list(_load_bank().get("listeningItems") or ())
+
+
+def _all_reading_passages():
+    return list(_READING_PASSAGES) + list(_load_bank().get("readingPassages") or ())
+
+
+def _all_writing_prompts():
+    return list(_WRITING_PROMPTS) + list(_load_bank().get("writingPrompts") or ())
+
+
+def _all_speaking_cards():
+    cards = []
+    for raw in (*_SPEAKING_CARDS, *(_load_bank().get("speakingCards") or ())):
+        card = dict(raw)
+        if not card.get("part1"):
+            card["part1"] = _PART1_DEFAULTS.get(card.get("id"), [
+                "Could you introduce your topic briefly?",
+                "How often does this come up in your daily routine?",
+            ])
+        cards.append(card)
+    return cards
 
 
 def _example_for_collocation(topic_id, phrase, upgrade_from):
@@ -312,11 +411,11 @@ def load_curriculum():
     return {
         "vocabTopics": topics,
         "vocabCards": vocab_cards,
-        "grammarTopics": list(_GRAMMAR_TOPICS),
-        "listeningItems": list(_LISTENING_ITEMS),
-        "readingPassages": list(_READING_PASSAGES),
-        "writingPrompts": list(_WRITING_PROMPTS),
-        "speakingCards": list(_SPEAKING_CARDS),
+        "grammarTopics": _all_grammar_topics(),
+        "listeningItems": _all_listening_items(),
+        "readingPassages": _all_reading_passages(),
+        "writingPrompts": _all_writing_prompts(),
+        "speakingCards": _all_speaking_cards(),
         "rubrics": rubrics,
         "band9Template": band9.get("monologue_structure_model", {}),
     }
@@ -328,7 +427,7 @@ def _tokens(text):
 
 def grade_dictation(item_id, typed):
     """Compare learner dictation against the target English sentence word by word."""
-    items = {item["id"]: item for item in _LISTENING_ITEMS}
+    items = {item["id"]: item for item in _all_listening_items()}
     item = items.get(item_id)
     if not item:
         raise ValueError("Неизвестное аудиозадание.")
@@ -359,6 +458,96 @@ def grade_dictation(item_id, typed):
     }
 
 
+_CLAUSE_RE = re.compile(
+    r"\b(because|since|although|though|however|while|whereas|if|unless|which|that|who|when|would|could|have been|has been)\b",
+    re.I,
+)
+_LINKER_RE = re.compile(
+    r"\b(however|although|moreover|furthermore|therefore|consequently|because|since|firstly|secondly|finally|meanwhile|"
+    r"instead|overall|broadly speaking|in addition|on the other hand|not only|for example|for instance|such as|to begin with)\b",
+    re.I,
+)
+
+
+def _round_band(value):
+    return max(4.0, min(9.0, round(float(value) * 2.0) / 2.0))
+
+
+def _estimate_criteria(answer_text, mode, words, grammar_fix, lexical_tip):
+    word_count = len(words)
+    linkers = len({m.lower() for m in _LINKER_RE.findall(answer_text)})
+    clauses = len(_CLAUSE_RE.findall(answer_text))
+    long_unique = len({w.lower() for w in words if len(w) >= 6})
+
+    if mode == "translation":
+        if word_count >= 12 and not grammar_fix:
+            tr_band, tr_note = 7.0, "Смысл передан полно и близко к естественному английскому"
+        elif word_count >= 8:
+            tr_band, tr_note = 6.5, "Основная мысль передана; проверь нюансы формулировок"
+        else:
+            tr_band, tr_note = 5.5, "Короткий перевод — перепроверь, все ли детали исходника вошли"
+    else:
+        if word_count >= 55 and clauses >= 1:
+            tr_band, tr_note = 7.5, "Развёрнутая позиция с аргументом и пояснением"
+        elif word_count >= 30:
+            tr_band, tr_note = 6.5, "Мысль раскрыта; для 7.5+ добавь конкретный пример (for example)"
+        elif word_count >= 15:
+            tr_band, tr_note = 6.0, "Базовый ответ по теме; раскрой причину и итог по схеме PPF"
+        else:
+            tr_band, tr_note = 5.0, "Слишком коротко — раскрой мысль минимум в 3–5 предложениях"
+
+    if linkers >= 2 and word_count >= 25:
+        cc_band, cc_note = 7.5, "Чёткие логические связки между идеями"
+    elif linkers >= 1 and word_count >= 12:
+        cc_band, cc_note = 6.5, "Есть базовая связность; добавь контраст (however / although)"
+    else:
+        cc_band, cc_note = 5.5, "Не хватает связок причины и контраста (because, however, for instance)"
+
+    if not lexical_tip and word_count >= 25 and long_unique >= 5:
+        lr_band, lr_note = 7.5, "Уверенный запас лексики без очевидных B1-штампов"
+    elif lexical_tip:
+        lr_band, lr_note = 6.0, lexical_tip
+    elif word_count >= 15:
+        lr_band, lr_note = 6.5, "Хорошая база; замени общие слова на точные коллокации C1"
+    else:
+        lr_band, lr_note = 5.5, "Добавь точные прилагательные и коллокации (уровень B2–C1)"
+
+    if grammar_fix:
+        gr_band, gr_note = 5.5, grammar_fix
+    elif clauses >= 2 and word_count >= 20:
+        gr_band, gr_note = 7.5, "Грамматика чистая, используются сложные придаточные"
+    else:
+        gr_band, gr_note = 6.5, "Грубых грамматических сбоев не найдено; добавь сложные обороты"
+
+    criteria = {
+        "taskResponse": {"label": "Task Response", "band": tr_band, "note": tr_note},
+        "coherence": {"label": "Coherence & Cohesion", "band": cc_band, "note": cc_note},
+        "lexicalResource": {"label": "Lexical Resource", "band": lr_band, "note": lr_note},
+        "grammarAccuracy": {"label": "Grammar & Accuracy", "band": gr_band, "note": gr_note},
+    }
+    return criteria, _round_band(sum(c["band"] for c in criteria.values()) / 4.0)
+
+
+def _normalize_criteria(raw_criteria, fallback_criteria, meta=_CRITERIA_META):
+    normalized = {}
+    src = raw_criteria if isinstance(raw_criteria, dict) else {}
+    for key, label in meta:
+        base = fallback_criteria[key]
+        entry = src.get(key)
+        band = base["band"]
+        note = base["note"]
+        if isinstance(entry, dict):
+            raw_band = entry.get("band")
+            if isinstance(raw_band, (int, float)) and not isinstance(raw_band, bool):
+                band = _round_band(raw_band)
+            raw_note = entry.get("note")
+            if isinstance(raw_note, str) and raw_note.strip():
+                note = raw_note.strip()[:180]
+        normalized[key] = {"label": label, "band": band, "note": note}
+    overall = _round_band(sum(c["band"] for c in normalized.values()) / 4.0)
+    return normalized, overall
+
+
 def _deterministic_evaluation(answer_text, mode):
     words = re.findall(r"\b[A-Za-z]+(?:'[A-Za-z]+)?\b", answer_text)
     word_count = len(words)
@@ -371,6 +560,7 @@ def _deterministic_evaluation(answer_text, mode):
         corrections.append("Ответ слишком короткий для связного монолога/абзаца — раскрой мысль через причину (because) и конкретный пример (for example).")
     if not corrections:
         corrections.append("Грамматически текст выглядит ровно. Для ещё более высокого балла добавь C1-коллокацию или сложную связку (например, Not only... / Broadly speaking).")
+    criteria, band_estimate = _estimate_criteria(answer_text, mode, words, grammar_fix, lexical_tip)
     if word_count >= 55 and not grammar_fix:
         level = "B2–C1 · Band ~7.0–7.5"
     elif word_count >= 25 and not grammar_fix:
@@ -380,6 +570,8 @@ def _deterministic_evaluation(answer_text, mode):
     summary = ielts_practice.feedback_for_answer(answer_text, "ru")
     return {
         "scoreLabel": level,
+        "bandEstimate": band_estimate,
+        "criteria": criteria,
         "summary": summary,
         "corrections": corrections,
         "improvedVersion": "",
@@ -404,18 +596,19 @@ def evaluate_writing(prompt_text, answer_text, *, mode="writing", post_fn=None):
 
     sys_prompt = (
         "Ты строгий и доброжелательный преподаватель английского и эксперт IELTS (объясняй разбор на русском, примеры давай на английском).\n"
-        "Оцени ответ ученика на задание.\n"
+        "Оцени ответ ученика на задание по 4 критериям IELTS.\n"
         f"Уже найденные точные замечания (учти их обязательно): {fallback['corrections']}\n"
         "Верни JSON с полями:\n"
         "- scoreLabel: ориентир уровня CEFR / IELTS Band (например 'B2 · Band ~6.5');\n"
         "- summary: 1–2 чётких предложения на русском о сильных и слабых сторонах ответа;\n"
         "- corrections: массив до 4 конкретных правок формата 'было -> стало (почему)' или пустой список, если ошибок нет;\n"
-        "- improvedVersion: переписанный естественный вариант ответа уровня B2–C1 на английском."
+        "- improvedVersion: переписанный естественный вариант ответа уровня B2–C1 на английском;\n"
+        "- criteria: объект с ключами taskResponse, coherence, lexicalResource, grammarAccuracy; в каждом {\"band\": число 4.5..9.0 с шагом 0.5, \"note\": короткий комментарий по-русски}."
     )
     user_msg = f"Режим: {mode}\nЗадание: {clean_prompt}\n\nОтвет ученика:\n{clean_answer}"
     body = caller(
         [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user_msg}],
-        timeout=24, response_format=_EVAL_FORMAT, temperature=0.2, num_ctx=3072, num_predict=460,
+        timeout=24, response_format=_EVAL_FORMAT, temperature=0.2, num_ctx=3072, num_predict=560,
     )
     if not body or not isinstance(body.get("message"), dict):
         return fallback
@@ -426,11 +619,326 @@ def evaluate_writing(prompt_text, answer_text, *, mode="writing", post_fn=None):
         return fallback
     if not isinstance(parsed, dict) or not isinstance(parsed.get("summary"), str):
         return fallback
+    criteria, band_estimate = _normalize_criteria(parsed.get("criteria"), fallback["criteria"])
     return {
         "scoreLabel": str(parsed.get("scoreLabel") or fallback["scoreLabel"])[:60],
+        "bandEstimate": band_estimate,
+        "criteria": criteria,
         "summary": parsed["summary"].strip() or fallback["summary"],
         "corrections": [str(item).strip() for item in (parsed.get("corrections") or []) if str(item).strip()][:5] or fallback["corrections"],
         "improvedVersion": str(parsed.get("improvedVersion") or "").strip(),
         "wordCount": fallback["wordCount"],
         "engine": sam_qwen.MODEL,
+    }
+
+
+def evaluate_speaking_session(turns, *, target_band="7.5", post_fn=None):
+    """Evaluate an IELTS Speaking session (1-3 parts) across all 4 official Speaking criteria."""
+    if not isinstance(turns, list) or not turns:
+        raise ValueError("Добавь хотя бы один ответ на английском для оценки Speaking.")
+    clean_turns = []
+    voice_scores = []
+    wpms = []
+    pause_counts = []
+    weak_words = []
+    voice_tips = []
+    for raw in turns[:12]:
+        if not isinstance(raw, dict):
+            continue
+        ans = " ".join(str(raw.get("answer") or "").split())[:2000]
+        if not re.search(r"[A-Za-z]", ans):
+            continue
+        q = " ".join(str(raw.get("question") or "").split())[:400]
+        part = str(raw.get("part") or "part1")[:24]
+        rep = raw.get("pronunciationReport") if isinstance(raw.get("pronunciationReport"), dict) else None
+        if rep:
+            sc = rep.get("overallScore")
+            if isinstance(sc, (int, float)) and not isinstance(sc, bool):
+                voice_scores.append(float(sc))
+            wpm = rep.get("wpm")
+            if isinstance(wpm, (int, float)) and not isinstance(wpm, bool) and wpm > 0:
+                wpms.append(float(wpm))
+            pc = rep.get("pauseCount")
+            if isinstance(pc, (int, float)) and not isinstance(pc, bool):
+                pause_counts.append(int(pc))
+            for ww in rep.get("weakWords") or ():
+                if isinstance(ww, dict) and ww.get("word") and len(weak_words) < 4:
+                    weak_words.append(str(ww["word"]))
+            if isinstance(rep.get("tip"), str) and rep["tip"].strip():
+                voice_tips.append(rep["tip"].strip())
+        clean_turns.append({"part": part, "question": q, "answer": ans})
+    if not clean_turns:
+        raise ValueError("Нужен минимум один осмысленный ответ на английском.")
+
+    combined = " ".join(t["answer"] for t in clean_turns)
+    words = re.findall(r"\b[A-Za-z]+(?:'[A-Za-z]+)?\b", combined)
+    word_count = len(words)
+    avg_words = word_count / len(clean_turns)
+    linkers = len({m.lower() for m in _LINKER_RE.findall(combined)})
+    clauses = len(_CLAUSE_RE.findall(combined))
+    long_unique = len({w.lower() for w in words if len(w) >= 6})
+
+    corrections = []
+    lexical_tips = []
+    for t in clean_turns:
+        if fix := ielts_support.grammar_note(t["answer"], "ru"):
+            if fix not in corrections:
+                corrections.append(fix)
+        if lex := ielts_practice._lexical_upgrade(t["answer"], "ru"):
+            if lex not in lexical_tips:
+                lexical_tips.append(lex)
+
+    avg_wpm = sum(wpms) / len(wpms) if wpms else 0.0
+    total_pauses = sum(pause_counts)
+    if avg_words >= 32 and linkers >= 2 and (not wpms or (avg_wpm >= 105 and total_pauses <= len(clean_turns) * 2)):
+        fc_band = 7.5
+        fc_note = "Развёрнутые связные ответы с хорошим темпом и логическими переходами"
+    elif avg_words >= 18 and (linkers >= 1 or len(clean_turns) >= 2):
+        fc_band = 6.5
+        fc_note = "Мысль держится; для 7.5+ расширяй ответы примером (for instance) и связкой итога"
+    elif avg_words >= 10:
+        fc_band = 6.0
+        fc_note = "Ответы коротковаты для экзаменационного потока — добавь причину и детали PPF"
+    else:
+        fc_band = 5.0
+        fc_note = "Слишком краткие реплики — старайся говорить 3–6 предложений на каждый вопрос"
+    if wpms:
+        fc_note += f" (темп ~{round(avg_wpm)} слов/мин)"
+
+    if not lexical_tips and long_unique >= 7 and word_count >= 35:
+        lr_band, lr_note = 7.5, "Разнообразная естественная лексика без частых повторов"
+    elif lexical_tips:
+        lr_band, lr_note = 6.0, lexical_tips[0]
+        corrections.append(lexical_tips[0])
+    elif long_unique >= 4:
+        lr_band, lr_note = 6.5, "Хороший рабочий словарь; добавь 1–2 идиоматичные коллокации уровня C1"
+    else:
+        lr_band, lr_note = 5.5, "Пока преобладает базовая лексика — заменяй общие слова на точные связки"
+
+    if len(corrections) >= 2:
+        gr_band, gr_note = 5.5, corrections[0]
+    elif corrections:
+        gr_band, gr_note = 6.0, corrections[0]
+    elif clauses >= 2 and word_count >= 25:
+        gr_band, gr_note = 7.5, "Чистая грамматика со сложными придаточными предложениями"
+    else:
+        gr_band, gr_note = 6.5, "Грамматика аккуратная; добавь условные или инверсию (Had I..., Not only...)"
+
+    has_voice_metrics = bool(voice_scores)
+    if has_voice_metrics:
+        mean_acoustic = sum(voice_scores) / len(voice_scores)
+        pr_band = _round_band(4.5 + 4.5 * (mean_acoustic / 100.0))
+        weak_part = f" Проверь слова: {', '.join(weak_words)}." if weak_words else ""
+        base_tip = voice_tips[0] if voice_tips else "Хорошая чёткость звучания."
+        pr_note = f"Акустическая чёткость {round(mean_acoustic)}/100.{weak_part} {base_tip}".strip()[:180]
+    else:
+        pr_band = 6.5 if word_count >= 25 else 6.0
+        pr_note = "Ориентир по тексту; запиши ответ с микрофона для точной акустической оценки звуков"
+
+    criteria = {
+        "fluencyCoherence": {"label": "Fluency & Coherence", "band": fc_band, "note": fc_note},
+        "lexicalResource": {"label": "Lexical Resource", "band": lr_band, "note": lr_note},
+        "grammarAccuracy": {"label": "Grammar & Accuracy", "band": gr_band, "note": gr_note},
+        "pronunciation": {"label": "Pronunciation", "band": pr_band, "note": pr_note},
+    }
+    overall_band = _round_band(sum(c["band"] for c in criteria.values()) / 4.0)
+    if not corrections:
+        corrections.append("Грубых ошибок в ответах не найдено — усили интонацию и добавь 1–2 C1-связки (Broadly speaking / What strikes me is...).")
+    summary = (
+        f"Проверено реплик: {len(clean_turns)} ({word_count} слов), ориентир IELTS Speaking — Band {overall_band:.1f}."
+    )
+    fallback = {
+        "scoreLabel": f"IELTS Speaking · Band ~{overall_band:.1f}",
+        "bandEstimate": overall_band,
+        "overallBand": overall_band,
+        "hasVoiceMetrics": has_voice_metrics,
+        "criteria": criteria,
+        "strengths": [item["note"] for item in criteria.values() if item["band"] >= 6.5][:2],
+        "summary": summary,
+        "corrections": corrections[:4],
+        "improvedVersion": "",
+        "turnCount": len(clean_turns),
+        "wordCount": word_count,
+        "engine": "deterministic",
+    }
+
+    caller = post_fn
+    if caller is None and not is_test_runner():
+        caller = sam_qwen._post
+    if caller is None:
+        return fallback
+
+    transcript = "\n".join(
+        f"[{t['part']}] Examiner: {t['question'] or 'Open response'}\nCandidate: {t['answer']}"
+        for t in clean_turns
+    )
+    sys_prompt = (
+        "Ты сертифицированный экзаменатор IELTS Speaking (объясняй разбор на русском, примеры давай на английском).\n"
+        f"Целевой уровень ученика: Band {target_band}. Точные замечания из анализа (учти обязательно): {fallback['corrections']}\n"
+        "Оцени устную сессию по 4 критериям IELTS Speaking и верни JSON:\n"
+        "- scoreLabel: строка вида 'IELTS Speaking · Band ~7.0';\n"
+        "- summary: 2 чётких предложения по-русски с главным выводом;\n"
+        "- strengths: до 3 сильных сторон ответа на русском;\n"
+        "- corrections: до 4 конкретных правок 'было -> стало (почему)';\n"
+        "- improvedVersion: переписанный ответ уровня Band 8–9 по главному вопросу сессии;\n"
+        "- criteria: объект с fluencyCoherence, lexicalResource, grammarAccuracy, pronunciation (в каждом band 4.5..9.0 и note по-русски)."
+    )
+    body = caller(
+        [{"role": "system", "content": sys_prompt}, {"role": "user", "content": transcript}],
+        timeout=26, response_format=_SPEAKING_FORMAT, temperature=0.2, num_ctx=3584, num_predict=600,
+    )
+    if not body or not isinstance(body.get("message"), dict):
+        return fallback
+    try:
+        parsed = json.loads((body["message"].get("content") or "").strip())
+    except ValueError:
+        return fallback
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("summary"), str):
+        return fallback
+    merged_criteria, merged_band = _normalize_criteria(parsed.get("criteria"), criteria, meta=_SPEAKING_CRITERIA_META)
+    if has_voice_metrics:
+        # Preserve measured acoustic pronunciation band and diagnostic note when real microphone data was supplied.
+        merged_criteria["pronunciation"] = dict(criteria["pronunciation"])
+        merged_band = _round_band(sum(c["band"] for c in merged_criteria.values()) / 4.0)
+    return {
+        "scoreLabel": str(parsed.get("scoreLabel") or f"IELTS Speaking · Band ~{merged_band:.1f}")[:60],
+        "bandEstimate": merged_band,
+        "overallBand": merged_band,
+        "hasVoiceMetrics": has_voice_metrics,
+        "criteria": merged_criteria,
+        "strengths": [str(x).strip() for x in (parsed.get("strengths") or []) if str(x).strip()][:3] or fallback["strengths"],
+        "summary": parsed["summary"].strip() or fallback["summary"],
+        "corrections": [str(x).strip() for x in (parsed.get("corrections") or []) if str(x).strip()][:5] or fallback["corrections"],
+        "improvedVersion": str(parsed.get("improvedVersion") or "").strip(),
+        "turnCount": len(clean_turns),
+        "wordCount": word_count,
+        "engine": sam_qwen.MODEL,
+    }
+
+
+def _clip_label(text, limit=82):
+    clean = " ".join(str(text or "").split())
+    if len(clean) <= limit:
+        return clean
+    return clean[: limit - 1].rsplit(" ", 1)[0].rstrip(",.;:-") + "…"
+
+
+def _topic_for_mistake(mistake):
+    text = " ".join(str(mistake.get(k) or "") for k in ("rule", "wrong", "right")).lower()
+    topics = _all_grammar_topics()
+    if any(k in text for k in ("if ", "conditional", "услов", "had i", "were i")):
+        target = "conditionals_band8"
+    elif any(k in text for k in ("passive", "пассив", "not only", "инверс", "inversion")):
+        target = "passive_complex"
+    elif any(k in text for k in ("should have", "must have", "tend to", "likely to", "hedging", "модаль")):
+        target = "modals_hedging"
+    elif any(k in text for k in ("which", "who", "thereby", "relative", "придаточ")):
+        target = "relative_clauses_linking"
+    elif any(k in text for k in ("didn't", "did not", "past", "perfect", "tense", "времен", "v1", "v2", "went", "глагол")):
+        target = "tenses_past_perfect"
+    else:
+        target = "articles_prepositions"
+    return next((t for t in topics if t["id"] == target), topics[0])
+
+
+def daily_study_plan(profile=None):
+    """Build a 3-step adaptive daily IELTS plan from the learner's profile and active weak spots."""
+    prof = profile if isinstance(profile, dict) else {}
+    cefr = str(prof.get("cefrLevel") or "B1").upper()
+    target_band = str(prof.get("targetBand") or "7.5")
+    try:
+        target_num = float(target_band)
+    except (ValueError, TypeError):
+        target_num = 7.5
+    stats = prof.get("stats") if isinstance(prof.get("stats"), dict) else {}
+    turns = int(stats.get("turns") or 0)
+    mastered_count = int(stats.get("masteredCount") or 0)
+    raw_mistakes = prof.get("topMistakes") if isinstance(prof.get("topMistakes"), list) else []
+    active_mistakes = [
+        m for m in raw_mistakes
+        if isinstance(m, dict) and int(m.get("masteredStreak") or 0) < 3
+    ]
+
+    tasks = []
+    if active_mistakes:
+        top = active_mistakes[0]
+        topic = _topic_for_mistake(top)
+        wrong = str(top.get("wrong") or "").strip()
+        right = str(top.get("right") or "").strip()
+        rule = str(top.get("rule") or "").strip()
+        hits = int(top.get("hits") or 1)
+        snippet = f"«{wrong}» → «{right}»" if wrong and right else (rule or wrong or topic["title"])
+        tasks.append({
+            "id": "plan_weak_spot",
+            "title": _clip_label(f"Закрой слабое место: {rule or topic['title']}"),
+            "detail": f"Частый промах ({hits}×): {snippet}. Пройди разбор и тест «{topic['title']}».",
+            "tab": "grammar",
+            "topicId": topic["id"],
+            "priority": "high",
+        })
+        focus_summary = f"Упор на тему «{topic['title']}» и практику к Band {target_band}."
+    else:
+        topics = _all_grammar_topics()
+        starter_topic = topics[1] if target_num >= 7.5 and len(topics) > 1 else topics[0]
+        tasks.append({
+            "id": "plan_grammar_core",
+            "title": f"Грамматический фокус ({cefr} → Band {target_band})",
+            "detail": f"Пройди тему «{starter_topic['title']}» и реши 3 мини-теста без подсказок.",
+            "tab": "grammar",
+            "topicId": starter_topic["id"],
+            "priority": "medium",
+        })
+        focus_summary = f"Сбалансированная сессия ({cefr} → Band {target_band}): устная практика, письмо и C1-лексика."
+
+    if turns < 3:
+        tasks.append({
+            "id": "plan_speaking",
+            "title": "Живой Speaking: старт с Сэмом (10 мин)",
+            "detail": f"Ответь на 3 вопроса IELTS Part 1 на английском, раскрывая каждую мысль через because и пример.",
+            "tab": "speaking",
+            "priority": "high",
+        })
+    else:
+        tasks.append({
+            "id": "plan_speaking",
+            "title": f"IELTS Part 2–3 к цели Band {target_band}",
+            "detail": "Собери монолог по схеме PPF (Past → Present → Future) и удерживай темп на 2 уточнениях Сэма.",
+            "tab": "speaking",
+            "priority": "high" if not active_mistakes else "medium",
+        })
+
+    prompts = _all_writing_prompts()
+    prompt_item = prompts[2] if (target_num >= 7.5 or cefr in ("B2", "C1", "C2")) and len(prompts) > 2 else prompts[0]
+    tasks.append({
+        "id": "plan_writing_rubric",
+        "title": _clip_label(f"Проверка по 4 критериям: {prompt_item['title']}"),
+        "detail": "Напиши ответ на английском и проверь Task Response, Coherence, Lexical Resource и Grammar.",
+        "tab": "writing",
+        "promptId": prompt_item["id"],
+        "priority": "medium",
+    })
+
+    weak_sounds = [
+        s for s in (prof.get("weakSounds") or [])
+        if isinstance(s, dict) and int(s.get("masteredStreak") or 0) < 2 and s.get("word")
+    ]
+    if weak_sounds:
+        top_s = weak_sounds[0]
+        guide = f" ({top_s['ipa']} · [{top_s['ruGuide']}])" if top_s.get("ipa") else ""
+        tasks.append({
+            "id": "plan_pronunciation",
+            "title": _clip_label(f"Произношение: слово «{top_s['word']}»"),
+            "detail": f"Проблемное слово из речи{guide}. Отработай на 0.72x и повтори с Сэмом до 82+.",
+            "tab": "speaking",
+            "priority": "high",
+        })
+
+    return {
+        "cefrLevel": cefr,
+        "targetBand": target_band,
+        "focusSummary": focus_summary,
+        "weakSpotsCount": len(active_mistakes),
+        "weakSoundsCount": len(weak_sounds),
+        "masteredCount": mastered_count,
+        "tasks": tasks,
     }

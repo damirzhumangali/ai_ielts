@@ -22,8 +22,60 @@ const EnglishTrainer = (() => {
   let selectedWritingId = "";
   let selectedListeningId = "";
   let selectedReadingId = "";
+  let selectedMockCardId = "";
+  let mockStage = "part1";
+  let mockDraft = "";
+  let mockPrepNotes = "";
+  let mockTurns = [];
+  let mockScorecard = null;
+  let mockBusy = false;
   let currentAudio = null;
   let currentAudioUrl = "";
+
+  const formatTimer = sec => {
+    const clean = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(clean / 60)).padStart(2, "0")}:${String(clean % 60).padStart(2, "0")}`;
+  };
+
+  function makeCountdown(initialSeconds, onExpire) {
+    let seconds = initialSeconds;
+    let id = null;
+    let clockNode = null;
+    const stop = () => {
+      if (id) { clearInterval(id); id = null; }
+      if (clockNode) clockNode.textContent = formatTimer(seconds);
+    };
+    const start = (secs = initialSeconds, labelNode = null) => {
+      stop();
+      seconds = secs;
+      if (labelNode) clockNode = labelNode;
+      if (clockNode) clockNode.textContent = formatTimer(seconds);
+      id = setInterval(() => {
+        seconds = Math.max(0, seconds - 1);
+        if (clockNode) clockNode.textContent = formatTimer(seconds);
+        if (seconds === 0) {
+          stop();
+          onExpire?.(secs);
+        }
+      }, 1000);
+    };
+    const reset = (secs = initialSeconds) => {
+      stop();
+      seconds = secs;
+      if (clockNode) clockNode.textContent = formatTimer(seconds);
+    };
+    const bindClock = node => {
+      clockNode = node;
+      if (clockNode) clockNode.textContent = formatTimer(seconds);
+    };
+    return {start, stop, reset, bindClock};
+  }
+
+  const speakingTimer = makeCountdown(60, secs => {
+    setStatus(secs === 60 ? "1 минута подготовки завершена — включай «2:00 Ответ» и начинай монолог!" : "2 минуты на Part 2 вышли — зафиксируй финальную мысль и добавь ответ.");
+  });
+  const writingTimer = makeCountdown(1200, () => setStatus("20 минут на Writing вышли — самое время проверить ответ по 4 критериям."));
+  const readingTimer = makeCountdown(900, () => setStatus("15 минут на Reading вышли — сверь оставшиеся ответы."));
 
   const defaultProgress = () => ({
     goal: "ielts",
@@ -136,6 +188,74 @@ const EnglishTrainer = (() => {
     }
   }
 
+  let userProfile = null;
+
+  async function getProfile(force = false) {
+    if (userProfile && !force) return userProfile;
+    try {
+      const res = await request("/api/profile");
+      if (res.ok) userProfile = await res.json();
+    } catch { /* Profile and adaptive daily plan are optional enhancements. */ }
+    return userProfile;
+  }
+
+  async function syncProgress({kind, topicId = "", itemId = "", passed = true, band = undefined}) {
+    try {
+      const res = await request("/api/english/progress", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          kind,
+          topicId,
+          itemId,
+          passed: Boolean(passed),
+          ...(Number.isFinite(band) ? {band} : {}),
+        }),
+      });
+      if (res.ok) {
+        userProfile = await res.json();
+        renderStats();
+        if (activeTab === "overview") renderOverview();
+      }
+    } catch { /* Non-fatal if server profile endpoint is offline in standalone mode. */ }
+  }
+
+  function renderCriteriaGrid(criteria) {
+    if (!criteria || typeof criteria !== "object") return null;
+    const grid = el("div", {className: "eng-criteria-grid"});
+    for (const item of Object.values(criteria)) {
+      if (!item || typeof item !== "object") continue;
+      const bandVal = Number(item.band);
+      const bandText = Number.isFinite(bandVal) ? `Band ${bandVal.toFixed(1)}` : "";
+      grid.append(el("div", {className: "eng-criterion"}, [
+        el("div", {className: "eng-criterion-head"}, [
+          el("strong", {text: item.label || ""}),
+          el("span", {className: "eng-chip-ok", text: bandText}),
+        ]),
+        el("p", {className: "eng-muted", text: item.note || ""}),
+      ]));
+    }
+    return grid.childElementCount ? grid : null;
+  }
+
+  function renderTimerBar(timer, title, presets) {
+    const clock = el("span", {className: "eng-timer-clock", text: "00:00"});
+    timer.bindClock(clock);
+    const bar = el("div", {className: "eng-timer-bar"}, [
+      el("span", {className: "eng-muted", text: title}),
+      clock,
+    ]);
+    for (const preset of presets) {
+      const btn = el("button", {type: "button", className: preset.primary ? "eng-btn-primary" : "eng-btn-soft", text: preset.label});
+      btn.onclick = () => timer.start(preset.seconds, clock);
+      bar.append(btn);
+    }
+    const stopBtn = el("button", {type: "button", className: "eng-btn-soft", text: "Пауза / Стоп"});
+    stopBtn.onclick = () => timer.stop();
+    bar.append(stopBtn);
+    return bar;
+  }
+
   async function getCurriculum() {
     if (curriculum) return curriculum;
     if (!loadPromise) {
@@ -147,6 +267,7 @@ const EnglishTrainer = (() => {
           if (!selectedWritingId && data.writingPrompts?.length) selectedWritingId = data.writingPrompts[0].id;
           if (!selectedListeningId && data.listeningItems?.length) selectedListeningId = data.listeningItems[0].id;
           if (!selectedReadingId && data.readingPassages?.length) selectedReadingId = data.readingPassages[0].id;
+          if (!selectedMockCardId && data.speakingCards?.length) selectedMockCardId = data.speakingCards[0].id;
           return curriculum;
         })
         .catch(err => {
@@ -174,6 +295,12 @@ const EnglishTrainer = (() => {
       {label: "Чтение IELTS", val: `${readingDone} / ${readingTotal}`},
       {label: "План на сегодня", val: `${Object.values(progress.dailyChecklist).filter(Boolean).length} / ${DAILY_TASKS.length}`},
     ];
+    if (userProfile?.stats) {
+      items.push({label: "Закреплено (БД)", val: `${userProfile.stats.masteredCount || 0}`});
+      if (userProfile.stats.lastSpeakingBand) {
+        items.push({label: "Speaking Band", val: `${Number(userProfile.stats.lastSpeakingBand).toFixed(1)}`});
+      }
+    }
     bar.replaceChildren(...items.map(item =>
       el("div", {className: "eng-stat"}, [
         el("span", {text: item.label}),
@@ -202,6 +329,43 @@ const EnglishTrainer = (() => {
     const goalButtons = goalCard.querySelectorAll(".eng-pill");
     goalButtons[0].onclick = () => { progress.goal = "ielts"; saveProgress(); renderOverview(); };
     goalButtons[1].onclick = () => { progress.goal = "general"; saveProgress(); renderOverview(); };
+
+    const dailyPlan = userProfile?.dailyPlan;
+    if (dailyPlan && Array.isArray(dailyPlan.tasks) && dailyPlan.tasks.length) {
+      const planBox = el("div", {className: "eng-plan-box"});
+      const header = el("strong", {text: `Личный план на сегодня (${dailyPlan.cefrLevel} → Band ${dailyPlan.targetBand})`});
+      planBox.append(header);
+      if (dailyPlan.focusSummary) {
+        planBox.append(el("p", {className: "eng-muted", text: dailyPlan.focusSummary}));
+      }
+      const planList = el("div", {className: "eng-plan-list"});
+      for (const task of dailyPlan.tasks) {
+        const row = el("div", {className: "eng-plan-item"});
+        const copy = el("div", {className: "eng-plan-copy"}, [
+          el("strong", {text: task.title}),
+          el("p", {className: "eng-muted", text: task.detail}),
+        ]);
+        const goBtn = el("button", {
+          type: "button",
+          className: task.priority === "high" ? "eng-btn-primary" : "eng-btn-soft",
+          text: task.tab === "speaking" ? "Начать диалог" : "К заданию",
+        });
+        goBtn.onclick = () => {
+          if (task.tab === "speaking") {
+            markDaily("speaking");
+            setTab("mock");
+            return;
+          }
+          if (task.tab === "grammar" && task.topicId) selectedGrammarId = task.topicId;
+          if (task.tab === "writing" && task.promptId) selectedWritingId = task.promptId;
+          setTab(task.tab || "practice");
+        };
+        row.append(copy, goBtn);
+        planList.append(row);
+      }
+      planBox.append(planList);
+      goalCard.append(planBox);
+    }
 
     const list = el("ul", {className: "eng-checklist"});
     for (const task of DAILY_TASKS) {
@@ -253,7 +417,8 @@ const EnglishTrainer = (() => {
       el("h2", {text: "Быстрый переход к модулям"}),
       el("p", {className: "eng-muted", text: "Комбинируй теорию здесь и живую практику с Сэмом или в базовых диалогах."}),
       el("div", {className: "eng-actions"}, [
-        el("button", {type: "button", className: "eng-btn-primary", text: "Открыть словарь C1"}, []),
+        el("button", {type: "button", className: "eng-btn-primary", text: "Speaking-экзамен (таймер)"}, []),
+        el("button", {type: "button", className: "eng-btn-soft", text: "Открыть словарь C1"}, []),
         el("button", {type: "button", className: "eng-btn-soft", text: "Грамматика и тесты"}, []),
         el("button", {type: "button", className: "eng-btn-soft", text: "Перевод RU → EN"}, []),
         el("button", {type: "button", className: "eng-btn-soft", text: "Диктанты и чтение"}, []),
@@ -261,11 +426,12 @@ const EnglishTrainer = (() => {
       ]),
     ]);
     const btns = actionsCard.querySelectorAll("button");
-    btns[0].onclick = () => setTab("vocab");
-    btns[1].onclick = () => setTab("grammar");
-    btns[2].onclick = () => setTab("writing");
-    btns[3].onclick = () => setTab("practice");
-    btns[4].onclick = () => { location.hash = "#review"; };
+    btns[0].onclick = () => setTab("mock");
+    btns[1].onclick = () => setTab("vocab");
+    btns[2].onclick = () => setTab("grammar");
+    btns[3].onclick = () => setTab("writing");
+    btns[4].onclick = () => setTab("practice");
+    btns[5].onclick = () => { location.hash = "#review"; };
 
     host.replaceChildren(el("div", {className: "english-grid"}, [goalCard, band9Card, actionsCard]));
   }
@@ -448,6 +614,7 @@ const EnglishTrainer = (() => {
         btn.onclick = () => {
           progress.grammarCorrect[qKey] = optIdx;
           markDaily("grammar");
+          if (optIdx === item.answer) syncProgress({kind: "grammar", topicId: active.id, itemId: qKey, passed: true});
           renderGrammar();
         };
         opts.append(btn);
@@ -481,6 +648,10 @@ const EnglishTrainer = (() => {
 
     const workCard = el("article", {className: "eng-card"});
     workCard.append(el("h2", {text: active.title}));
+    workCard.append(renderTimerBar(writingTimer, "Таймер письма:", [
+      {label: "Старт 10:00", seconds: 600},
+      {label: "Экзамен 20:00", seconds: 1200, primary: true},
+    ]));
     workCard.append(el("p", {className: "eng-passage", text: active.prompt}));
 
     const area = el("textarea", {className: "eng-textarea", lang: "en", maxlength: "4000", placeholder: "Напиши ответ на английском…"});
@@ -509,6 +680,13 @@ const EnglishTrainer = (() => {
         writingFeedback = await res.json();
         progress.writingDone = [...new Set([...progress.writingDone, active.id])];
         markDaily("writing");
+        syncProgress({
+          kind: "writing",
+          topicId: active.id,
+          itemId: active.id,
+          passed: (writingFeedback.bandEstimate || 0) >= 6.0,
+          band: writingFeedback.bandEstimate,
+        });
         setStatus("");
       } catch (err) {
         setStatus(err.message || "Не удалось проверить ответ.", true);
@@ -529,7 +707,14 @@ const EnglishTrainer = (() => {
 
     if (writingFeedback) {
       const fb = el("div", {className: "eng-feedback-box"});
-      fb.append(el("span", {className: "eng-badge", text: `${writingFeedback.scoreLabel} · ${writingFeedback.wordCount} слов`}));
+      const badgeParts = [writingFeedback.scoreLabel];
+      if (writingFeedback.bandEstimate && !String(writingFeedback.scoreLabel || "").includes(String(writingFeedback.bandEstimate))) {
+        badgeParts.push(`Band ~${writingFeedback.bandEstimate}`);
+      }
+      badgeParts.push(`${writingFeedback.wordCount} слов`);
+      fb.append(el("span", {className: "eng-badge", text: badgeParts.join(" · ")}));
+      const criteriaGrid = renderCriteriaGrid(writingFeedback.criteria);
+      if (criteriaGrid) fb.append(criteriaGrid);
       fb.append(el("p", {text: writingFeedback.summary}));
       if (writingFeedback.corrections?.length) {
         const ul = el("ul", {className: "ielts-cue-bullets"});
@@ -590,6 +775,7 @@ const EnglishTrainer = (() => {
         dictationResult = await res.json();
         progress.dictationBest[listening.id] = Math.max(progress.dictationBest[listening.id] || 0, dictationResult.accuracy);
         markDaily("practice");
+        if (dictationResult.accuracy >= 80) syncProgress({kind: "dictation", itemId: listening.id, passed: true});
         setStatus("");
         renderPractice();
       } catch (err) {
@@ -621,7 +807,13 @@ const EnglishTrainer = (() => {
     }
     const readAudio = el("button", {type: "button", className: "eng-btn-soft", text: "Озвучить текст"});
     readAudio.onclick = () => speakEnglish(reading.passage, {button: readAudio});
-    readCard.append(rPills, el("h3", {lang: "en", text: reading.title}), el("p", {className: "eng-passage", lang: "en", text: reading.passage}), el("div", {className: "eng-actions"}, [readAudio]));
+    readCard.append(
+      rPills,
+      renderTimerBar(readingTimer, "Таймер чтения:", [{label: "Старт 15:00", seconds: 900, primary: true}, {label: "20:00", seconds: 1200}]),
+      el("h3", {lang: "en", text: reading.title}),
+      el("p", {className: "eng-passage", lang: "en", text: reading.passage}),
+      el("div", {className: "eng-actions"}, [readAudio]),
+    );
 
     reading.questions.forEach((q, idx) => {
       const qKey = `${reading.id}_${idx}`;
@@ -639,6 +831,7 @@ const EnglishTrainer = (() => {
         btn.onclick = () => {
           progress.readingAnswers[qKey] = optIdx;
           markDaily("practice");
+          if (optIdx === q.answer) syncProgress({kind: "reading", topicId: reading.id, itemId: qKey, passed: true});
           renderPractice();
         };
         opts.append(btn);
@@ -651,6 +844,184 @@ const EnglishTrainer = (() => {
     host.replaceChildren(el("div", {className: "english-grid"}, [listenCard, readCard]));
   }
 
+  function renderMockExam() {
+    const host = byId("eng-panel-mock");
+    if (!host || !curriculum) return;
+    const cards = curriculum.speakingCards || [];
+    if (!cards.length) return;
+    const activeCard = cards.find(c => c.id === selectedMockCardId) || cards[0];
+
+    const nav = el("div", {className: "eng-pill-row"});
+    for (const card of cards) {
+      const btn = el("button", {type: "button", className: "eng-pill", "aria-pressed": card.id === activeCard.id, text: card.title});
+      btn.onclick = () => { selectedMockCardId = card.id; mockStage = "part1"; mockTurns = []; mockScorecard = null; renderMockExam(); };
+      nav.append(btn);
+    }
+
+    const stageRow = el("div", {className: "eng-pill-row"});
+    for (const [id, label] of [
+      ["part1", "Part 1 · Разминка"],
+      ["part2", "Part 2 · Cue Card (1:00 + 2:00)"],
+      ["part3", "Part 3 · Дискуссия"],
+    ]) {
+      const b = el("button", {type: "button", className: "eng-pill", "aria-pressed": mockStage === id, text: label});
+      b.onclick = () => { mockStage = id; renderMockExam(); };
+      stageRow.append(b);
+    }
+
+    const part1Questions = Array.isArray(activeCard.part1) && activeCard.part1.length
+      ? activeCard.part1
+      : ["Could you introduce this topic briefly?", "How relevant is it to your daily routine?"];
+    const currentQuestion = mockStage === "part1"
+      ? part1Questions.join(" ")
+      : mockStage === "part2"
+        ? activeCard.prompt
+        : activeCard.part3;
+
+    const examCard = el("article", {className: "eng-card"});
+    examCard.append(el("h2", {text: `Экзаменационный билет: ${activeCard.title}`}), stageRow);
+
+    if (mockStage === "part2") {
+      examCard.append(renderTimerBar(speakingTimer, "IELTS Part 2 таймер:", [
+        {label: "1:00 Подготовка", seconds: 60},
+        {label: "2:00 Ответ", seconds: 120, primary: true},
+      ]));
+      const cueBox = el("div", {className: "eng-passage"});
+      cueBox.append(el("strong", {lang: "en", text: activeCard.prompt}));
+      const ul = el("ul", {className: "ielts-cue-bullets"});
+      for (const bullet of activeCard.bullets || []) ul.append(el("li", {lang: "en", text: bullet}));
+      cueBox.append(ul);
+      examCard.append(cueBox);
+
+      const prepArea = el("textarea", {
+        className: "eng-textarea",
+        style: "min-height:64px;margin-top:8px",
+        lang: "en",
+        maxlength: "600",
+        placeholder: "Заметки на 1 мин подготовки (PPF: Past — Present — Future, ключевые слова)…",
+      });
+      prepArea.value = mockPrepNotes;
+      prepArea.oninput = () => { mockPrepNotes = prepArea.value; };
+      examCard.append(prepArea);
+    } else {
+      examCard.append(el("div", {className: "eng-passage", lang: "en", text: currentQuestion}));
+    }
+
+    const listenQ = el("button", {type: "button", className: "eng-btn-soft", text: "Слушать вопрос экзаменатора"});
+    listenQ.onclick = () => speakEnglish(currentQuestion, {button: listenQ});
+    const voiceChatBtn = el("button", {type: "button", className: "eng-btn-soft", text: "Отвечать голосом с Сэмом →"});
+    voiceChatBtn.onclick = () => {
+      markDaily("speaking");
+      if (typeof TalkPane !== "undefined" && TalkPane.openMode) TalkPane.openMode("ielts");
+    };
+
+    const answerArea = el("textarea", {
+      className: "eng-textarea",
+      style: "margin-top:10px",
+      lang: "en",
+      maxlength: "2000",
+      placeholder: "Напиши или надиктуй свой ответ на текущий этап (Part 1 / Part 2 / Part 3)…",
+    });
+    answerArea.value = mockDraft;
+    answerArea.oninput = () => { mockDraft = answerArea.value; };
+
+    const addTurnBtn = el("button", {type: "button", className: "eng-btn-primary", text: "Сохранить ответ в сессию"});
+    addTurnBtn.onclick = () => {
+      const clean = answerArea.value.trim();
+      if (!/[A-Za-z]/.test(clean)) { setStatus("Добавь ответ на английском языке.", true); return; }
+      mockTurns.push({part: mockStage, question: currentQuestion, answer: clean});
+      mockDraft = "";
+      mockScorecard = null;
+      if (mockStage === "part1") mockStage = "part2";
+      else if (mockStage === "part2") mockStage = "part3";
+      markDaily("speaking");
+      setStatus("");
+      renderMockExam();
+    };
+
+    examCard.append(
+      el("div", {className: "eng-actions"}, [listenQ, voiceChatBtn]),
+      answerArea,
+      el("div", {className: "eng-actions"}, [addTurnBtn]),
+    );
+
+    const scoreCard = el("article", {className: "eng-card"});
+    scoreCard.append(el("h2", {text: `IELTS Speaking Scorecard (${mockTurns.length} отв.)`}));
+    if (!mockTurns.length) {
+      scoreCard.append(el("p", {className: "eng-muted", text: "Ответь на 1–3 части билета слева или проговори диалог с Сэмом — здесь появится разбор по 4 официальным критериям IELTS Speaking."}));
+    } else {
+      const turnList = el("div", {className: "eng-plan-list"});
+      mockTurns.forEach((t, idx) => {
+        const rm = el("button", {type: "button", className: "eng-btn-soft", text: "Удалить"});
+        rm.onclick = () => { mockTurns.splice(idx, 1); mockScorecard = null; renderMockExam(); };
+        turnList.append(el("div", {className: "eng-plan-item"}, [
+          el("div", {className: "eng-plan-copy"}, [
+            el("strong", {text: `${t.part.toUpperCase()} · ${t.question.slice(0, 58)}`}),
+            el("p", {className: "eng-muted", lang: "en", text: t.answer.slice(0, 140) + (t.answer.length > 140 ? "…" : "")}),
+          ]),
+          rm,
+        ]));
+      });
+      scoreCard.append(turnList);
+
+      const evalBtn = el("button", {type: "button", className: "eng-btn-primary", text: mockBusy ? "Оцениваю Speaking…" : "Получить Speaking Scorecard (4 критерия)"});
+      evalBtn.disabled = mockBusy;
+      evalBtn.onclick = async () => {
+        mockBusy = true;
+        setStatus("Анализирую Fluency, лексику, грамматику и стиль речи…");
+        renderMockExam();
+        try {
+          const res = await request("/api/english/speaking-scorecard", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({turns: mockTurns, targetBand: userProfile?.targetBand || "7.5"}),
+          });
+          mockScorecard = await res.json();
+          markDaily("speaking");
+          await syncProgress({
+            kind: "speaking_mock",
+            topicId: activeCard.id,
+            itemId: `mock_${activeCard.id}_${mockTurns.length}`,
+            passed: (mockScorecard.overallBand || 0) >= 6.0,
+            band: mockScorecard.overallBand,
+          });
+          setStatus("");
+        } catch (err) {
+          setStatus(err.message || "Не удалось оценить Speaking-сессию.", true);
+        } finally {
+          mockBusy = false;
+          renderMockExam();
+        }
+      };
+      const clearBtn = el("button", {type: "button", className: "eng-btn-soft", text: "Сбросить сессию"});
+      clearBtn.onclick = () => { mockTurns = []; mockScorecard = null; renderMockExam(); };
+      scoreCard.append(el("div", {className: "eng-actions"}, [evalBtn, clearBtn]));
+    }
+
+    if (mockScorecard) {
+      const fb = el("div", {className: "eng-feedback-box"});
+      fb.append(el("span", {className: "eng-badge", text: `${mockScorecard.scoreLabel} · ${mockScorecard.wordCount} слов`}));
+      const grid = renderCriteriaGrid(mockScorecard.criteria);
+      if (grid) fb.append(grid);
+      fb.append(el("p", {text: mockScorecard.summary}));
+      if (mockScorecard.corrections?.length) {
+        const ul = el("ul", {className: "ielts-cue-bullets"});
+        for (const c of mockScorecard.corrections) ul.append(el("li", {text: c}));
+        fb.append(el("h3", {text: "Точки роста к Band 8.0"}), ul);
+      }
+      if (mockScorecard.improvedVersion) {
+        fb.append(el("h3", {text: "Модельный ответ Band 8–9"}));
+        fb.append(el("p", {className: "eng-example", lang: "en", text: mockScorecard.improvedVersion}));
+        const playBtn = el("button", {type: "button", className: "eng-btn-soft", text: "Послушать эталон Band 8–9"});
+        playBtn.onclick = () => speakEnglish(mockScorecard.improvedVersion, {button: playBtn});
+        fb.append(playBtn);
+      }
+      scoreCard.append(fb);
+    }
+
+    host.replaceChildren(nav, el("div", {className: "english-grid"}, [examCard, scoreCard]));
+  }
+
   function renderActiveTab() {
     renderStats();
     for (const btn of byId("english-tabs").querySelectorAll("[data-eng-tab]")) {
@@ -661,6 +1032,7 @@ const EnglishTrainer = (() => {
     }
     if (!curriculum) return;
     if (activeTab === "overview") renderOverview();
+    else if (activeTab === "mock") renderMockExam();
     else if (activeTab === "vocab") renderVocab();
     else if (activeTab === "grammar") renderGrammar();
     else if (activeTab === "writing") renderWriting();
@@ -668,7 +1040,7 @@ const EnglishTrainer = (() => {
   }
 
   function setTab(tabId) {
-    if (!["overview", "vocab", "grammar", "writing", "practice"].includes(tabId)) return;
+    if (!["overview", "mock", "vocab", "grammar", "writing", "practice"].includes(tabId)) return;
     activeTab = tabId;
     renderActiveTab();
   }
@@ -694,7 +1066,7 @@ const EnglishTrainer = (() => {
     bindEvents();
     setStatus("Загружаю программу обучения…");
     try {
-      await getCurriculum();
+      await Promise.all([getCurriculum(), getProfile(true)]);
       setStatus("");
       renderActiveTab();
     } catch (err) {

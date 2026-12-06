@@ -1,0 +1,326 @@
+{
+  "grammarTopics": [
+    {
+      "id": "modals_hedging",
+      "title": "Модальные глаголы и Hedging (Band 7.5–8.5)",
+      "level": "B2–C1",
+      "summary": "На высоком балле IELTS избегают категоричных «always / all people». Используй hedging (tend to, might, could be argued, is likely to) и модальные оценки прошлого (should have, must have).",
+      "examples": [
+        {
+          "good": "Young professionals tend to prefer flexible schedules over fixed hours.",
+          "bad": "All young professionals always want flexible schedules.",
+          "note": "Tend to делает аргумент академически точным и звучит на Band 8."
+        },
+        {
+          "good": "Governments should have invested in public rail much earlier.",
+          "bad": "Governments should invest in public rail ten years ago.",
+          "note": "Упрёк или сожаление о прошлом: should have + V3."
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Urban noise ___ increase stress levels among commuters.",
+          "options": ["is likely to", "always must", "is tending"],
+          "answer": 0,
+          "explain": "Для аккуратного академического прогноза используется связка be likely to."
+        },
+        {
+          "prompt": "I ___ booked the tickets last week before prices doubled.",
+          "options": ["should book", "should have", "must booked"],
+          "answer": 1,
+          "explain": "Сожаление о прошлом требует should have (+ V3)."
+        },
+        {
+          "prompt": "People ___ underestimate how much sleep shapes concentration.",
+          "options": ["tend to", "are tend to", "tending"],
+          "answer": 0,
+          "explain": "Глагол tend to в Present Simple используется напрямую без связки are."
+        }
+      ]
+    },
+    {
+      "id": "relative_clauses_linking",
+      "title": "Определительные придаточные и эллипсис",
+      "level": "B2–C1",
+      "summary": "Нерестриктивные придаточные через запятую и which (особенно «..., which means that...») сразу поднимают Grammatical Range в Speaking и Writing Task 2.",
+      "examples": [
+        {
+          "good": "Public libraries offer quiet workspaces, which particularly benefits students.",
+          "bad": "Public libraries offer quiet workspaces, that particularly benefits students.",
+          "note": "После запятой (комментарий ко всей части предложения) ставится только which, не that."
+        },
+        {
+          "good": "The mentor whom I admired most encouraged independent thinking.",
+          "bad": "The mentor which I admired most encouraged independent thinking.",
+          "note": "О людях в придаточном — who / whom / that, но не which."
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "He started reading daily, ___ noticeably expanded his vocabulary.",
+          "options": ["what", "which", "that"],
+          "answer": 1,
+          "explain": "Ссылка на всю предыдущую ситуацию после запятой строится через which."
+        },
+        {
+          "prompt": "Employees ___ work in walkable districts report higher job satisfaction.",
+          "options": ["which", "who", "what"],
+          "answer": 1,
+          "explain": "О людях используем who (или that), но не which."
+        },
+        {
+          "prompt": "This policy reduces traffic jams, ___ saving commuters hours weekly.",
+          "options": ["thereby", "because", "although"],
+          "answer": 0,
+          "explain": "Связка thereby + V-ing элегантно выражает следствие на уровне C1."
+        }
+      ]
+    }
+  ],
+  "listeningItems": [
+    {
+      "id": "l6",
+      "level": "B1",
+      "text": "Although public buses can be crowded, they remain far cheaper than owning a car.",
+      "ru": "Хотя автобусы бывают переполнены, они намного дешевле владения машиной."
+    },
+    {
+      "id": "l7",
+      "level": "B2",
+      "text": "Regular physical exercise tends to sharpen focus throughout the afternoon.",
+      "ru": "Регулярная физическая нагрузка, как правило, повышает концентрацию во второй половине дня."
+    },
+    {
+      "id": "l8",
+      "level": "B2",
+      "text": "I would rather spend my holiday off the beaten track than in a crowded resort.",
+      "ru": "Я бы предпочёл провести отпуск вдали от туристических троп, а не на переполненном курорте."
+    },
+    {
+      "id": "l9",
+      "level": "C1",
+      "text": "Expanding green parks cools city streets, thereby improving residents' long-term wellbeing.",
+      "ru": "Расширение зелёных парков охлаждает улицы, тем самым улучшая самочувствие горожан."
+    },
+    {
+      "id": "l10",
+      "level": "C1",
+      "text": "Provided that teams set clear boundaries, hybrid schedules boost both morale and output.",
+      "ru": "При условии чётких границ гибридный график повышает и настрой, и результативность."
+    }
+  ],
+  "readingPassages": [
+    {
+      "id": "r_sleep_memory",
+      "title": "Why Night Owls Struggle with Early Exam Schedules",
+      "level": "B2–C1",
+      "passage": "Chronobiology studies confirm that teenagers and young adults experience a biological shift in melatonin release, making their peak alertness occur later in the evening than in older adults. When universities schedule high-stakes exams at eight in the morning, late chronotypes often perform below their true cognitive potential simply because their brains are still in physiological sleep mode. Several pilot schools that delayed first-period classes by just fifty minutes observed notable gains in attendance, mood stability, and test accuracy.",
+      "questions": [
+        {
+          "q": "Young adults naturally experience delayed melatonin cycles compared with older adults.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 0,
+          "explain": "True: указан биологический сдвиг выработки мелатонина у подростков и молодых взрослых."
+        },
+        {
+          "q": "Students perform poorly at 8 a.m. mainly because they lack exam preparation.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 1,
+          "explain": "False: причина — физиологический режим сна, а не отсутствие подготовки."
+        },
+        {
+          "q": "Pilot schools reduced total homework hours after moving morning start times.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 2,
+          "explain": "Not Given: о сокращении домашних заданий в тексте нет ни слова."
+        }
+      ]
+    },
+    {
+      "id": "r_remote_productivity",
+      "title": "The Hidden Costs of Constant Digital Availability",
+      "level": "B2–C1",
+      "passage": "When remote work became mainstream, many managers feared employees would become idle without office supervision. Paradoxically, longitudinal surveys revealed the opposite trend: remote staff logged longer hours and answered chat messages late at night to prove their commitment. While individual deep-focus tasks benefited from fewer hallway interruptions, spontaneous mentoring among junior hires weakened noticeably because brief desk-side questions turned into formal calendar invitations.",
+      "questions": [
+        {
+          "q": "Most remote workers reduced their daily working hours once office supervision ended.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 1,
+          "explain": "False: исследования показали обратное — удалённые сотрудники работали дольше."
+        },
+        {
+          "q": "Junior employees found informal learning harder without quick desk-side chats.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 0,
+          "explain": "True: спонтанное наставничество ослабло из-за формализации коротких вопросов."
+        },
+        {
+          "q": "Engineering teams suffered less mentoring loss than marketing departments.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 2,
+          "explain": "Not Given: отделы маркетинга и разработки не сравниваются."
+        }
+      ]
+    },
+    {
+      "id": "r_ocean_plastic",
+      "title": "Upstream Filters vs Open-Ocean Cleanups",
+      "level": "C1",
+      "passage": "Large floating barriers designed to skim plastic waste from open ocean gyres attract enthusiastic headlines, yet marine engineers emphasise that most ocean-bound debris enters through fewer than a thousand urban rivers. Intercepting packaging at river mouths or redesigning single-use containers before manufacture prevents fragments from breaking into microscopic particles that no net can capture. Even so, offshore collection systems still play a visible public-education role alongside upstream waste infrastructure.",
+      "questions": [
+        {
+          "q": "Most marine plastic pollution originates from a relatively small share of urban rivers.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 0,
+          "explain": "True: сказано «enters through fewer than a thousand urban rivers»."
+        },
+        {
+          "q": "Open-ocean barriers can reliably filter out microscopic plastic fragments.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 1,
+          "explain": "False: текст прямо указывает, что микропластик не улавливается ни одной сетью."
+        },
+        {
+          "q": "Shipping companies fund the majority of river-mouth interception projects.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 2,
+          "explain": "Not Given: источники финансирования не упоминаются."
+        }
+      ]
+    },
+    {
+      "id": "r_ai_education",
+      "title": "AI Feedback Loops in Second-Language Learning",
+      "level": "B2–C1",
+      "passage": "Traditional classroom writing assignments often return graded days or weeks after a student finishes drafting, by which point the learner has mentally moved on to another topic. Immediate conversational feedback allows speakers to notice recurring slips—such as dropped articles or tense mismatches—while the intended meaning is still fresh. However, linguists warn that over-relying on polished automated rewrites without active speaking practice creates passive recognition rather than spontaneous fluency.",
+      "questions": [
+        {
+          "q": "Delayed teacher corrections are more memorable than immediate feedback.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 1,
+          "explain": "False: к моменту поздней проверки ученик уже переключился, а мгновенный разбор ловит смысл «по горячим следам»."
+        },
+        {
+          "q": "Using AI rewrites alone without speaking aloud may fail to build fluency.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 0,
+          "explain": "True: отмечено формирование пассивного узнавания вместо спонтанной беглости."
+        },
+        {
+          "q": "Voice-based AI tutors lower speaking anxiety mainly for advanced C2 students.",
+          "options": ["True", "False", "Not Given"],
+          "answer": 2,
+          "explain": "Not Given: сравнение уровня тревожности по уровням CEFR не приводится."
+        }
+      ]
+    }
+  ],
+  "writingPrompts": [
+    {
+      "id": "w_task1_trend",
+      "mode": "writing",
+      "level": "B2",
+      "title": "IELTS Task 1: Описание тренда (Overview)",
+      "prompt": "Опиши краткий Overview + 2 ключевых сравнения (50–90 слов) по данным: с 2015 по 2025 год доля поездок на велосипеде в городе выросла с 8% до 22%, пользование метро увеличилось с 34% до 41%, а поездки на личных авто снизились с 58% до 37%.",
+      "reference": "Overall, sustainable urban transport gained substantial popularity between 2015 and 2025, whereas private car usage declined steadily. Most notably, cycling almost tripled from 8% to 22%, while metro ridership rose moderately from 34% to 41%. By contrast, car commuting dropped by twenty-one percentage points to finish at 37%."
+    },
+    {
+      "id": "w_translate_c1",
+      "mode": "translation",
+      "level": "B2–C1",
+      "title": "Перевод RU → EN: Технологии и баланс (C1)",
+      "prompt": "Переведи на естественный академический английский:\n«Хотя искусственный интеллект экономит время на рутинных задачах, он, как правило, лишь дополняет творчество человека, при условии что специалисты продолжают развивать критическое мышление».",
+      "reference": "Although artificial intelligence saves time on routine tasks, it tends to merely complement human creativity, provided that professionals continue developing critical thinking."
+    },
+    {
+      "id": "w_ielts_opinion",
+      "mode": "writing",
+      "level": "C1",
+      "title": "IELTS Task 2: Две точки зрения (Discussion)",
+      "prompt": "Напиши сбалансированный абзац (70–110 слов) по теме: «Some people believe university education should be free for everyone, while others argue students should pay tuition fees». Раскрой аргумент одной стороны и аккуратный контраргумент.",
+      "reference": "Proponents of tuition-free universities argue that removing financial barriers widens equal opportunity, which enables talented students from modest backgrounds to enter skilled professions regardless of income. Nevertheless, critics counter that universal subsidies can strain public budgets if wealthier graduates benefit without contributing later. Broadly speaking, targeted scholarships paired with income-contingent loans strike a fairer balance between accessibility and fiscal sustainability."
+    }
+  ],
+  "speakingCards": [
+    {
+      "id": "card_journey",
+      "title": "Запоминающаяся поездка (Travel)",
+      "part1": [
+        "Do you prefer travelling alone or with friends, and why?",
+        "What kind of places do you enjoy visiting when you have a short weekend off?"
+      ],
+      "prompt": "Describe a memorable journey you went on that did not go entirely as planned.",
+      "bullets": [
+        "where you were travelling and who was with you",
+        "what unexpected obstacle or delay happened",
+        "how you solved the problem and felt at the time",
+        "why this trip taught you something valuable"
+      ],
+      "part3": "How has budget air travel and mobile navigation changed the way younger generations experience foreign cultures?"
+    },
+    {
+      "id": "card_book_film",
+      "title": "Книга или фильм, изменивший взгляд",
+      "part1": [
+        "Do you usually read books for study, relaxation, or both?",
+        "Has your taste in films or books changed over the last few years?"
+      ],
+      "prompt": "Describe a book, article, or documentary that significantly changed how you think about a topic.",
+      "bullets": [
+        "what it was about and when you came across it",
+        "which core idea caught your attention most",
+        "how it challenged your previous assumption",
+        "whether you recommended it to other people afterwards"
+      ],
+      "part3": "With short-form video platforms dominating attention spans, will long-form reading lose its role in critical thinking?"
+    },
+    {
+      "id": "card_leader",
+      "title": "Человек, которым ты восхищаешься",
+      "part1": [
+        "What qualities make someone easy to work or study with?",
+        "Do you think leadership is an inborn talent or a learned skill?"
+      ],
+      "prompt": "Describe a person you know or admire who stays calm under pressure.",
+      "bullets": [
+        "who this person is and how you know them",
+        "what demanding situation they handled effectively",
+        "what specific habits make them resilient",
+        "what you personally try to borrow from their approach"
+      ],
+      "part3": "Should schools teach emotional regulation and communication skills alongside academic subjects?"
+    },
+    {
+      "id": "card_tradition",
+      "title": "Местная традиция и культура",
+      "part1": [
+        "How do people in your city usually celebrate national holidays?",
+        "Are family gatherings different today compared with your parents' childhood?"
+      ],
+      "prompt": "Describe a cultural tradition or celebration in your country that visitors often find interesting.",
+      "bullets": [
+        "what the occasion celebrates and when it takes place",
+        "what food, music, or rituals are involved",
+        "how younger and older generations take part in it",
+        "why keeping this tradition alive matters in modern society"
+      ],
+      "part3": "To what extent does globalisation threaten local traditions versus helping them reach a wider audience?"
+    },
+    {
+      "id": "card_goal",
+      "title": "Амбициозная цель на будущее",
+      "part1": [
+        "Are you the kind of person who sets strict deadlines for yourself?",
+        "How do you usually celebrate reaching a small milestone?"
+      ],
+      "prompt": "Describe a long-term professional or study goal you have set for yourself.",
+      "bullets": [
+        "what the goal is and why it excites you",
+        "what daily habits or steps you are taking right now",
+        "what main challenge you anticipate along the way",
+        "how achieving it will reshape your next few years"
+      ],
+      "part3": "Why do many ambitious people abandon long-term goals within a few weeks, and what keeps consistent learners going?"
+    }
+  ]
+}

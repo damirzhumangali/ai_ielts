@@ -1,5 +1,6 @@
 """Local microphone analysis for the bilingual IELTS tutor."""
 import io
+import re
 import threading
 import wave
 
@@ -323,7 +324,23 @@ def _reconcile_english(short, extended, samples=None, examples=()):
     return extended
 
 
-def _whisper_reading(samples, spans, language, bilingual, recognizer):
+def _whisper_prompt(state, language):
+    if not isinstance(state, dict):
+        return ""
+    if language == "en":
+        parts = ["IELTS Speaking English learner. Clear natural English sentences."]
+    else:
+        parts = ["IELTS Speaking bilingual English-Russian tutor."]
+    topic = " ".join(str(state.get("topic") or "").split())[:40]
+    if topic and (language != "en" or not re.search(r"[а-яё]", topic, re.I)):
+        parts.append(f"Topic: {topic}.")
+    question = " ".join(str(state.get("question") or "").split())[:140]
+    if question and (language != "en" or not re.search(r"[а-яё]", question, re.I)):
+        parts.append(f"Question: {question}")
+    return " ".join(parts)[:240]
+
+
+def _whisper_reading(samples, spans, language, bilingual, recognizer, *, prompt=""):
     if not spans:
         return {"text": "", "confidence": 0., "reason": "silence"}
     # Keep quiet consonants around the first and last detected speech. The
@@ -338,7 +355,13 @@ def _whisper_reading(samples, spans, language, bilingual, recognizer):
             clip = clip * gain
     if len(clip) < RATE + RATE // 10:
         clip = np.pad(clip, (0, RATE + RATE // 10 - len(clip)))
-    return recognizer(wave_bytes(clip), language, bilingual=bilingual)
+    encoded = wave_bytes(clip)
+    if prompt:
+        try:
+            return recognizer(encoded, language, bilingual=bilingual, prompt=prompt)
+        except TypeError:
+            pass
+    return recognizer(encoded, language, bilingual=bilingual)
 
 
 def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=None):
@@ -347,7 +370,8 @@ def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=
     spans = None
     if recognizer is not None and not checking:
         spans = activity(samples)
-        result = _whisper_reading(samples, spans, language, bilingual, recognizer)
+        prompt = _whisper_prompt(state, language) if isinstance(state, dict) and state.get("question") else ""
+        result = _whisper_reading(samples, spans, language, bilingual, recognizer, prompt=prompt)
         if result and len(result["text"]) > ANSWER_LIMIT:
             result = {**result, "text": "", "draft": result["text"], "firstPass": False,
                       "confirm": True, "reason": "review_recording"}
@@ -357,15 +381,27 @@ def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=
         cues = coach_listening.voice_cues(wav, samples, result)
         if cues:
             result = {**result, "voiceCues": cues}
-        if (result.get("text") and not result.get("confirm") and not result.get("partialExcerpt")
-                and not result.get("detailOnly") and not result.get("reason")
-                and result.get("heardLanguage", language) == "en"):
+        pron_text = ((result.get("text") or result.get("draft") or "").strip()
+                     if recognizer is not None else (result.get("text") or ""))
+        eligible_pron = bool(
+            pron_text
+            and not result.get("partialExcerpt")
+            and not result.get("detailOnly")
+            and (
+                (recognizer is not None and result.get("reason") not in ("silence", "unrecognized")
+                 and re.search(r"[A-Za-z]", pron_text))
+                or (not result.get("confirm") and not result.get("reason")
+                    and result.get("heardLanguage", language) == "en")
+            )
+        )
+        if eligible_pron:
             spans = activity(samples) if spans is None else spans
             pron_report = coach_pronunciation.assess_utterance(
                 samples,
-                result["text"],
+                pron_text,
                 intervals=spans,
                 whisper_words=result.get("wordScores"),
+                question=(state or {}).get("question", "") if isinstance(state, dict) else "",
             )
             if pron_report:
                 result = {**result, "pronunciationReport": pron_report}

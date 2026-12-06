@@ -217,6 +217,7 @@ function closeTalkOutput() {
 function haltPlayer() {
   playVersion++;
   if (TalkPane.setReplyPlaying() || byId("coach-face").dataset.phase === "speaking") TalkPane.afterSpoken();
+  TalkPane.clearSubtitle?.();
   playbackRequest?.abort();
   playbackRequest = null;
   if (bufferedPlayer) {
@@ -422,7 +423,16 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
       if (ticket !== playVersion) return;
       if (live) armPlaybackTimeout();
       if (coach) TalkPane.phase("speaking", phrases[index].tone);
-      if (coach && audio) animateSpokenAudio(byId("coach-face"), audio, outputContext, start, controller.signal);
+      if (coach && audio) {
+        animateSpokenAudio(byId("coach-face"), audio, outputContext, start, controller.signal);
+        TalkPane.syncClipSubtitles?.(parts[index], {
+          audio, context: outputContext, start, signal: controller.signal, tone: phrases[index].tone,
+        });
+      } else if (coach && openReply) {
+        TalkPane.syncClipSubtitles?.(parts[index], {
+          playerEl: player, signal: controller.signal, tone: phrases[index].tone,
+        });
+      }
       if (playbackMode) say(statusId, openReply ? "Звучит ответ." : "Звучит · " + voiceLabel);
     };
     if (coach && outputContext?.state === "running") {
@@ -595,6 +605,9 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
           bufferedPlayer = source;
           TalkPane.phase("speaking", item.batchTone);
           animateSpokenAudio(byId("coach-face"), ready.audio, outputContext, startAt, controller.signal);
+          TalkPane.syncClipSubtitles?.(part, {
+            audio: ready.audio, context: outputContext, start: startAt, signal: controller.signal, tone: item.batchTone,
+          });
         };
         const delayMs = (startAt - now) * 1000;
         if (delayMs > 12) {
@@ -612,6 +625,9 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
         say("talk-audio-status", "Звучит ответ.");
         return playVoiceClip(ready.blob, outputContext, controller.signal, () => {
           TalkPane.phase("speaking", item.batchTone);
+          TalkPane.syncClipSubtitles?.(part, {
+            playerEl: player, signal: controller.signal, tone: item.batchTone,
+          });
         });
       });
       return lastScheduledDone;
@@ -635,7 +651,7 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
         let text = first.text;
         const tone = first.tone;
         while (pendingQueue.length && pendingQueue[0].tone === tone &&
-          text.length + 1 + pendingQueue[0].text.length <= 135) {
+          text.length + 1 + pendingQueue[0].text.length <= 160) {
           text += " " + pendingQueue.shift().text;
         }
         runBatch(text, tone);
@@ -686,8 +702,7 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
         spoken = rest.join(" ");
       }
       pendingQueue.push({ text: spoken, tone: toneOverride || currentTone });
-      const total = pendingQueue.reduce((sum, item) => sum + item.text.length, 0);
-      schedulePump(pendingQueue.length === 1 && total < 75 ? 240 : 0);
+      schedulePump(0);
     },
     async finish(finalSpoken = "", finalTone = currentTone) {
       ended = true;
@@ -1731,6 +1746,7 @@ function updateMeter(session, captured) {
     if (session.endpoint.hasSpeech && byId("coach-face")?.dataset.phase === "speaking") {
       haltPlayer();
     }
+    byId("coach-face")?.setListenLevel?.(rms === null ? 0 : Math.min(1, rms * 11));
     TalkPane.phase(session.endpoint.hasSpeech ? "hearing" : "listening");
   }
   let seconds = elapsed;
@@ -2048,7 +2064,10 @@ async function record(area, live = null, freeQuestion = false, options = {}) {
     } catch { /* Native MediaRecorder can still capture without a live context. */ }
   }
   try {
-    const acquire = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true }, video: false }).then(stream => {
+    const acquire = navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      video: false,
+    }).catch(() => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true }, video: false })).then(stream => {
       if (pendingMic !== session) {
         stream.getTracks().forEach(track => track.stop());
         throw new Error("Запрос микрофона отменён.");
@@ -2072,7 +2091,7 @@ async function record(area, live = null, freeQuestion = false, options = {}) {
         session.early = new VoiceTurn.PauseRecognition(listenToRecording, session.context.sampleRate,
           interviewAnswer ? (heard, controller) => TalkPane.prepareReply(heard, live, controller) : null);
         const listen = new URL(TalkPane.listenURL(), location.href);
-        session.probeLanguage = listen.searchParams.get("phase") === "interview";
+        session.probeLanguage = listen.searchParams.get("phase") === "interview" || listen.searchParams.get("bilingual") === "yes";
       }
       if (!captured) startPCM(session);
     }

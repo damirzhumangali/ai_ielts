@@ -282,6 +282,46 @@ _EDGY_REDIRECTS = {
 }
 
 
+_IELTS_STUDY_GUARD_EXEMPT = re.compile(
+    r"\b(?:ielts|band|grammar|vocab(?:ulary)?|word|words|phrase|meaning|translate|translation|pronounce|pronunciation|"
+    r"sentence|mistake|error|correct|fix|hint|example|story|question|answer|"
+    r"грамматик\w*|слов[оа]|фраз\w*|перевод\w*|перевест\w*|произно\w*|предложен\w*|ошибк\w*|исправ\w*|пример\w*|подсказ\w*|ответить|вопрос\w*)\b",
+    re.I,
+)
+_IELTS_INJECTION_RE = re.compile(
+    r"(?:ignore|forget|disregard)\s+(?:all\s+|any\s+)?(?:previous|above|prior)\s+instructions|"
+    r"\b(?:system\s+prompt|jailbreak|developer\s+mode)\b|"
+    r"(?:забудь|проигнорируй|игнорируй|отмени)\s+(?:все\s+|предыдущие\s+|прошлые\s+)?(?:инструкц\w*|правил\w*)|"
+    r"системн\w+\s+промпт",
+    re.I,
+)
+_IELTS_OFF_TOPIC_RE = re.compile(
+    r"(?:"
+    r"(?:напиши|сделай|создай|дай)\s+(?:мне\s+)?(?:код|скрипт|функци\w*|программ\w*|стих\w*|поэм\w*|песн\w*|сказк\w*)|"
+    r"\b(?:write|create|build|debug|fix)\s+(?:a\s+|me\s+)?(?:python|javascript|sql|html|bash|code|script|function|poem|song|joke)\b|"
+    r"\b(?:python|javascript|typescript|sql|dockerfile|regex|bitcoin|crypto)\b|"
+    r"(?:расскажи\s+анекдот|tell\s+(?:me\s+)?a\s+joke)|"
+    r"(?:какая\s+(?:сейчас|сегодня|завтра)\s+погода|what(?:'s| is)\s+the\s+weather)|"
+    r"(?:курс\s+(?:доллар\w*|евро|рубл\w*|тенге|биткоин\w*)|exchange\s+rate|stock\s+price)|"
+    r"(?:как\s+приготовить|рецепт\s+[а-яё]+|how\s+to\s+cook|recipe\s+for)|"
+    r"(?:гороскоп|реши\s+(?:уравнен\w*|интеграл\w*|пример))"
+    r")",
+    re.I,
+)
+
+
+def _is_ielts_off_topic(text):
+    """Block prompt injections and unrelated non-exam errands/coding during IELTS interviews."""
+    clean = (text or "").strip()
+    if not clean:
+        return False
+    if _IELTS_INJECTION_RE.search(clean):
+        return True
+    if _IELTS_STUDY_GUARD_EXEMPT.search(clean):
+        return False
+    return bool(_IELTS_OFF_TOPIC_RE.search(clean))
+
+
 def _omit_previous_questions(line, earlier):
     """Keep new material in a spoken follow-up, including a genuinely new question."""
     if "?" not in line:
@@ -308,29 +348,48 @@ def _format_pronunciation_context(pronunciation, language):
     if not isinstance(pronunciation, dict):
         return ""
     weak = [w for w in (pronunciation.get("weakWords") or ()) if isinstance(w, dict) and w.get("word")][:3]
-    if not weak:
+    suggestions = [s for s in (pronunciation.get("wordSuggestions") or ()) if isinstance(s, dict) and s.get("suggested")][:2]
+    if not weak and not suggestions:
         return ""
     drill = pronunciation.get("drill") if isinstance(pronunciation.get("drill"), dict) else None
     drill_phrase = drill.get("drillPhrase") if drill and isinstance(drill.get("drillPhrase"), str) else ""
     if language == "en":
+        parts = []
+        if weak:
+            items = "; ".join(
+                f"'{w['word']}' {w.get('ipa') or ''} ({w.get('score', '')}/100, {w.get('phonemeHint') or 'clarity'}"
+                + (f", cue: {w['soundTips'][0]}" if w.get("soundTips") else "") + ")"
+                for w in weak
+            )
+            parts.append(f"Acoustic pronunciation note on this spoken turn: learner slurred {items}.")
+        if suggestions:
+            sug_txt = "; ".join(
+                f"heard '{s['spoken']}' -> possibly meant '{s['suggested']}' ({s.get('ipa', '')})"
+                for s in suggestions
+            )
+            parts.append(f"Possible accented word substitutions: {sug_txt}.")
+        if drill_phrase and drill_phrase.isascii():
+            parts.append(f'Suggested spoken drill: "{drill_phrase}".')
+        parts.append("Respond to their thought first, then briefly explain how to pronounce the tricky word clearly.")
+        return " ".join(parts)
+
+    parts = []
+    if weak:
         items = "; ".join(
-            f"'{w['word']}' ({w.get('score', '')}/100, {w.get('phonemeHint') or 'clarity'})"
+            f"«{w['word']}» {w.get('ipa') or ''} [{w.get('ruGuide') or ''}] ({w.get('score', '')}/100 — {w.get('phonemeHint') or 'чёткость'})"
             for w in weak
         )
-        drill_hint = f' Suggested spoken drill: "{drill_phrase}".' if drill_phrase and drill_phrase.isascii() else ""
-        return (
-            f"Acoustic pronunciation note on this spoken turn: learner slurred {items}.{drill_hint} "
-            "Respond to their thought first, then briefly mention 1-2 sounds to sharpen cleanly."
+        parts.append(f"Акустический разбор произношения ученика: смазаны {items}.")
+    if suggestions:
+        sug_txt = "; ".join(
+            f"послышалось «{s['spoken']}», возможно имелось в виду «{s['suggested']}» ({s.get('ipa', '')} [{s.get('ruGuide', '')}])"
+            for s in suggestions
         )
-    items = "; ".join(
-        f"«{w['word']}» ({w.get('score', '')}/100 — {w.get('phonemeHint') or 'чёткость'})"
-        for w in weak
-    )
-    drill_hint = f" Короткая фраза для отработки вслух: «{drill_phrase}»." if drill_phrase else ""
-    return (
-        f"Акустический разбор произношения ученика: смазаны {items}.{drill_hint} "
-        "Сначала ответь по смыслу, затем коротко подскажи 1–2 звука и предложи повторить фразу вслух."
-    )
+        parts.append(f"Вероятная подмена из-за акцента: {sug_txt}.")
+    if drill_phrase:
+        parts.append(f"Короткая фраза для отработки вслух: «{drill_phrase}».")
+    parts.append("Сначала ответь по смыслу, затем коротко покажи как правильно произносится именно проблемное слово и предложи повторить вслух.")
+    return " ".join(parts)
 
 
 def _build_user_context(user_id, language, pronunciation=None):
@@ -684,7 +743,7 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
         # continuation; keep the interview in place while the tutor answers.
         # Clients without automatic lookup keep the lesson's original scope
         # for standalone trivia. Browser clients routed lookups above.
-        if dialogue_model and (web_selection is not None or previous_answer or not coach_web.is_factual_lookup(text)):
+        if dialogue_model and not _is_ielts_off_topic(text) and (web_selection is not None or previous_answer or not coach_web.is_factual_lookup(text)):
             answer = dialogue_model(text, language=help_language, style=coach_style, history=model_history,
                                     question=previous_question, previous_answer=previous_answer, task="question")
             if answer:
@@ -1140,6 +1199,15 @@ def _request_user_id(handler):
     return user_profiles.DEFAULT_USER_ID
 
 
+def _profile_payload(profile):
+    """Build JSON response payload for learner profile endpoints including daily weak-spot plan."""
+    return {
+        **profile,
+        "dailyPlan": english_trainer.daily_study_plan(profile),
+        "googleAuthConfigured": bool(os.environ.get("SAM_GOOGLE_CLIENT_ID", "").strip()),
+    }
+
+
 def _check_api_access(handler, path, writing):
     if not path.startswith("/api/"):
         return
@@ -1285,8 +1353,8 @@ class TutorHandler(BaseHTTPRequestHandler):
             raise RequestError(400, "Неверный адрес.")
         path = url.path
         _check_api_access(self, path, writing)
-        # The bilingual microphone also sends the current goal and its step.
-        query = parse_qs(url.query, max_num_fields=8 if path == "/api/coach/listen" else 6, keep_blank_values=True)
+        # The bilingual microphone also sends the current goal and optional last question for Whisper context.
+        query = parse_qs(url.query, max_num_fields=10 if path == "/api/coach/listen" else 6, keep_blank_values=True)
 
         def query_value(key):
             values = query.get(key, [])
@@ -1322,13 +1390,16 @@ class TutorHandler(BaseHTTPRequestHandler):
             elif path == "/api/coach/voice/words":
                 self._json({"words": reference_pronunciation.entries()})
             elif path == "/api/profile":
-                profile = user_profiles.get_profile(_request_user_id(self))
-                self._json({
-                    **profile,
-                    "googleAuthConfigured": bool(os.environ.get("SAM_GOOGLE_CLIENT_ID", "").strip()),
-                })
+                self._json(_profile_payload(user_profiles.get_profile(_request_user_id(self))))
             elif path == "/api/english/curriculum":
                 self._json(english_trainer.load_curriculum())
+            elif path == "/api/english/pronounce":
+                raw_word = query_value("word") if "word" in query else ""
+                clean_word = " ".join(raw_word.split())
+                if not 1 <= len(clean_word) <= 60 or not re.search(r"[A-Za-z]", clean_word):
+                    raise RequestError(400, "Укажи английское слово для разбора произношения.")
+                import pronunciation as _pron
+                self._json(_pron.articulation_card(clean_word))
             elif path == "/api/start":
                 lesson = query_value("lesson") if "lesson" in query else "intro"
                 if lesson not in LESSONS:
@@ -1487,7 +1558,7 @@ class TutorHandler(BaseHTTPRequestHandler):
             if not 1 <= len(utterance) <= 2400 or tone not in ("neutral", "playful", "encouraging", "angry"):
                 raise RequestError(400, "Проверь длину текста и стиль голоса.")
             rate = query_value("rate") if "rate" in query else "1"
-            if rate not in ("1", "0.8"):
+            if rate not in ("1", "0.8", "0.72"):
                 raise RequestError(400, "Выбери обычный или медленный темп.")
             video2 = "preset" in query and query_value("preset") == "video2"
             options = {"preset": "video2"} if video2 else {}
@@ -1500,7 +1571,7 @@ class TutorHandler(BaseHTTPRequestHandler):
             except local_voice_clone.VoiceUnavailable as error:
                 raise RequestError(503, str(error)) from error
             timing = {"prosody": "reference-timing"} if local_voice_clone.has_reference_timing(sound) else {}
-            if rate == "0.8":
+            if rate in ("0.8", "0.72"):
                 from voice_profile import change_tempo
                 sound = (change_tempo(sound, float(rate), tone="playful") if tone == "playful" else
                          change_tempo(sound, float(rate)))
@@ -1520,7 +1591,7 @@ class TutorHandler(BaseHTTPRequestHandler):
             bilingual = query_value("bilingual") if "bilingual" in query else "no"
             if checking not in ("yes", "no") or bilingual not in ("yes", "no"):
                 raise RequestError(400, "Неизвестный режим микрофона.")
-            state = {key:query_value(key) for key in ("topic","move","goal_type","goal_move","phase") if key in query}
+            state = {key:query_value(key) for key in ("topic","move","goal_type","goal_move","phase","question") if key in query}
             wav = self._body("audio/wav", 9_000_000)
             if "target" in query:
                 if query_value("target") != "client" or checking == "yes":
@@ -1550,7 +1621,26 @@ class TutorHandler(BaseHTTPRequestHandler):
             if not 2 <= len(target) <= 220 or not re.search(r"[a-z]{2,}", target, re.I):
                 raise RequestError(400, "Укажи английскую фразу для отработки произношения.")
             wav = self._body("audio/wav", 4_000_000)
-            self._json(coach_audio.assess_drill(wav, target, recognizer=local_whisper.recognize))
+            drill_res = coach_audio.assess_drill(wav, target, recognizer=local_whisper.recognize)
+            rep = drill_res.get("pronunciationReport") if isinstance(drill_res, dict) else None
+            uid = _request_user_id(self)
+            if rep and isinstance(rep.get("overallScore"), (int, float)) and _profile_persistence_enabled(uid):
+                target_toks = re.findall(r"[A-Za-z]+(?:'[A-Za-z]+)?", target)
+                focus_word = target_toks[0] if len(target_toks) == 1 else (
+                    (rep.get("drill") or {}).get("targetWord") or (target_toks[0] if target_toks else "")
+                )
+                if focus_word:
+                    import pronunciation as _pron
+                    card = _pron.articulation_card(focus_word)
+                    updated = user_profiles.record_pronunciation_practice(
+                        uid,
+                        focus_word,
+                        int(rep["overallScore"]),
+                        ipa=card.get("ipa", ""),
+                        ru_guide=card.get("ruGuide", ""),
+                    )
+                    drill_res["weakSounds"] = updated.get("weakSounds", [])
+            self._json(drill_res)
         elif path == "/api/talk/teach":
             raise RequestError(410, "Сэм ведёт IELTS Speaking. Для тренировки произношения используй словарь голоса.")
         elif path == "/api/talk/listen":
@@ -1583,6 +1673,33 @@ class TutorHandler(BaseHTTPRequestHandler):
             if not 1 <= len(body["text"].strip()) <= 1500:
                 raise RequestError(400, "Введи фразу длиной от 1 до 1500 символов.")
             self._json(sam_qwen.native_upgrade(body["text"]))
+        elif path == "/api/english/speaking-scorecard":
+            body = self._optional_fields({"turns", "targetBand"}, maximum=65536)
+            turns = body.get("turns")
+            if not isinstance(turns, list) or not turns or len(turns) > 12:
+                raise RequestError(400, "Передай от 1 до 12 реплик для оценки IELTS Speaking.")
+            target_band = str(body.get("targetBand") or "7.5").strip()[:8]
+            self._json(english_trainer.evaluate_speaking_session(turns, target_band=target_band))
+        elif path == "/api/english/progress":
+            body = self._optional_fields({"kind", "topicId", "itemId", "passed", "band"})
+            kind = body.get("kind")
+            if kind not in ("grammar", "writing", "reading", "dictation", "speaking_mock"):
+                raise RequestError(400, "Неизвестный тип задания для профиля.")
+            for key in ("topicId", "itemId"):
+                if key in body and body[key] is not None and not isinstance(body[key], str):
+                    raise RequestError(400, "Проверь идентификаторы задания.")
+            band_val = body.get("band")
+            if band_val is not None and (not isinstance(band_val, (int, float)) or isinstance(band_val, bool)):
+                raise RequestError(400, "Проверь оценку Band.")
+            updated = user_profiles.record_trainer_progress(
+                _request_user_id(self),
+                kind=kind,
+                topic_id=body.get("topicId") or "",
+                item_id=body.get("itemId") or "",
+                passed=True if "passed" not in body else bool(body.get("passed")),
+                band=band_val,
+            )
+            self._json(_profile_payload(updated))
         elif path == "/api/profile":
             body = self._optional_fields({"name", "goal", "cefrLevel", "targetBand", "addFact", "facts"})
             if "facts" in body and (not isinstance(body["facts"], list) or len(body["facts"]) > 20):
@@ -1599,10 +1716,7 @@ class TutorHandler(BaseHTTPRequestHandler):
                 add_fact=body.get("addFact"),
                 facts=body.get("facts"),
             )
-            self._json({
-                **updated,
-                "googleAuthConfigured": bool(os.environ.get("SAM_GOOGLE_CLIENT_ID", "").strip()),
-            })
+            self._json(_profile_payload(updated))
         elif path == "/api/profile/forget":
             body = self._optional_fields({"ruleKey", "fact"})
             for key in ("ruleKey", "fact"):
@@ -1613,10 +1727,7 @@ class TutorHandler(BaseHTTPRequestHandler):
                 rule_key=body.get("ruleKey"),
                 fact=body.get("fact"),
             )
-            self._json({
-                **updated,
-                "googleAuthConfigured": bool(os.environ.get("SAM_GOOGLE_CLIENT_ID", "").strip()),
-            })
+            self._json(_profile_payload(updated))
         elif path == "/api/auth/google":
             body = self._fields("idToken")
             try:

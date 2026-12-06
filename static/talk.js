@@ -9,7 +9,9 @@ const TalkPane = (() => {
   let opened = false;
   let enrollmentBusy = false;
   let replyPlaying = null;
-  const guest = document.documentElement.hasAttribute("data-guest");
+  const guest =
+    typeof document !== "undefined" &&
+    Boolean(document.documentElement?.hasAttribute?.("data-guest"));
   let coachStyle = "edgy";
   let ieltsHudPart = "part1";
   let ieltsCardIndex = 0;
@@ -17,6 +19,20 @@ const TalkPane = (() => {
   let ieltsSecondsLeft = 60;
   let requestedMode = null;
   let activeSpeechQueue = null;
+  let tempPlaybackRate = null;
+
+  function speakWordWithRate(text, rate = 1, tone = "encouraging") {
+    if (isReplyPlaying(text, tone)) {
+      stopReply();
+      return Promise.resolve();
+    }
+    try {
+      tempPlaybackRate = rate;
+      return speak(text, "talk", "talk", null, "", tone, null, true);
+    } finally {
+      tempPlaybackRate = null;
+    }
+  }
   const chats = [];
   const normalizeChatMode = () => "tutor";
   const wireMode = () => "tutor";
@@ -59,6 +75,9 @@ const TalkPane = (() => {
     thinking: "Обдумываю ответ", speaking: "Говорю", error: "Разговор на паузе"
   };
   const codeSceneRe = /```|`[^`\n]+`|(?:^|[^\p{L}])(?:code|coding|python|javascript|typescript|react|html|css|sql|bug|debug|function|script|api|server|git|terminal|vscode|код\p{L}*|програм\p{L}*|скрипт\p{L}*|функц\p{L}*|питон\p{L}*|баг\p{L}*|сервер\p{L}*|сайт\p{L}*)(?=$|[^\p{L}])/iu;
+  const celebrateSceneRe = /(?:^|[^\p{L}])(?:awesome|great\s+job|well\s+done|perfect|brilliant|excellent|congrats|молодец|отлично|красава|супер|круто|идеально|браво)(?=$|[^\p{L}])/iu;
+  const coffeeSceneRe = /(?:^|[^\p{L}])(?:coffee|tea|break|relax|chill|tired|sleep|rest|кофе|чай|перерыв|отдых|устал|расслаб\p{L}*)(?=$|[^\p{L}])/iu;
+  const musicSceneRe = /(?:^|[^\p{L}])(?:music|song|sing|melody|audio|podcast|movie|музык\p{L}*|песн\p{L}*|подкаст\p{L}*|аудио\p{L}*|фильм\p{L}*)(?=$|[^\p{L}])/iu;
   const studySceneRe = /(?:^|[^\p{L}])(?:ielts|grammar|vocabulary|pronunciation|tense|past\s+simple|present\s+perfect|essay|band\s*\d|exam|english|study|learn|lesson|word|sentence|translate|mistake|грамматик\p{L}*|времен\p{L}*|артикль\p{L}*|словар\p{L}*|произнош\p{L}*|урок\p{L}*|экзамен\p{L}*|английск\p{L}*|перевод\p{L}*|предложен\p{L}*|учи\p{L}*|изуч\p{L}*|задани\p{L}*)(?=$|[^\p{L}])/iu;
   const ideaSceneRe = /(?:^|[^\p{L}])(?:idea\p{L}*|why|explain\p{L}*|example\p{L}*|tip|hint|brainstorm\p{L}*|suggest\p{L}*|solution\p{L}*|иде\p{L}*|почему|зачем|объясни\p{L}*|пример\p{L}*|совет\p{L}*|подскаж\p{L}*|придумай\p{L}*|предлож\p{L}*|решени\p{L}*|разниц\p{L}*|смысл\p{L}*)(?=$|[^\p{L}])/iu;
 
@@ -66,6 +85,9 @@ const TalkPane = (() => {
     const sample = `${text || ""}\n${replyText || ""}`.trim();
     if (!sample) return "";
     if (codeSceneRe.test(sample)) return "code";
+    if (celebrateSceneRe.test(sample)) return "celebrate";
+    if (coffeeSceneRe.test(sample)) return "coffee";
+    if (musicSceneRe.test(sample)) return "music";
     if (studySceneRe.test(sample)) return "study";
     if (ideaSceneRe.test(sample)) return "idea";
     return "";
@@ -82,6 +104,7 @@ const TalkPane = (() => {
     if (!coaching()) return;
     const face = byId("coach-face");
     if (name !== "speaking") face.setSpeechLevel?.(null);
+    if (name !== "listening" && name !== "hearing") face.setListenLevel?.(null);
     const label = name === "listening" && liveSession?.check ? "Жду подтверждения" : phaseLabels[name];
     if (face.dataset.phase !== name || byId("coach-phase").textContent !== label) {
       face.dataset.phase = name;
@@ -98,9 +121,123 @@ const TalkPane = (() => {
 
   const tabKey = "sam.ielts.sessions.v1";
   const autoplayKey = "sam.talk.spokenReplies.v1";
+  const subsKey = "sam.talk.subtitles.v1";
   const styleKey = "sam.ielts.coachStyle.v1";
   const voiceKey = "sam.ielts.referenceVoice.v1";
+  let subtitlesEnabled = true;
+  let subtitleSyncToken = 0;
+  let subtitleRafId = 0;
   let saveTimer = null;
+
+  function clearSubtitle() {
+    subtitleSyncToken++;
+    if (subtitleRafId) {
+      cancelAnimationFrame(subtitleRafId);
+      subtitleRafId = 0;
+    }
+    const wordEl = byId("coach-subtitle-word");
+    if (!wordEl) return;
+    wordEl.hidden = true;
+    wordEl.textContent = "";
+    delete wordEl.dataset.wordKey;
+    delete wordEl.dataset.tone;
+  }
+
+  function showSubtitleWord(text, tone = "neutral", wordMs = 360, wordKey = "") {
+    if (!coaching() || !subtitlesEnabled || !text) {
+      const wordEl = byId("coach-subtitle-word");
+      if (wordEl && !wordEl.hidden) {
+        wordEl.hidden = true;
+        wordEl.textContent = "";
+        delete wordEl.dataset.wordKey;
+      }
+      return;
+    }
+    const stageEl = byId("coach-subtitle-stage");
+    const wordEl = byId("coach-subtitle-word");
+    if (!stageEl || !wordEl) return;
+    stageEl.hidden = false;
+    const resolvedKey = wordKey || `${text}:${tone}`;
+    if (wordEl.dataset.wordKey === resolvedKey && !wordEl.hidden) return;
+    wordEl.dataset.wordKey = resolvedKey;
+    wordEl.dataset.tone = tone || "neutral";
+    wordEl.lang = /[а-яё]/i.test(text) ? "ru" : "en";
+    wordEl.style.setProperty("--word-ms", `${Math.max(220, Math.min(920, Math.round(wordMs)))}ms`);
+    wordEl.textContent = text;
+    wordEl.hidden = false;
+    wordEl.style.animation = "none";
+    void wordEl.offsetWidth;
+    wordEl.style.animation = "";
+  }
+
+  function syncClipSubtitles(text, { audio = null, context = null, start = 0, playerEl = null, signal = null, tone = "neutral" } = {}) {
+    if (!coaching() || !text || typeof VoiceTurn?.subtitleTimeline !== "function") return;
+    const token = ++subtitleSyncToken;
+    if (subtitleRafId) {
+      cancelAnimationFrame(subtitleRafId);
+      subtitleRafId = 0;
+    }
+    const samples = audio?.numberOfChannels >= 1 ? audio.getChannelData(0) : null;
+    const sampleRate = audio?.sampleRate || 24000;
+    let duration = audio ? audio.duration : (Number.isFinite(playerEl?.duration) ? playerEl.duration : 0);
+    let timeline = duration > 0 ? VoiceTurn.subtitleTimeline(text, duration, samples, sampleRate) : [];
+    let lastShownIdx = -1;
+    let sawAudio = Boolean(audio);
+
+    const updateWordForElapsed = (elapsed) => {
+      const wordEl = byId("coach-subtitle-word");
+      if (!subtitlesEnabled || !timeline.length) {
+        if (wordEl && !wordEl.hidden) wordEl.hidden = true;
+        return;
+      }
+      if (elapsed < -0.02) return;
+      const activeIdx = timeline.findIndex(item => elapsed >= item.start && elapsed <= item.end);
+      if (activeIdx !== -1) {
+        if (activeIdx !== lastShownIdx) {
+          lastShownIdx = activeIdx;
+          const entry = timeline[activeIdx];
+          showSubtitleWord(entry.text, tone, (entry.end - entry.start) * 1000, `${token}:${activeIdx}:${entry.text}`);
+        }
+        return;
+      }
+      const prevEnd = lastShownIdx !== -1 ? (timeline[lastShownIdx]?.end ?? 0) : 0;
+      if (lastShownIdx !== -1 && elapsed > prevEnd + 0.14 && wordEl && !wordEl.hidden) {
+        wordEl.hidden = true;
+      }
+    };
+
+    const step = () => {
+      subtitleRafId = 0;
+      if (token !== subtitleSyncToken || signal?.aborted || !coaching()) return;
+      if (audio && context) {
+        const elapsed = context.currentTime - start;
+        if (elapsed > duration + 0.06) {
+          clearSubtitle();
+          return;
+        }
+        updateWordForElapsed(elapsed);
+        subtitleRafId = requestAnimationFrame(step);
+        return;
+      }
+
+      if (playerEl) {
+        if (!duration && Number.isFinite(playerEl.duration) && playerEl.duration > 0) {
+          duration = playerEl.duration;
+          timeline = VoiceTurn.subtitleTimeline(text, duration, null, sampleRate);
+        }
+        const elapsed = Number(playerEl.currentTime) || 0;
+        if (elapsed > 0.01) sawAudio = true;
+        if (playerEl.ended || (sawAudio && playerEl.paused && !playerEl.currentSrc)) {
+          clearSubtitle();
+          return;
+        }
+        updateWordForElapsed(elapsed);
+        subtitleRafId = requestAnimationFrame(step);
+      }
+    };
+
+    subtitleRafId = requestAnimationFrame(step);
+  }
 
   function setCoachStyle(value) {
     if ((value !== "edgy" && value !== "standard") || value === coachStyle) return;
@@ -452,7 +589,7 @@ const TalkPane = (() => {
     }
   }
 
-  function highlightPronunciationText(utteranceNode, text, report) {
+  function highlightPronunciationText(utteranceNode, text, report, onSelectWord = null) {
     const weak = Array.isArray(report?.weakWords) ? report.weakWords : [];
     if (!utteranceNode || !weak.length || !text) return;
     const weakMap = new Map();
@@ -476,10 +613,10 @@ const TalkPane = (() => {
         btn.className = "pron-hl";
         btn.dataset.issue = item.issueType || "clarity";
         btn.textContent = word;
-        btn.title = `${item.phonemeHint || "произношение"} · ${item.score}/100 — ${item.tip || "нажми, чтобы послушать"}`;
+        btn.title = `${item.ipa || item.phonemeHint || "произношение"} · ${item.score}/100 — нажми для разбора`;
         btn.onclick = () => {
-          if (isReplyPlaying(item.word, "encouraging")) stopReply();
-          else speak(item.word, "talk", "talk", null, "", "encouraging", null, true);
+          onSelectWord?.(item);
+          speakWordWithRate(item.word, 1, "encouraging");
         };
         frag.append(btn);
       } else {
@@ -492,9 +629,68 @@ const TalkPane = (() => {
     utteranceNode.replaceChildren(frag);
   }
 
+  function wirePronDrillButton(btn, { targetPhrase, targetWord, idleLabel, repeatLabel, hasResult, onComplete }) {
+    const syncLabel = () => {
+      btn.dataset.drillRecording = "";
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = hasResult() ? repeatLabel : idleLabel;
+    };
+    syncLabel();
+    btn.onclick = async () => {
+      if (btn.dataset.drillRecording === "yes") {
+        await finishRecording(false);
+        return;
+      }
+      btn.dataset.drillRecording = "yes";
+      btn.setAttribute("aria-pressed", "true");
+      btn.textContent = "⏹ Стоп и проверить";
+      await record("talk", null, false, {
+        onRecordedBlob: async (blob) => {
+          if (!blob) {
+            syncLabel();
+            lockControls();
+            return;
+          }
+          btn.dataset.drillRecording = "";
+          btn.setAttribute("aria-pressed", "false");
+          btn.disabled = true;
+          btn.textContent = "⏳ Проверяю…";
+          try {
+            const resp = await request(
+              "/api/coach/pronunciation/drill?target=" + encodeURIComponent(targetPhrase),
+              { method: "POST", headers: { "Content-Type": "audio/wav" }, body: blob }
+            );
+            const data = await resp.json();
+            const nextRep = data?.pronunciationReport;
+            const key = (targetWord || "").toLowerCase();
+            const matched = Array.isArray(nextRep?.words)
+              ? nextRep.words.find(w => (w.word || "").toLowerCase() === key)
+              : null;
+            onComplete({
+              score: matched?.score ?? nextRep?.overallScore,
+              recognizedText: data?.recognizedText || "",
+              note: nextRep ? "" : "Запись слишком короткая или тихая — попробуй ещё раз.",
+            });
+            saveTab();
+            say("talk-status", "");
+          } catch (error) {
+            say("talk-status", error?.message || "Не удалось проверить отработку.", true);
+          } finally {
+            syncLabel();
+            lockControls();
+          }
+        },
+      });
+      if (!recording && !pendingMic) {
+        syncLabel();
+        lockControls();
+      }
+    };
+  }
+
   function renderPronunciationChip(article, entry) {
     const report = entry?.pronunciationReport;
-    if (!report || typeof report.overallScore !== "number") return;
+    if (!report || typeof report.overallScore !== "number") return null;
     const box = document.createElement("div");
     box.className = "pronunciation-chip";
     const head = document.createElement("div");
@@ -502,6 +698,105 @@ const TalkPane = (() => {
     const wpmText = report.wpm ? ` · ${report.wpm} WPM` : "";
     head.textContent = `🎯 Произношение: ${report.overallScore}/100${wpmText}`;
     box.append(head);
+
+    const wordCardHost = document.createElement("div");
+    let activeWordItem = (report.weakWords && report.weakWords[0]) || (report.wordSuggestions?.[0]
+      ? {
+          word: report.wordSuggestions[0].suggested,
+          ipa: report.wordSuggestions[0].ipa,
+          ruGuide: report.wordSuggestions[0].ruGuide,
+          soundTips: report.wordSuggestions[0].soundTips,
+          tip: report.wordSuggestions[0].reason,
+        }
+      : null);
+
+    function renderWordCard(item) {
+      wordCardHost.replaceChildren();
+      if (!item?.word) return;
+      activeWordItem = item;
+      const card = document.createElement("div");
+      card.className = "pron-word-card";
+
+      const row = document.createElement("div");
+      row.className = "pron-word-head";
+      const title = document.createElement("strong");
+      title.lang = "en";
+      title.textContent = item.word;
+      row.append(title);
+      if (item.ipa) {
+        const ipa = document.createElement("span");
+        ipa.className = "pron-ipa";
+        ipa.textContent = item.ipa;
+        row.append(ipa);
+      }
+      if (item.ruGuide) {
+        const guide = document.createElement("span");
+        guide.className = "pron-ru-guide";
+        guide.textContent = `[${item.ruGuide}]`;
+        row.append(guide);
+      }
+      if (item.syllableCount > 1 && item.stressedSyllable) {
+        const syl = document.createElement("span");
+        syl.className = "pronunciation-tip";
+        syl.textContent = `${item.syllableCount} сл., ударный ${item.stressedSyllable}-й`;
+        row.append(syl);
+      }
+      card.append(row);
+
+      const notes = [...new Set([...(Array.isArray(item.soundTips) ? item.soundTips : []), ...(item.tip ? [item.tip] : [])])];
+      for (const noteText of notes.slice(0, 2)) {
+        const p = document.createElement("p");
+        p.className = "pronunciation-tip";
+        p.textContent = noteText;
+        card.append(p);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "pron-drill-row";
+      const playNorm = document.createElement("button");
+      playNorm.type = "button";
+      playNorm.className = "pron-drill-btn";
+      playNorm.textContent = "🔊 1.0x";
+      playNorm.onclick = () => speakWordWithRate(item.word, 1, "encouraging");
+
+      const playSlow = document.createElement("button");
+      playSlow.type = "button";
+      playSlow.className = "pron-drill-btn";
+      playSlow.textContent = "🐢 0.72x";
+      playSlow.title = "Медленно и чётко по слогам";
+      playSlow.onclick = () => speakWordWithRate(item.word, 0.72, "encouraging");
+
+      const wordDrillBtn = document.createElement("button");
+      wordDrillBtn.type = "button";
+      wordDrillBtn.className = "pron-drill-btn";
+      const wordResEl = document.createElement("div");
+      const wordKey = item.word.toLowerCase();
+      const renderWordRes = () => {
+        const res = entry.wordDrillResults?.[wordKey];
+        if (!res) { wordResEl.hidden = true; return; }
+        wordResEl.hidden = false;
+        const ok = typeof res.score === "number" && res.score >= 82;
+        wordResEl.className = ok ? "pron-drill-result" : "pron-drill-result needs-work";
+        wordResEl.textContent = typeof res.score === "number"
+          ? `${typeof res.prevScore === "number" ? `Было ${res.prevScore} → Стало ` : ""}${res.score}/100${ok ? " · Закреплено!" : " · Повтори ещё разок"}`
+          : (res.note || "Повтори чуть громче.");
+      };
+      renderWordRes();
+      wirePronDrillButton(wordDrillBtn, {
+        targetPhrase: item.word,
+        targetWord: item.word,
+        idleLabel: `🎤 Повторить «${item.word}»`,
+        repeatLabel: `🎤 Ещё «${item.word}»`,
+        hasResult: () => Boolean(entry.wordDrillResults?.[wordKey]),
+        onComplete: (res) => {
+          entry.wordDrillResults = { ...(entry.wordDrillResults || {}), [wordKey]: { ...res, prevScore: item.score } };
+          renderWordRes();
+        },
+      });
+      actions.append(playNorm, playSlow, wordDrillBtn);
+      card.append(actions, wordResEl);
+      wordCardHost.append(card);
+    }
 
     if (Array.isArray(report.weakWords) && report.weakWords.length) {
       const row = document.createElement("div");
@@ -513,16 +808,46 @@ const TalkPane = (() => {
         btn.className = "pronunciation-word-btn";
         const issueBadge = item.phonemeHint ? ` · ${item.phonemeHint}` : "";
         btn.textContent = `🔊 ${item.word}${issueBadge} (${item.score})`;
-        btn.title = item.tip || "Послушать правильное звучание слова";
+        btn.title = item.tip || "Открыть разбор и озвучку слова";
         btn.onclick = () => {
-          if (isReplyPlaying(item.word, "encouraging")) stopReply();
-          else speak(item.word, "talk", "talk", null, "", "encouraging", null, true);
+          renderWordCard(item);
+          speakWordWithRate(item.word, 1, "encouraging");
         };
         row.append(btn);
       }
       if (row.childElementCount) box.append(row);
     }
-    if (report.tip) {
+
+    if (Array.isArray(report.wordSuggestions) && report.wordSuggestions.length) {
+      for (const sug of report.wordSuggestions) {
+        if (!sug?.suggested) continue;
+        const sugBox = document.createElement("div");
+        sugBox.className = "pron-suggest-box";
+        const label = document.createElement("span");
+        label.textContent = `Послышалось «${sug.spoken}» — возможно, вы имели в виду «${sug.suggested}»${sug.ipa ? ` ${sug.ipa}` : ""}?`;
+        const learnBtn = document.createElement("button");
+        learnBtn.type = "button";
+        learnBtn.className = "pron-drill-btn";
+        learnBtn.textContent = `Как сказать «${sug.suggested}»`;
+        learnBtn.onclick = () => {
+          renderWordCard({
+            word: sug.suggested,
+            ipa: sug.ipa,
+            ruGuide: sug.ruGuide,
+            soundTips: sug.soundTips,
+            tip: sug.reason,
+          });
+          speakWordWithRate(sug.suggested, 0.72, "encouraging");
+        };
+        sugBox.append(label, learnBtn);
+        box.append(sugBox);
+      }
+    }
+
+    if (activeWordItem) {
+      renderWordCard(activeWordItem);
+      box.append(wordCardHost);
+    } else if (report.tip) {
       const tip = document.createElement("p");
       tip.className = "pronunciation-tip";
       tip.textContent = report.tip;
@@ -537,7 +862,7 @@ const TalkPane = (() => {
       const titleRow = document.createElement("div");
       titleRow.className = "pron-drill-row";
       const label = document.createElement("span");
-      label.textContent = `🗣️ Отработка (${drill.issueLabel || "чёткость"}): `;
+      label.textContent = `🗣️ Отработка во фразе (${drill.issueLabel || "чёткость"}): `;
       const phraseEl = document.createElement("span");
       phraseEl.className = "pron-drill-phrase";
       phraseEl.lang = "en";
@@ -552,29 +877,15 @@ const TalkPane = (() => {
       listenBtn.type = "button";
       listenBtn.className = "pron-drill-btn";
       listenBtn.textContent = "🔊 Послушать";
-      listenBtn.onclick = () => {
-        if (isReplyPlaying(drill.drillPhrase, "encouraging")) stopReply();
-        else speak(drill.drillPhrase, "talk", "talk", null, "", "encouraging", null, true);
-      };
+      listenBtn.onclick = () => speakWordWithRate(drill.drillPhrase, 1, "encouraging");
 
       const drillBtn = document.createElement("button");
       drillBtn.type = "button";
       drillBtn.className = "pron-drill-btn";
-      const resetDrillBtn = () => {
-        drillBtn.dataset.drillRecording = "";
-        drillBtn.setAttribute("aria-pressed", "false");
-        drillBtn.textContent = entry.drillResult ? "🎤 Повторить ещё раз" : "🎤 Повторить вслух";
-      };
-      resetDrillBtn();
-
       const resultEl = document.createElement("div");
-      resultEl.className = "pron-drill-result";
       const renderDrillResult = () => {
         const res = entry.drillResult;
-        if (!res) {
-          resultEl.hidden = true;
-          return;
-        }
+        if (!res) { resultEl.hidden = true; return; }
         resultEl.hidden = false;
         const ok = typeof res.score === "number" && res.score >= 78;
         resultEl.className = ok ? "pron-drill-result" : "pron-drill-result needs-work";
@@ -587,72 +898,31 @@ const TalkPane = (() => {
         resultEl.textContent = `${diff}${res.score}/100${tail}`;
       };
       renderDrillResult();
-
-      drillBtn.onclick = async () => {
-        if (drillBtn.dataset.drillRecording === "yes") {
-          await finishRecording(false);
-          return;
-        }
-        drillBtn.dataset.drillRecording = "yes";
-        drillBtn.setAttribute("aria-pressed", "true");
-        drillBtn.textContent = "⏹ Стоп и проверить";
-        await record("talk", null, false, {
-          onRecordedBlob: async (blob) => {
-            if (!blob) {
-              resetDrillBtn();
-              lockControls();
-              return;
-            }
-            drillBtn.dataset.drillRecording = "";
-            drillBtn.setAttribute("aria-pressed", "false");
-            drillBtn.disabled = true;
-            drillBtn.textContent = "⏳ Проверяю…";
-            try {
-              const resp = await request(
-                "/api/coach/pronunciation/drill?target=" + encodeURIComponent(drill.drillPhrase),
-                { method: "POST", headers: { "Content-Type": "audio/wav" }, body: blob }
-              );
-              const data = await resp.json();
-              const nextRep = data?.pronunciationReport;
-              const targetWord = (drill.targetWord || "").toLowerCase();
-              const matchedWord = Array.isArray(nextRep?.words)
-                ? nextRep.words.find(w => (w.word || "").toLowerCase() === targetWord)
-                : null;
-              entry.drillResult = {
-                score: matchedWord?.score ?? nextRep?.overallScore,
-                prevScore: drill.previousScore,
-                recognizedText: data?.recognizedText || "",
-                note: nextRep ? "" : "Запись слишком короткая или тихая — попробуй ещё раз.",
-              };
-              renderDrillResult();
-              saveTab();
-              say("talk-status", "");
-            } catch (error) {
-              say("talk-status", error?.message || "Не удалось проверить отработку.", true);
-            } finally {
-              resetDrillBtn();
-              lockControls();
-            }
-          },
-        });
-        if (!recording && !pendingMic) {
-          resetDrillBtn();
-          lockControls();
-        }
-      };
+      wirePronDrillButton(drillBtn, {
+        targetPhrase: drill.drillPhrase,
+        targetWord: drill.targetWord,
+        idleLabel: "🎤 Повторить фразу",
+        repeatLabel: "🎤 Повторить ещё раз",
+        hasResult: () => Boolean(entry.drillResult),
+        onComplete: (res) => {
+          entry.drillResult = { ...res, prevScore: drill.previousScore };
+          renderDrillResult();
+        },
+      });
 
       btnRow.append(listenBtn, drillBtn);
       drillBox.append(btnRow, resultEl);
       box.append(drillBox);
     }
     article.append(box);
+    return renderWordCard;
   }
 
   function studentMessage(entry) {
     const text = entry?.text || "";
     const article = makeMessage("student", text);
-    highlightPronunciationText(article.querySelector(".utterance"), text, entry?.pronunciationReport);
-    renderPronunciationChip(article, entry);
+    const selectWord = renderPronunciationChip(article, entry);
+    highlightPronunciationText(article.querySelector(".utterance"), text, entry?.pronunciationReport, selectWord);
     if (text.trim().length >= 2) {
       const actions = document.createElement("div");
       actions.className = "student-actions";
@@ -718,6 +988,27 @@ const TalkPane = (() => {
       };
       article.querySelector(".author").append(listen);
     }
+    if (reply.criteria && typeof reply.criteria === "object") {
+      const grid = document.createElement("div");
+      grid.className = "talk-scorecard-criteria";
+      for (const item of Object.values(reply.criteria)) {
+        if (!item || typeof item !== "object") continue;
+        const box = document.createElement("div");
+        box.className = "talk-scorecard-item";
+        const head = document.createElement("strong");
+        const title = document.createElement("span");
+        title.textContent = item.label || "";
+        const band = document.createElement("span");
+        const val = Number(item.band);
+        band.textContent = Number.isFinite(val) ? `Band ${val.toFixed(1)}` : "";
+        head.append(title, band);
+        const note = document.createElement("div");
+        note.textContent = item.note || "";
+        box.append(head, note);
+        grid.append(box);
+      }
+      if (grid.childElementCount) article.append(grid);
+    }
     if (Array.isArray(reply.sources)) {
       const links = document.createElement("ul");
       links.className = "reply-sources";
@@ -769,7 +1060,8 @@ const TalkPane = (() => {
       const entry = {
         student: false, text: reply.text, hint: sameHint ? "" : reply.hint,
         voiceText: reply.voiceText, tone: reply.tone, voiceBeats: reply.voiceBeats, sources: reply.sources,
-        dialogueEngine: reply.dialogueEngine
+        dialogueEngine: reply.dialogueEngine,
+        ...(reply.criteria ? { criteria: reply.criteria } : {}),
       };
       currentChat.entries.push(entry);
       log.append(replyMessage(entry, "talk"));
@@ -940,7 +1232,7 @@ const TalkPane = (() => {
           activeSpeechQueue = speechQueue;
         }
 
-        const response = await fetch(wantsAudio && !live ? "/api/coach/stream?readAloud=yes" : "/api/coach/stream", {
+        const response = await fetch(wantsAudio ? "/api/coach/stream?readAloud=yes" : "/api/coach/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: requestBody,
@@ -1412,10 +1704,36 @@ const TalkPane = (() => {
     }
   }
 
+  function collectSpeakingTurns(entries) {
+    if (!Array.isArray(entries)) return [];
+    const collected = [];
+    let lastQuestion = "";
+    for (const item of entries) {
+      if (!item) continue;
+      if (!item.student && item.text) {
+        lastQuestion = item.text;
+        continue;
+      }
+      if (item.student && item.text && /[A-Za-z]/.test(item.text)) {
+        collected.push({
+          part: "dialogue",
+          question: lastQuestion,
+          answer: item.text,
+          ...(item.pronunciationReport ? { pronunciationReport: item.pronunciationReport } : {}),
+        });
+      }
+    }
+    return collected.slice(-10);
+  }
+
   function renderPractice() {
     const mode = normalizeChatMode(currentChat?.chatMode);
-    const practice = currentChat?.coachState?.practice;
-    byId("coach-feedback").hidden = mode !== "ielts" || !(practice?.samples?.length || practice?.longAnswer);
+    const feedbackBtn = byId("coach-feedback");
+    if (feedbackBtn) {
+      const englishTurns = collectSpeakingTurns(currentChat?.entries).filter(t => (t.answer.match(/[A-Za-z]+/g) || []).length >= 3);
+      feedbackBtn.hidden = englishTurns.length === 0;
+      feedbackBtn.textContent = "Оценить Speaking (4 критерия)";
+    }
     const answer = byId("talk-answer");
     answer.maxLength = (mode === "assistant" || mode === "tutor" || (mode === "ielts" && ieltsHudPart !== "part1")) ? 4000 : 400;
     const unclear = byId("unheard-preview");
@@ -1427,6 +1745,7 @@ const TalkPane = (() => {
   }
 
   function afterSpoken(live = null) {
+    clearSubtitle();
     phase(live ? "opening" : "idle", "neutral", live ? "" : undefined);
   }
 
@@ -1511,9 +1830,72 @@ const TalkPane = (() => {
     if (soundOnButton) soundOnButton.onclick = () => applyAutoplay(true);
     if (muteButton) muteButton.onclick = () => applyAutoplay(false);
     if (composeMuteButton) composeMuteButton.onclick = () => applyAutoplay(!autoplayBox.checked);
+
+    const subsOnButton = byId("coach-subs-on");
+    const subsOffButton = byId("coach-subs-off");
+    const subtitleStage = byId("coach-subtitle-stage");
+    function applySubtitles(enabled) {
+      subtitlesEnabled = Boolean(enabled);
+      try { localStorage.setItem(subsKey, subtitlesEnabled ? "on" : "off"); } catch { }
+      if (subsOnButton) subsOnButton.setAttribute("aria-pressed", String(subtitlesEnabled));
+      if (subsOffButton) subsOffButton.setAttribute("aria-pressed", String(!subtitlesEnabled));
+      if (subtitleStage) subtitleStage.hidden = !subtitlesEnabled;
+      if (!subtitlesEnabled) {
+        const wordEl = byId("coach-subtitle-word");
+        if (wordEl) {
+          wordEl.hidden = true;
+          wordEl.textContent = "";
+          delete wordEl.dataset.wordKey;
+        }
+      }
+    }
+    try { subtitlesEnabled = localStorage.getItem(subsKey) !== "off"; } catch { }
+    applySubtitles(subtitlesEnabled);
+    if (subsOnButton) subsOnButton.onclick = () => applySubtitles(true);
+    if (subsOffButton) subsOffButton.onclick = () => applySubtitles(false);
     byId("coach-retry").onclick = () => exchange();
-    byId("coach-feedback").onclick = () => exchange(currentChat.language === "ru" ? "Разбор ответа" : "Give me feedback",
-      null, {}, "Разбор ответа");
+    byId("coach-feedback").onclick = async () => {
+      const turns = collectSpeakingTurns(currentChat?.entries);
+      if (!turns.length) {
+        exchange(currentChat.language === "ru" ? "Разбор ответа" : "Give me feedback", null, {}, "Разбор ответа");
+        return;
+      }
+      const btn = byId("coach-feedback");
+      btn.disabled = true;
+      say("talk-status", "Оцениваю Speaking по 4 критериям IELTS…");
+      try {
+        const res = await postJSON("/api/english/speaking-scorecard", { turns });
+        const card = await res.json();
+        const parts = [card.scoreLabel, card.summary];
+        if (card.corrections?.length) parts.push("Точки роста:\n• " + card.corrections.join("\n• "));
+        if (card.improvedVersion) parts.push("Вариант Band 8–9:\n" + card.improvedVersion);
+        addReply({
+          text: parts.filter(Boolean).join("\n\n"),
+          hint: "",
+          tone: "encouraging",
+          language: currentChat?.language || "en",
+          memory,
+          coachState: currentChat?.coachState,
+          practice: currentChat?.practice,
+          criteria: card.criteria,
+        });
+        if (currentChat?.id) {
+          postJSON("/api/english/progress", {
+            kind: "speaking_mock",
+            topicId: currentChat.coachState?.topic || "general",
+            itemId: `live_${currentChat.id}_${turns.length}`,
+            passed: (card.overallBand || 0) >= 6.0,
+            band: card.overallBand,
+          }).catch(() => {});
+        }
+        say("talk-status", "");
+        saveTab();
+      } catch (err) {
+        say("talk-status", err?.message || "Не удалось оценить Speaking-сессию.", true);
+      } finally {
+        lockControls();
+      }
+    };
     byId("unheard-edit").onclick = openUnheardDraft;
     function submitTalkDraft() {
       const draft = byId("talk-answer");
@@ -1842,17 +2224,21 @@ const TalkPane = (() => {
   }
   return {
     init, lock, open, openMode, leave, coaching, russianMic, phase, voiceUrl, prepareReply, replyMessage, setReplyPlaying, afterCapture, cancelExchange, editRecordedDraft, finishPronunciation, submitHoldAnalysis,
+    clearSubtitle, syncClipSubtitles, showSubtitleWord,
     isAssistantChat: () => coaching() && normalizeChatMode(currentChat?.chatMode) !== "ielts",
-    afterSpoken, playbackRate: () => currentChat?.coachState?.practice?.playbackRate || 1, isOpen: () => opened, forward(text) { forwardedQuestion = text; },
+    afterSpoken, playbackRate: () => tempPlaybackRate || currentChat?.coachState?.practice?.playbackRate || 1, isOpen: () => opened, forward(text) { forwardedQuestion = text; },
     listenURL(checking = false, languageHint = null) {
       const { topic, move, goal_type, goal_move } = currentChat.coachState || {};
       if (!checking && currentChat.coachState?.practice?.pronunciationWord === "client") {
         return "/api/coach/listen?" + params({ language: currentChat.language, target: "client" });
       }
+      const lastTeacher = [...(currentChat?.entries || [])].reverse().find(e => !e?.student && e?.text)?.text || "";
+      const question = !checking && lastTeacher ? lastTeacher.slice(0, 140) : "";
       return "/api/coach/listen?" + params({
         language: checking ? liveSession?.check?.language || currentChat.language : currentChat.language, bilingual: "yes", phase: currentChat.practice?.phase || "", check: checking ? "yes" : "no",
         ...(!checking && (languageHint === "en" || languageHint === "ru") ? { languageHint } : {}),
-        ...(topic ? { topic, move } : {}), ...(goal_type ? { goal_type, goal_move } : {})
+        ...(topic ? { topic, move } : {}), ...(goal_type ? { goal_type, goal_move } : {}),
+        ...(question ? { question } : {}),
       });
     }
   };

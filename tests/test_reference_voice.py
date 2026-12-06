@@ -521,6 +521,18 @@ class ReferenceVoiceTests(unittest.TestCase):
             "three plus four equals seven! Check the A P I.",
         )
 
+    def test_unified_bilingual_tts_smooths_quotes_ordinals_and_timing(self):
+        raw = '1. Исправляем: Ты написал "Hello, my name is English". Это ошибка!\n2. Фраза "I want to practice." была плохой.'
+        cleaned = local_voice_clone._normalize_raw_for_tts(raw)
+        self.assertTrue(cleaned.startswith("В первую очередь, Исправляем"))
+        self.assertIn("Во вторую очередь, Фраза", cleaned)
+        self.assertNotIn('"', cleaned)
+        dur, _ = local_voice_clone._render_timing(
+            "Фраза I want to practice English, была твоя ошибка.",
+            4.2, local_voice_clone.REF_TEXT, "neutral",
+        )
+        self.assertGreaterEqual(dur, 4.1)
+
     def test_checkpoint_and_accentizer_handle_english_and_cached_stress_safely(self):
         with patch.object(local_voice_clone, "_accentizer") as accent:
             accent.return_value.process_all.side_effect = lambda s: s.replace("привет", "прив+ет")

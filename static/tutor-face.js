@@ -1,6 +1,6 @@
 "use strict";
 
-// The voice controller sets phase, tone, and speech level as each reply plays.
+// The voice controller sets phase, tone, scene, speech level, and mic listen level.
 if (!customElements.get("tutor-face")) {
   customElements.define("tutor-face", class extends HTMLElement {
     setSpeechLevel(level) {
@@ -10,216 +10,336 @@ if (!customElements.get("tutor-face")) {
           this.speechLevel = undefined;
           this.removeAttribute("data-lipsync");
           mouth?.style.removeProperty("--sam-mouth-open");
+          for (let i = 1; i <= 5; i++) mouth?.style.removeProperty(`--b${i}`);
         }
         return;
       }
-      const step = Math.round(Math.max(0, Math.min(1, level)) * 12);
-      if (step === this.speechLevel) return;
+      const clamped = Math.max(0, Math.min(1, level));
+      const step = Math.round(clamped * 16);
+      const tick = (this._lipPhase = ((this._lipPhase || 0) + 1) % 360);
       this.speechLevel = step;
       this.toggleAttribute("data-lipsync", true);
-      mouth?.style.setProperty("--sam-mouth-open", String(.35 + step * .085));
+      mouth?.style.setProperty("--sam-mouth-open", (.36 + clamped * .96).toFixed(3));
+      const weights = [0.55, 0.88, 1.0, 0.88, 0.55];
+      for (let i = 0; i < 5; i++) {
+        const ripple = 0.78 + 0.22 * Math.sin(tick * 0.42 + i * 1.15);
+        const h = Math.max(0.28, Math.min(1.26, 0.28 + clamped * weights[i] * ripple * 1.05));
+        mouth?.style.setProperty(`--b${i + 1}`, h.toFixed(3));
+      }
+    }
+
+    setListenLevel(level) {
+      if (!Number.isFinite(level)) {
+        if (this.listenLevel !== undefined) {
+          this.listenLevel = undefined;
+          this.style.removeProperty("--listen-level");
+        }
+        return;
+      }
+      const clamped = Math.max(0, Math.min(1, level));
+      if (Math.abs(clamped - (this.listenLevel ?? -1)) < 0.04) return;
+      this.listenLevel = clamped;
+      this.style.setProperty("--listen-level", clamped.toFixed(3));
+    }
+
+    _applyGaze(x, y, tilt = 0) {
+      if (this._reducedMotion) return;
+      this.style.setProperty("--ptr-x", `${x.toFixed(2)}px`);
+      this.style.setProperty("--ptr-y", `${y.toFixed(2)}px`);
+      this.style.setProperty("--ptr-lean", `${tilt.toFixed(2)}deg`);
+    }
+
+    _scheduleLifeBeat() {
+      clearTimeout(this._lifeTimer);
+      clearTimeout(this._actionResetTimer);
+      if (!this.isConnected || this._reducedMotion) return;
+      const delay = 2500 + Math.random() * 3200;
+      this._lifeTimer = setTimeout(() => {
+        if (!this.isConnected) return;
+        const phase = this.dataset.phase || "idle";
+        const tone = this.dataset.tone || "neutral";
+        if (phase === "idle") {
+          const sx = (Math.random() - 0.5) * 7.0;
+          const sy = (Math.random() - 0.5) * 2.5;
+          this._applyGaze(sx, sy, sx * 0.42);
+          if (tone !== "angry" && Math.random() < 0.42) {
+            const actions = ["wink", "curious", "smirk"];
+            const action = actions[Math.floor(Math.random() * actions.length)];
+            this.dataset.idleAction = action;
+            this._actionResetTimer = setTimeout(() => {
+              if (this.isConnected) delete this.dataset.idleAction;
+            }, 1500);
+          }
+        } else {
+          if (this.dataset.idleAction) delete this.dataset.idleAction;
+          this._applyGaze(0, 0, 0);
+        }
+        this._scheduleLifeBeat();
+      }, delay);
     }
 
     connectedCallback() {
-      if (this.querySelector(".sam-actor")) return;
-      this.setAttribute("aria-hidden", "true");
-      this.innerHTML = `
-        <span class="sam-glow"></span>
-        <span class="sam-shadow"></span>
-        <svg class="sam-actor" viewBox="0 0 280 220" width="100%" height="100%" focusable="false">
-          <defs>
-            <linearGradient id="sam-shell-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#3c506b"/>
-              <stop offset="52%" stop-color="#223045"/>
-              <stop offset="100%" stop-color="#131c2b"/>
-            </linearGradient>
-            <linearGradient id="sam-back-finger" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#26364d"/>
-              <stop offset="100%" stop-color="#0f1724"/>
-            </linearGradient>
-            <linearGradient id="sam-visor-grad" x1=".15" y1="0" x2=".85" y2="1">
-              <stop offset="0%" stop-color="#142338"/>
-              <stop offset="55%" stop-color="#08101c"/>
-              <stop offset="100%" stop-color="#040811"/>
-            </linearGradient>
-            <linearGradient id="sam-cyan-eye" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#9cf2ff"/>
-              <stop offset="45%" stop-color="#3ad0ff"/>
-              <stop offset="100%" stop-color="#1299f0"/>
-            </linearGradient>
-            <linearGradient id="sam-angry-eye" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffd06b"/>
-              <stop offset="45%" stop-color="#ff5b2b"/>
-              <stop offset="100%" stop-color="#dc1e1e"/>
-            </linearGradient>
-            <radialGradient id="sam-rage-visor-grad" cx=".5" cy=".55" r=".65">
-              <stop offset="0%" stop-color="#380b10"/>
-              <stop offset="65%" stop-color="#22060a"/>
-              <stop offset="100%" stop-color="#4d0d0b"/>
-            </radialGradient>
-            <linearGradient id="sam-cap-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#3d506b"/>
-              <stop offset="100%" stop-color="#1a2536"/>
-            </linearGradient>
-            <filter id="sam-neon" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="3.4" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-            <clipPath id="sam-visor-clip">
-              <rect x="78" y="84" width="124" height="86" rx="41" ry="41"/>
-            </clipPath>
-          </defs>
+      this._reducedMotion = typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
-          <!-- Top-head cartoon rage flames (shown when angry) -->
-          <g class="sam-fire">
-            <path class="sam-flame-outer f1" d="M96 76 C84 56 89 35 103 24 C101 40 112 49 116 68 Z" fill="#ff542e"/>
-            <path class="sam-flame-outer f2" d="M118 72 C109 42 123 16 142 6 C138 28 152 38 148 70 Z" fill="#ff3c24"/>
-            <path class="sam-flame-outer f3" d="M142 70 C140 44 156 20 172 12 C169 32 178 46 168 74 Z" fill="#ff6629"/>
-            <path class="sam-flame-outer f4" d="M164 76 C171 54 185 38 193 29 C194 48 188 62 180 78 Z" fill="#ff4b2b"/>
-            <path class="sam-flame-inner" d="M122 72 C119 52 131 32 141 24 C143 41 153 50 147 72 Z" fill="#ffcf4d"/>
-            <path class="sam-flame-inner" d="M150 72 C152 54 163 40 170 35 C171 49 166 60 158 72 Z" fill="#ffe175"/>
-            <circle class="sam-spark s1" cx="72" cy="58" r="3.5" fill="#ff8438"/>
-            <circle class="sam-spark s2" cx="206" cy="52" r="3" fill="#ffcf4d"/>
-            <circle class="sam-spark s3" cx="108" cy="14" r="2.6" fill="#ffae42"/>
-          </g>
+      if (!this.querySelector(".sam-actor")) {
+        this.setAttribute("aria-hidden", "true");
+        this.innerHTML = `
+          <span class="sam-glow"></span>
+          <span class="sam-shadow"></span>
+          <svg class="sam-actor" viewBox="0 0 280 212" width="100%" height="100%" focusable="false">
+            <defs>
+              <linearGradient id="sam-shell-grad" x1=".12" y1="0" x2=".88" y2="1">
+                <stop offset="0%" stop-color="#5d7ca1"/>
+                <stop offset="52%" stop-color="#3a5475"/>
+                <stop offset="100%" stop-color="#243750"/>
+              </linearGradient>
+              <linearGradient id="sam-back-finger" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#354b69"/>
+                <stop offset="100%" stop-color="#172436"/>
+              </linearGradient>
+              <linearGradient id="sam-visor-grad" x1=".15" y1="0" x2=".85" y2="1">
+                <stop offset="0%" stop-color="#142942"/>
+                <stop offset="65%" stop-color="#091322"/>
+                <stop offset="100%" stop-color="#050b14"/>
+              </linearGradient>
+              <linearGradient id="sam-cyan-eye" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#b8f8ff"/>
+                <stop offset="45%" stop-color="#3cd8ff"/>
+                <stop offset="100%" stop-color="#0e95eb"/>
+              </linearGradient>
+              <linearGradient id="sam-angry-eye" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffef9e"/>
+                <stop offset="48%" stop-color="#ff6b26"/>
+                <stop offset="100%" stop-color="#dc221a"/>
+              </linearGradient>
+              <radialGradient id="sam-rage-visor-grad" cx=".5" cy=".54" r=".68">
+                <stop offset="0%" stop-color="#330b10"/>
+                <stop offset="70%" stop-color="#1a0508"/>
+                <stop offset="100%" stop-color="#450d0e"/>
+              </radialGradient>
+              <linearGradient id="sam-cap-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#476080"/>
+                <stop offset="100%" stop-color="#223248"/>
+              </linearGradient>
+              <filter id="sam-neon" x="-35%" y="-35%" width="170%" height="170%">
+                <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <filter id="sam-soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#091524" flood-opacity=".28"/>
+              </filter>
+              <clipPath id="sam-visor-clip">
+                <rect x="76" y="84" width="128" height="84" rx="28" ry="28"/>
+              </clipPath>
+            </defs>
 
-          <!-- Listening soundwave pulses -->
-          <g class="sam-waves" filter="url(#sam-neon)">
-            <path class="sam-wave w-left" d="M40 127 L46 127 L50 112 L55 142 L60 120 L64 127" fill="none" stroke="#44d7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path class="sam-wave w-right" d="M216 127 L220 127 L225 113 L230 141 L235 121 L240 127" fill="none" stroke="#44d7ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </g>
-
-          <!-- Over-ear headphones (opening / listening / hearing) -->
-          <g class="sam-headphones">
-            <path d="M62 124 C60 66 220 66 218 124" fill="none" stroke="#1e2b3e" stroke-width="11" stroke-linecap="round"/>
-            <path d="M74 88 C108 66 172 66 206 88" fill="none" stroke="#3fd5ff" stroke-width="4" stroke-linecap="round" filter="url(#sam-neon)"/>
-            <rect x="52" y="102" width="16" height="48" rx="8" fill="#1b2738" stroke="#3fd5ff" stroke-width="2.2"/>
-            <rect x="212" y="102" width="16" height="48" rx="8" fill="#1b2738" stroke="#3fd5ff" stroke-width="2.2"/>
-          </g>
-
-          <!-- Thinking speech bubble (...) -->
-          <g class="sam-bubble" filter="url(#sam-neon)">
-            <rect x="104" y="18" width="72" height="38" rx="15" fill="#215e8c" fill-opacity=".86" stroke="#4ce0ff" stroke-width="2.2"/>
-            <path d="M128 55 L122 65 L138 55 Z" fill="#215e8c" stroke="#4ce0ff" stroke-width="1.6" stroke-linejoin="round"/>
-            <circle class="sam-dot d1" cx="124" cy="37" r="4.2" fill="#8ef1ff"/>
-            <circle class="sam-dot d2" cx="140" cy="37" r="4.2" fill="#8ef1ff"/>
-            <circle class="sam-dot d3" cx="156" cy="37" r="4.2" fill="#8ef1ff"/>
-          </g>
-
-          <!-- Idea lightbulb (encouraging / insight) -->
-          <g class="sam-bulb" filter="url(#sam-neon)">
-            <g class="sam-bulb-rays" stroke="#5ce4ff" stroke-width="2.4" stroke-linecap="round">
-              <line x1="140" y1="6" x2="140" y2="14"/>
-              <line x1="115" y1="14" x2="121" y2="20"/>
-              <line x1="165" y1="14" x2="159" y2="20"/>
-              <line x1="108" y1="34" x2="116" y2="34"/>
-              <line x1="172" y1="34" x2="164" y2="34"/>
+            <!-- Crisp comic cel-shaded flames when angry -->
+            <g class="sam-fire">
+              <path class="sam-flame-outer f1" d="M97 79 C85 57 91 37 107 28 C104 43 114 53 117 73 Z" fill="#ff5b2b" stroke="#182232" stroke-width="2.4" stroke-linejoin="round"/>
+              <path class="sam-flame-outer f2" d="M120 74 C112 45 125 18 141 11 C138 30 151 41 147 73 Z" fill="#ff4726" stroke="#182232" stroke-width="2.4" stroke-linejoin="round"/>
+              <path class="sam-flame-outer f3" d="M144 73 C143 46 157 24 172 17 C169 35 178 49 168 75 Z" fill="#ff6e26" stroke="#182232" stroke-width="2.4" stroke-linejoin="round"/>
+              <path class="sam-flame-outer f4" d="M164 79 C171 58 184 43 192 34 C193 50 187 64 179 80 Z" fill="#ff542b" stroke="#182232" stroke-width="2.4" stroke-linejoin="round"/>
+              <path class="sam-flame-inner" d="M126 74 C124 56 133 38 141 31 C143 45 151 55 146 74 Z" fill="#ffd447"/>
+              <path class="sam-flame-inner" d="M151 74 C152 57 162 44 168 39 C169 51 164 62 158 74 Z" fill="#ffe169"/>
+              <circle class="sam-spark s1" cx="76" cy="58" r="3.4" fill="#ff7b2e" stroke="#182232" stroke-width="1.5"/>
+              <circle class="sam-spark s2" cx="204" cy="52" r="3" fill="#ffd447" stroke="#182232" stroke-width="1.5"/>
             </g>
-            <path d="M140 16 C128 16 121 25 121 34 C121 41 126 46 129 51 L151 51 C154 46 159 41 159 34 C159 25 152 16 140 16 Z" fill="#2dbef7" fill-opacity=".88" stroke="#9ef4ff" stroke-width="2"/>
-            <path d="M135 45 L135 37 Q140 31 145 37 L145 45" fill="none" stroke="#e4fbff" stroke-width="2" stroke-linecap="round"/>
-            <rect x="131" y="52" width="18" height="7" rx="3" fill="#2b4561" stroke="#62dfff" stroke-width="1.4"/>
-          </g>
 
-          <!-- Metallic robot hand peeking occasionally from behind Sam (larger palm/arm, compact shorter fingers) -->
-          <g class="sam-bird">
-            <g class="sam-bird-burst" stroke="#ff8640" stroke-width="2" stroke-linecap="round" filter="url(#sam-neon)">
-              <line x1="248" y1="84" x2="248" y2="90"/>
-              <line x1="234" y1="89" x2="238.5" y2="93.5"/>
-              <line x1="262" y1="89" x2="257.5" y2="93.5"/>
+            <!-- Chunky comic robot antenna -->
+            <g class="sam-antenna">
+              <rect x="136.5" y="45" width="7" height="26" rx="3.5" fill="#5d7ca1" stroke="#152030" stroke-width="2.6"/>
+              <circle class="sam-antenna-orb" cx="140" cy="40" r="8.5" fill="#46dcff" stroke="#152030" stroke-width="2.6"/>
+              <circle cx="137" cy="37" r="2.2" fill="#ffffff"/>
             </g>
-            <!-- Subtle outer neon glow under larger gauntlet + shorter finger -->
-            <g filter="url(#sam-neon)">
-              <!-- Compact curled fingers + thumb tucked tightly BEHIND the palm -->
-              <path d="M225.5 144 C224 139.5 226.5 135 230.5 135 L234 137 L234 150 C229.5 149.5 226.5 147.5 225.5 144 Z" fill="url(#sam-back-finger)" stroke="#ff5e36" stroke-width="1.25" stroke-linejoin="round"/>
-              <path d="M229 133 C229 126.5 232 123 236 123 C238.5 123 240.5 125 241 128 L240 137 L229.5 136 Z" fill="url(#sam-back-finger)" stroke="#ff5e36" stroke-width="1.25" stroke-linejoin="round"/>
-              <path d="M255 128 C255.5 124.5 258 123 261 123.5 C264.5 124 266.5 127.5 265.5 134 L255 136 Z" fill="url(#sam-back-finger)" stroke="#ff5e36" stroke-width="1.25" stroke-linejoin="round"/>
-              <path d="M263.5 134.5 C264.5 131 267 129.5 269.5 131 C271.5 132.5 271.5 137.5 269 142 C267 145 264.5 146 262.5 144.5 Z" fill="url(#sam-back-finger)" stroke="#ff5e36" stroke-width="1.25" stroke-linejoin="round"/>
-              <!-- Sturdy robot gauntlet forearm / cuff -->
-              <path d="M234.5 166 L261.5 166 L259.5 180 C259 183 255.5 185 248 185 C240.5 185 237 183 236.5 180 Z" fill="url(#sam-shell-grad)" stroke="#ff6238" stroke-width="1.5" stroke-linejoin="round"/>
-              <!-- Larger sculpted dorsal palm + shorter, compact extended middle finger -->
-              <path d="M234.5 167 C231 160 228.5 146 230 134 C231 127.5 235.5 125 241.5 125 L241.5 101.5 C241.5 94 254.5 94 254.5 101.5 L254.5 125 C260.5 125 265 127.5 266 134 C267.5 146 265 160 261.5 167 Z" fill="url(#sam-shell-grad)" stroke="#ff6638" stroke-width="1.6" stroke-linejoin="round"/>
+
+            <!-- Listening soundwave pulses -->
+            <g class="sam-waves" filter="url(#sam-neon)">
+              <path class="sam-wave w-left" d="M31 126 L37 126 L42 111 L47 141 L52 119 L57 126" fill="none" stroke="#3ed8ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="sam-wave w-right" d="M223 126 L228 126 L233 112 L238 140 L243 120 L249 126" fill="none" stroke="#3ed8ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
             </g>
-            <!-- Clean metallic gauntlet details -->
-            <path d="M238 172 L258 172" fill="none" stroke="#ff8248" stroke-width="1.35" stroke-linecap="round" stroke-opacity=".7"/>
-            <path d="M238.5 177.5 L257.5 177.5" fill="none" stroke="#ff8248" stroke-width="1" stroke-linecap="round" stroke-opacity=".4"/>
-            <path d="M244 121 L244 101.5 C244 98.5 245.8 97.2 248 97.2" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M243.5 109 Q248 110.5 252.5 109" fill="none" stroke="#0d1522" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M243.5 108.2 Q248 109.7 252.5 108.2" fill="none" stroke="#ff854d" stroke-width=".9" stroke-linecap="round" stroke-opacity=".65"/>
-            <path d="M243 118 Q248 119.5 253 118" fill="none" stroke="#0d1522" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M243 117.2 Q248 118.7 253 117.2" fill="none" stroke="#ff854d" stroke-width=".9" stroke-linecap="round" stroke-opacity=".65"/>
-            <!-- Sleek dorsal palm plate highlight -->
-            <path d="M237.5 131 L240 159" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-width="1.3" stroke-linecap="round"/>
-            <path d="M248 128 L248 159" fill="none" stroke="#ffffff" stroke-opacity=".09" stroke-width="1.3" stroke-linecap="round"/>
-            <path d="M258.5 131 L256 159" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.3" stroke-linecap="round"/>
-            <path d="M234.5 130 Q248 125.5 261.5 130" fill="none" stroke="#ffffff" stroke-opacity=".15" stroke-width="1.5" stroke-linecap="round"/>
-          </g>
 
-          <!-- Main Robot Head -->
-          <g class="sam-head">
-            <!-- Side earpods -->
-            <rect class="sam-ear left" x="59" y="108" width="14" height="38" rx="7" fill="url(#sam-shell-grad)" stroke="#38c5ff" stroke-width="1.5"/>
-            <rect class="sam-ear right" x="207" y="108" width="14" height="38" rx="7" fill="url(#sam-shell-grad)" stroke="#38c5ff" stroke-width="1.5"/>
-
-            <!-- Metallic shell + rim -->
-            <rect class="sam-shell-rim" x="66" y="72" width="148" height="110" rx="54" ry="52" fill="url(#sam-shell-grad)" stroke="#42d4ff" stroke-width="3" filter="url(#sam-neon)"/>
-            <rect class="sam-shell" x="66" y="72" width="148" height="110" rx="54" ry="52" fill="url(#sam-shell-grad)" stroke="#39c8ff" stroke-width="2.2"/>
-            <!-- Top specular highlight -->
-            <path d="M88 86 C115 76 165 76 192 86" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="3.5" stroke-linecap="round"/>
-
-            <!-- Glossy visor screen -->
-            <rect class="sam-screen" x="78" y="84" width="124" height="86" rx="41" ry="41" fill="url(#sam-visor-grad)" stroke="#23486e" stroke-width="1.6"/>
-            <rect class="sam-screen-rage" x="78" y="84" width="124" height="86" rx="41" ry="41" fill="url(#sam-rage-visor-grad)" opacity="0"/>
-            <!-- Diagonal glass glare -->
-            <path d="M90 95 C118 88 158 88 186 98 C162 96 122 96 92 110 Z" fill="#ffffff" fill-opacity=".09"/>
-
-            <!-- Animated visor features -->
-            <g class="sam-features" clip-path="url(#sam-visor-clip)">
-              <g class="sam-eyes">
-                <rect class="sam-eye left" x="103" y="109" width="21" height="32" rx="10.5" fill="url(#sam-cyan-eye)" filter="url(#sam-neon)"/>
-                <circle class="sam-eye-glint g-left" cx="110" cy="117" r="3" fill="#ffffff" fill-opacity=".85"/>
-                <path class="sam-wink left" d="M101 128 Q113.5 117 126 128" fill="none" stroke="#6ee7ff" stroke-width="5.2" stroke-linecap="round" filter="url(#sam-neon)"/>
-
-                <rect class="sam-eye right" x="156" y="109" width="21" height="32" rx="10.5" fill="url(#sam-cyan-eye)" filter="url(#sam-neon)"/>
-                <circle class="sam-eye-glint g-right" cx="163" cy="117" r="3" fill="#ffffff" fill-opacity=".85"/>
+            <!-- Bouncing musical notes (music / audio scene) -->
+            <g class="sam-notes">
+              <g class="sam-note n1">
+                <path d="M40 84 L40 62 L56 58 L56 79" fill="none" stroke="#152030" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M40 84 L40 62 L56 58 L56 79" fill="none" stroke="#4fe3ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="36" cy="84" r="5" fill="#4fe3ff" stroke="#152030" stroke-width="2.2"/>
+                <circle cx="52" cy="80" r="5" fill="#4fe3ff" stroke="#152030" stroke-width="2.2"/>
               </g>
-
-              <!-- Expressive slanted brows (shown sharply when angry or quizzical) -->
-              <rect class="sam-brow left" x="98" y="101" width="32" height="8.5" rx="4.2" fill="#091220"/>
-              <rect class="sam-brow right" x="150" y="101" width="32" height="8.5" rx="4.2" fill="#091220"/>
-
-              <!-- Visor digital mouth / lip-sync element -->
-              <g class="sam-mouth">
-                <path class="sam-mouth-smile" d="M126 146 Q140 156 154 146" fill="none" stroke="#47d8ff" stroke-width="3.6" stroke-linecap="round" filter="url(#sam-neon)"/>
-                <rect class="sam-mouth-talk" x="125" y="143" width="30" height="12" rx="6" fill="#4ce0ff" filter="url(#sam-neon)"/>
-                <path class="sam-mouth-angry" d="M123 152 L131 144 L140 152 L149 144 L157 152" fill="none" stroke="#ff5c33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#sam-neon)"/>
+              <g class="sam-note n2">
+                <path d="M230 76 L230 57 L241 62" fill="none" stroke="#152030" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M230 76 L230 57 L241 62" fill="none" stroke="#ffd84d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="226" cy="77" r="4.8" fill="#ffd84d" stroke="#152030" stroke-width="2.2"/>
               </g>
             </g>
-          </g>
 
-          <!-- Academic graduation cap (study / English fix / IELTS) -->
-          <g class="sam-cap">
-            <path d="M104 68 L104 82 C122 90 158 90 176 82 L176 68 Z" fill="#1d293b" stroke="#39c8ff" stroke-width="1.6"/>
-            <polygon points="140,34 204,57 140,78 76,57" fill="url(#sam-cap-grad)" stroke="#53d8ff" stroke-width="2.2" stroke-linejoin="round"/>
-            <g class="sam-tassel">
-              <line x1="186" y1="62" x2="186" y2="92" stroke="#3dd6ff" stroke-width="2.6" stroke-linecap="round" filter="url(#sam-neon)"/>
-              <path d="M180 91 L192 91 L195 107 L177 107 Z" fill="#2cc8ff" stroke="#8df2ff" stroke-width="1.2" stroke-linejoin="round" filter="url(#sam-neon)"/>
+            <!-- Chunky comic headphones -->
+            <g class="sam-headphones">
+              <path d="M56 122 C54 57 226 57 224 122" fill="none" stroke="#152030" stroke-width="14" stroke-linecap="round"/>
+              <path d="M56 122 C54 57 226 57 224 122" fill="none" stroke="#364f70" stroke-width="8.5" stroke-linecap="round"/>
+              <path d="M74 84 C110 61 170 61 206 84" fill="none" stroke="#4ee2ff" stroke-width="3.2" stroke-linecap="round"/>
+              <rect x="44" y="98" width="20" height="50" rx="9" fill="#2c415c" stroke="#152030" stroke-width="2.8"/>
+              <rect x="48" y="106" width="6" height="34" rx="3" fill="#4ee2ff"/>
+              <rect x="216" y="98" width="20" height="50" rx="9" fill="#2c415c" stroke="#152030" stroke-width="2.8"/>
+              <rect x="226" y="106" width="6" height="34" rx="3" fill="#4ee2ff"/>
             </g>
-          </g>
 
-          <!-- Coding mini-laptop + sprout (code scene) -->
-          <g class="sam-laptop">
-            <g class="sam-plant">
-              <path d="M236 184 L252 184 L249 198 L239 198 Z" fill="#1e2c3f" stroke="#38c5ff" stroke-width="1.3"/>
-              <path d="M244 184 C244 174 236 168 232 164 C239 164 244 170 244 177 C246 167 253 163 258 164 C253 171 247 176 245 184" fill="#2d4c68" stroke="#45d3ff" stroke-width="1.3" stroke-linejoin="round"/>
+            <!-- Comic speech bubble (...) -->
+            <g class="sam-bubble">
+              <rect x="101" y="12" width="78" height="39" rx="16" fill="#256aa1" stroke="#152030" stroke-width="2.8"/>
+              <path d="M128 50 L121 62 L140 50 Z" fill="#256aa1" stroke="#152030" stroke-width="2.6" stroke-linejoin="round"/>
+              <rect x="104" y="15" width="72" height="33" rx="13" fill="none" stroke="#6ceaff" stroke-width="1.4" opacity=".6"/>
+              <circle class="sam-dot d1" cx="122" cy="31.5" r="4.3" fill="#b8f8ff"/>
+              <circle class="sam-dot d2" cx="140" cy="31.5" r="4.3" fill="#b8f8ff"/>
+              <circle class="sam-dot d3" cx="158" cy="31.5" r="4.3" fill="#b8f8ff"/>
             </g>
-            <polygon points="154,194 218,194 228,199 144,199" fill="#24354c" stroke="#47d8ff" stroke-width="1.4" stroke-linejoin="round"/>
-            <polygon points="158,154 226,149 218,194 154,194" fill="#1b273b" stroke="#4cdbff" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="190" cy="172" r="6.5" fill="#46dcff" filter="url(#sam-neon)"/>
-          </g>
-        </svg>`;
+
+            <!-- Cartoon comic lightbulb -->
+            <g class="sam-bulb">
+              <g class="sam-bulb-rays" stroke="#ffbe2e" stroke-width="3" stroke-linecap="round">
+                <line x1="140" y1="3" x2="140" y2="11"/>
+                <line x1="112" y1="11" x2="119" y2="18"/>
+                <line x1="168" y1="11" x2="161" y2="18"/>
+                <line x1="104" y1="32" x2="113" y2="32"/>
+                <line x1="176" y1="32" x2="167" y2="32"/>
+              </g>
+              <path d="M140 13 C126 13 118 22 118 32 C118 40 124 45 128 51 L152 51 C156 45 162 40 162 32 C162 22 154 13 140 13 Z" fill="#ffd94a" stroke="#152030" stroke-width="2.8" stroke-linejoin="round"/>
+              <path d="M135 44 L135 35 Q140 28 145 35 L145 44" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+              <rect x="130" y="51" width="20" height="8" rx="3.5" fill="#466080" stroke="#152030" stroke-width="2.2"/>
+            </g>
+
+            <!-- Metallic robot hand peeking in angry banter -->
+            <g class="sam-bird">
+              <g class="sam-bird-burst" stroke="#ff7d36" stroke-width="2.4" stroke-linecap="round">
+                <line x1="248" y1="84" x2="248" y2="90"/>
+                <line x1="234" y1="89" x2="238.5" y2="93.5"/>
+                <line x1="262" y1="89" x2="257.5" y2="93.5"/>
+              </g>
+              <g>
+                <path d="M225.5 144 C224 139.5 226.5 135 230.5 135 L234 137 L234 150 C229.5 149.5 226.5 147.5 225.5 144 Z" fill="url(#sam-back-finger)" stroke="#152030" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M229 133 C229 126.5 232 123 236 123 C238.5 123 240.5 125 241 128 L240 137 L229.5 136 Z" fill="url(#sam-back-finger)" stroke="#152030" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M255 128 C255.5 124.5 258 123 261 123.5 C264.5 124 266.5 127.5 265.5 134 L255 136 Z" fill="url(#sam-back-finger)" stroke="#152030" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M263.5 134.5 C264.5 131 267 129.5 269.5 131 C271.5 132.5 271.5 137.5 269 142 C267 145 264.5 146 262.5 144.5 Z" fill="url(#sam-back-finger)" stroke="#152030" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M234.5 166 L261.5 166 L259.5 180 C259 183 255.5 185 248 185 C240.5 185 237 183 236.5 180 Z" fill="url(#sam-shell-grad)" stroke="#152030" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M234.5 167 C231 160 228.5 146 230 134 C231 127.5 235.5 125 241.5 125 L241.5 101.5 C241.5 94 254.5 94 254.5 101.5 L254.5 125 C260.5 125 265 127.5 266 134 C267.5 146 265 160 261.5 167 Z" fill="url(#sam-shell-grad)" stroke="#152030" stroke-width="2.2" stroke-linejoin="round"/>
+              </g>
+              <path d="M238 172 L258 172" fill="none" stroke="#ff8248" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+
+            <!-- Bold Western Cel-Shaded Cartoon Robot Head (NO anime cheeks/arcs) -->
+            <g class="sam-head" filter="url(#sam-soft-shadow)">
+              <!-- Chunky bolted side earpods -->
+              <rect class="sam-ear left" x="49" y="102" width="16" height="44" rx="8" fill="#3a5475" stroke="#152030" stroke-width="2.8"/>
+              <rect class="sam-ear-led left" x="53.5" y="112" width="5" height="24" rx="2.5" fill="#4ae2ff"/>
+              <rect class="sam-ear right" x="215" y="102" width="16" height="44" rx="8" fill="#3a5475" stroke="#152030" stroke-width="2.8"/>
+              <rect class="sam-ear-led right" x="221.5" y="112" width="5" height="24" rx="2.5" fill="#4ae2ff"/>
+
+              <!-- Crisp geometric TV-style rounded cartoon head with bold comic ink outline -->
+              <rect class="sam-shell" x="62" y="70" width="156" height="112" rx="40" ry="40" fill="url(#sam-shell-grad)" stroke="#152030" stroke-width="3.4"/>
+              <!-- Crisp 2-tone cel highlights (no blurry gradients) -->
+              <path d="M98 76 C126 73 154 73 182 76" fill="none" stroke="#8cb2db" stroke-width="4" stroke-linecap="round"/>
+              <path d="M77 83 C84 78 90 77 95 76.5" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round"/>
+
+              <!-- Chunky cartoon visor bezel -->
+              <rect class="sam-screen" x="76" y="84" width="128" height="84" rx="28" ry="28" fill="url(#sam-visor-grad)" stroke="#152030" stroke-width="2.8"/>
+              <rect class="sam-screen-rage" x="76" y="84" width="128" height="84" rx="28" ry="28" fill="url(#sam-rage-visor-grad)" opacity="0"/>
+
+              <!-- Cool charismatic cartoon face clipped inside visor -->
+              <g class="sam-features" clip-path="url(#sam-visor-clip)">
+                <!-- Crisp glowing eyes (solid cool character eyes — no anime circles/blush!) -->
+                <g class="sam-eyes">
+                  <rect class="sam-eye left" x="98" y="102" width="26" height="32" rx="11" fill="url(#sam-cyan-eye)" filter="url(#sam-neon)"/>
+                  <circle class="sam-eye-glint g-left" cx="106" cy="110" r="3.6" fill="#ffffff" fill-opacity=".95"/>
+                  <path class="sam-wink left" d="M97 120 L125 117" fill="none" stroke="#78f0ff" stroke-width="5.6" stroke-linecap="round" filter="url(#sam-neon)"/>
+
+                  <rect class="sam-eye right" x="156" y="102" width="26" height="32" rx="11" fill="url(#sam-cyan-eye)" filter="url(#sam-neon)"/>
+                  <circle class="sam-eye-glint g-right" cx="164" cy="110" r="3.6" fill="#ffffff" fill-opacity=".95"/>
+                </g>
+
+                <!-- Expressive tilted cartoon brow shutters -->
+                <rect class="sam-brow left" x="92" y="94" width="38" height="12" rx="4" fill="#091220"/>
+                <rect class="sam-brow right" x="150" y="94" width="38" height="12" rx="4" fill="#091220"/>
+
+                <!-- Charismatic Western cartoon mouths -->
+                <g class="sam-mouth">
+                  <path class="sam-mouth-smile" d="M123 145 Q140 155 157 143" fill="none" stroke="#4fe3ff" stroke-width="4.2" stroke-linecap="round" filter="url(#sam-neon)"/>
+                  <path class="sam-mouth-smirk" d="M126 147 Q144 153 159 140" fill="none" stroke="#5cf0ff" stroke-width="4.2" stroke-linecap="round" filter="url(#sam-neon)"/>
+                  <line class="sam-mouth-think" x1="128" y1="146" x2="152" y2="143" stroke="#62e6ff" stroke-width="3.8" stroke-linecap="round"/>
+                  <g class="sam-mouth-talk" filter="url(#sam-neon)">
+                    <rect class="sam-bar b1" x="119.5" y="140" width="6" height="14" rx="3" fill="#48e0ff"/>
+                    <rect class="sam-bar b2" x="128.2" y="138" width="6" height="18" rx="3" fill="#70eeff"/>
+                    <rect class="sam-bar b3" x="137" y="136" width="6" height="22" rx="3" fill="#b5f9ff"/>
+                    <rect class="sam-bar b4" x="145.8" y="138" width="6" height="18" rx="3" fill="#70eeff"/>
+                    <rect class="sam-bar b5" x="154.5" y="140" width="6" height="14" rx="3" fill="#48e0ff"/>
+                  </g>
+                  <!-- Fierce gritted comic robot teeth grille when angry -->
+                  <g class="sam-mouth-angry" filter="url(#sam-neon)">
+                    <rect x="118" y="140" width="44" height="13" rx="6" fill="#2b0706" stroke="#ff5e33" stroke-width="2.6"/>
+                    <line x1="129" y1="141" x2="129" y2="152" stroke="#ff7a48" stroke-width="2.2"/>
+                    <line x1="140" y1="141" x2="140" y2="152" stroke="#ff7a48" stroke-width="2.2"/>
+                    <line x1="151" y1="141" x2="151" y2="152" stroke="#ff7a48" stroke-width="2.2"/>
+                  </g>
+                </g>
+
+                <!-- Diagonal glass shine -->
+                <path class="sam-visor-glare" d="M84 90 L118 90 L92 126 L82 126 Z" fill="#ffffff" fill-opacity=".08"/>
+              </g>
+            </g>
+
+            <!-- Graduation cap positioned cleanly on crown; tassel hangs to side outside visor -->
+            <g class="sam-cap">
+              <path d="M104 59 L104 72 C122 79 158 79 176 72 L176 59 Z" fill="#2c415e" stroke="#152030" stroke-width="2.6"/>
+              <polygon points="140,24 206,48 140,69 74,48" fill="url(#sam-cap-grad)" stroke="#152030" stroke-width="2.8" stroke-linejoin="round"/>
+              <polygon points="140,27 196,47 140,64 84,47" fill="none" stroke="#5ae2ff" stroke-width="1.4" opacity=".7"/>
+              <g class="sam-tassel">
+                <line x1="76" y1="50" x2="72" y2="78" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
+                <path d="M67 77 L77 77 L80 91 L64 91 Z" fill="#ffd23f" stroke="#152030" stroke-width="2" stroke-linejoin="round"/>
+              </g>
+            </g>
+
+            <!-- Coding mini-laptop + bright comic plant -->
+            <g class="sam-laptop">
+              <g class="sam-plant">
+                <path d="M236 180 L252 180 L249 194 L239 194 Z" fill="#3a5475" stroke="#152030" stroke-width="2"/>
+                <path d="M244 180 C244 170 236 164 232 160 C239 160 244 166 244 173 C246 163 253 159 258 160 C253 167 247 172 245 180" fill="#2fd18e" stroke="#152030" stroke-width="2" stroke-linejoin="round"/>
+              </g>
+              <polygon points="154,190 218,190 228,195 144,195" fill="#466080" stroke="#152030" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon points="158,150 226,145 218,190 154,190" fill="#2c415e" stroke="#152030" stroke-width="2.6" stroke-linejoin="round"/>
+              <circle cx="190" cy="168" r="6" fill="#4ee2ff"/>
+            </g>
+
+            <!-- Action lightning & comic stars (celebrate / cool praise — zero kawaii!) -->
+            <g class="sam-stars">
+              <polygon class="sam-star st1" points="48,58 38,76 47,76 42,92 58,71 49,71" fill="#ffd43b" stroke="#152030" stroke-width="2.2" stroke-linejoin="round"/>
+              <path class="sam-star st2" d="M229 58 L232.5 67 L241.5 70.5 L232.5 74 L229 83 L225.5 74 L216.5 70.5 L225.5 67 Z" fill="#4ee2ff" stroke="#152030" stroke-width="2.2" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Cozy cartoon coffee mug -->
+            <g class="sam-coffee">
+              <path class="sam-steam s1" d="M234 136 Q230 127 235 120" fill="none" stroke="#5ae2ff" stroke-width="2.6" stroke-linecap="round"/>
+              <path class="sam-steam s2" d="M245 134 Q241 125 246 118" fill="none" stroke="#5ae2ff" stroke-width="2.6" stroke-linecap="round"/>
+              <rect x="223" y="142" width="30" height="28" rx="6" fill="#3a5475" stroke="#152030" stroke-width="2.6"/>
+              <path d="M253 148 C262 148 262 162 253 162" fill="none" stroke="#152030" stroke-width="5.2" stroke-linecap="round"/>
+              <path d="M253 148 C262 148 262 162 253 162" fill="none" stroke="#5ae2ff" stroke-width="2.4" stroke-linecap="round"/>
+              <rect x="228" y="148" width="20" height="5" rx="2" fill="#ffd43b"/>
+            </g>
+          </svg>`;
+      }
+
+      if (!this._reducedMotion && !this._boundTracking && typeof window !== "undefined") {
+        this._boundTracking = true;
+        this._scheduleLifeBeat();
+      }
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this._lifeTimer);
+      clearTimeout(this._actionResetTimer);
+      this._boundTracking = false;
     }
   });
 }

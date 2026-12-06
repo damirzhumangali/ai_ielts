@@ -7,12 +7,12 @@ import sam_qwen
 
 
 class QwenClientTests(unittest.TestCase):
-    def test_read_aloud_starts_with_a_clause_and_speaks_the_tail_once(self):
+    def test_read_aloud_keeps_comma_clause_intact_until_sentence_end(self):
         head = "Leaves lose their green pigment, because "
         ready, cursor = sam_qwen._extract_spoken_sentences(head, 0, read_aloud=True)
-        self.assertEqual(ready, ["Leaves lose their green pigment"])
+        self.assertEqual(ready, [])
         tail, _ = sam_qwen._extract_spoken_sentences(head + "chlorophyll breaks down.", cursor, read_aloud=True, final=True)
-        self.assertEqual(tail, ["because chlorophyll breaks down."])
+        self.assertEqual(tail, ["Leaves lose their green pigment, because chlorophyll breaks down."])
         for partial in ('Example: ```python\nif a and b; ', 'She said "Wait a moment, because '):
             self.assertEqual(sam_qwen._extract_spoken_sentences(partial, 0, read_aloud=True), ([], 0))
 
