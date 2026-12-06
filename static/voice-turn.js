@@ -162,14 +162,27 @@
     }
     return out;
   }
-  function referenceVoiceParts(text, tone = "neutral", dynamicReply = false) {
+  function cleanSpokenText(raw) {
+    if (typeof raw !== "string") return "";
+    return raw
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/^[ \t]*(?:#{1,6}[ \t]+|(?:(?:\*{1,2})?\d{1,2}[.)](?:\*{1,2})?(?:[ \t]+|$)|[-*•](?:[ \t]+|$)))/gmu, "")
+      .replace(/([:.!?…;])[ \t]+(?:\*{1,2})?\d{1,2}[.)](?:\*{1,2})?[ \t]+(?=[A-ZА-ЯЁa-zа-яё«"(])/gu, "$1 ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function referenceVoiceParts(rawText, tone = "neutral", dynamicReply = false) {
     // Keep short questions in one breath. On longer replies send the first
     // complete thought to F5 while the server prepares the following clause.
     // F5 already renders each sentence separately. An uncached reply can
     // play its opening sentence before the next waveform is ready.
+    const text = cleanSpokenText(rawText);
+    if (!text) return [];
     if (text.length <= 72 && !dynamicReply) return [text];
     const sentenceEnd = /[.!?…][”’"»)]*$/u;
     const abbreviation = /^(?:[\p{L}]\.(?:[\p{L}]\.)*|(?:mr|mrs|ms|dr|prof|sr|jr|st|vs|г|см|напр)\.)$/iu;
+    const listNumber = /^\d{1,2}\.$/u;
     const shortFollowup = /^(?:[\p{L}’'-]+\s+)?[\p{L}’'-]+[.!?…]+[”’"»)]*(?=\s|$)/u;
     const clauseStart = /^(?:but|because|although|even\s+though|when|while|whereas|unless|until|before|after|which|whether|and\s+(?:then|you|we|they|i|tell|explain|give)|so\s+(?:that|you|we|they|it|he|she|i)|но|когда|пока|чтобы|котор(?:ый|ая|ое|ые)|если|потому\s+что)\s/iu;
     const preposition = /^(?:in|on|with|without|during|for|among|from|near|across|around|throughout|using|according\s+to|для|перед|после|через|рядом\s+с|во\s+время|вместе\s+с|между)\s/iu;
@@ -183,7 +196,7 @@
       const remaining = text.slice(next);
       if (remaining.length < (dynamicReply ? 2 : 18)) break;
       const bareWord = word.replace(/^[“«"(]+|[”»")]+$/gu, "");
-      const sentence = sentenceEnd.test(word) && !abbreviation.test(bareWord);
+      const sentence = sentenceEnd.test(word) && !abbreviation.test(bareWord) && !listNumber.test(bareWord);
       if (tone === "angry" && sentence && length <= 72) {
         // Keep the emphatic echo with the setup, e.g. "One job. One!"
         const followup = remaining.match(shortFollowup)?.[0];
@@ -193,7 +206,7 @@
       const clause = clauseStart.test(remaining);
       const minPhrase = dynamicReply ? 90 : (parts.length ? 48 : 26);
       const longPhrase = !dynamicReply && text.length - start > 155 && length >= 58 && preposition.test(remaining);
-      const quickSentence = dynamicReply && /[.!?][”’"»)]*$/u.test(word) && !/\.\.\.[”’"»)]*$/u.test(word);
+      const quickSentence = dynamicReply && /[.!?][”’"»)]*$/u.test(word) && !/\.\.\.[”’"»)]*$/u.test(word) && !listNumber.test(bareWord);
       if ((sentence && (quickSentence || (!dynamicReply && text.length > 72 && length >= 16))) ||
           (!dynamicReply && text.length > 72 && length >= minPhrase && (punctuation || clause)) || longPhrase) {
         parts.push(text.slice(start, end));
@@ -555,8 +568,7 @@
 
   function subtitleWords(text) {
     if (typeof text !== "string" || !text.trim()) return [];
-    const cleaned = text
-      .replace(/```[\s\S]*?```/g, " ")
+    const cleaned = cleanSpokenText(text)
       .replace(/`([^`]+)`/g, "$1")
       .replace(/[*_~]+/g, "")
       .replace(/[❌✅→•]+/g, " ");
@@ -626,7 +638,7 @@
     });
   }
 
-  const api = {SpeechEndpoint, nextAction, confirmation, talkAction, speechPCM, referenceVoiceParts,
+  const api = {SpeechEndpoint, nextAction, confirmation, talkAction, speechPCM, cleanSpokenText, referenceVoiceParts,
     referencePlaybackSamples, playReferenceClips, voiceClips, recognitionTimeout, PauseRecognition, claimReply,
     subtitleWords, subtitleTimeline};
   if (typeof module !== "undefined" && module.exports) module.exports = api;

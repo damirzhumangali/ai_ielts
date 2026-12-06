@@ -521,12 +521,27 @@ class ReferenceVoiceTests(unittest.TestCase):
             "three plus four equals seven! Check the A P I.",
         )
 
-    def test_unified_bilingual_tts_smooths_quotes_ordinals_and_timing(self):
-        raw = '1. Исправляем: Ты написал "Hello, my name is English". Это ошибка!\n2. Фраза "I want to practice." была плохой.'
+    def test_unified_bilingual_tts_smooths_quotes_strips_list_markers_and_keeps_timing(self):
+        import neural_tts
+        import sam_qwen
+
+        raw = '1. Исправляем: Ты написал "Hello, my name is English". Это ошибка!\n2. Фраза "I want to practice." была плохой.\n3) А вот 3 + 4 = 7 остаётся.'
         cleaned = local_voice_clone._normalize_raw_for_tts(raw)
-        self.assertTrue(cleaned.startswith("В первую очередь, Исправляем"))
-        self.assertIn("Во вторую очередь, Фраза", cleaned)
+        self.assertTrue(cleaned.startswith("Исправляем: Ты написал Hello"))
+        self.assertNotIn("В первую очередь", cleaned)
+        self.assertNotIn("Во вторую очередь", cleaned)
+        self.assertIn("Фраза I want to practice, была плохой.", cleaned)
+        self.assertIn("А вот 3 + 4 = 7 остаётся.", cleaned)
         self.assertNotIn('"', cleaned)
+        self.assertEqual(neural_tts.clean_text_for_speech("1.\n2.\n3."), "")
+        self.assertEqual(
+            local_voice_clone._spoken_form("1.\nПроверь звук.\n2.\nПовтори фразу."),
+            "Проверь звук. Повтори фразу.",
+        )
+        self.assertEqual(
+            sam_qwen._strip_markdown_for_speech("1. Первый шаг.\n2. Второй шаг.\n3) Третий шаг."),
+            "Первый шаг. Второй шаг. Третий шаг.",
+        )
         dur, _ = local_voice_clone._render_timing(
             "Фраза I want to practice English, была твоя ошибка.",
             4.2, local_voice_clone.REF_TEXT, "neutral",

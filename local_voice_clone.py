@@ -17,7 +17,7 @@ from typing import NamedTuple
 import wave
 
 import numpy as np
-from neural_tts import clean_text_for_speech, is_test_runner
+from neural_tts import clean_text_for_speech, is_test_runner, strip_list_markers
 from pronunciation import syllable_count
 import reference_pronunciation
 
@@ -1743,36 +1743,16 @@ def _stretch_exclamations(text):
     return _STRETCHED_EXCLAMATION.sub(lambda m: f"{m[1]}-{m[1].lower()}-{m[1].lower()}-{m[1].lower()}", text)
 
 
-_LIST_ORDINAL_RU = {
-    "1": "В первую очередь,",
-    "2": "Во вторую очередь,",
-    "3": "В третью очередь,",
-    "4": "В четвёртую очередь,",
-    "5": "В пятую очередь,",
-    "6": "В шестую очередь,",
-    "7": "В седьмую очередь,",
-    "8": "В восьмую очередь,",
-    "9": "В девятую очередь,",
-}
-
-
-def _replace_list_ordinals(line):
-    return re.sub(
-        r"(?:^|(?<=\n)|(?<=[.!?\u2026:\n]\s))([1-9])\.\s+",
-        lambda m: _LIST_ORDINAL_RU[m.group(1)] + " ",
-        line,
-    )
-
-
 def _spoken_form(text, rules=None):
-    # Whitespace cleanup is per line so consecutive list items never turn
-    # into a single dictionary phrase.
+    # Strip numbered/bulleted list markers across lines first so standalone '1.' lines never vocalize,
+    # while keeping line-level whitespace cleanup so consecutive items stay distinct.
+    prepared = strip_list_markers(text or "")
     lines = (
         reference_pronunciation.for_speech(
-            _stretch_exclamations(_normalize_russian_f5_case(clean_text_for_speech(_replace_list_ordinals(line)))),
+            _stretch_exclamations(_normalize_russian_f5_case(clean_text_for_speech(line))),
             rules,
         )
-        for line in text.splitlines()
+        for line in prepared.splitlines()
     )
     return " ".join(filter(None, lines))
 
@@ -1893,7 +1873,8 @@ def _smooth_bilingual_quotes(text):
 
 
 def _normalize_raw_for_tts(text):
-    lines = (_stretch_exclamations(_smooth_bilingual_quotes(clean_text_for_speech(_replace_list_ordinals(line)))) for line in (text or "").splitlines())
+    prepared = strip_list_markers(text or "")
+    lines = (_stretch_exclamations(_smooth_bilingual_quotes(clean_text_for_speech(line))) for line in prepared.splitlines())
     return " ".join(filter(None, lines))
 
 

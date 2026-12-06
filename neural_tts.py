@@ -42,22 +42,39 @@ _AUDIO_CACHE: dict[tuple[str, str, str], bytes] = {}
 _MAX_CACHE_ENTRIES = 150
 
 
+_LINE_LIST_MARKER_RE = re.compile(
+    r"^[ \t]*(?:(?:\*{1,2})?\d{1,2}[.)](?:\*{1,2})?(?:[ \t]+|$)|[-*•](?:[ \t]+|$))",
+    re.MULTILINE,
+)
+_INLINE_LIST_MARKER_RE = re.compile(
+    r"(?<=[:.!?…])[ \t]+(?:\*{1,2})?\d{1,2}[.)](?:\*{1,2})?[ \t]+(?=[A-ZА-ЯЁa-zа-яё«\"(])"
+)
+
+
+def strip_list_markers(text: str) -> str:
+    """Remove numbered and bulleted list prefixes (e.g. '1.', '2)', '-') for natural spoken TTS."""
+    if not text:
+        return ""
+    cleaned = _LINE_LIST_MARKER_RE.sub("", text)
+    return _INLINE_LIST_MARKER_RE.sub(" ", cleaned)
+
+
 def clean_text_for_speech(text: str) -> str:
-    """Strip markdown formatting, emojis, and symbols that sound awkward in TTS."""
+    """Strip markdown formatting, list markers, emojis, and symbols that sound awkward in TTS."""
     # Remove markdown headings, bold, italic, code
     text = re.sub(r"^\s*#{1,6}\s+", "", text, flags=re.MULTILINE)
     text = re.sub(r"\*\*([^*]+)\*\*", r"\1", text)
     text = re.sub(r"\*([^*]+)\*", r"\1", text)
     text = re.sub(r"`([^`]+)`", r"\1", text)
     text = re.sub(r"__([^_]+)__", r"\1", text)
+    # Remove numbered/bulleted list prefixes before whitespace collapsing
+    text = strip_list_markers(text)
     # Replace em-dashes and en-dashes with natural comma pauses
     text = re.sub(r"\s*[—–]\s*", ", ", text)
     # Normalize quotes
     text = text.replace("«", '"').replace("»", '"').replace("“", '"').replace("”", '"')
     # Remove emojis and visual check/arrow glyphs
     text = re.sub(r"[\U00010000-\U0010ffff❌✅→]+", " ", text)
-    # Remove bullet markers at line starts
-    text = re.sub(r"^\s*[-*•]\s*", "", text, flags=re.MULTILINE)
     # Clean excessive whitespace
     return " ".join(text.split()).strip()
 

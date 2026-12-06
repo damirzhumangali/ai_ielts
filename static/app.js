@@ -402,7 +402,7 @@ async function speak(text, playbackMode = "", area = "lesson", live = null, next
       }
     }
     const parts = phrases.map(phrase => phrase.spoken);
-    if (ticket !== playVersion) return;
+    if (!parts.length || ticket !== playVersion) return;
     if (preview) controller.signal.addEventListener("abort", () => preview.controller.abort(), { once: true });
     const loadClip = async (part, index) => {
       if (coach) {
@@ -635,7 +635,9 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
   }
 
   function runBatch(batchText, batchTone) {
-    const parts = batchText.length > 145 ? VoiceTurn.referenceVoiceParts(batchText, batchTone, dynamicReply) : [batchText];
+    const cleanBatch = VoiceTurn.cleanSpokenText ? VoiceTurn.cleanSpokenText(batchText) : batchText;
+    if (!cleanBatch) return;
+    const parts = cleanBatch.length > 145 ? VoiceTurn.referenceVoiceParts(cleanBatch, batchTone, dynamicReply) : [cleanBatch];
     for (const part of parts) {
       if (controller.signal.aborted || ticket !== playVersion) return;
       enqueuePart(part, batchTone);
@@ -697,6 +699,7 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
       if (firstPart) {
         firstPart = false;
         const [first, ...rest] = VoiceTurn.referenceVoiceParts(spoken, toneOverride || currentTone, dynamicReply);
+        if (!first) return;
         enqueuePart(first, toneOverride || currentTone);
         if (!rest.length) return;
         spoken = rest.join(" ");

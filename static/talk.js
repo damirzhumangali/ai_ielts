@@ -1122,7 +1122,7 @@ const TalkPane = (() => {
         const rate = reply.coachState?.practice?.playbackRate || 1;
         const url = voiceUrl("/api/coach/voice", rate, true);
         const part = VoiceTurn.referenceVoiceParts(spoken, tone, true)[0];
-        prepared.clip = { url, part, tone, result: loadCoachClip(url, part, tone, signal).catch(() => null) };
+        if (part) prepared.clip = { url, part, tone, result: loadCoachClip(url, part, tone, signal).catch(() => null) };
       }
       return reply;
     }).catch(() => null);

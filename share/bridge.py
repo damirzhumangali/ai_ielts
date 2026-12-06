@@ -127,7 +127,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise RuntimeError("chat")
             tone = sam_qwen.take_tone(answer, user_text=text, style=style)
             reply = start_coach(language, "assistant", coach_style=style) if route == "/room" else {}
-            reply.update(text=answer, tone=tone, voiceText=answer, dialogueEngine=sam_qwen.MODEL)
+            reply.update(text=answer, tone=tone, voiceText=sam_qwen._strip_markdown_for_speech(answer), dialogueEngine=sam_qwen.MODEL)
             self.reply(200, reply)
         except (BrokenPipeError, ConnectionResetError):
             pass

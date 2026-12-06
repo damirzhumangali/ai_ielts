@@ -14,7 +14,7 @@ from typing import NamedTuple
 
 import coach_language
 import ielts_support
-from neural_tts import is_test_runner
+from neural_tts import is_test_runner, strip_list_markers
 import reasoning_engine
 import reference_pronunciation
 from speaking_coach import is_question
@@ -96,8 +96,8 @@ _ASSISTANT_EDGY_SYSTEM = {
     ),
 }
 _ASSISTANT_VOICE_NOTE = {
-    "en": "This is a spoken voice reply: skip filler intros and get straight to the point in 2 to 4 crisp conversational sentences. Never insert ' - ' after sentence-ending punctuation.",
-    "ru": "Это устный голосовой ответ: без вступлений вроде «Привет! Конечно!» сразу по сути в 2–4 живые разговорные фразы. Обязательно ставь «ё» в словах и никогда не ставь « - » после точки, вопроса или восклицательного знака.",
+    "en": "This is a spoken voice reply: skip filler intros and speak in smooth natural sentences without numbered lists (1., 2., 3.) or bullet points, getting straight to the point in 2 to 4 crisp conversational sentences. Never insert ' - ' after sentence-ending punctuation.",
+    "ru": "Это устный голосовой ответ: говори связными живыми фразами без нумерации списков (1., 2., 3.) и без буллитов, без вступлений сразу по сути в 2–4 фразы. Обязательно ставь «ё» в словах и никогда не ставь « - » после точки, вопроса или восклицательного знака.",
 }
 _ASSISTANT_STRUCTURED_VOICE_NOTE = {
     "en": (
@@ -3990,10 +3990,11 @@ class _JsonReplyStream:
 
 def _strip_markdown_for_speech(text):
     clean = re.sub(r"```[\s\S]*?```", " ", text)
-    clean = re.sub(r"(?m)^[ \t]*(?:#{1,6}[ \t]+|[-*•][ \t]+)", "", clean)
+    clean = re.sub(r"(?m)^[ \t]*(?:#{1,6}[ \t]+)", "", clean)
     clean = _SENTENCE_HYPHEN_RE.sub(r"\1 ", clean)
     clean = re.sub(r"`([^`\n]+)`", r"\1", clean)
     clean = re.sub(r"\*{1,2}([^*\n]+)\*{1,2}", r"\1", clean)
+    clean = strip_list_markers(clean)
     clean = re.sub(r"[❌✅→•*]+", " ", clean)
     return " ".join(clean.split())
 

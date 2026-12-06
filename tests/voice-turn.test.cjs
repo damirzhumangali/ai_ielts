@@ -475,3 +475,21 @@ test("subtitleWords cleans markdown into single words and subtitleTimeline track
   }
   assert.ok(items.at(-1).end <= 1.75);
 });
+
+test("spoken chunks and subtitles never isolate or speak 1. 2. 3. list markers", () => {
+  const {cleanSpokenText, subtitleWords} = require("../static/voice-turn.js");
+  assert.equal(cleanSpokenText("1.\n2.\n3."), "");
+  assert.deepEqual(referenceVoiceParts("1.\n2.\n3.", "neutral", true), []);
+  assert.deepEqual(
+    referenceVoiceParts("1. First check grammar.\n2. Then try speaking aloud.\n3. Keep Band 7.5 style!", "encouraging", true),
+    ["First check grammar.", "Then try speaking aloud.", "Keep Band 7.5 style!"]
+  );
+  assert.deepEqual(
+    referenceVoiceParts("1.\nСначала проверь.\n2.\nПотом повтори.", "neutral", true),
+    ["Сначала проверь.", "Потом повтори."]
+  );
+  assert.deepEqual(
+    subtitleWords("1. Hello!\n2) Try `Band 7.5`!"),
+    ["Hello!", "Try", "Band", "7.5!"]
+  );
+});
