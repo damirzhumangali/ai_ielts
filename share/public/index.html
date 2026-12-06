@@ -240,6 +240,12 @@
               <button id="coach-mute" type="button" data-coach-sound="off" aria-pressed="false"
                 title="Общаться в переписке без звука (только текст)">Без звука</button>
             </div>
+            <div id="coach-subs-group" class="coach-style subs-switch" role="group" aria-label="Субтитры">
+              <button id="coach-subs-on" type="button" data-coach-subs="on" aria-pressed="true"
+                title="Показывать живые субтитры по одному слову">С субтитрами</button>
+              <button id="coach-subs-off" type="button" data-coach-subs="off" aria-pressed="false"
+                title="Скрыть субтитры">Без субтитров</button>
+            </div>
             <button id="coach-history" class="header-action" type="button" aria-controls="talk-scroll" aria-expanded="false"
               title="Показать или скрыть переписку с Сэмом">
               <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"></use></svg>
@@ -252,6 +258,9 @@
           </div>
           <h1 id="coach-title">Сэм</h1>
           <p id="coach-phase" role="status">Микрофон выключен</p>
+          <div id="coach-subtitle-stage" class="coach-subtitle-stage" aria-live="off">
+            <span id="coach-subtitle-word" class="coach-subtitle-word" hidden></span>
+          </div>
         </div>
       </section>
       <div id="talk-scroll" class="chat-scroll">
@@ -549,6 +558,7 @@
       <div id="english-stats-bar" class="english-stats-bar"></div>
       <div id="english-tabs" class="english-tabs" role="tablist" aria-label="Разделы подготовки к английскому">
         <button type="button" role="tab" id="eng-tab-overview" data-eng-tab="overview" aria-selected="true">План и критерии</button>
+        <button type="button" role="tab" id="eng-tab-mock" data-eng-tab="mock" aria-selected="false">Speaking-экзамен</button>
         <button type="button" role="tab" id="eng-tab-vocab" data-eng-tab="vocab" aria-selected="false">Словарь и C1</button>
         <button type="button" role="tab" id="eng-tab-grammar" data-eng-tab="grammar" aria-selected="false">Грамматика</button>
         <button type="button" role="tab" id="eng-tab-writing" data-eng-tab="writing" aria-selected="false">Письмо и перевод</button>
@@ -556,6 +566,7 @@
       </div>
       <p id="english-status" class="status" role="status"></p>
       <div id="eng-panel-overview" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-overview"></div>
+      <div id="eng-panel-mock" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-mock" hidden></div>
       <div id="eng-panel-vocab" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-vocab" hidden></div>
       <div id="eng-panel-grammar" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-grammar" hidden></div>
       <div id="eng-panel-writing" class="english-panel" role="tabpanel" aria-labelledby="eng-tab-writing" hidden></div>

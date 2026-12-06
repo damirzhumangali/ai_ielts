@@ -1,0 +1,301 @@
+<mxfile host="app.diagrams.net" agent="SamAI Architecture Generator" version="24.7.17">
+  <diagram id="sam-ai-full" name="Полная схема ИИ Сэма">
+    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2640" pageHeight="2150" math="0" shadow="0" background="#F8FAFC">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="&lt;div style='font-size:21px;font-weight:800;letter-spacing:-0.2px;'&gt;Полная архитектура ИИ «Сэм» — от микрофона до голоса, мимики и работы с телефона&lt;/div&gt;&lt;div style='font-size:13px;color:#CBD5E1;margin-top:4px;'&gt;Локальный стек на Mac (&lt;b&gt;server.py :8765&lt;/b&gt; · &lt;b&gt;Ollama qwen3.5:9b :11434&lt;/b&gt; · &lt;b&gt;Apple Silicon MPS&lt;/b&gt;) + Публичный HTTPS-мост для телефона (&lt;b&gt;Vercel → Cloudflare Tunnel → bridge.py :8877&lt;/b&gt;)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#1E293B;strokeWidth=2;fontColor=#F8FAFC;fontFamily=Helvetica;fontSize=14;align=center;verticalAlign=middle;spacing=10;spacingTop=8;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="28" width="2564" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="&lt;b&gt;СЕТЕВОЙ СЛОЙ · Как ваш голос или текст попадает в программу (с телефона через Vercel или напрямую с Mac)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontColor=#1E3A8A;fontFamily=Helvetica;fontSize=13;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="130" width="2564" height="238" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="&lt;b style='color:#1D4ED8;font-size:13px;'&gt;0A. Телефон (Браузер HTTPS)&lt;/b&gt;&lt;br&gt;Открывает &lt;b&gt;sam-voice-damir-live.vercel.app&lt;/b&gt;&lt;br&gt;• Включён гостевой режим &lt;code&gt;data-guest&lt;/code&gt;&lt;br&gt;• HTTPS обязателен, чтобы браузер телефона&lt;br&gt;&amp;nbsp;&amp;nbsp;дал доступ к микрофону (iOS / Android)&lt;br&gt;• Показывает Сэма и однословные субтитры" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="62" y="176" width="346" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="&lt;b style='color:#1D4ED8;font-size:13px;'&gt;0B. Vercel Edge (Прокси UI)&lt;/b&gt;&lt;br&gt;Правила в &lt;code&gt;share/public/vercel.json&lt;/code&gt;:&lt;br&gt;• Пробрасывает &lt;code&gt;/api/coach&lt;/code&gt;, &lt;code&gt;/api/chat&lt;/code&gt;,&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;code&gt;/api/coach/listen&lt;/code&gt;, &lt;code&gt;/api/coach/voice&lt;/code&gt; в туннель&lt;br&gt;• Ставит &lt;code&gt;Permissions-Policy: microphone=(self)&lt;/code&gt;&lt;br&gt;• На самом Vercel нет нейросетей — только сайт" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="472" y="176" width="380" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="&lt;b style='color:#1D4ED8;font-size:13px;'&gt;0C. Cloudflare Tunnel (HTTPS-канал)&lt;/b&gt;&lt;br&gt;Бинарник &lt;code&gt;share/.runtime/cloudflared&lt;/code&gt; (2026.12.0)&lt;br&gt;• Поднимает адрес &lt;code&gt;*.trycloudflare.com&lt;/code&gt;&lt;br&gt;• Без настройки роутера пробрасывает трафик&lt;br&gt;&amp;nbsp;&amp;nbsp;с интернета на порт &lt;b&gt;127.0.0.1:8877&lt;/b&gt; вашего Mac" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="916" y="176" width="384" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="&lt;b style='color:#1D4ED8;font-size:13px;'&gt;0D. Мост-фильтр share/bridge.py (:8877)&lt;/b&gt;&lt;br&gt;• Пускает только разрешённые маршруты:&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;code&gt;/health&lt;/code&gt;, &lt;code&gt;/room&lt;/code&gt;, &lt;code&gt;/listen&lt;/code&gt;, &lt;code&gt;/voice&lt;/code&gt;, &lt;code&gt;/chat&lt;/code&gt;&lt;br&gt;• Лимит &lt;code&gt;BoundedSemaphore(3)&lt;/code&gt;, WAV до 45 с&lt;br&gt;• Маршрутизирует: речь → Whisper, чат → Ollama, голос → :8765" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1364" y="176" width="456" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="&lt;b style='color:#15803D;font-size:13px;'&gt;0E. Прямой вход с Mac — http://127.0.0.1:8765 (server.py)&lt;/b&gt;&lt;br&gt;• Работает напрямую без прокси: полный &lt;b&gt;SSE-стриминг&lt;/b&gt; ответа (&lt;code&gt;/api/coach/stream&lt;/code&gt;)&lt;br&gt;• Доступна вся база памяти &lt;code&gt;data/sam_users.db&lt;/code&gt;, тренажёр звуков и веб-поиск&lt;br&gt;• Запуск: &lt;code&gt;Открыть урок.command&lt;/code&gt; (для Mac) · &lt;code&gt;share/Запустить публичный чат.command&lt;/code&gt; (для телефона)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1930" y="176" width="654" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="&lt;div style='font-size:15.5px;font-weight:800;color:#1D4ED8;'&gt;1. МИКРОФОН (Браузер)&lt;/div&gt;&lt;div style='font-size:12px;color:#475569;margin-top:2px;'&gt;Аналогия: &lt;b&gt;барабанная перепонка&lt;/b&gt; — ловит голос и ждёт паузу&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=13;align=left;verticalAlign=top;spacing=14;spacingTop=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="180" y="432" width="558" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="&lt;b style='color:#1D4ED8;'&gt;1A. Web Audio API + AudioWorklet&lt;/b&gt;&lt;br&gt;Встроенный звуковой цех браузера. В отдельном фоновом потоке процессор &lt;code&gt;microphone-capture&lt;/code&gt; собирает аудио блоками по &lt;b&gt;1024 отсчёта&lt;/b&gt;.&lt;br&gt;• Запись идёт без единого пропуска и заикания, даже когда на экране обновляется чат и двигается лицо Сэма." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="198" y="500" width="522" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="&lt;b style='color:#1D4ED8;'&gt;1B. Умный детектор пауз (SpeechEndpoint)&lt;/b&gt;&lt;br&gt;Сам определяет, вы думаете над словом или закончили фразу:&lt;br&gt;• Каждые &lt;b&gt;125 мс&lt;/b&gt; меряет громкость речи (&lt;b&gt;RMS&lt;/b&gt;) и фон комнаты (&lt;b&gt;noiseFloor&lt;/b&gt;)&lt;br&gt;• Ждёт тишину: &lt;b&gt;1.1 с&lt;/b&gt; в обычной беседе, &lt;b&gt;1.6–3.2 с&lt;/b&gt; на уроке английского (не перебивает!), и до &lt;b&gt;2 минут&lt;/b&gt; в монологе IELTS Part 2." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="198" y="682" width="522" height="202" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="&lt;b style='color:#1D4ED8;'&gt;1C. Сжатие и упаковка WAV 16 кГц (speechPCM)&lt;/b&gt;&lt;br&gt;• Микрофон пишет на частоте &lt;b&gt;44.1 / 48 кГц&lt;/b&gt; (48 000 отсчётов/сек)&lt;br&gt;• Перед отправкой сжимает до стандарта речи — &lt;b&gt;16 кГц (моно 16-bit PCM WAV)&lt;/b&gt;: файл в 3 раза легче, а фильтр сглаживания бережёт шипящие &lt;em&gt;th, sh, s&lt;/em&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="198" y="908" width="522" height="184" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="static/voice-turn.js · static/microphone-worklet.js · static/app.js" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#93C5FD;strokeWidth=2;fontColor=#1E3A8A;fontFamily=Helvetica;fontSize=11.5;align=left;verticalAlign=middle;spacing=8;spacingTop=6;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="198" y="1108" width="522" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="&lt;div style='font-size:15.5px;font-weight:800;color:#B45309;'&gt;2. «УШИ» (STT + Акцент)&lt;/div&gt;&lt;div style='font-size:12px;color:#475569;margin-top:2px;'&gt;&lt;b&gt;STT = Speech-to-Text&lt;/b&gt; (звук → текст) + логопед по звукам&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=13;align=left;verticalAlign=top;spacing=14;spacingTop=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="802" y="432" width="558" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="&lt;b style='color:#B45309;'&gt;2A. Быстрый проход: whisper.cpp (small) + Язык&lt;/b&gt;&lt;br&gt;Локальный фоновый C++ сервер &lt;code&gt;_WhisperServer&lt;/code&gt; держит в памяти модель &lt;b&gt;ggml-small-q5_1.bin&lt;/b&gt;.&lt;br&gt;• Мгновенно читает короткие фразы и команды.&lt;br&gt;• Определяет язык &lt;b&gt;EN / RU&lt;/b&gt; (+ подстраховка детектором &lt;code&gt;coach_language_id&lt;/code&gt;)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FBBF24;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="820" y="500" width="522" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="&lt;b style='color:#B45309;'&gt;2B. Точный проход: whisper.cpp (turbo)&lt;/b&gt;&lt;br&gt;Автоматически переключается на мощную модель &lt;b&gt;ggml-large-v3-turbo-q5_0.bin&lt;/b&gt;, если:&lt;br&gt;• Английская фраза длится дольше &lt;b&gt;4 секунд&lt;/b&gt;, ИЛИ&lt;br&gt;• У &lt;code&gt;small&lt;/code&gt; уверенность в слове &lt;b&gt;&amp;lt; 0.72&lt;/b&gt; (&lt;code&gt;_has_weak_words&lt;/code&gt;)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FBBF24;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="820" y="698" width="522" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="&lt;b style='color:#B45309;'&gt;2C. Фонемы + CTC — проверка акцента без «додумывания»&lt;/b&gt;&lt;br&gt;Умный Whisper по смыслу чинит &lt;em&gt;«I sink»&lt;/em&gt; до &lt;em&gt;«I think»&lt;/em&gt;, скрывая ошибку! Поэтому рядом работает модель &lt;b&gt;CTC&lt;/b&gt; (&lt;code&gt;english_sequence_phones.npz&lt;/code&gt; на чистом NumPy: свёртки + attention + GRU):&lt;br&gt;• Слушает сырые &lt;b&gt;фонемы&lt;/b&gt; (звуки &lt;code&gt;/θ/ /s/ /ɪ/&lt;/code&gt;) и строит карточку &lt;code&gt;pronunciationReport&lt;/code&gt;." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FBBF24;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="820" y="884" width="522" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="local_whisper.py · coach_audio.py · english_phone_ctc.py · english_conversational_ctc.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#FCD34D;strokeWidth=2;fontColor=#78350F;fontFamily=Helvetica;fontSize=11.5;align=left;verticalAlign=middle;spacing=8;spacingTop=6;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1108" width="522" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="27" value="&lt;div style='font-size:15.5px;font-weight:800;color:#15803D;'&gt;3. RAG + БАЗА ЗНАНИЙ + ПАМЯТЬ&lt;/div&gt;&lt;div style='font-size:12px;color:#475569;margin-top:2px;'&gt;&lt;b&gt;RAG&lt;/b&gt; = поиск шпаргалок IELTS и фактов о вас ДО ответа нейросети&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=13;align=left;verticalAlign=top;spacing=14;spacingTop=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1424" y="432" width="558" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="28" value="&lt;b style='color:#15803D;'&gt;3A. Поиск по базе знаний IELTS (knowledge_base/)&lt;/b&gt;&lt;br&gt;Обычная LLM может нафантазировать критерии экзамена. &lt;code&gt;IELTSRagRetriever&lt;/code&gt; сначала находит тему ответа (&lt;code&gt;detect_topic&lt;/code&gt;) и достаёт нужные файлы:&lt;br&gt;• &lt;code&gt;cambridge_rubrics.json&lt;/code&gt; — официальные кембриджские критерии IELTS (Fluency, Lexical Resource, Grammar, Pronunciation)&lt;br&gt;• &lt;code&gt;c1_c2_collocations.json&lt;/code&gt; — продвинутые связки C1/C2 и то, чем заменить простые фразы (&lt;code&gt;upgrade_from&lt;/code&gt;)&lt;br&gt;• &lt;code&gt;band9_model_answers.json&lt;/code&gt; и &lt;code&gt;ielts_bank.json&lt;/code&gt; — эталоны и банк вопросов.&lt;br&gt;Найденный блок вклеивается в промпт (&lt;code&gt;format_prompt_block&lt;/code&gt;)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4ADE80;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1442" y="500" width="522" height="308" as="geometry" />
+        </mxCell>
+        <mxCell id="29" value="&lt;b style='color:#15803D;'&gt;3B. Память и профиль ученика (SQLite WAL)&lt;/b&gt;&lt;br&gt;Чтобы Сэм не забывал вас на следующем шаге, база &lt;code&gt;data/sam_users.db&lt;/code&gt; хранит:&lt;br&gt;• Ваше имя, уровень (&lt;b&gt;CEFR A1–C2&lt;/b&gt;), целевой &lt;b&gt;Band (5.0–9.0)&lt;/b&gt; и учебную цель&lt;br&gt;• Банк частых ошибок (&lt;code&gt;error bank&lt;/code&gt;) и историю последних реплик&lt;br&gt;• &lt;b&gt;Авто-память фактов:&lt;/b&gt; сама вылавливает из диалога (&lt;em&gt;«я живу в Алматы»&lt;/em&gt;, &lt;em&gt;«my name is...»&lt;/em&gt;) и помнит их между сессиями." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4ADE80;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1442" y="832" width="522" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="rag_retriever.py · knowledge_base/*.json · user_profiles.py · conversation.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#86EFAC;strokeWidth=2;fontColor=#14532D;fontFamily=Helvetica;fontSize=11.5;align=left;verticalAlign=middle;spacing=8;spacingTop=6;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1442" y="1108" width="522" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="&lt;div style='font-size:15.5px;font-weight:800;color:#6D28D9;'&gt;4. «МОЗГ» (LLM) + Поток SSE&lt;/div&gt;&lt;div style='font-size:12px;color:#475569;margin-top:2px;'&gt;&lt;b&gt;LLM = Large Language Model&lt;/b&gt; — понимает смысл и сочиняет ответ&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#7C3AED;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=13;align=left;verticalAlign=top;spacing=14;spacingTop=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="2046" y="432" width="558" height="740" as="geometry" />
+        </mxCell>
+        <mxCell id="33" value="&lt;b style='color:#6D28D9;'&gt;4A. Ollama (:11434) + модель qwen3.5:9b&lt;/b&gt;&lt;br&gt;Локальный движок &lt;b&gt;Ollama&lt;/b&gt; запускает 9-миллиардную модель &lt;b&gt;qwen3.5:9b&lt;/b&gt; прямо на вашем Mac — бесплатно, приватно и без лимитов облака.&lt;br&gt;• Переключается между ролью дерзкого бро (edgy) и экзаменатора.&lt;br&gt;• В &lt;code&gt;real_ai_engine.py&lt;/code&gt; есть запасные &lt;code&gt;qwen2.5:3b&lt;/code&gt; и &lt;code&gt;agy&lt;/code&gt; (Gemini)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A78BFA;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="2064" y="500" width="522" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="34" value="&lt;b style='color:#6D28D9;'&gt;4B. Усилители ума: System-2 + AST + Веб-факты&lt;/b&gt;&lt;br&gt;• &lt;b&gt;System-2&lt;/b&gt; (&lt;code&gt;reasoning_engine.py&lt;/code&gt;): на логических задачах и загадках модель сначала втайне от вас проверяет расчёт и противоречия&lt;br&gt;• &lt;b&gt;Python AST:&lt;/b&gt; модуль &lt;code&gt;ast&lt;/code&gt; строит дерево вашего кода и находит баги ещё ДО LLM&lt;br&gt;• &lt;b&gt;Веб-факты&lt;/b&gt; (&lt;code&gt;coach_web.py&lt;/code&gt;): сам открывает &lt;code&gt;ielts.org&lt;/code&gt; и справочники за точными фактами." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A78BFA;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="2064" y="698" width="522" height="202" as="geometry" />
+        </mxCell>
+        <mxCell id="35" value="&lt;b style='color:#6D28D9;'&gt;4C. Поток текста SSE (Server-Sent Events)&lt;/b&gt;&lt;br&gt;Локально (&lt;code&gt;/api/coach/stream&lt;/code&gt;) не ждёт готовности всего длинного ответа:&lt;br&gt;• &lt;code&gt;event: delta&lt;/code&gt; — печатает слова в чат мгновенно по мере генерации;&lt;br&gt;• &lt;code&gt;event: sentence&lt;/code&gt; — первое готовое предложение СРАЗУ летит в голос, пока дописываются остальные! &lt;em&gt;(В гостевом Vercel — целиком через /room)&lt;/em&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A78BFA;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="2064" y="924" width="522" height="168" as="geometry" />
+        </mxCell>
+        <mxCell id="36" value="sam_qwen.py · real_ai_engine.py · reasoning_engine.py · coach_web.py · server.py" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#C4B5FD;strokeWidth=2;fontColor=#4C1D95;fontFamily=Helvetica;fontSize=11.5;align=left;verticalAlign=middle;spacing=8;spacingTop=6;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="2064" y="1108" width="522" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="45" value="&lt;div style='font-size:15.5px;font-weight:800;color:#BE123C;'&gt;5. «ГОЛОС» (TTS) — Единый проход F5-TTS + Vocos на Apple MPS&lt;/div&gt;&lt;div style='font-size:12px;color:#475569;margin-top:2px;'&gt;&lt;b&gt;TTS = Text-to-Speech&lt;/b&gt; — превращает текст в живой голос Сэма (RU и EN читаются одним тембром за 1 проход)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF1F2;strokeColor=#E11D48;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=13;align=left;verticalAlign=top;spacing=14;spacingTop=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1468" y="1268" width="1136" height="516" as="geometry" />
+        </mxCell>
+        <mxCell id="46" value="&lt;b style='color:#BE123C;'&gt;5A. Подготовка текста + RUAccent&lt;/b&gt;&lt;br&gt;Убираем текстовые ловушки ДО нейросети:&lt;br&gt;• Списки &lt;code&gt;1.&lt;/code&gt;, &lt;code&gt;2.&lt;/code&gt; заменяет на &lt;b&gt;«В первую очередь,»&lt;/b&gt;, &lt;b&gt;«Во вторую очередь,»&lt;/b&gt; (чтобы не читать «один точка»)&lt;br&gt;• Возгласы &lt;em&gt;«Аааа»&lt;/em&gt; → &lt;code&gt;А-а-а-а&lt;/code&gt;, чистка случайного КАПСА&lt;br&gt;• Нейросеть &lt;b&gt;RUAccent&lt;/b&gt; (&lt;code&gt;models/ruaccent&lt;/code&gt;) ставит русские ударения (&lt;em&gt;за́мок&lt;/em&gt; vs &lt;em&gt;замо́к&lt;/em&gt;)&lt;br&gt;• &lt;code&gt;_render_timing&lt;/code&gt; вычисляет точное время фразы по слогам и англ. словам" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FB7185;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1486" y="1338" width="342" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="47" value="&lt;b style='color:#BE123C;'&gt;5B. F5-TTS + Vocos на Apple MPS&lt;/b&gt;&lt;br&gt;• Берёт 3–5 с эталонной записи Сэма под нужную эмоцию (&lt;code&gt;neutral.wav / angry.wav&lt;/code&gt;)&lt;br&gt;• &lt;b&gt;F5TTS_v1_Base_v4_winter&lt;/b&gt; на GPU &lt;b&gt;Apple Silicon MPS&lt;/b&gt; (PyTorch) рисует &lt;b&gt;мел-спектрограмму&lt;/b&gt; сразу для смешанного &lt;b&gt;RU+EN за 1 непрерывный проход&lt;/b&gt; (без смены диктора!)&lt;br&gt;• Вокодер &lt;b&gt;Vocos&lt;/b&gt; (&lt;code&gt;vocos-mel-24khz&lt;/code&gt;) переводит график частот в волну &lt;b&gt;WAV 24 кГц&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FB7185;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1865" y="1338" width="342" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="48" value="&lt;b style='color:#BE123C;'&gt;5C. Очистка звука: NumPy + SciPy&lt;/b&gt;&lt;br&gt;Финишная обработка звуковой волны:&lt;br&gt;• &lt;b&gt;NumPy:&lt;/b&gt; выравнивает громкость, клеит дыхательные паузы и собирает байты WAV&lt;br&gt;• &lt;b&gt;SciPy:&lt;/b&gt; фильтр высоких частот Баттерворта (&lt;code&gt;butter + sosfiltfilt&lt;/code&gt;) режет низкий гул, &lt;code&gt;resample_poly&lt;/code&gt;, срез пустой тишины на краях&lt;br&gt;• Итог: студийный &lt;b&gt;audio/wav 24 кГц (моно 16-bit)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FB7185;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="2244" y="1338" width="342" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="49" value="local_voice_clone.py · F5TTS_v1_Base_v4_winter · Vocos · models/ruaccent · PyTorch MPS · NumPy · SciPy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE4E6;strokeColor=#FDA4AF;strokeWidth=2;fontColor=#881337;fontFamily=Helvetica;fontSize=11.5;align=left;verticalAlign=middle;spacing=8;spacingTop=6;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1486" y="1722" width="1100" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="52" value="&lt;div style='font-size:15.5px;font-weight:800;color:#C2410C;'&gt;6. ЭКРАН — Живой Сэм + Однословные субтитры + Петля автоповтора (Браузер)&lt;/div&gt;&lt;div style='font-size:12px;color:#475569;margin-top:2px;'&gt;Аналогия: &lt;b&gt;лицо, губы и живой диалог&lt;/b&gt; — мимика в 60 fps, 1 слово субтитров в такт и автозапуск микрофона&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=13;align=left;verticalAlign=top;spacing=14;spacingTop=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="180" y="1268" width="1136" height="516" as="geometry" />
+        </mxCell>
+        <mxCell id="53" value="&lt;b style='color:#C2410C;'&gt;6A. AudioContext + мимика 60 fps&lt;/b&gt;&lt;br&gt;• WAV 24 кГц воспроизводится через &lt;b&gt;AudioContext&lt;/b&gt;&lt;br&gt;• Функция &lt;code&gt;animateSpokenAudio&lt;/code&gt; в цикле &lt;code&gt;requestAnimationFrame&lt;/code&gt; (&lt;b&gt;60 раз/сек&lt;/b&gt;) берёт окно &lt;b&gt;25 мс&lt;/b&gt; прямо вокруг текущей секунды звука&lt;br&gt;• Считает громкость RMS и передаёт в элемент &lt;code&gt;&amp;lt;tutor-face&amp;gt;&lt;/code&gt; (&lt;code&gt;--sam-mouth-open&lt;/code&gt;, полоски &lt;code&gt;--b1..--b5&lt;/code&gt; и сцена фона)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FB923C;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="198" y="1338" width="342" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="54" value="&lt;b style='color:#C2410C;'&gt;6B. Однословные кинетические субтитры&lt;/b&gt;&lt;br&gt;• &lt;code&gt;activeSpeechWindow&lt;/code&gt; отрезает тишину на краях клипа&lt;br&gt;• &lt;code&gt;subtitleTimeline&lt;/code&gt; делит время слов с учётом длины слова, числа гласных и пауз на точках/запятых&lt;br&gt;• &lt;code&gt;syncClipSubtitles&lt;/code&gt; выводит внизу экрана &lt;b&gt;строго по 1 крупному слову в такт голосу&lt;/b&gt; (переключатель «С субтитрами / Без» сверху)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FB923C;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="577" y="1338" width="342" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="55" value="&lt;b style='color:#C2410C;'&gt;6C. Чат, тренажёр и авто-петля ↺&lt;/b&gt;&lt;br&gt;• Рисует потоковый текст ответа и карточку произношения из &lt;b&gt;CTC&lt;/b&gt;: слабые слова + медленный повтор &lt;code&gt;0.8x&lt;/code&gt;&lt;br&gt;• Когда Сэм договорил последнее предложение в &lt;b&gt;живом режиме&lt;/b&gt; (&lt;code&gt;liveSession&lt;/code&gt;), браузер &lt;b&gt;сам без клика&lt;/b&gt; снова включает микрофон в Блоке 1!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#FB923C;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12.5;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="956" y="1338" width="342" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="56" value="static/tutor-face.js · static/talk.js · static/app.js · static/voice-turn.js · static/lesson.html" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#FDBA74;strokeWidth=2;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11.5;align=left;verticalAlign=middle;spacing=8;spacingTop=6;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="198" y="1722" width="1100" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="63" value="&lt;b&gt;ШПАРГАЛКА ПО ВСЕМ ТЕРМИНАМ И СОКРАЩЕНИЯМ (расшифровка каждого непонятного слова на схеме)&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=13;align=left;verticalAlign=top;spacing=12;spacingTop=10;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1808" width="2564" height="308" as="geometry" />
+        </mxCell>
+        <mxCell id="64" value="&lt;b style='color:#1D4ED8;'&gt;Аудио и браузер&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Web Audio / AudioWorklet:&lt;/b&gt; фоновый захват микрофона блоками по 1024 отсчёта без тормозов&lt;br&gt;• &lt;b&gt;SpeechEndpoint / RMS:&lt;/b&gt; умный замер громкости и пауз комнаты (125 мс), чтобы не перебить вас&lt;br&gt;• &lt;b&gt;WAV 16 / 24 кГц:&lt;/b&gt; чистый несжатый звук (16k — для распознавания, 24k — для голоса)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=11;spacingTop=9;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="62" y="1856" width="402" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="65" value="&lt;b style='color:#B45309;'&gt;Распознавание (STT)&lt;/b&gt;&lt;br&gt;• &lt;b&gt;STT (Speech-to-Text):&lt;/b&gt; «Речь → Текст» (переводит аудио в буквы)&lt;br&gt;• &lt;b&gt;whisper.cpp (small + turbo):&lt;/b&gt; быстрая модель для коротких фраз, точная — для длинных/акцента&lt;br&gt;• &lt;b&gt;Фонема и CTC:&lt;/b&gt; честная оценка чистых звуков (&lt;code&gt;/θ/&lt;/code&gt;) без подгонки под словарь" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=11;spacingTop=9;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="485" y="1856" width="402" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="66" value="&lt;b style='color:#15803D;'&gt;Знания и память&lt;/b&gt;&lt;br&gt;• &lt;b&gt;RAG:&lt;/b&gt; поиск шпаргалок из базы (критерии IELTS, коллокации C1/C2, Band 9) ДО ответа ИИ&lt;br&gt;• &lt;b&gt;SQLite WAL:&lt;/b&gt; локальная БД &lt;code&gt;sam_users.db&lt;/code&gt; с фактами о вас и уровнем CEFR&lt;br&gt;• &lt;b&gt;Error Bank:&lt;/b&gt; память ваших частых грамматических и фонетических ошибок" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=11;spacingTop=9;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="908" y="1856" width="402" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="67" value="&lt;b style='color:#6D28D9;'&gt;Интеллект (LLM)&lt;/b&gt;&lt;br&gt;• &lt;b&gt;LLM / Ollama:&lt;/b&gt; языковая нейросеть &lt;code&gt;qwen3.5:9b&lt;/code&gt;, думающая локально на Mac&lt;br&gt;• &lt;b&gt;System-2:&lt;/b&gt; скрытое пошаговое обдумывание загадок и противоречий до ответа&lt;br&gt;• &lt;b&gt;AST + Веб-факты:&lt;/b&gt; разбор багов Python-кода + факты с &lt;code&gt;ielts.org&lt;/code&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=11;spacingTop=9;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1331" y="1856" width="402" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="68" value="&lt;b style='color:#BE123C;'&gt;Голос (TTS) и GPU&lt;/b&gt;&lt;br&gt;• &lt;b&gt;TTS / F5-TTS:&lt;/b&gt; «Текст → Речь»; 1 проход для RU+EN единым тембром Сэма&lt;br&gt;• &lt;b&gt;RUAccent / Vocos:&lt;/b&gt; ударения в русском + вокодер, переводящий спектр частот в звук&lt;br&gt;• &lt;b&gt;Apple MPS / NumPy / SciPy:&lt;/b&gt; видеочип Mac + фильтры Баттерворта и чистка звука" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=11;spacingTop=9;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1754" y="1856" width="402" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="69" value="&lt;b style='color:#C2410C;'&gt;Сеть и Экран&lt;/b&gt;&lt;br&gt;• &lt;b&gt;SSE:&lt;/b&gt; потоковая печать (&lt;code&gt;delta&lt;/code&gt;) и быстрый старт озвучки (&lt;code&gt;sentence&lt;/code&gt;)&lt;br&gt;• &lt;b&gt;60 fps &amp;lt;tutor-face&amp;gt;:&lt;/b&gt; мимика рта (окно 25 мс) и 1 слово субтитров в такт голосу&lt;br&gt;• &lt;b&gt;Vercel + Cloudflared:&lt;/b&gt; безопасный HTTPS-мост с телефона до порта &lt;code&gt;:8877&lt;/code&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=2;fontColor=#0F172A;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=11;spacingTop=9;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="2177" y="1856" width="402" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;labelBorderColor=#2563EB;" edge="1" parent="1" source="4" target="5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="408" y="262" as="sourcePoint" />
+            <mxPoint x="472" y="262" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="10" value="/api/*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;labelBorderColor=#2563EB;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="852" y="262" as="sourcePoint" />
+            <mxPoint x="916" y="262" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="11" value=":8877" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;labelBorderColor=#2563EB;" edge="1" parent="1" source="6" target="7">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1300" y="262" as="sourcePoint" />
+            <mxPoint x="1364" y="262" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" value="→ :8765" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#16A34A;labelBackgroundColor=#FFFFFF;labelBorderColor=#16A34A;" edge="1" parent="1" source="7" target="8">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1820" y="262" as="sourcePoint" />
+            <mxPoint x="1930" y="262" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3B82F6;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#3B82F6;labelBackgroundColor=#FFFFFF;labelBorderColor=#3B82F6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="459" y="658" as="sourcePoint" />
+            <mxPoint x="459" y="682" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#3B82F6;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#3B82F6;labelBackgroundColor=#FFFFFF;labelBorderColor=#3B82F6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="459" y="884" as="sourcePoint" />
+            <mxPoint x="459" y="908" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;labelBorderColor=#D97706;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1081" y="674" as="sourcePoint" />
+            <mxPoint x="1081" y="698" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;labelBorderColor=#D97706;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1081" y="860" as="sourcePoint" />
+            <mxPoint x="1081" y="884" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#16A34A;labelBackgroundColor=#FFFFFF;labelBorderColor=#16A34A;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1703" y="808" as="sourcePoint" />
+            <mxPoint x="1703" y="832" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;labelBorderColor=#7C3AED;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2325" y="674" as="sourcePoint" />
+            <mxPoint x="2325" y="698" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="38" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;labelBorderColor=#7C3AED;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2325" y="900" as="sourcePoint" />
+            <mxPoint x="2325" y="924" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="39" value="Звук с микрофона" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;labelBorderColor=#2563EB;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="368" as="sourcePoint" />
+            <mxPoint x="400" y="432" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="40" value="WAV с телефона (/listen)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;labelBorderColor=#2563EB;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1592" y="348" as="sourcePoint" />
+            <mxPoint x="1081" y="432" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1592" y="400" />
+              <mxPoint x="1081" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="41" value="Чат / логика на Mac (:8765)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#16A34A;labelBackgroundColor=#FFFFFF;labelBorderColor=#16A34A;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2257" y="368" as="sourcePoint" />
+            <mxPoint x="2257" y="432" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="42" value="WAV&lt;br&gt;16 кГц" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2563EB;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;labelBorderColor=#2563EB;" edge="1" parent="1" source="13" target="20">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="738" y="797" as="sourcePoint" />
+            <mxPoint x="802" y="797" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="43" value="Текст +&lt;br&gt;фонемы" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D97706;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#D97706;labelBackgroundColor=#FFFFFF;labelBorderColor=#D97706;" edge="1" parent="1" source="20" target="27">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1360" y="797" as="sourcePoint" />
+            <mxPoint x="1424" y="797" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="44" value="RAG +&lt;br&gt;память" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#16A34A;labelBackgroundColor=#FFFFFF;labelBorderColor=#16A34A;" edge="1" parent="1" source="27" target="32">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1982" y="797" as="sourcePoint" />
+            <mxPoint x="2046" y="797" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="50" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E11D48;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#E11D48;labelBackgroundColor=#FFFFFF;labelBorderColor=#E11D48;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1828" y="1523" as="sourcePoint" />
+            <mxPoint x="1865" y="1523" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="51" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E11D48;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#E11D48;labelBackgroundColor=#FFFFFF;labelBorderColor=#E11D48;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2207" y="1523" as="sourcePoint" />
+            <mxPoint x="2244" y="1523" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="57" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EA580C;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;labelBorderColor=#EA580C;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="540" y="1523" as="sourcePoint" />
+            <mxPoint x="577" y="1523" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="58" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#EA580C;strokeWidth=2;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#EA580C;labelBackgroundColor=#FFFFFF;labelBorderColor=#EA580C;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="919" y="1523" as="sourcePoint" />
+            <mxPoint x="956" y="1523" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="59" value="Готовое предложение (SSE sentence) + эмоция" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7C3AED;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;labelBorderColor=#7C3AED;" edge="1" parent="1" source="32" target="45">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2325" y="1172" as="sourcePoint" />
+            <mxPoint x="2325" y="1268" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="60" value="SSE event: delta (текст сразу печатается в чат)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8B5CF6;strokeWidth=2;dashed=1;dashPattern=8 6;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11.5;fontStyle=1;fontColor=#8B5CF6;labelBackgroundColor=#FFFFFF;labelBorderColor=#8B5CF6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2166" y="1172" as="sourcePoint" />
+            <mxPoint x="1116" y="1268" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="2166" y="1220" />
+              <mxPoint x="1116" y="1220" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="61" value="WAV 24 кГц&lt;br&gt;(голос Сэма)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E11D48;strokeWidth=3;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11.5;fontStyle=1;fontColor=#E11D48;labelBackgroundColor=#FFFFFF;labelBorderColor=#E11D48;" edge="1" parent="1" source="45" target="52">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1468" y="1526" as="sourcePoint" />
+            <mxPoint x="1316" y="1526" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="62" value="Автоповтор&lt;br&gt;микрофона&lt;br&gt;(liveSession)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=3;dashed=1;dashPattern=8 6;endArrow=block;endFill=1;endSize=8;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#059669;labelBackgroundColor=#FFFFFF;labelBorderColor=#059669;" edge="1" parent="1" source="52" target="13">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1526" as="sourcePoint" />
+            <mxPoint x="180" y="802" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="105" y="1526" />
+              <mxPoint x="105" y="802" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
