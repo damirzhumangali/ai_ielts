@@ -33,6 +33,8 @@ endpoints = {
     "coach": "room", "coach/voice": "voice", "coach/listen": "listen",
     "coach/listen/language": "language", "coach/voice/prepare": "prepare", "coach/listen/prepare": "prepare",
 }
+for action in ("open", "turn", "dispute", "progress"):
+    endpoints["lesson/" + action] = "lesson/" + action
 routes = [{"source": f"/api/{route}", "destination": f"{sys.argv[1]}/{target}"}
           for route, target in endpoints.items()]
 (root / "vercel.json").write_text(json.dumps({

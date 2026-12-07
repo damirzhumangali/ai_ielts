@@ -226,6 +226,10 @@
       <section id="coach-stage" class="coach-stage" aria-labelledby="coach-title">
         <div class="session-bar">
           <div class="session-controls">
+            <div class="coach-style" role="group" aria-label="Режим занятия">
+              <button type="button" data-chat-mode="assistant" aria-pressed="true">Чат</button>
+              <button type="button" data-chat-mode="lesson" aria-pressed="false">Урок</button>
+            </div>
             <div id="coach-style-group" class="coach-style" role="group" aria-label="Режим общения Сэма">
               <button id="coach-style-standard" type="button" data-coach-style="standard" aria-pressed="false"
                 title="Чёткий и дружелюбный стиль без мата">Обычный</button>
@@ -263,6 +267,9 @@
           </div>
         </div>
       </section>
+      <div id="lesson-invite" class="transcript-tools" hidden>Перейдём к уроку? Сэм даст задание, разберёт ответ и сохранит новые слова.
+          <button type="button" id="lesson-accept">Начать урок</button>
+          <button type="button" id="lesson-dismiss">Позже</button></div>
       <div id="talk-scroll" class="chat-scroll">
         <div id="talk-messages" role="log" aria-label="Переписка с Сэмом" aria-live="polite" aria-relevant="additions">
         </div>
@@ -332,6 +339,11 @@
               <use href="#i-close"></use>
             </svg></button>
         </div>
+        <details id="lesson-progress"><summary>Мой прогресс в английском</summary>
+          <label>Уровень заданий <select id="guest-lesson-level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select></label>
+          <p id="lesson-totals"></p><h3>Словарь</h3><ul id="lesson-words"></ul>
+          <h3>Ошибки для повторения</h3><ul id="lesson-mistakes"></ul>
+        </details>
         <label class="toggle"><input id="talk-autoplay" type="checkbox" checked>Читать ответы вслух</label>
         <div id="coach-voice-settings" hidden>
           <label for="coach-voice-preset">Голос Сэма</label>

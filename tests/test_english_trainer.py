@@ -317,7 +317,8 @@ class EnglishTrainerTests(unittest.TestCase):
         self.assertIn("normalizeChatMode(chat.chatMode)", talk_js)
         self.assertIn("showTranscript: false", talk_js)
         self.assertIn("currentChat.showTranscript === true", talk_js)
-        self.assertNotIn("currentChat.showTranscript = true", talk_js)
+        self.assertIn('data-chat-mode="lesson"', html)
+        self.assertIn('data-chat-mode="assistant"', html)
         self.assertIn('button.querySelector("span").textContent = "Переписка"', talk_js)
 
         ielts_ctx = sam_qwen._english_training_context("Дай карточку IELTS Part 2 и слова C1")

@@ -10,6 +10,7 @@ import wave
 from urllib.parse import parse_qs, urlsplit, urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import lesson_session
 import coach_language
 import coach_audio
 import local_whisper
@@ -19,6 +20,10 @@ from server import start_coach
 
 slots = threading.BoundedSemaphore(3)
 LIMITS = {"/chat": 24000, "/voice": 6000, "/listen": 1440044, "/language": 1440044, "/room": 640000, "/prepare": 2048, "/native-upgrade": 12000}
+
+
+for action in ("open", "turn", "dispute", "progress"):
+    LIMITS["/lesson/" + action] = 640000
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -42,7 +47,7 @@ class Handler(BaseHTTPRequestHandler):
             params = parse_qs(target.query)
             language = "en" if params.get("language") == ["en"] else "ru"
             style = "edgy" if params.get("coachStyle") == ["edgy"] else "standard"
-            return self.reply(200, start_coach(language, "tutor", coach_style=style))
+            return self.reply(200, start_coach(language, "assistant", coach_style=style))
         self.send_error(404)
 
     def do_POST(self):
@@ -59,6 +64,8 @@ class Handler(BaseHTTPRequestHandler):
             raw = self.rfile.read(size)
             if len(raw) != size:
                 return self.send_error(400)
+            if route.startswith("/lesson/"):
+                return self.reply(200, lesson_session.handle(route.rsplit("/", 1)[1], json.loads(raw)))
             if route == "/prepare":
                 sam_qwen.prewarm()
                 return self.reply(200, {"preparing": True})
@@ -71,7 +78,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, empty)
                 if route == "/language":
                     return self.reply(200, {"language": local_whisper.preview_language(raw)})
-                return self.reply(200, local_whisper.recognize(raw, "ru", bilingual=True) or {"text": ""})
+                params = parse_qs(target.query)
+                prompt = params.get("lessonPrompt", [""])[0][:240]
+                language = "en" if params.get("language") == ["en"] else "ru"
+                return self.reply(200, local_whisper.recognize(raw, language, bilingual=True, prompt=prompt) or {"text": ""})
             body = json.loads(raw)
             if not isinstance(body, dict) or not isinstance(body.get("text"), str):
                 raise ValueError()
@@ -105,7 +115,7 @@ class Handler(BaseHTTPRequestHandler):
             edgy = body.get("edgy") is True or body.get("coachStyle") == "edgy"
             style = "edgy" if edgy else "standard"
             prompt = (sam_qwen._ASSISTANT_EDGY_SYSTEM if edgy else sam_qwen._ASSISTANT_SYSTEM)[language]
-            messages = [{"role": "system", "content": prompt + " Use the conversation for follow-up questions. Match the level of detail the user requests."}]
+            messages = [{"role": "system", "content": prompt + " In casual conversation, respond to meaning. Only assess grammar when explicitly asked. Use the conversation for follow-up questions. Match the level of detail the user requests."}]
             context = []
             remaining = 5000
             for item in reversed(history[-24:]):
@@ -119,13 +129,17 @@ class Handler(BaseHTTPRequestHandler):
                 previous = previous[:min(remaining, 2000)]
                 remaining -= len(previous)
                 context.append({"role": item["role"], "content": previous})
-            messages.extend(reversed(context))
-            messages.append({"role": "user", "content": text})
-            result = sam_qwen._post(messages, 80, num_ctx=4096, num_predict=sam_qwen._assistant_token_budget(text, bool(body.get("spokenAnswer"))))
-            answer = ((result or {}).get("message") or {}).get("content", "").strip()
-            if not answer:
-                raise RuntimeError("chat")
-            tone = sam_qwen.take_tone(answer, user_text=text, style=style)
+            joke_history = [{"role": m["role"], "text": m["content"]} for m in reversed(context)]
+            if joke := sam_qwen.instant_joke_reply(text, language=language, style=style, history=joke_history):
+                answer, tone = joke
+            else:
+                messages.extend(reversed(context))
+                messages.append({"role": "user", "content": text})
+                result = sam_qwen._post(messages, 80, num_ctx=4096, num_predict=sam_qwen._assistant_token_budget(text, bool(body.get("spokenAnswer"))))
+                answer = ((result or {}).get("message") or {}).get("content", "").strip()
+                if not answer:
+                    raise RuntimeError("chat")
+                tone = sam_qwen.take_tone(answer, user_text=text, style=style)
             reply = start_coach(language, "assistant", coach_style=style) if route == "/room" else {}
             reply.update(text=answer, tone=tone, voiceText=sam_qwen._strip_markdown_for_speech(answer), dialogueEngine=sam_qwen.MODEL)
             self.reply(200, reply)

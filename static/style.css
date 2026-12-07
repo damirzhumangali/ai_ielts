@@ -4375,3 +4375,25 @@ main,
     height: 36px;
   }
 }
+
+#lesson-invite {
+  padding-block: 8px;
+  font-size: .9rem;
+}
+#lesson-invite button {
+  margin: 4px;
+}
+.mic-transcript-label {
+  display: block;
+  font-size: .8rem;
+  margin-bottom: 4px;
+}
+#lesson-progress {
+  margin-block: 12px;
+}
+#lesson-progress select {
+  margin: 8px;
+}
+.session-controls {
+  flex-wrap: wrap;
+}

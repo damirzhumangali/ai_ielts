@@ -32,12 +32,12 @@ _EXPRESSIVE_TAIL_START = 3.04
 _EXPRESSIVE_TAIL_TEXT = "Представляешь ебанутых неудачников, которые разносят череп по всей ванной?"
 _EMPHATIC_TAIL_START = 3.04
 _EMPHATIC_TAIL_TEXT = "Ты хоть на секунду включи мозги и подумай!"
-_NEUTRAL_TRIM_START = 4.20
+_NEUTRAL_TRIM_START = 0.
 _NEUTRAL_TRIM_SECONDS = None
-_NEUTRAL_TRIM_TEXT = "Я рядом и помогу, чем смогу."
-_LIVELY_TRIM_START = 1.22
-_LIVELY_TRIM_SECONDS = 2.98
-_LIVELY_TRIM_TEXT = "Давай спокойно обсудим, что нужно сделать дальше."
+_NEUTRAL_TRIM_TEXT = "Всё хорошо. Давай спокойно обсудим, что нужно сделать дальше. Я рядом и помогу, чем смогу."
+_LIVELY_TRIM_START = 0.
+_LIVELY_TRIM_SECONDS = None
+_LIVELY_TRIM_TEXT = _NEUTRAL_TRIM_TEXT
 _using_video = (VIDEO_VOICE / "neutral.wav").is_file()
 REF_AUDIO = VIDEO_VOICE / "neutral.wav" if _using_video else ROOT / "nurlan_ref.wav"
 REF_TEXT = "Мы год в Москве живём, и вот она весь этот год сидела дома с ребёнком."
@@ -770,8 +770,6 @@ def _prepare_worker():
     if expressive.is_file() and expressive.with_suffix(".txt").is_file():
         _conditioning(expressive, device, _EXPRESSIVE_TAIL_START, None, clean=True)
     if getattr(type(model), "__module__", "").startswith("f5_tts") and REF_AUDIO.is_file():
-        if _using_video:
-            _conditioning(REF_AUDIO, device, _NEUTRAL_TRIM_START, _NEUTRAL_TRIM_SECONDS)
         try:
             _render_chunk("Привет.", 10, "neutral", "nurlan")
         except Exception:
@@ -1118,18 +1116,6 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
     clean_ref = False
     reference_text = None
     is_english = _is_english_speech(text)
-    if (preset == "nurlan" and tone != "angry" and sample == REF_AUDIO
-            and REF_AUDIO.parent == VIDEO_VOICE and _using_video):
-        trim_start, trim_secs, trim_text = (
-            (_LIVELY_TRIM_START, _LIVELY_TRIM_SECONDS, _LIVELY_TRIM_TEXT)
-            if (tone in ("playful", "encouraging") and not is_english)
-            else (_NEUTRAL_TRIM_START, _NEUTRAL_TRIM_SECONDS, _NEUTRAL_TRIM_TEXT)
-        )
-        with wave.open(str(sample), "rb") as probe:
-            need_end = trim_start + (trim_secs if trim_secs is not None else .8)
-            if probe.getnframes() > round(need_end * probe.getframerate()):
-                start, seconds = trim_start, trim_secs
-                reference_text = trim_text
     if (preset == "nurlan" and tone == "angry" and sample == ANGRY_REFERENCE
             and ANGRY_REFERENCE.parent == VIDEO_VOICE and re.search(r"[а-яё]", text, re.I)
             and EMPHATIC_REFERENCE.is_file() and EMPHATIC_REFERENCE.with_suffix(".txt").is_file()):
@@ -1148,7 +1134,6 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
                 reference_text = _EXPRESSIVE_TAIL_TEXT
     reference, ref_samples, rms = _conditioning(
         sample, device, start, seconds, clean=clean_ref,
-        clarify=(tone != "angry" and preset == "nurlan" and sample.parent == VIDEO_VOICE),
     )
     if reference_text is None:
         reference_text = _reference_text(sample)
@@ -1171,6 +1156,9 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
         text = _accent_ru(timing_text)
         if steps > 12:
             steps = max(steps, (15 if tone in ("angry", "playful") else 14) if is_english else (14 if tone in ("angry", "playful") else 13))
+        elif len(timing_text) <= 45:
+            # Short 1-3 word phrases need a few extra Euler steps to lock chest pitch cleanly.
+            steps = max(steps, 12)
         if not _ALMATY_RU.search(timing_text):
             if is_english and preset == "nurlan":
                 seed = {"angry": 212, "playful": 202, "encouraging": 202, "neutral": 202}.get(tone, 202)
@@ -1208,10 +1196,10 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
 
 
 _TONE_EQ = {
-    "angry": (.90, .10, .10, .02, .066, 9800.),
-    "playful": (.92, .08, .18, .12, .066, 10600.),
-    "encouraging": (.92, .08, .18, .12, .066, 10400.),
-    "neutral": (.92, .08, .22, .16, .065, 10200.),
+    "angry": (.90, .10, .06, .01, .066, 9600.),
+    "playful": (.92, .08, .09, .04, .066, 10200.),
+    "encouraging": (.92, .08, .09, .04, .066, 10000.),
+    "neutral": (.92, .08, .09, .04, .065, 9800.),
 }
 
 
@@ -1391,8 +1379,6 @@ def _english_lexical_focus(clause, rms_slice, ref_rms):
 
 
 def _warp_pitch_preserving_formants(pcm, rate, centers, pitch_st):
-    """Apply a local semitone contour while keeping vocal-tract formant resonances intact."""
-def _warp_pitch_preserving_formants(pcm, rate, centers, pitch_st):
     """Apply a local semitone contour while keeping vocal-tract formant resonances and high frequencies intact."""
     pitch_arr = np.asarray(pitch_st, dtype=np.float64)
     if not len(pitch_arr) or float(np.max(np.abs(pitch_arr))) < .35:
@@ -1455,15 +1441,15 @@ def _shape_russian_expression(pcm, rate, tone="neutral", text=""):
             tail_hz = float(np.percentile(f0_smooth[tail_mask], 65))
             if tail_hz < body_hz * .97:
                 drop_st = 12. * np.log2(max(body_hz, 48.) / max(tail_hz, 48.))
-                gain_scale = min(1.18, max(.55, (drop_st + 1.4) / 3.0))
+                gain_scale = min(1.05, max(.55, (drop_st + 1.2) / 3.4))
                 pitch_st = np.zeros(n_frames, dtype=np.float64)
                 win_lo = max(a_lo, a_hi - max(12, round(span * .50)))
                 x_q = np.linspace(0., 1., a_hi - win_lo + 1)
-                q_arch = np.interp(x_q, [0., .20, .50, .80, 1.], [0., .60, 2.20, 3.60, 2.40]) * gain_scale
+                q_arch = np.interp(x_q, [0., .20, .50, .80, 1.], [0., .45, 1.55, 2.35, 1.70]) * gain_scale
                 pitch_st[win_lo:a_hi + 1] = q_arch
                 if a_hi < n_frames - 1:
                     pitch_st[a_hi + 1:] = q_arch[-1] * .88
-                pitch_st = np.clip(gaussian_filter1d(pitch_st, sigma=1.6), 0., 4.2)
+                pitch_st = np.clip(gaussian_filter1d(pitch_st, sigma=1.6), 0., 2.5)
                 if float(np.max(pitch_st)) > .25:
                     out = _warp_pitch_preserving_formants(out, rate, centers, pitch_st)
     return out
@@ -1621,11 +1607,11 @@ def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
     raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
     if english:
         if tone == "angry":
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .88, .12, .12, .04, .064, 9800.
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .88, .12, .06, .02, .064, 9600.
         elif tone in ("playful", "encouraging"):
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .20, .12, .065, 10600.
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .09, .04, .065, 10000.
         else:
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .18, .10, .064, 10400.
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .08, .03, .064, 9800.
 
     if rate > 12000 and len(pcm) > 48:
         from scipy.signal import butter, sosfiltfilt
@@ -1959,7 +1945,7 @@ def _disk_cache_enabled():
 def _disk_cache_path(text, tone, preset, steps):
     if (_is_english_speech(text) or _has_bilingual_english(text)) and _kokoro_enabled():
         backend, voice = _english_backend_and_voice(preset)
-        version = {"f5_en": 15, "f5": 17}.get(backend, 11)
+        version = {"f5_en": 15, "f5": 18}.get(backend, 11)
         tag = f"{backend}{version}" if _is_english_speech(text) else f"biling{version}|{backend}|{preset}"
         sample = (_english_f5_reference(preset, tone) if backend == "f5_en" else _sample_for(text, tone, preset))[0]
         ref_tag = _reference_id(sample).hex() if sample.is_file() else "noref"
@@ -1970,7 +1956,7 @@ def _disk_cache_path(text, tone, preset, steps):
         ref_tag = _reference_id(sample).hex()[:16] if sample.is_file() else "noref"
     except OSError:
         ref_tag = "noref"
-    version = "v12" if any(_is_english_speech(chunk) for chunk in _coalesced_chunks(text, tone, preset)) else "v11"
+    version = "v14" if any(_is_english_speech(chunk) for chunk in _coalesced_chunks(text, tone, preset)) else "v13"
     key = sha256(f"{version}|{preset}|{tone}|{steps}|{ref_tag}|{text}".encode("utf-8")).hexdigest()[:32]
     return _voice_cache_dir() / f"{key}.wav"
 

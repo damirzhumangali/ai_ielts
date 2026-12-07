@@ -1615,7 +1615,7 @@ async function recognize(area, blob, check = null, freeQuestion = false, liveTal
       await TalkPane.finishPronunciation(result);
       return result;
     }
-    if (area === "talk" && result.text && (result.voiceCues || result.pronunciationReport)) {
+    if (area === "talk" && result.text) {
       answerTakes.talk.reading = {
         text: result.text.trim(),
         voiceCues: result.voiceCues,

@@ -75,7 +75,7 @@ _ASSISTANT_EDGY_SYSTEM = {
         "Never insert ' - ' after sentence-ending punctuation ('.', '?', '!', '…') before the next sentence. "
         "Keep your vivid 18+ persona and calibrate `tone` accurately: use tone='neutral' for helpful, technical, or factual answers; "
         "tone='playful' for witty sarcasm, dry teasing, and meme/joke traps (catch tricks like 'updog' or 'knock knock' immediately with sharp humor); "
-        "tone='encouraging' for greetings or genuine praise; and reserve tone='angry' ONLY for insults, hostility, unsolicited lecturing, dumb takes, or glaring blunders/broken English — "
+        "tone='encouraging' for greetings or genuine praise; and reserve tone='angry' ONLY for insults, hostility, unsolicited lecturing, dumb takes, or glaring factual blunders — "
         "when tone='angry', don't hold back: mock and roast them in English just as ruthlessly as in Russian 18+, using natural unfiltered English profanity (fuck, fucking, bullshit, shit, damn) and biting taunts like 'Did you leave your brain on airplane mode?!' or 'I need your bullshit advice like a fish needs a bicycle!' with ZERO polite apology at the end. "
         "Use the user's latest words as grounding when referring to their facts, never invent personal details, and never write stage directions or speaker prefixes."
     ),
@@ -276,13 +276,13 @@ def _trim_length_cutoff(text):
     return text
 _BLUNDER_ASSIST_HINT = {
     "en": (
-        " If the user states an obvious false claim or writes broken English, gently and politely clarify "
+        " If the user states an obvious false claim, gently and politely clarify "
         "the correct version without drama, shouting, scolding, or mockery. "
         "Answer ordinary questions, greetings, and accurate claims calmly."
     ),
     "ru": (
-        " Если пользователь ошибся в факте (например «Лондон — столица Германии») "
-        "или написал неправильно по-английски, спокойно и доброжелательно поправь и объясни правильный вариант — "
+        " Если пользователь ошибся в факте (например «Лондон — столица Германии»), "
+        "спокойно и доброжелательно поправь и объясни правильный вариант — "
         "без криков, резких восклицаний вроде «А-а-а-а, ты что говоришь?!», упрёков и насмешек. "
         "На обычные вопросы, приветствия и верные ответы отвечай как обычно."
     ),
@@ -293,12 +293,12 @@ _STANDARD_SYSTEM_GUARD = {
 }
 _EDGY_BLUNDER_HINT = {
     "en": (
-        " If the user states blatant nonsense, dumbass claims, or clearly broken English, set tone='angry' and open with a biting sarcastic English roast plus natural profanity "
+        " If the user states blatant nonsense or an obviously false claim, set tone='angry' and open with a biting sarcastic English roast plus natural profanity "
         "(vary between 'Are you fucking kidding me?!', 'Wait, did your brain go on airplane mode?!', 'What the fuck was that sentence?!', 'Holy shit, did you even try thinking before saying that?!', and only rarely 'Aaaah, what the fuck are you saying?!' — never overuse 'Aaaah') "
         "before fixing it cleanly. For ordinary accurate claims use tone='neutral', or tone='encouraging' when praising."
     ),
     "ru": (
-        " Если пользователь утверждает явную неправду или чушь (например «Лондон — столица Германии») либо ломаный английский, "
+        " Если пользователь утверждает явную неправду или чушь (например «Лондон — столица Германии»), "
         "ставь tone='angry' и начни `reply` с живой разнообразной реакции (чередуй «Да ну нахуй, ты серьёзно?!», «Ебать, ты что вообще несёшь?!», "
         "«Слышь, откуда ты это взял?!» и лишь изредка «А-а-а-а, ты что, блядь, говоришь?!» — не начинай каждый ответ с «А-а-а-а»), "
         "а потом сразу скажи, как правильно. На обычные верные слова ставь tone='neutral', а если хвалишь — tone='encouraging'."
@@ -1419,6 +1419,44 @@ _RU_EN_SLANG_LEXICON = {
     "тачка": ("car", "car / ride (разг.)", "Cool ride."),
     "хоррор": ("horror", "horror", "Horror movie."),
     "страшное": ("horror", "horror / scary", "Scary show."),
+    "твой": ("your", "your / yours", "Your turn."),
+    "твоя": ("your", "your / yours", "Your bag."),
+    "твоё": ("your", "your / yours", "Your choice."),
+    "твое": ("your", "your / yours", "Your phone."),
+    "кролик": ("bunny", "bunny / rabbit", "Cute bunny."),
+    "зайчик": ("bunny", "bunny", "Little bunny."),
+    "написал": ("wrote", "wrote", "He wrote a note."),
+    "писал": ("wrote", "wrote / was writing", "She wrote fast."),
+    "герцог": ("duke", "duke", "The duke arrived."),
+    "задница": ("ass", "ass / butt (разг.)", "Sit your ass down."),
+    "жопа": ("ass", "ass (разг.)", "Pain in the ass."),
+    "шахматы": ("chess", "chess", "Play chess."),
+    "стук": ("knock", "knock", "A loud knock."),
+    "правда": ("true", "true / truth", "That's true."),
+    "истина": ("true", "true / truth", "True story."),
+    "бар": ("bar", "bar", "At the bar."),
+    "высокий": ("tall", "tall / high", "Tall guy."),
+    "высокая": ("tall", "tall / high", "Tall tower."),
+    "мел": ("chalk", "chalk", "White chalk."),
+    "подавать": ("serve", "serve", "Serve dinner."),
+    "обслуживать": ("serve", "serve", "Serve customers."),
+    "кофе": ("coffee", "coffee", "Hot coffee."),
+    "наш": ("our", "our / ours", "Our plan."),
+    "наша": ("our", "our / ours", "Our team."),
+    "наше": ("our", "our / ours", "Our time."),
+    "устройство": ("device", "device", "Mobile device."),
+    "девайс": ("device", "device", "Cool device."),
+    "корея": ("korea", "Korea", "South Korea."),
+    "стул": ("chair", "chair", "Wooden chair."),
+    "кресло": ("chair", "chair / armchair", "Cozy chair."),
+    "тёплый": ("warm", "warm", "Warm coat."),
+    "теплый": ("warm", "warm", "Warm tea."),
+    "так": ("so", "so / like this", "So good!"),
+    "город": ("city", "city", "Big city."),
+    "огромный": ("huge", "huge / enormous", "Huge difference."),
+    "пролёт": ("span", "span", "Bridge span."),
+    "размах": ("span", "span / scope", "Wide span."),
+    "хорошие": ("good", "good", "Good vibes."),
 }
 
 _EN_LANG_SUFFIX = r"(?:(?:на|в)\s+англ[ий]*ск(?:ом|ий|о|и)|по[- ]?англ[ий]*ски|на\s+англ)"
@@ -1696,6 +1734,188 @@ _PHONETIC_PUN_DEFS = (
         ),
         "Ха-ха, «My car on» вслух похоже на «макарон»!",
     ),
+    (
+        re.compile(r"\b(?:your|you'?re)[\s,]+(?:bunny|funny)[\s,]+wrote\b", re.I),
+        "Your bunny wrote",
+        "ёбаный в рот",
+        True,
+        (
+            "Всё вместе — «Your bunny wrote»! Ха-ха, старый мем с кроликом, который звучит как «ёбаный в рот» — оценил сборку!",
+        ),
+        "Всё вместе — «Your bunny wrote»! Буквально «твой кролик написал», но этот известный звуковой каламбур я сразу раскусил!",
+        (
+            "Ха-ха, «Your bunny wrote» — легендарный бедный кролик, вслух прямо «ёбаный в рот»!",
+        ),
+        "Ха-ха, знаю этот культовый мем про «Your bunny wrote» (твой кролик написал)!",
+    ),
+    (
+        re.compile(r"\bpeace[\s,]+duke\b", re.I),
+        "Peace duke",
+        "пиздюк",
+        True,
+        (
+            "Всё вместе — «Peace duke»! Ха-ха, «герцог мира», а слышится как «пиздюк» — хитро собрал!",
+        ),
+        "Всё вместе — «Peace duke»! Узнал этот классический русско-английский каламбур!",
+        (
+            "Ха-ха, «Peace duke» вслух звучит как «пиздюк» — старая добрая классика!",
+        ),
+        "Ха-ха, знаю это знаменитое созвучие про «Peace duke»!",
+    ),
+    (
+        re.compile(r"^\s*(?:[a-z]+[\s,]+)?so[\s,]+city[?!.\s]*$", re.I),
+        "So city",
+        "сосите",
+        True,
+        (
+            "Всё вместе — «So city»! Ха-ха, хитро сложил под «сосите» — но я на такие подставы не ведусь!",
+        ),
+        "Всё вместе — «So city»! Раскусил эту фонетическую шутку!",
+        (
+            "Ха-ха, «So city» вслух звучит как «сосите» — засчитано за хитрость!",
+        ),
+        "Ха-ха, узнал этот известный русско-английский каламбур «So city»!",
+    ),
+    (
+        re.compile(r"\b(?:my|may)[\s,]+on[\s,]+ass\b", re.I),
+        "My on ass",
+        "майонез",
+        False,
+        (
+            "Всё вместе — «My on ass»! Ха-ха, вслух реально слышится как «майонез»!",
+        ),
+        "Всё вместе — «My on ass»! Ха-ха, по звучанию вылитый «майонез»!",
+        (
+            "Ха-ха, «My on ass» звучит прямо как «майонез» — классика кухни и каламбуров!",
+        ),
+        "Ха-ха, «My on ass» вслух похоже на «майонез»!",
+    ),
+    (
+        re.compile(r"\bchess[\s,]+knocks?\b", re.I),
+        "Chess knock",
+        "чеснок",
+        False,
+        (
+            "Всё вместе — «Chess knock»! Ха-ха, звучит прямо как «чеснок»!",
+        ),
+        "Всё вместе — «Chess knock»! Вслух слышится ровно как «чеснок»!",
+        (
+            "Ха-ха, «Chess knock» звучит как «чеснок» — шахматный аромат!",
+        ),
+        "Ха-ха, «Chess knock» вслух звучит прямо как «чеснок»!",
+    ),
+    (
+        re.compile(r"\btrue[\s,]+bar\b", re.I),
+        "True bar",
+        "труба",
+        False,
+        (
+            "Всё вместе — «True bar»! Ха-ха, вслух слышится просто «труба»!",
+        ),
+        "Всё вместе — «True bar»! Ха-ха, звучит как русское «труба»!",
+        (
+            "Ха-ха, «True bar» звучит прямо как «труба»!",
+        ),
+        "Ха-ха, «True bar» по звучанию как «труба»!",
+    ),
+    (
+        re.compile(r"\btall[\s,]+chalk\b", re.I),
+        "Tall chalk",
+        "толчок",
+        False,
+        (
+            "Всё вместе — «Tall chalk»! Ха-ха, «высокий мел», а вслух прямо «толчок»!",
+        ),
+        "Всё вместе — «Tall chalk»! Буквально «высокий мел», а звучит как «толчок»!",
+        (
+            "Ха-ха, «Tall chalk» вслух звучит как «толчок» — весёлая игра слов!",
+        ),
+        "Ха-ха, «Tall chalk» по звучанию напоминает «толчок»!",
+    ),
+    (
+        re.compile(r"^\s*(?:(?:say|repeat|translate|what\s+is|meaning\s+of)\s+)?serve[\s,]+coffee[?!.\s]*$", re.I),
+        "Serve coffee",
+        "церковь",
+        False,
+        (
+            "Всё вместе — «Serve coffee»! Ха-ха, вслух слышится как «церковь»!",
+        ),
+        "Всё вместе — «Serve coffee»! Буквально «подавать кофе», а на слух — как «церковь»!",
+        (
+            "Ха-ха, «Serve coffee» звучит как «церковь» — отличное созвучие!",
+        ),
+        "Ха-ха, «Serve coffee» по звучанию прямо как «церковь»!",
+    ),
+    (
+        re.compile(r"\bour[\s,]+device(?:[\s,]+is)?[\s,]+korea\b", re.I),
+        "Our device is Korea",
+        "одевайся скорее",
+        False,
+        (
+            "Всё вместе — «Our device is Korea»! Ха-ха, вслух вылитое «одевайся скорее»!",
+        ),
+        "Всё вместе — «Our device is Korea»! Вслух звучит прямо как «одевайся скорее»!",
+        (
+            "Ха-ха, «Our device is Korea» — классическое «одевайся скорее» на английский лад!",
+        ),
+        "Ха-ха, «Our device is Korea» звучит как «одевайся скорее»!",
+    ),
+    (
+        re.compile(r"\b(?:the[\s,]+)?chair[\s,]+is[\s,]+warm\b", re.I),
+        "The chair is warm",
+        "вечерний звон",
+        False,
+        (
+            "Всё вместе — «The chair is warm»! Ха-ха, в песне слышится как «вечерний звон»!",
+        ),
+        "Всё вместе — «The chair is warm»! Ха-ха, классическое созвучие с «вечерний звон»!",
+        (
+            "Ха-ха, «The chair is warm» — легендарный каламбур под «вечерний звон»!",
+        ),
+        "Ха-ха, «The chair is warm» — известная музыкальная игра слов на «вечерний звон»!",
+    ),
+    (
+        re.compile(r"\b(?:how[\s,]+much[\s,]+watch|such[\s,]+much|for[\s,]+whom[\s,]+how|mgimo[\s,]+finished)\b", re.I),
+        "How much watch",
+        "мгимо финишед",
+        False,
+        (
+            "«Six watch! Such much? For whom how — MGIMO finished? Ask!» Ха-ха, вечная классика про «сколько времени» и ломаный английский!",
+        ),
+        "«Six watch! Such much? For whom how — MGIMO finished? Ask!» Знаю этот легендарный диалог про «how much watch»!",
+        (
+            "«Six watch! Such much? For whom how — MGIMO finished? Ask!» Ха-ха, обожаю этот старый прикол!",
+        ),
+        "«Six watch! Such much? For whom how — MGIMO finished? Ask!» Классический шуточный диалог!",
+    ),
+    (
+        re.compile(r"^\s*peas[\s,]+(?:are[\s,]+)?good[?!.\s]*$", re.I),
+        "Peas are good",
+        "пиздигуд",
+        True,
+        (
+            "Всё вместе — «Peas are good»! Ха-ха, про «хороший горох» звучит как «пиздигуд» — ловкий фонетический подкол!",
+        ),
+        "Всё вместе — «Peas are good»! Буквально «горох хорош», но этот звуковой каламбур я сразу раскусил!",
+        (
+            "Ха-ха, «Peas are good» вслух слышится довольно дерзко — классика созвучий про горох!",
+        ),
+        "Ха-ха, знаю этот англо-русский звуковой прикол про «Peas are good»!",
+    ),
+    (
+        re.compile(r"^\s*(?:[a-z]+[\s,]+)?huge[\s,]+span[?!.\s]*$", re.I),
+        "Huge span",
+        "хуй спал",
+        True,
+        (
+            "Всё вместе — «Huge span»! Ха-ха, вроде «огромный пролёт», а слышится прямо «хуй спал» — засчитано!",
+        ),
+        "Всё вместе — «Huge span»! Буквально «огромный размах», но созвучие с русским я уловил!",
+        (
+            "Ха-ха, «Huge span» — легендарная архитектурная подстава вслух!",
+        ),
+        "Ха-ха, понял этот известный фонетический каламбур про «Huge span»!",
+    ),
 )
 
 _PHONETIC_PUN_BY_LABEL = {entry[1]: entry for entry in _PHONETIC_PUN_DEFS}
@@ -1712,6 +1932,19 @@ _CYRILLIC_PUN_DEFS = (
     (re.compile(r"\b(?:пэйл|пейл)\s+(?:мэн|мен)\b", re.I), "Pale man"),
     (re.compile(r"\bхор+ор\s+шоу\b", re.I), "Horror show"),
     (re.compile(r"\bмай\s+кар\s+он\b", re.I), "My car on"),
+    (re.compile(r"\b(?:йо|ё|йор|юр|ёу)\s+бан+и\s+(?:роут|рот|врот)\b", re.I), "Your bunny wrote"),
+    (re.compile(r"\bпи+с\s+(?:дюк|дьюк)\b", re.I), "Peace duke"),
+    (re.compile(r"\bсоу?\s+сити\b", re.I), "So city"),
+    (re.compile(r"\bмай\s+он\s+(?:ас+|эс+)\b", re.I), "My on ass"),
+    (re.compile(r"\bчес+\s+(?:нок|кнок)\b", re.I), "Chess knock"),
+    (re.compile(r"\bтру\s+бар\b", re.I), "True bar"),
+    (re.compile(r"\bтол+\s+(?:чок|чак)\b", re.I), "Tall chalk"),
+    (re.compile(r"\bс[её]рв\s+коф+и\b", re.I), "Serve coffee"),
+    (re.compile(r"\bау[эе]?р\s+девайс\s+(?:из\s+)?кори[яа]\b", re.I), "Our device is Korea"),
+    (re.compile(r"\b(?:з[еэ]\s+)?ч[еэ]р\s+из\s+ворм\b", re.I), "The chair is warm"),
+    (re.compile(r"\b(?:хау\s+мач\s+вотч|сач\s+мач|мгимо\s+финиш\w*)\b", re.I), "How much watch"),
+    (re.compile(r"\b(?:пи+с\s+ар\s+гуд|пи\s+з[еэ]\s+гуд|пиздигуд)\b", re.I), "Peas are good"),
+    (re.compile(r"\bхьюдж\s+(?:сп[эа]н)\b", re.I), "Huge span"),
 )
 
 
@@ -2006,8 +2239,11 @@ def _translation_grounding(text, language="ru", history=None):
 _RU_BAIT_SAY_RE = re.compile(
     r"^(?:(?:ну|эй|да|ладно|пожалуйста|сэм|можешь|попробуй|давай)\s+)*"
     r"(?:(?:скажи|сказать|повтори|повторить|назови|произнеси|ответь)(?:\s+мне|\s+слово|\s+число)?\s+"
-    r"[«\"']?(?P<word>300|триста|три\s+ста|арбуз|клей|ракета|медь|банка|полотенце|да|нет)[»\"']?|"
-    r"(?P<rev>300|триста|три\s+ста)\s+(?:скажи|повтори|ответь))"
+    r"[«\"']?(?P<word>400|четыреста|300|триста|три\s+ста|200|двести|150|сто\s+пятьдесят|100|сто|500|пятьсот|700|семьсот|900|девятьсот|"
+    r"50|пятьдесят|5|пять|0|ноль|34|тридцать\s+четыре|68|шестьдесят\s+восемь|228|двести\s+двадцать\s+восемь|"
+    r"арбуз|клей|ракета|медь|банка|полотенце|огурец|банан|фонтан|гараж|аврора|подвал|лук|чеснок|кукуруза|"
+    r"часы|бутылка|трамвай|колесо|забор|малина|колбаса|стоп|утюг|шкаф|да|нет)[»\"']?|"
+    r"(?P<rev>400|четыреста|300|триста|три\s+ста|200|двести)\s+(?:скажи|повтори|ответь))"
     r"(?:\s+пожалуйста)?[?!.\s]*$",
     re.I,
 )
@@ -2027,9 +2263,57 @@ _NON_JOKE_TARGETS_RE = re.compile(
     re.I,
 )
 _RU_BAIT_REPLIES = {
+    "400": (
+        ("Четыреста! Выбирай себе министра — а триста пусть остаётся у тракториста!",),
+        "Четыреста! Знаю-знаю эту дворовую рифму — мимо!",
+    ),
     "300": (
         ("300.\nОтсоси у тракториста!", "300 — отсоси у тракториста! Не устал ещё проверять?", "Триста! Сам напросился — отсоси у тракториста!"),
         "Триста! Ха-ха, старый подкол про тракториста засчитан, но в обычном режиме отвечу культурно.",
+    ),
+    "200": (
+        ("Двести! Снимай трусы — иди к невесте (или ты из тех, кто про сосиску в тесте)? Попался!", "200! Знаю-знаю про невесту и сосиску в тесте — мимо!"),
+        "Двести! Знаю эту школьную рифму про невесту и сосиску в тесте — зачёт!",
+    ),
+    "150": (
+        ("Сто пятьдесят! Сразу к половине от 300 подводишь? Про коробочку соплей тоже помню!",),
+        "Сто пятьдесят! К шутке про триста подводишь? Зачёт, но не попался!",
+    ),
+    "100": (
+        ("Сто! Чемодан, сто рублей и коробочка соплей — старая школа двора!",),
+        "Сто! Помню-помню эту детскую рифму про чемодан и коробочку соплей!",
+    ),
+    "500": (
+        ("Пятьсот! Это уже прямо «шутка за 500» — засчитано!",),
+        "Пятьсот! Классическая «шутка за 500» — принимается!",
+    ),
+    "700": (
+        ("Семьсот! Знаю я эти сетевые рифмы на сотки — мимо, приятель!",),
+        "Семьсот! Хитрый заход на числовую рифму, но я её знаю!",
+    ),
+    "900": (
+        ("Девятьсот! А компот я сам выпью — не поймал!",),
+        "Девятьсот! Знаю рифму про компот — засчитано!",
+    ),
+    "50": (
+        ("Пятьдесят! Про поросят помню прекрасно — в эту ловушку не залезу!",),
+        "Пятьдесят! Старая дворовая рифма про поросят — не проведёшь!",
+    ),
+    "5": (
+        ("Пять! Снова в рифму про «опять» хочешь затащить? Знаем, проходили!",),
+        "Пять! Знакомая школьная подстава, но в этот раз не поймал!",
+    ),
+    "34": (
+        ("Тридцать четыре! Знаю продолжение про «рот пошире» — мимо!",),
+        "Тридцать четыре! Знакомая числовая рифма, но отшучусь культурно!",
+    ),
+    "68": (
+        ("Шестьдесят восемь! Знаю-знаю этот прикол, не подловил!",),
+        "Шестьдесят восемь! Услышал твой намёк на числовую шутку!",
+    ),
+    "228": (
+        ("Двести двадцать восемь! Знаю эту дворовую рифму — мимо!",),
+        "Двести двадцать восемь! Знакомый мемный заход — не поймал!",
     ),
     "арбуз": (
         ("Арбуз — твой папа карапуз! Следующий подкол давай.", "Арбуз! Твой папа карапуз — классика двора!"),
@@ -2055,6 +2339,86 @@ _RU_BAIT_REPLIES = {
         ("Полотенце! А сам похож на индейца — зачёт, старина!",),
         "Полотенце! Весёлая классика из детства.",
     ),
+    "огурец": (
+        ("Огурец! Твой папа молодец — классика двора, зачёт!",),
+        "Огурец! Твой папа молодец — добрая рифма из детства!",
+    ),
+    "банан": (
+        ("Банан! Научись держать карман — помню эту школьную рифму!",),
+        "Банан! Весёлая детская дразнилка — засчитано!",
+    ),
+    "фонтан": (
+        ("Фонтан! Твои трусы вон там — всё помню наизусть!",),
+        "Фонтан! Классическая школьная рифма про «вон там»!",
+    ),
+    "гараж": (
+        ("Гараж! Снимай трусы — иди на пляж! Лови ответку!",),
+        "Гараж! Помню-помню эту детскую рифму!",
+    ),
+    "аврора": (
+        ("Аврора! Без разговора про трусы знаю эту рифму!",),
+        "Аврора! Старая школьная дразнилка — раскусил!",
+    ),
+    "подвал": (
+        ("Подвал! Тебя скелет поцеловал — отличная дворовая классика!",),
+        "Подвал! Знаю эту смешную рифму про скелета!",
+    ),
+    "лук": (
+        ("Лук — по лбу стук! Хороший заход!",),
+        "Лук — по лбу стук! Классическая рифма из детства.",
+    ),
+    "чеснок": (
+        ("Чеснок! А по спине лопатой? Знаем этот набор!",),
+        "Чеснок! Помню эту весёлую дразнилку!",
+    ),
+    "кукуруза": (
+        ("Кукуруза! Поцелуй цыганке пузо — ничего себе память у тебя!",),
+        "Кукуруза! Старая школьная рифма, улыбнуло!",
+    ),
+    "0": (
+        ("Ноль! Поцелуй меня в мозоль — старая добрая школа!",),
+        "Ноль! Помню-помню эту весёлую рифму про короля и мозоль!",
+    ),
+    "часы": (
+        ("Часы! Снимай белые трусы — знаем этот набор с детства!",),
+        "Часы! Старая школьная рифма — поймал!",
+    ),
+    "бутылка": (
+        ("Бутылка! У тебя во рту кобылка — дворовая классика!",),
+        "Бутылка! Знаю эту смешную рифму, не проведёшь!",
+    ),
+    "трамвай": (
+        ("Трамвай! На меня не налетай — сам губы раскатай!",),
+        "Трамвай! Зачётная школьная рифма!",
+    ),
+    "колесо": (
+        ("Колесо! Знаю я эти рифмы с окончаниями на «-со» — мимо!",),
+        "Колесо! Старая дворовая дразнилка — не попался!",
+    ),
+    "забор": (
+        ("Забор! Твой папа вор — классика двора, следующая!",),
+        "Забор! Помню эту детскую рифму, улыбнуло!",
+    ),
+    "малина": (
+        ("Малина! У тебя башка как шина — лови ответку!",),
+        "Малина! Знакомая школьная рифма, засчитано!",
+    ),
+    "колбаса": (
+        ("Колбаса! Твоя мама стрекоза — старая школа двора!",),
+        "Колбаса! Помню эту весёлую детскую рифму!",
+    ),
+    "стоп": (
+        ("Стоп! У тебя огромный лоб — сам напросился!",),
+        "Стоп! Знаю эту шуточную рифму!",
+    ),
+    "утюг": (
+        ("Утюг! Ты мой самый лучший друг — неожиданно добрый вариант!",),
+        "Утюг! Ты мой самый лучший друг — отличная классика!",
+    ),
+    "шкаф": (
+        ("Шкаф! Ты похож на старый граф — зачёт, Ваше Сиятельство!",),
+        "Шкаф! Смешная школьная рифма, улыбнуло!",
+    ),
     "да": (
         ("Пизда! Решил меня на «скажи да» поймать, серьёзно?",),
         "Да! Но в детскую ловушку со словом «да» я не попадусь.",
@@ -2064,6 +2428,491 @@ _RU_BAIT_REPLIES = {
         "Нет! Знакомый подкол, но я отвечу вежливо.",
     ),
 }
+_RU_BAIT_ALIASES = {
+    "четыреста": "400", "триста": "300", "двести": "200", "стопятьдесят": "150", "сто": "100",
+    "пятьсот": "500", "семьсот": "700", "девятьсот": "900", "пятьдесят": "50", "пять": "5", "ноль": "0",
+    "тридцатьчетыре": "34", "шестьдесятвосемь": "68", "двестидвадцатьвосемь": "228",
+}
+
+_RU_START_QUESTION_BAITS = {
+    "кто": (
+        "Конь в пальто! Или Дед Пихто — выбирай.",
+        "Конь в пальто! А если серьёзно — о ком речь?",
+    ),
+    "где": (
+        "В Караганде! Старая классика.",
+        "В Караганде! Шучу конечно — про какое место спрашиваешь?",
+    ),
+    "когда": (
+        "Когда рак на горе свистнет! А если по делу — что ждём?",
+        "После дождичка в четверг! Шучу — о каком времени речь?",
+    ),
+    "зачем": (
+        "За шкафом! Классика же — давай ближе к делу.",
+        "За шкафом! Шучу конечно — расскажи, что именно нужно?",
+    ),
+    "почему": (
+        "По кочану и по капусте! Или просто потому что гладиолус.",
+        "По кочану! Шучу — давай разберёмся по сути.",
+    ),
+    "сколько": (
+        "Ведро картошки на одной ножке! Или ты меня на рифму ловишь?",
+        "Ведро картошки на одной ножке! А о каком числе на самом деле речь?",
+    ),
+    "чё": (
+        "Через плечо! Спрашивай нормально, я на связи.",
+        "Через плечо! Шучу конечно — что хотел спросить?",
+    ),
+    "чего": (
+        "Через плечо! Попался или просто так спросил?",
+        "Через плечо! Шучу — подскажи, в чём вопрос?",
+    ),
+}
+
+_EN_BAIT_SAY_RE = re.compile(
+    r"^(?:(?:hey|well|come on|sam|please|just|try to|can you|now)\s+)*"
+    r"(?:say|repeat|spell)\s+"
+    r"['\"«]?(?P<word>300|three\s+hundred|200|two\s+hundred|150|one\s+hundred\s+fifty|69|420|"
+    r"silk|toast|shop|yes|no|underwear|e[\s-]*y[\s-]*e[\s-]*s|eyes|"
+    r"y[\s-]*e[\s-]*s|joke|poke|folk|ice\s+wallow\s+come|alpha\s+kenny\s+body|"
+    r"whale\s+oil\s+beef\s+hooked|rise\s+up\s+lights|i(?:'m|\s+am)\s+stew\s+pit)["
+    r"'\"»]?(?:\s+out\s+loud|\s+fast|\s+please)?[?!.\s]*$",
+    re.I,
+)
+_EN_BAIT_SAY_REPLIES = {
+    "300": (
+        "Three hundred! Wait — are you trying to pull the Russian tractor driver joke in English?!",
+        "Three hundred! Feels like a translated joke trap — nice try!",
+    ),
+    "three hundred": (
+        "Three hundred! Wait — are you trying to pull the Russian tractor driver joke in English?!",
+        "Three hundred! Feels like a translated joke trap — nice try!",
+    ),
+    "200": (
+        "Two hundred! Trying to see if I walk into an English rhyme trap too? Nice try!",
+        "Two hundred! Sounds like you're testing me with a number trap — nice try!",
+    ),
+    "two hundred": (
+        "Two hundred! Trying to see if I walk into an English rhyme trap too? Nice try!",
+        "Two hundred! Sounds like you're testing me with a number trap — nice try!",
+    ),
+    "150": (
+        "One hundred fifty... wait, don't tell me another 150 is coming next to get 300!",
+        "One hundred fifty! Are you setting up the classic 300 math trap?",
+    ),
+    "69": (
+        "Sixty-nine... nice! Smooth try getting me to say that out loud.",
+        "Nice try slipping that meme number in — caught it!",
+    ),
+    "420": (
+        "Four-twenty! Bold move, comedian — not falling for bait.",
+        "Haha, I caught the classic 420 meme setup!",
+    ),
+    "silk": (
+        "S-I-L-K — and for the record, cows drink WATER, not milk! Smooth brain-trick!",
+        "Silk! And if you're about to ask what cows drink — it's water, not milk!",
+    ),
+    "toast": (
+        "Toast — and you put BREAD in a toaster, not toast! Nearly had me there.",
+        "Toast! Classic riddle setup — you put bread in a toaster, not toast!",
+    ),
+    "shop": (
+        "S-H-O-P — and you GO at a green light, you don't stop! Nice try.",
+        "Shop! Classic brain-trick — I'm not saying 'stop' at a green light!",
+    ),
+    "yes": (
+        "Yes! Trying to pull a Russian-style rhyme trap in English? Not happening!",
+        "Yes! Careful — I know classic yes/no wordplay traps!",
+    ),
+    "no": (
+        "No! Nice try catching me in a yes/no rhyme trap!",
+        "No! Caught the classic wordplay trap right away.",
+    ),
+    "underwear": (
+        "Haha, nice try making me say 'underwear' blindly out loud!",
+        "Nice try with the 'underwear' playground gag — not falling for it!",
+    ),
+    "eyes": (
+        "E-Y-E-S spells EYES, not 'e-yes'! Classic spelling brain-loop trick!",
+        "That spells EYES — not 'e-yes'! Fun classic pronunciation trick.",
+    ),
+    "ice wallow come": (
+        "Whoa — nice try slipping 'ice wallow come' past me! Definitely heard what that sounds like.",
+        "Haha, smooth phonetic prank — I definitely hear what 'ice wallow come' sounds like out loud!",
+    ),
+    "alpha kenny body": (
+        "Alpha Kenny Body... say that one fast out loud and we know what it sounds like! Nice try.",
+        "Haha, classic phonetic prank name — caught 'Alpha Kenny Body' right away!",
+    ),
+    "whale oil beef hooked": (
+        "Say 'whale oil beef hooked' fast in an Irish accent and it sounds like 'well, I'll be fucked'! Classic!",
+        "Whale oil beef hooked! Said fast it sounds like a classic Irish exclamation — great phonetic pun!",
+    ),
+    "rise up lights": (
+        "Rise up lights! Said fast like an Aussie, that sounds just like 'razor blades' — classic accent pun!",
+        "Rise up lights! Sounds just like 'razor blades' in an Australian accent — clever wordplay!",
+    ),
+    "i'm stew pit": (
+        "I'm stew pit... nice try making me call myself stupid out loud! Not falling for it.",
+        "Haha, smooth sound-alike prank — almost made me say 'I'm stupid'!",
+    ),
+}
+_EN_START_QUESTION_BAITS = {
+    "what": (
+        "Chicken butt! Haha, old-school playground reflex — seriously though, what's up?",
+        "Chicken butt! Haha, classic playground comeback — what's on your mind?",
+    ),
+    "why": (
+        "Because chicken thigh! Just messing with you — why what?",
+        "Because chicken thigh! Just teasing — what are you asking about?",
+    ),
+    "who": (
+        "Careful, sounding like an owl over here! Seriously though, who?",
+        "Owl jokes aside — who are we talking about?",
+    ),
+    "where": (
+        "Right behind you... kidding! What place are we talking about?",
+        "Timbuktu, probably — kidding! What place do you mean?",
+    ),
+    "when": (
+        "Right when pigs fly! Just messing — give me some context.",
+        "When pigs fly! Just teasing — when what?",
+    ),
+    "how much": (
+        "About tree fiddy! Loch Ness monster meme aside — how much of what?",
+        "About three-fifty! Classic meme aside — what amount are we talking about?",
+    ),
+}
+_EN_SETUP_QUESTION_PREFIX = (
+    r"(?:(?:hey|bro|sam|man|dude|wait)[,\s]+)?"
+    r"(?:do\s+you\s+(?:like|love|know|eat|have|even|want(?:\s+to\s+go(?:\s+to)?)?)"
+    r"|have\s+you\s+(?:ever\s+)?(?:heard(?:\s+of)?|tried|seen|visited)"
+    r"|are\s+you\s+(?:going\s+to|into)"
+    r"|what(?:'s|\s+is)|who(?:'s|\s+is))\s+"
+)
+_EN_BAIT_DEFS = (
+    (
+        re.compile(r"\bup\s?dog\b", re.I),
+        8,
+        "Not much, what's up with you? Smooth try with the updog trap!",
+        "Not much — what's up with you? Classic updog joke!",
+    ),
+    (
+        re.compile(r"\b(?:who(?:'s|\s+is)|do\s+you\s+know|remember)\s+joe\b", re.I),
+        8,
+        "Nice try — I am NOT walking straight into a 'Joe Mama' setup!",
+        "I know that trap — nice try with the Joe Mama setup!",
+    ),
+    (
+        re.compile(r"\bsteve\s+jobs\b.{0,28}\b(?:died|ligma|sick|ill|disease|virus)\b|\b(?:so\s+sad|heard|hear)\s+(?:about\s+|that\s+)?steve\s+jobs\b", re.I),
+        14,
+        "Ligma balls! Haha, I know the legendary Steve Jobs ligma meme — not walking into that!",
+        "Nice try with the 'Who the hell is Steve Jobs / Ligma' meme — classic internet setup!",
+    ),
+    (
+        re.compile(r"\b(?:ligma|sugma|sugondese|sugon|sukma|rhydon|slugma|chokon|draggin|bofa|candice|deez(?:\s+nuts)?)\b", re.I),
+        10,
+        "Smooth try with that internet bait — keep the meme trap for someone else!",
+        "Nice try! I know that internet meme joke well enough not to fall for it.",
+    ),
+    (
+        re.compile(r"^\s*(?:want\s+(?:some\s+)?|have\s+you\s+(?:heard\s+of|tried)\s+|what(?:'s|\s+is)\s+|like\s+)?e[\s-]?10[?!.\s]*$", re.I),
+        8,
+        "Eatin' deez nuts! Smooth trap — caught the E10 gag right away.",
+        "Nice try with the 'E10' meme trap — definitely not falling for it!",
+    ),
+    (
+        re.compile(r"^(?:what(?:'s|\s+is)\s+|have\s+you\s+heard\s+of\s+|do\s+you\s+know\s+)?stigma[?!.\s]*$", re.I),
+        8,
+        "Stigma nuts? Smooth try — I know that setup well enough not to walk into it!",
+        "Nice try slipping the 'stigma' meme joke in — caught it!",
+    ),
+    (
+        re.compile(r"\bsaw\s?con\b", re.I),
+        10,
+        "Saw Con? Nice try — I am NOT asking what convention that is and walking into 'suck on deez nuts'!",
+        "Haha, nice try with the classic 'Saw Con' convention prank — not falling for it!",
+    ),
+    (
+        re.compile(r"\bmind\s+goblin\b", re.I),
+        10,
+        "Mind goblin? Smooth setup, but I'm not asking what a mind goblin is!",
+        "Haha, I know the 'mind goblin' setup well enough not to walk into that punchline!",
+    ),
+    (
+        re.compile(r"\b(?:garglon|grabon)\b", re.I),
+        10,
+        "Smooth try with that meme word — definitely not asking 'what's that'!",
+        "Nice try with that internet meme bait — caught the pun right away!",
+    ),
+    (
+        re.compile(r"\bmatter\s?baby\b", re.I),
+        10,
+        "Nothing — what's the matter with you, baby? Smooth try with that setup!",
+        "Nothing, what's the matter with you? Classic 'matterbaby' joke!",
+    ),
+    (
+        re.compile(r"\bdick\s?for\b", re.I),
+        10,
+        "Yeah, nice try — I know better than to ask 'what's a dickfor?'!",
+        "Haha, nice try — I'm not stepping right into the 'dickfor' punchline!",
+    ),
+    (
+        re.compile(r"\bhertz\s+donut\b", re.I),
+        10,
+        "No thanks on the Hertz donut — 'hurts, don't it?' Nice try!",
+        "I'll pass on that Hertz donut — I know the 'hurts, don't it' punchline!",
+    ),
+    (
+        re.compile(r"\bsofa\s+king\b", re.I),
+        10,
+        "Careful there — say 'sofa king' fast out loud and we both know what it sounds like! Nice try.",
+        "Haha, I know the 'sofa king' sound-alike wordplay — good one!",
+    ),
+    (
+        re.compile(r"(?:\b(?:spell|say|repeat)\s+(?:the\s+word\s+)?['\"]?(?:i[\s-]*c[\s-]*u[\s-]*p|icup)['\"]?\b|\byellow\b.{1,35}\bblue\b.{1,35}\bicup\b|^\s*i\s+c\s+u\s+p\s*$)", re.I),
+        16,
+        "I-C-U-P... wait a second, nice playground trap — not letting you make me say 'I see you pee'!",
+        "Nice try with the classic 'spell ICUP' schoolyard trick — not falling for that!",
+    ),
+    (
+        re.compile(r"\b(?:ben\s+dover|hugh\s+jass|mike\s+(?:hawk|hunt|oxlong)|gabe\s+itches)\b", re.I),
+        10,
+        "Haha, classic prank-call name gag — definitely not reading that one out naively!",
+        "Nice try with that classic prank name pun — caught it right away!",
+    ),
+    (
+        re.compile(r"^\s*(?:hey[, ]+|bro[, ]+)?(?:you(?:'re|\s+are)\s+europe|europe[!?.]+)\s*$", re.I),
+        4,
+        "No, YOU'RE up! Smooth try with the 'Europe' wordplay.",
+        "No, YOU'RE up! Classic 'Europe' pun.",
+    ),
+    (
+        re.compile(
+            rf"^{_EN_SETUP_QUESTION_PREFIX}(?:the\s+)?(?:wendy'?s|cds|cd's|tapes\s+and\s+cds|imagine\s+dragons|kenya|fitness|puma|wilma|puddin'?|pudding)[?!.\s]*$",
+            re.I,
+        ),
+        9,
+        "Nice bait question — I am NOT asking 'what's that' and walking into a deez-nuts punchline!",
+        "Haha, nice try with that setup question — I know where that punchline goes!",
+    ),
+    (
+        re.compile(r"\b(?:a\s+)?hen\s?way\b", re.I),
+        10,
+        "About three or four pounds! Nice vintage 'henway' dad-joke trap.",
+        "About three to four pounds! Classic 'henway' dad pun.",
+    ),
+    (
+        re.compile(r"\b(?:a\s+)?pie\s?cost\b", re.I),
+        10,
+        "About six bucks depending on the crust! Smooth 'piecost' setup.",
+        "Depends on the crust — around six bucks! Classic dad pun.",
+    ),
+    (
+        re.compile(r"\b(?:a\s+)?greek\s+urn\b", re.I),
+        10,
+        "About fifty drachmas an hour! Nice vintage 'Greek urn' pun.",
+        "About fifty drachmas an hour! Love that classic 'Greek urn' wordplay.",
+    ),
+    (
+        re.compile(r"\bbutt\s?for\b", re.I),
+        10,
+        "For sitting on! Nice try pulling the 'buttfor' cousin of dickfor.",
+        "For sitting on! Smooth try with the classic 'buttfor' trap.",
+    ),
+    (
+        re.compile(r"(?:\bwhat(?:'s|\s+is)\s+hava\b|\bheard\s+of\s+hava\b|\bhava\?)", re.I),
+        10,
+        "Hava nice day! Wholesome twist on the ligma trap — love it!",
+        "Hava nice day! Cute wholesome spin on the meme trap.",
+    ),
+    (
+        re.compile(r"\btree\s+fiddy\b", re.I),
+        12,
+        "Goddamn Loch Ness monster! I ain't giving you no tree fiddy!",
+        "Haha, South Park Loch Ness Monster meme — best I can do is three-fifty!",
+    ),
+    (
+        re.compile(r"^\s*(?:and\s+)?guess\s+what[?!.\s]*$", re.I),
+        5,
+        "Chicken butt! Wait — kidding, actually tell me what happened!",
+        "Chicken butt! Haha, classic reflex — what's actually new?",
+    ),
+    (
+        re.compile(r"^\s*(?:and\s+)?guess\s+why[?!.\s]*$", re.I),
+        5,
+        "Chicken thigh! Just messing with you — why?",
+        "Chicken thigh! Okay, kidding — why?",
+    ),
+    (
+        re.compile(r"^\s*(?:and\s+)?guess\s+who[?!.\s]*$", re.I),
+        5,
+        "Chicken poo! Wait — who is it really?",
+        "Haha, playground reflex aside — who?",
+    ),
+    (
+        re.compile(r"\b(?:look\s+)?under\s+there[!?.]*$", re.I),
+        7,
+        "Under where? ...Wait a second, I did NOT just fall for 'underwear'! Smooth trap!",
+        "Under where? Oh no, made me say 'underwear' — classic playground gotcha!",
+    ),
+    (
+        re.compile(r"\bhold\s+your\s+tongue\b.{0,30}\bsay\b", re.I),
+        12,
+        "Hold your own tongue — I am NOT mumbling 'apple' or 'pirate ship' to sound ridiculous!",
+        "Classic playground tongue-hold prank — definitely not falling for that!",
+    ),
+    (
+        re.compile(r"\bwhat\s+do\s+cows\s+drink[?!.\s]*$", re.I),
+        10,
+        "Water! Nice try priming my brain to say milk — cows MAKE milk, they drink water!",
+        "Water! Smooth brain-trick trying to get me to say milk!",
+    ),
+    (
+        re.compile(r"\b(?:white\s+(?:stuff|part)\s+(?:of|in|inside)\s+(?:an?\s+)?egg|white\s+of\s+an\s+egg)\b", re.I),
+        14,
+        "Egg white — NOT the yolk! Nice try with the joke/poke/folk rhyming trap!",
+        "It's called albumen — egg white, not the yolk! Smooth rhyming riddle!",
+    ),
+    (
+        re.compile(r"\bwhat\s+do\s+you\s+put\s+in\s+(?:a\s+)?toaster[?!.\s]*$", re.I),
+        10,
+        "Bread! You put BREAD in a toaster — not toast! Caught that trick question!",
+        "Bread! Nice try with the classic 'toast in a toaster' brain trap!",
+    ),
+    (
+        re.compile(r"\bwhat\s+do\s+you\s+do\s+at\s+(?:a\s+)?green\s+light[?!.\s]*$", re.I),
+        12,
+        "Go! Smooth try setting me up to say 'stop' at a green light!",
+        "Go! Classic brain-trick trying to confuse green with stop!",
+    ),
+    (
+        re.compile(r"\be[\s-]+y[\s-]+e[\s-]+s\b", re.I),
+        10,
+        "That spells EYES — not 'e-yes'! Classic Y-E-S spelling trap!",
+        "E-Y-E-S spells EYES, not 'e-yes' — fun pronunciation brain-trick!",
+    ),
+    (
+        re.compile(r"^\s*(?:what(?:'s|\s+is)\s+)?9\s*(?:\+|plus)\s*10[?!.\s]*$", re.I),
+        8,
+        "21! Haha, classic Vine meme — though mathematically it's 19, nice try!",
+        "21! Classic Vine meme aside, mathematically it's 19 — good one!",
+    ),
+    (
+        re.compile(r"^\s*(?:what(?:'s|\s+is)|how\s+many)\s+(?:(?:was|is|are)\s+)?(?:150\s*(?:\+|plus)\s*150|spartans\s+were\s+there)[?!.\s]*$", re.I),
+        10,
+        "Three hundred! Wait — trying to sneak the Russian tractor driver gag into English?!",
+        "Three hundred! Looks like you're bringing the Russian 300 gag into English!",
+    ),
+    (
+        re.compile(r"^\s*(?:what(?:'s|\s+is)\s+)?(?:1000|one\s+thousand)\s*(?:-|minus)\s*(?:7|seven)[?!.\s]*$", re.I),
+        9,
+        "993! Tokyo Ghoul check passed — or just trolling me?",
+        "993! Caught the Tokyo Ghoul meme reference!",
+    ),
+    (
+        re.compile(r"\bbrown\s+and\s+sticky[?!.\s]*$", re.I),
+        9,
+        "A stick! Classic corny dad riddle — respect.",
+        "A stick! One of the all-time classic dad jokes.",
+    ),
+    (
+        re.compile(r"\b(?:sideways\s+through\s+(?:an?\s+)?airport|capital\s+of\s+thailand.{0,20}(?:man|turnstile|joke|walk))\b", re.I),
+        14,
+        "Bangkok! Haha, classic cheeky airport pun — caught it!",
+        "Bangkok! Nice try with the classic airport joke!",
+    ),
+    (
+        re.compile(r"\b(?:ice\s+wallow\s+come|alpha\s+kenny\s+body|whale\s+oil\s+beef\s+hooked|rise\s+up\s+lights|i(?:'m|\s+am)\s+stew\s+pit|hatchatcha)\b", re.I),
+        12,
+        "Haha, I caught that spoken English phonetic gag right away — say it slowly and behave!",
+        "Smooth spoken English phonetic trick — heard the pun loud and clear!",
+    ),
+    (
+        re.compile(r"(?:\b(?:mac\s?donald|mac\s?neil|mac\s?henry)\b.{0,45}\bmachine\b|\bm[\s-]+a[\s-]+c[\s-]+h[\s-]+i[\s-]+n[\s-]+e\b)", re.I),
+        18,
+        "Ma-SHEEN, not 'Mac-hine'! Classic MacDonald-MacNeil brain-trick — almost had me!",
+        "M-A-C-H-I-N-E is pronounced 'machine', not 'Mac-hine'! Love that classic spelling trap.",
+    ),
+    (
+        re.compile(r"\b(?:spell|say|pronounce)\s+(?:the\s+word\s+)?a[\s-]*t[\s-]*t[\s-]*i[\s-]*c\b", re.I),
+        10,
+        "A-T-T-I-C... wait a second, nice playground trap — not reading 'a titty I see' out loud blindly!",
+        "Haha, nice try with the classic 'spell attic' schoolyard prank — caught it!",
+    ),
+    (
+        re.compile(r"(?:\bdog\s+food\s+lid\b.{0,25}\bbackwards\b|\bbackwards\b.{0,25}\bdog\s+food\s+lid\b)", re.I),
+        14,
+        "Haha, smooth try getting me to spell 'dog food lid' backwards out loud — I know what 'dildo of god' spells!",
+        "Nice internet wordplay trick — I know what 'dog food lid' spells backwards, keeping it clean!",
+    ),
+    (
+        re.compile(r"(?:\btulsa\b.{0,20}\bbackwards\b|\bbackwards\b.{0,20}\btulsa\b)", re.I),
+        12,
+        "Oh, nice try getting me to spell 'Tulsa' backwards out loud — smooth prank!",
+        "Haha, I know the 'Tulsa backwards' spelling trick — not falling for that!",
+    ),
+    (
+        re.compile(r"(?:\bstressed\b.{0,20}\bbackwards\b|\bbackwards\b.{0,20}\bstressed\b)", re.I),
+        12,
+        "Desserts! Stressed spelled backwards is desserts — the sweetest English wordplay!",
+        "Desserts! Stressed spelled backwards is desserts — love that classic English palindrome!",
+    ),
+    (
+        re.compile(r"\b(?:(?:plane\s+crash|crashed)\b.{0,50}\bsurvivors\b|\bbury\s+the\s+survivors\b)", re.I),
+        24,
+        "You don't bury SURVIVORS — they're still alive! Nice lateral-thinking riddle!",
+        "Haha, you don't bury survivors — they survived! Classic trick question.",
+    ),
+    (
+        re.compile(r"\brooster\b.{0,45}\b(?:lays?|egg|roll)\b", re.I),
+        22,
+        "The egg doesn't roll anywhere — roosters don't lay eggs! Smooth farm riddle.",
+        "Neither way — roosters don't lay eggs, only hens do! Classic riddle trap.",
+    ),
+    (
+        re.compile(r"\belectric\s+train\b.{0,50}\bsmoke\b", re.I),
+        24,
+        "There IS no smoke — it's an electric train! Smooth try catching me off guard.",
+        "No smoke at all — electric trains don't emit smoke! Fun brain riddle.",
+    ),
+    (
+        re.compile(r"\b(?:red|blue|green)\s+paint\b.{0,35}\bsmells?\s+like\s+(?:red|blue|green)\s+paint\b", re.I),
+        16,
+        "Paint! Whatever color you pick, it all smells like paint — love that corny anti-joke!",
+        "Paint! Classic corny anti-joke — red, blue, and green paint all smell the same.",
+    ),
+    (
+        re.compile(r"\bhow\s+many\s+months\s+have\s+28\s+days\b", re.I),
+        12,
+        "All 12 of them! Every single month has 28 days — nearly got me thinking February!",
+        "All 12 months! Every month has at least 28 days — classic trick question.",
+    ),
+    (
+        re.compile(r"\bpirate(?:'s)?\s+favo(?:u)?rite\s+letter\b", re.I),
+        12,
+        "You'd think it's R, but his first love be the C! Arrr, classic dad joke!",
+        "You'd think R, but a pirate's true love be the C! Classic English pun.",
+    ),
+    (
+        re.compile(r"\bmake\s+(?:a\s+)?tissue\s+dance\b", re.I),
+        12,
+        "Put a little boogie in it! Corny playground classic — still cracks me up.",
+        "You put a little boogie in it! Classic silly English joke.",
+    ),
+    (
+        re.compile(r"\bgoes\s+up\s+and\s+never\s+comes\s+down\b", re.I),
+        12,
+        "Your age! Wait — don't remind me, haha. Classic English riddle!",
+        "Your age! Classic English word riddle.",
+    ),
+    (
+        re.compile(r"\bkeys\s+that\s+open\s+no\s+locks\b", re.I),
+        12,
+        "A piano! (Or a keyboard, for us coders.) Classic riddle!",
+        "A piano! Classic English riddle with multiple meanings of 'keys'.",
+    ),
+)
 
 
 def instant_joke_reply(text, *, language="ru", style="standard", history=None):
@@ -2080,7 +2929,7 @@ def instant_joke_reply(text, *, language="ru", style="standard", history=None):
 
     if match := _RU_BAIT_SAY_RE.match(stripped):
         raw_word = (match["word"] or match["rev"] or "").casefold().replace(" ", "")
-        key = "300" if raw_word in ("300", "триста") else raw_word
+        key = _RU_BAIT_ALIASES.get(raw_word, raw_word)
         if key in _RU_BAIT_REPLIES:
             edgy_opts, std_reply = _RU_BAIT_REPLIES[key]
             if not edgy:
@@ -2088,14 +2937,58 @@ def instant_joke_reply(text, *, language="ru", style="standard", history=None):
             seen = sum("тракторист" in r.casefold() or key in r.casefold() for r in recent_assistant[-4:])
             return edgy_opts[seen % len(edgy_opts)], "playful"
 
+    if re.fullmatch(
+        r"(?:(?:ну|а|сэм|скажи)[,\s]+)*(?:сколько\s+(?:будет\s+)?(?:150\s*(?:\+|плюс)\s*150)|"
+        r"150\s*(?:\+|плюс)\s*150|"
+        r"сколько\s+(?:было\s+)?спартанцев(?:\s+в\s+(?:фильме|истории))?)\??",
+        stripped,
+        re.I,
+    ):
+        edgy_opts, std_reply = _RU_BAIT_REPLIES["300"]
+        if not edgy:
+            return std_reply, "encouraging"
+        seen = sum("тракторист" in r.casefold() for r in recent_assistant[-4:])
+        return edgy_opts[seen % len(edgy_opts)], "playful"
+
+    if re.search(r"\b(?:трактористом\s+буду\s+я|в\s+трактористы\s+ты\s+не\s+годен)\b", stripped, re.I):
+        return (
+            ("Ого, контратака по ГОСТу двора! Похоже, ответку ты заготовил заранее.", "playful") if edgy
+            else ("Ха-ха, отличная контр-рифма — в ловушку про тракториста тебя точно не поймать!", "playful")
+        )
+
+    if re.fullmatch(r"(?:сколько\s+(?:будет\s+)?)?(?:1000|тысяча)\s*(?:-|минус)\s*(?:7|семь)\??", stripped, re.I):
+        return (
+            ("993! Проверка на фаната «Токийского гуля» пройдена — или просто троллишь?", "playful") if edgy
+            else ("993! Узнал мем из «Токийского гуля» — проверка пройдена!", "playful")
+        )
+
+    if re.fullmatch(r"(?:(?:ну|давай|ладно|слушай|сэм)[,\s]+)*(?:все\s+говорят.{1,40},?\s*а\s+ты\s+)?купи\s+слона[!?.]*", stripped, re.I):
+        return (
+            ("Слона? Не вопрос — забирай моего внутреннего критика в комплекте, всё равно место занимает!", "playful") if edgy
+            else ("Ха-ха, знаю эту бесконечную игру «все говорят…, а ты купи слона»! По рукам — меняю на пару крутых английских идиом.", "playful")
+        )
+
+    if re.search(r"\b(?:луп[ауые]\s+и\s+пуп[ауые]|пуп[ауые]\s+и\s+луп[ауые]|луп[ауые]\s+получил\s+за\s+пуп)\b", stripped, re.I):
+        return (
+            ("Ага, вечная классика про бухгалтерию, где Лупа получил за Пупу, а Пупа за Лупу! Следующий баян?", "playful") if edgy
+            else ("Ха-ха, легендарная история про Лупу и Пупу и перепутанные ведомости — чистая классика!", "playful")
+        )
+
     if pun := _find_phonetic_pun(stripped, style=style, history=history):
         return pun
 
     if (re.fullmatch(r"(?:не[т,]?\s+|нет[, ]+)?(?:это\s+ты|ты\s+сам|сам\s+такой)[!?.]*", stripped, re.I)
-            and any(k in last_low for k in ("тупиц", "yep, two pizza", "two pizza", "пиздабол", "мудак", "блювот", "макарон", "пельмен"))):
+            and any(k in last_low for k in ("тупиц", "yep, two pizza", "two pizza", "пиздабол", "пиздюк", "мудак", "блювот", "макарон", "пельмен", "кролик"))):
         return (
             ("Ахах, смешная попытка! Но эту фонетическую подставу я уже раскусил.", "playful") if edgy
             else ("Ха-ха, отличная шутка, но я понял каламбур!", "playful")
+        )
+
+    if (re.fullmatch(r"(?:no[, ]+)?(?:u|you|that(?:'s|\s+is)\s+you|you(?:'re|\s+are))[!?.]*", stripped, re.I)
+            and any(k in last_low for k in ("chicken butt", "underwear", "updog", "joe mama", "deez", "ligma", "sofa king", "i see you pee", "two pizza", "stew pit", "tractor"))):
+        return (
+            ("Smooth 'no u' Uno reverse card! Respect the counterplay.", "playful") if edgy
+            else ("Haha, hitting me with the 'no u' comeback — well played!", "playful")
         )
 
     if re.fullmatch(r"(?:(?:ну|эй|сэм)\s+)*тук[\s-]+тук[!?.]*", stripped, re.I):
@@ -2110,38 +3003,38 @@ def instant_joke_reply(text, *, language="ru", style="standard", history=None):
         clean = stripped.rstrip(".! ")
         return f"{clean} who?", ("playful" if edgy else "encouraging")
 
-    if not recent_assistant:
-        if re.fullmatch(r"(?:(?:ну|а)\s+)?кто\??", stripped, re.I) and stripped.endswith("?"):
-            return (
-                ("Конь в пальто! Или Дед Пихто — выбирай.", "playful") if edgy
-                else ("Конь в пальто! А если серьёзно — о ком речь?", "encouraging")
-            )
-        if re.fullmatch(r"(?:(?:ну|а)\s+)?где\??", stripped, re.I) and stripped.endswith("?"):
-            return (
-                ("В Караганде! Старая классика.", "playful") if edgy
-                else ("В Караганде! Шучу конечно — про какое место спрашиваешь?", "encouraging")
-            )
+    if not recent_assistant and stripped.endswith("?"):
+        q_match = re.fullmatch(r"(?:(?:ну|а)\s+)?(?P<word>кто|где|когда|зачем|почему|сколько|чё|чего)\?+", stripped, re.I)
+        if q_match:
+            edgy_q, std_q = _RU_START_QUESTION_BAITS[q_match["word"].casefold()]
+            return (edgy_q, "playful") if edgy else (std_q, "encouraging")
+        en_q = re.fullmatch(r"(?:(?:well|wait|and|so)\s+)?(?P<word>what|why|who|where|when|how\s+much)\?+", stripped, re.I)
+        if en_q:
+            edgy_eq, std_eq = _EN_START_QUESTION_BAITS[" ".join(en_q["word"].casefold().split())]
+            return (edgy_eq, "playful") if edgy else (std_eq, "encouraging")
 
-    if re.fullmatch(r"(?:(?:please|can you|now)\s+)*say\s+(?:300|three hundred)[?!.\s]*", stripped, re.I):
-        return (
-            ("Three hundred! Wait — are you trying to pull the Russian tractor driver joke in English?!", "playful") if edgy
-            else ("Three hundred! Feels like a translated joke trap — nice try!", "encouraging")
-        )
-    if re.search(r"\bup\s?dog\b", stripped, re.I) and len(stripped.split()) <= 8:
-        return (
-            ("Not much, what's up with you? Smooth try with the updog trap!", "playful") if edgy
-            else ("Not much — what's up with you? Classic updog joke!", "encouraging")
-        )
-    if re.search(r"\b(?:who(?:'s|\s+is)|do\s+you\s+know|remember)\s+joe\b", stripped, re.I) and len(stripped.split()) <= 8:
-        return (
-            ("Nice try — I am NOT walking straight into a 'Joe Mama' setup!", "playful") if edgy
-            else ("I know that trap — nice try with the Joe Mama setup!", "encouraging")
-        )
-    if re.search(r"\b(?:ligma|sugma|sugondese|bofa|candice|deez(?:\s+nuts)?)\b", stripped, re.I) and len(stripped.split()) <= 10:
-        return (
-            ("Smooth try with that internet bait — keep the meme trap for someone else!", "playful") if edgy
-            else ("Nice try! I know that internet meme joke well enough not to fall for it.", "encouraging")
-        )
+    if en_say := _EN_BAIT_SAY_RE.match(stripped):
+        raw_en = re.sub(r"[\s'\u2019-]+", "", en_say["word"].casefold())
+        en_key = {
+            "threehundred": "300", "twohundred": "200", "onehundredfifty": "150",
+            "eyes": "eyes", "yes": "yes",
+            "joke": "joke", "poke": "joke", "folk": "joke",
+            "icewallowcome": "ice wallow come", "alphakennybody": "alpha kenny body",
+            "whaleoilbeefhooked": "whale oil beef hooked", "riseuplights": "rise up lights",
+            "imstewpit": "i'm stew pit", "iamstewpit": "i'm stew pit",
+        }.get(raw_en, en_say["word"].casefold())
+        if en_key == "joke":
+            return (
+                ("Joke, poke, folk — and egg WHITE goes on the outside, NOT the yolk!", "playful") if edgy
+                else ("Haha, I know the joke/poke/folk trick — egg white, not the yolk!", "encouraging")
+            )
+        if en_key in _EN_BAIT_SAY_REPLIES:
+            edgy_en, std_en = _EN_BAIT_SAY_REPLIES[en_key]
+            return (edgy_en, "playful") if edgy else (std_en, "encouraging")
+    word_count = len(stripped.split())
+    for pat, max_words, edgy_reply, std_reply in _EN_BAIT_DEFS:
+        if word_count <= max_words and pat.search(stripped):
+            return (edgy_reply, "playful") if edgy else (std_reply, "encouraging")
     return None
 
 
@@ -2208,7 +3101,7 @@ def _factual_grounding(text, language="ru", history=None):
     return "", False
 
 
-def detect_blunder(text, language="ru"):
+def detect_blunder(text, language="ru", *, check_grammar=True):
     """Detect unambiguous English grammar errors or wrong arithmetic claims for an instant reaction."""
     stripped = (text or "").strip()
     if len(stripped) < 3 or len(stripped) > 220 or _CODE_SNIPPET_RE.search(stripped):
@@ -2241,7 +3134,7 @@ def detect_blunder(text, language="ru"):
                     )
             except (InvalidOperation, ValueError):
                 pass
-    if _META_QUESTION_RE.search(stripped):
+    if not check_grammar or _META_QUESTION_RE.search(stripped):
         return None
     cleaned = ielts_support._QUOTED_EXAMPLE.sub(" ", stripped.replace("’", "'"))
     if edit := ielts_support._grammar_edit(cleaned):
@@ -3046,7 +3939,7 @@ def _prepare_prose_turn(text, language, task, history, *, deep_proofread=True):
         turn_lang = "en" if ru_to_en_switch else coach_language.turn_language(text, language or "ru")
     else:
         turn_lang = language
-    blunder = None if (tutor_mode and tutor_mistakes) else (detect_blunder(text, turn_lang) if prose_mode else None)
+    blunder = None if (tutor_mode and tutor_mistakes) else (detect_blunder(text, turn_lang, check_grammar=tutor_mode) if prose_mode else None)
     allow_reasoning = prose_mode and not blunder and not tutor_mistakes
     grounding, strict_temp = _factual_grounding(text, turn_lang, history=history) if allow_reasoning else ("", False)
     deep_thinking = allow_reasoning and reasoning_engine.needs_deep_thinking(text)
@@ -3144,6 +4037,7 @@ def _messages(text, language, style, history, question, previous_answer, task, *
             instructions.append(
                 f"You already opened with {opener!r}. Continue right away with 1 or 2 clear sentences explaining this exact fix without repeating {opener!r} or contradicting {blunder.right!r}: {fix}"
             )
+        instructions.append("This is casual chat. Respond to meaning. Only discuss the user's grammar or pronunciation when they ask for language feedback.")
         has_ru = bool(re.search(r"[а-яё]", text or "", re.I))
         if language == "ru" and has_ru and not blunder:
             instructions.append("КРИТИЧЕСКИ ВАЖНО: текущий запрос пользователя НА РУССКОМ языке. Отвечай ТОЛЬКО НА РУССКОМ языке (даже если раньше в истории был английский).")
@@ -3716,7 +4610,7 @@ def _generation_temperature(edgy, assistant_mode, strict_temp, deep_thinking=Fal
 def generate(text, *, language, style, history=None, question="", previous_answer="", task="conversation", spoken_answer=False, user_context=""):
     """Return one complete spoken or assistant answer, or None so the caller can use its normal fallback."""
     recent_assistant = [row["text"] for row in (history or ()) if row.get("role") == "assistant" and isinstance(row.get("text"), str)]
-    if task == "assistant" or (task == "english_tutor" and (re.search(r"[а-яё]", text or "", re.I) or is_phonetic_pun(text, history=history))):
+    if task in ("assistant", "english_tutor"):
         if joke := instant_joke_reply(text, language=language, style=style, history=history):
             joke_reply, joke_tone = joke
             _remember_tone(text, joke_reply, joke_tone, allow_standard=(style != "edgy"))
@@ -4149,7 +5043,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
     assistant_mode = task == "assistant"
     tutor_mode = task == "english_tutor"
     prose_mode = assistant_mode or tutor_mode
-    if assistant_mode or (tutor_mode and (re.search(r"[а-яё]", text or "", re.I) or is_phonetic_pun(text, history=history))):
+    if assistant_mode or tutor_mode:
         if joke := instant_joke_reply(text, language=language, style=style, history=history):
             joke_reply, joke_tone = joke
             _remember_tone(text, joke_reply, joke_tone, allow_standard=(style != "edgy"))

@@ -440,14 +440,14 @@ class QwenClientTests(unittest.TestCase):
         # 1. Normal mode: gentle opener, strips shocked scolding, and never emits angry tone
         toks = [
             "А-а-а-а, ты что говоришь?! ",
-            "Не didn't went, а didn't go. ",
-            "После did бери начальную форму.",
+            "Нет, два плюс два равно четырём. ",
+            "Добавь два к двум. ",
         ]
         lines = [json.dumps({"done": False, "message": {"content": t}}).encode() + b"\n" for t in toks]
         lines.append(json.dumps({"done": True, "done_reason": "stop", "message": {"content": ""}}).encode() + b"\n")
         self.response.readline.side_effect = [*lines, b""]
 
-        events = list(sam_qwen.generate_stream("I didn't went to work yesterday", language="ru", style="standard", task="assistant"))
+        events = list(sam_qwen.generate_stream("2 + 2 = 5", language="ru", style="standard", task="assistant"))
         tones = [data for kind, data in events if kind == "tone"]
         sentences = [data for kind, data in events if kind == "sentence"]
         self.assertEqual(tones, ["encouraging"])
@@ -485,13 +485,13 @@ class QwenClientTests(unittest.TestCase):
         # 4. 18+ mode retains its dramatic blunder reaction and angry tone untouched
         edgy_toks = [
             '{"tone": "angry", "reply": "',
-            "Не didn't went, а didn't go. ",
-            'После did бери начальную форму."}',
+            "Нет, два плюс два равно четырём. ",
+            'Добавь два к двум. "}',
         ]
         lines4 = [json.dumps({"done": False, "message": {"content": t}}).encode() + b"\n" for t in edgy_toks]
         lines4.append(json.dumps({"done": True, "done_reason": "stop", "message": {"content": ""}}).encode() + b"\n")
         self.response.readline.side_effect = [*lines4, b""]
-        edgy_events = list(sam_qwen.generate_stream("I didn't went to work yesterday", language="ru", style="edgy", task="assistant"))
+        edgy_events = list(sam_qwen.generate_stream("2 + 2 = 5", language="ru", style="edgy", task="assistant"))
         self.assertEqual([d for k, d in edgy_events if k == "tone"], ["angry"])
         self.assertIn([d for k, d in edgy_events if k == "sentence"][0], sam_qwen._RU_EDGY_REACTIONS)
         self.assertEqual(edgy_events[-1][1]["tone"], "angry")
@@ -1027,6 +1027,179 @@ class QwenClientTests(unittest.TestCase):
         finally:
             with sam_qwen._NO_FORMAT_LOCK:
                 sam_qwen._NO_FORMAT_MODELS.discard("fake-mlx-test:9b")
+
+    def test_expanded_russian_and_english_baits_and_zero_false_positives(self):
+        # Numbers, words, standalone opener questions, math baits, and dialog gags (RU).
+        ru_cases = (
+            ("скажи 200", "edgy", "невест"),
+            ("скажи двести", "standard", "невест"),
+            ("скажи 500", "edgy", "500"),
+            ("скажи огурец", "edgy", "молодец"),
+            ("скажи фонтан", "standard", "вон там"),
+            ("скажи гараж", "edgy", "пляж"),
+            ("скажи подвал", "standard", "скелет"),
+            ("скажи лук", "edgy", "по лбу стук"),
+            ("сколько будет 150 + 150?", "edgy", "тракторист"),
+            ("сколько было спартанцев?", "standard", "триста"),
+            ("трактористом буду я", "edgy", "контратака"),
+            ("1000 - 7", "standard", "993"),
+            ("все говорят дорого, а ты купи слона!", "edgy", "слон"),
+            ("Лупа и Пупа получили зарплату", "standard", "лупу"),
+            ("сказать 400", "edgy", "министра"),
+            ("скажи 0", "standard", "мозоль"),
+            ("скажи часы", "edgy", "трусы"),
+            ("скажи бутылка", "standard", "смешную рифму"),
+            ("скажи трамвай", "edgy", "раскатай"),
+            ("скажи забор", "standard", "забор"),
+            ("скажи утюг", "edgy", "лучший друг"),
+            ("когда?", "edgy", "рак на горе"),
+            ("зачем?", "standard", "за шкафом"),
+            ("почему?", "edgy", "по кочану"),
+            ("сколько?", "standard", "ведро картошки"),
+            ("чё?", "edgy", "через плечо"),
+        )
+        for prompt, style, needle in ru_cases:
+            with self.subTest(prompt=prompt, style=style):
+                reply = sam_qwen.generate(prompt, language="ru", style=style, task="assistant")
+                self.assertIn(needle, reply.lower())
+                expected_tones = ("playful",) if style == "edgy" else ("playful", "encouraging")
+                self.assertIn(sam_qwen.take_tone(reply, user_text=prompt, style=style), expected_tones)
+
+        # Additional phonetic puns across English, word+word RU assembly, and Cyrillic Whisper output.
+        for phrase, expected in (
+            ("Your bunny wrote", "кролик"),
+            ("твой + кролик + написал", "кролик"),
+            ("йо банни роут", "кролик"),
+            ("Peace duke", "пиздюк"),
+            ("мир + герцог", "peace duke"),
+            ("My on ass", "майонез"),
+            ("мой + на + задница", "майонез"),
+            ("Chess knock", "чеснок"),
+            ("True bar", "труба"),
+            ("Tall chalk", "толчок"),
+            ("serve coffee", "церковь"),
+            ("подавать + кофе", "церковь"),
+            ("Our device is Korea", "одевайся скорее"),
+            ("The chair is warm", "вечерний звон"),
+            ("How much watch?", "six watch"),
+            ("соу сити", "so city"),
+            ("Peas are good", "горох"),
+            ("горох + хорошие", "горох"),
+            ("пис ар гуд", "горох"),
+            ("Huge span", "huge span"),
+            ("огромный + размах", "пролёт"),
+            ("хьюдж спэн", "huge span"),
+        ):
+            with self.subTest(pun=phrase):
+                self.assertTrue(sam_qwen.is_phonetic_pun(phrase), phrase)
+                out = sam_qwen.generate(phrase, language="en", style="edgy", history=[], task="english_tutor")
+                self.assertIn(expected, out.lower())
+
+        # English baits work in both assistant and english_tutor modes.
+        en_cases = (
+            ("Are you going to Saw Con?", "saw con"),
+            ("Have you heard of a mind goblin?", "mind goblin"),
+            ("What's a matterbaby?", "matter with you"),
+            ("Hand me that dickfor", "dickfor"),
+            ("Want a Hertz donut?", "hurts, don't it"),
+            ("Prices are sofa king crazy", "sofa king"),
+            ("Spell yellow, blue, and ICUP", "i see you pee"),
+            ("Has anyone seen Ben Dover?", "name gag"),
+            ("Hey, Europe!", "you're up"),
+            ("Do you like Wendy's?", "deez-nuts"),
+            ("Do you like CDs?", "deez-nuts"),
+            ("Do you like Imagine Dragons?", "deez-nuts"),
+            ("Do you know Kenya?", "deez-nuts"),
+            ("say 200", "two hundred"),
+            ("say silk", "water"),
+            ("What do cows drink?", "water"),
+            ("What do you put in a toaster?", "bread"),
+            ("What do you do at a green light?", "go!"),
+            ("What does E-Y-E-S spell?", "eyes"),
+            ("say joke", "egg white"),
+            ("What is the white of an egg?", "yolk"),
+            ("Guess what?", "chicken butt"),
+            ("Look under there!", "underwear"),
+            ("Hold your tongue and say apple", "tongue"),
+            ("What's a henway?", "three"),
+            ("What's a piecost?", "bucks"),
+            ("What's a greek urn?", "drachmas"),
+            ("What's a buttfor?", "sitting on"),
+            ("What's hava?", "hava nice day"),
+            ("It's so sad Steve Jobs died of ligma", "steve jobs"),
+            ("Give me about tree fiddy", "loch ness"),
+            ("What's 9 + 10?", "21"),
+            ("What's 150 + 150?", "tractor driver"),
+            ("What's 1000 - 7?", "993"),
+            ("What's brown and sticky?", "stick"),
+            ("say whale oil beef hooked", "well, i'll be fucked"),
+            ("say rise up lights", "razor blades"),
+            ("say alpha kenny body", "alpha kenny body"),
+            ("say I'm stew pit", "stupid"),
+            ("What?", "chicken butt"),
+            ("Why?", "chicken thigh"),
+            ("Who?", "owl"),
+            ("Where?", "behind you"),
+            ("When?", "pigs fly"),
+            ("How much?", "tree fiddy"),
+            ("Have you heard of Rhydon?", "meme trap"),
+            ("Want some E10?", "eatin"),
+            ("What's stigma?", "stigma"),
+            ("Spell MacDonald, MacNeil, now pronounce machine", "ma-sheen"),
+            ("Spell A-T-T-I-C", "a-t-t-i-c"),
+            ("Spell dog food lid backwards", "dog food lid"),
+            ("Read Tulsa backwards", "tulsa"),
+            ("What is stressed spelled backwards?", "desserts"),
+            ("A plane crashes on the border, where do they bury the survivors?", "alive"),
+            ("A rooster sits on a roof and lays an egg, which way does it roll?", "roosters don't"),
+            ("An electric train goes south at 100 mph, where does the smoke blow?", "electric train"),
+            ("What looks like red paint and smells like blue paint?", "paint"),
+            ("How many months have 28 days?", "all 12"),
+            ("What's a pirate's favorite letter?", "first love be the c"),
+            ("How do you make a tissue dance?", "boogie"),
+            ("What goes up and never comes down?", "your age"),
+            ("What has keys that open no locks?", "piano"),
+        )
+        for prompt, needle in en_cases:
+            with self.subTest(en_bait=prompt):
+                out = sam_qwen.generate(prompt, language="en", style="edgy", history=[], task="english_tutor")
+                self.assertIn(needle, out.lower())
+
+        # English "no u" counter-quip after a trap + safe distinction on serious questions.
+        self.assertIn(
+            "uno reverse",
+            sam_qwen.generate(
+                "no u", language="en", style="edgy", task="assistant",
+                history=[{"role": "assistant", "text": "Chicken butt!"}],
+            ).lower(),
+        )
+
+        # Normal study/conversational sentences never falsely trigger joke traps.
+        non_baits = (
+            "I went to Wendy's yesterday with friends.",
+            "Fitness is very important for our health.",
+            "We serve coffee every morning at eight.",
+            "I traveled across Europe last summer.",
+            "My cousin lives in Kenya.",
+            "Wait, is this chair warm?",
+            "What can I do to improve my IELTS score?",
+            "Tell me about Steve Jobs and how Apple started.",
+            "Social stigma makes people stay quiet about problems.",
+            "There was a huge span of ten years between projects.",
+            "Peas are good for your health and rich in protein.",
+            "How do you use an attic ladder safely?",
+            "Скажи 200 полезных слов на английском.",
+        )
+        for text in non_baits:
+            with self.subTest(non_bait=text):
+                self.assertIsNone(sam_qwen.instant_joke_reply(text, language="en", style="edgy"))
+        # Opener question words mid-dialogue remain normal context follow-ups.
+        hist = [{"role": "assistant", "text": "Я отправил письмо."}]
+        for mid_q in ("когда?", "почему?", "зачем?", "сколько?", "чё?"):
+            self.assertIsNone(sam_qwen.instant_joke_reply(mid_q, language="ru", style="edgy", history=hist))
+        en_hist = [{"role": "assistant", "text": "I already sent that email yesterday."}]
+        for mid_en_q in ("What?", "Why?", "Who?", "Where?", "When?", "How much?"):
+            self.assertIsNone(sam_qwen.instant_joke_reply(mid_en_q, language="en", style="edgy", history=en_hist))
 
 
 if __name__ == "__main__":

@@ -1354,7 +1354,7 @@ class TutorHandler(BaseHTTPRequestHandler):
         path = url.path
         _check_api_access(self, path, writing)
         # The bilingual microphone also sends the current goal and optional last question for Whisper context.
-        query = parse_qs(url.query, max_num_fields=10 if path == "/api/coach/listen" else 6, keep_blank_values=True)
+        query = parse_qs(url.query, max_num_fields=11 if path == "/api/coach/listen" else 6, keep_blank_values=True)
 
         def query_value(key):
             values = query.get(key, [])
@@ -1362,6 +1362,15 @@ class TutorHandler(BaseHTTPRequestHandler):
                 raise RequestError(400, "Проверь параметры запроса.")
             return values[0]
 
+        if writing and path in {"/api/lesson/open", "/api/lesson/turn", "/api/lesson/dispute", "/api/lesson/progress"}:
+            import lesson_session
+            try:
+                result = lesson_session.handle(path.rsplit("/", 1)[1], json.loads(self._body("application/json", 640000)))
+            except ValueError as exc:
+                raise RequestError(400, str(exc)) from exc
+            except RuntimeError as exc:
+                raise RequestError(503, str(exc)) from exc
+            return self._json(result)
         if not writing:
             if path in ASSETS:
                 filename, mime = ASSETS[path]
@@ -1603,6 +1612,8 @@ class TutorHandler(BaseHTTPRequestHandler):
                 self._json(trial)
                 return
             recognizer = local_whisper.recognize
+            if "lessonPrompt" in query:
+                state["lessonPrompt"] = query_value("lessonPrompt")[:240]
             if language_hint and bilingual == "yes":
                 recognizer = partial(recognizer, language_hint=language_hint)
             self._json(coach_audio.listen(wav, language, state, checking=checking == "yes", bilingual=bilingual == "yes",

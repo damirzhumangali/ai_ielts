@@ -371,6 +371,8 @@ def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=
     if recognizer is not None and not checking:
         spans = activity(samples)
         prompt = _whisper_prompt(state, language) if isinstance(state, dict) and state.get("question") else ""
+        if isinstance(state, dict) and state.get("lessonPrompt"):
+            prompt = state["lessonPrompt"]
         result = _whisper_reading(samples, spans, language, bilingual, recognizer, prompt=prompt)
         if result and len(result["text"]) > ANSWER_LIMIT:
             result = {**result, "text": "", "draft": result["text"], "firstPass": False,

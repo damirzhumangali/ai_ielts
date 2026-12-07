@@ -619,3 +619,49 @@ class ReferenceVoiceTests(unittest.TestCase):
         freqs = np.fft.rfftfreq(len(tight), 1 / 24000)
         pwr = np.abs(np.fft.rfft(tight * np.hanning(len(tight)))) ** 2
         self.assertLess(float(pwr[freqs > 6000].sum() / max(1e-12, pwr.sum())), .01)
+
+    def test_nurlan_neutral_keeps_full_unclarified_reference_and_short_phrase_steps(self):
+        from types import SimpleNamespace
+        import torch
+
+        rate = 24000
+        t = np.linspace(0., .9, int(rate * .9), endpoint=False, dtype=np.float32)
+        wave_out = torch.from_numpy((0.18 * np.sin(2.0 * np.pi * 120.0 * t)).astype(np.float32)).unsqueeze(0)
+        sampled_calls = []
+
+        def fake_sample(**kwargs):
+            sampled_calls.append(kwargs)
+            return torch.zeros((1, 400, 100), dtype=torch.float32), None
+
+        fake_model = SimpleNamespace(sample=fake_sample)
+        fake_vocoder = SimpleNamespace(decode=lambda spec: wave_out)
+        with tempfile.TemporaryDirectory() as tmp:
+            video_dir = Path(tmp)
+            ref = video_dir / "neutral.wav"
+            ref.write_bytes(b"RIFF")
+            ref.with_suffix(".txt").write_text("Полный чистый эталон.", encoding="utf-8")
+            cond = (torch.zeros((1, 100, 100)), 24000 * 5, torch.tensor(0.15))
+            local_voice_clone._render_chunk.cache_clear()
+            try:
+                with patch.object(local_voice_clone, "VIDEO_VOICE", video_dir), \
+                     patch.object(local_voice_clone, "REF_AUDIO", ref), \
+                     patch.object(local_voice_clone, "_using_video", True), \
+                     patch.object(local_voice_clone, "_load", return_value=(fake_model, fake_vocoder, "cpu", rate, 256)), \
+                     patch.object(local_voice_clone, "_conditioning", return_value=cond) as cond_mock, \
+                     patch.object(local_voice_clone, "_accent_ru", side_effect=lambda s: s), \
+                     patch("f5_tts.model.utils.convert_char_to_pinyin", side_effect=lambda x: x):
+                    local_voice_clone._render_chunk("Это ошибка.", 10, "neutral", "nurlan")
+                    local_voice_clone._render_chunk(
+                        "Теперь скажи это спокойным голосом и постарайся не торопиться.",
+                        10,
+                        "encouraging",
+                        "nurlan",
+                    )
+                self.assertEqual([c.args for c in cond_mock.call_args_list],
+                                 [(ref, "cpu", 0., None), (ref, "cpu", 0., None)])
+                for c in cond_mock.call_args_list:
+                    self.assertFalse(c.kwargs.get("clarify", False))
+                self.assertGreaterEqual(sampled_calls[0]["steps"], 12)
+                self.assertEqual(sampled_calls[1]["steps"], 10)
+            finally:
+                local_voice_clone._render_chunk.cache_clear()
