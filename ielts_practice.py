@@ -102,7 +102,12 @@ def _session():
 def start(language):
     state = coach._state({"topic": "home"})
     state["practice"] = _session()
-    greeting = "Привет! Откуда ты?" if language == "ru" else "Where are you from?"
+    if language == "kk":
+        greeting = "Сәлем! Қайдансың?"
+    elif language == "ru":
+        greeting = "Привет! Откуда ты?"
+    else:
+        greeting = "Where are you from?"
     return greeting, state
 
 
@@ -146,7 +151,7 @@ def validate_state(state):
         saved = p["dialogue"]
         if (not isinstance(saved, dict) or saved.keys() - {"earlier", "pacedExam"} != {"answer", "question", "language"}
                 or type(saved.get("pacedExam", False)) is not bool
-                or saved["language"] not in ("ru", "en")
+                or saved["language"] not in ("ru", "en", "kk")
                 or not isinstance(saved["answer"], str) or not 1 <= len(saved["answer"]) <= ANSWER_LIMIT
                 or not isinstance(saved["question"], str) or len(saved["question"]) > 400):
             return False
@@ -308,13 +313,17 @@ def _part1_prompt(state, language):
         return saved["question"]
     if p.get("afterUnclear"):
         if state["topic"] == "home" and p["turn"] == 1:
+            if language == "kk":
+                return "Тұратын ауданың қандай?"
             return "Какой у тебя район?" if language == "ru" else "What's your neighborhood like?"
-        topic = (coach.RU_TOPICS if language == "ru" else coach.TOPICS)[state["topic"]]
+        topic = (coach.KK_TOPICS if language == "kk" else coach.RU_TOPICS if language == "ru" else coach.TOPICS)[state["topic"]]
         return topic[4 if p["turn"] == 1 else 2]
     if not p["turn"]:
         if question := ielts_support.subject_question(p.get("subject"), language):
             return question
         if state["topic"] == "home":
+            if language == "kk":
+                return "Қайдансың?"
             return "Откуда ты?" if language == "ru" else "Where are you from?"
         return coach._ask(state, language)
     answer = feedback_answer(p)
@@ -325,7 +334,7 @@ def _part1_prompt(state, language):
         if state["topic"] == "home" and state["move"] == "reason":
             return _home_followup(answer, language)
     if state["move"] == "compare":
-        return (coach.RU_TOPICS if language == "ru" else coach.TOPICS)[state["topic"]][4]
+        return (coach.KK_TOPICS if language == "kk" else coach.RU_TOPICS if language == "ru" else coach.TOPICS)[state["topic"]][4]
     return coach._ask(state, language)
 
 

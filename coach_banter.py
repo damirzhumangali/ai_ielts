@@ -183,25 +183,44 @@ def _remember_scene(memory, scene, previous, image=""):
     memory["banter"] = {"scene": scene, "beat": min(3, beat), "image": image[:70]}
 
 
-def _answer_tease(intent, previous, memory, ru, style, text, prompt, beats):
+def _answer_tease(intent, previous, memory, ru, style, text, prompt, beats, support_lang="ru"):
+    lang = support_lang if support_lang in ("ru", "en", "kk") else ("ru" if ru else "en")
     if intent.kind == "feedback":
-        choices = (("Похоже, я где-то промахнулся. Какая часть моего ответа тебя смутила?",
-                    "Давай разберём. На какой моей фразе ты со мной разошёлся?")
-                   if ru else ("Sounds like I missed something. Which part of my answer felt off?",
-                               "Fair question. Which bit did you disagree with?"))
+        if lang == "kk":
+            choices = ("Бір жерде сүрініп кеттім бе? Қай сөзім күмәнді көрінді?",
+                       "Кел, талдап көрейік. Қай фразаммен келіспейсің?")
+        elif lang == "ru":
+            choices = ("Похоже, я где-то промахнулся. Какая часть моего ответа тебя смутила?",
+                       "Давай разберём. На какой моей фразе ты со мной разошёлся?")
+        else:
+            choices = ("Sounds like I missed something. Which part of my answer felt off?",
+                       "Fair question. Which bit did you disagree with?")
         return _say((("encouraging", _vary(memory, *choices)),), "encouraging", beats)
     if style != "edgy":
-        line = "Продолжим интервью IELTS Speaking." if ru else "Let's continue the IELTS Speaking interview."
+        if lang == "kk":
+            line = "Ағылшынша IELTS сұхбатын жалғастырайық."
+        elif lang == "ru":
+            line = "Продолжим интервью IELTS Speaking."
+        else:
+            line = "Let's continue the IELTS Speaking interview."
         return _say((("neutral", (line + " " + prompt).strip()),), "neutral", beats)
     if intent.kind == "repair":
-        choices = (("Мир. Убираю микрофон со стендап-сцены.", "Договорились. С меня следующий вопрос.")
-                   if ru else ("Truce. Putting my comedy mic away.", "We're good. My turn to ask a question."))
-        line = _vary(memory, *choices, key="IELTS truce " + str(ru))
+        if lang == "kk":
+            choices = ("Бейбіт келісім. Стендап микрофонын жинап қойдым.", "Келістік, брат. Келесі сұрақ менен болсын.")
+        elif lang == "ru":
+            choices = ("Мир. Убираю микрофон со стендап-сцены.", "Договорились. С меня следующий вопрос.")
+        else:
+            choices = ("Truce. Putting my comedy mic away.", "We're good. My turn to ask a question.")
+        line = _vary(memory, *choices, key="IELTS truce " + lang)
         # An older chat may have recorded the preceding jab as an exam answer.
         # Never repeat a quoted fragment of that exchange after a truce.
         if any(mark in prompt for mark in ('«', '“', '"')):
-            prompt = ("Какой пример из своей жизни ты бы привёл по теме урока?"
-                      if ru else "What example from your own life would you give for this topic?")
+            if lang == "kk":
+                prompt = "Осы тақырып бойынша өз өміріңнен қандай мысал келтірер едің?"
+            elif lang == "ru":
+                prompt = "Какой пример из своей жизни ты бы привёл по теме урока?"
+            else:
+                prompt = "What example from your own life would you give for this topic?"
         return _say((("encouraging", (line + " " + prompt).strip()),), "encouraging", beats)
 
     # A run of friendly metaphors can continue indefinitely. A personal put-down
@@ -211,14 +230,14 @@ def _answer_tease(intent, previous, memory, ru, style, text, prompt, beats):
     last_image = previous["image"] if previous and previous["scene"] in {"tease", "heckle", "object"} else ""
     friendly = intent.kind == "playful"
     image = intent.image if friendly else ""
-    language = "ru" if ru else "en"
+    language = lang
     topic = "challenge" if intent.kind == "hostile" and not firm else intent.topic
     quip = coach_comebacks.reply(memory, language=language, topic=topic, image=image,
                                  previous_image=last_image, firm=firm, wording=text if firm or friendly else "",
                                  repeated_heckle=bool(previous and previous["scene"] == "heckle"))
     _remember_scene(memory, "tease" if friendly else "heckle", previous, image or last_image)
     tone = "angry" if firm else "playful"
-    note = grammar_note(text, language) if friendly else ""
+    note = grammar_note(text, "ru" if language == "kk" else language) if friendly else ""
     return _say(((tone, quip), ("encouraging", note)), tone, beats)
 
 
@@ -374,7 +393,8 @@ def react(text, memory, language, style, *, prompt="", delivery_hint=None, beats
     key = text.casefold().replace("’", "'").replace("ё", "е").strip()
     body = _LEAD.sub("", key).strip(" .,!?:")
     previous = memory.pop("banter", None)
-    ru = coach_language.support_language(text, language) == "ru"
+    support_lang = coach_language.support_language(text, language)
+    ru = support_lang == "ru"
     if style == "edgy" and _SOPRANOS_REQUEST.fullmatch(body):
         return _say((("caption", SOPRANOS_CAPTION), *SOPRANOS_READING), "angry", beats)
     if _DONE.fullmatch(body) or body in {"я серьезно, без шуток", "я серьезно без шуток", "я серьезно",
@@ -388,8 +408,8 @@ def react(text, memory, language, style, *, prompt="", delivery_hint=None, beats
         return _say((("encouraging", practical + " " + prompt),), "encouraging", beats)
     if _HARDSHIP.search(body) or coach_teasing.is_quoted_or_practice(text):
         return None
-    if style == "edgy" and body in {"лох", "loser"}:
-        return _answer_tease(coach_teasing.Tease("hostile"), previous, memory, ru, style, text, prompt, beats)
+    if style == "edgy" and body in {"лох", "loser", "қотақбас", "мал"}:
+        return _answer_tease(coach_teasing.Tease("hostile"), previous, memory, ru, style, text, prompt, beats, support_lang=support_lang)
     if ((previous and previous["scene"] == "gotham") or memory["last"].endswith(_SCAR_INVITATION)) and _SCAR_ATTEMPT.fullmatch(body):
         note = grammar_note(body, language)
         if language == "ru":
@@ -404,7 +424,7 @@ def react(text, memory, language, style, *, prompt="", delivery_hint=None, beats
         return _say(((tone, lead), ("encouraging", note), ("encouraging", transition)), tone, beats)
     intent = coach_teasing.classify(text, in_exchange=bool(previous))
     if intent and intent.kind in {"hostile", "severe", "repair", "feedback"}:
-        return _answer_tease(intent, previous, memory, ru, style, text, prompt, beats)
+        return _answer_tease(intent, previous, memory, ru, style, text, prompt, beats, support_lang=support_lang)
     nickname = _NICKNAME.match(re.sub(r"[,;]", " ", body))
     comparison = _EN_COMPARISON.fullmatch(body) or _RU_COMPARISON.fullmatch(body)
     image = ""
@@ -428,7 +448,7 @@ def react(text, memory, language, style, *, prompt="", delivery_hint=None, beats
     elif _rich_request(_GOAL_LEADING.sub("", key).strip(" .!?")):
         kind = "wealth"
     elif intent:
-        return _answer_tease(intent, previous, memory, ru, style, text, prompt, beats)
+        return _answer_tease(intent, previous, memory, ru, style, text, prompt, beats, support_lang=support_lang)
     else:
         actor = _PET.fullmatch(body)
         if actor and (actor["actor"] in _ANIMALS or (actor["actor"].isascii() and is_kind(actor["actor"], "animal"))):
@@ -454,11 +474,12 @@ def react(text, memory, language, style, *, prompt="", delivery_hint=None, beats
         return _say((("playful", quip), ("encouraging", note)), "playful", beats)
 
     if style != "edgy":
-        line = ("Продолжим интервью IELTS Speaking." if ru else "Let's continue the IELTS Speaking interview.")
+        line = ("Ағылшынша IELTS сұхбатын жалғастырайық." if support_lang == "kk"
+                else ("Продолжим интервью IELTS Speaking." if ru else "Let's continue the IELTS Speaking interview."))
         return _say((("neutral", (line + " " + prompt).strip()),), "neutral", beats)
     if kind == "wealth":
         return _wealth_open(memory, ru, beats)
-    choices = _QUIP[kind][0 if ru else 1]
+    choices = _QUIP[kind][0 if (ru or support_lang == "kk") else 1]
     if image:
         choices = tuple(remark.format(image=image) for remark in choices)
     if delivery_hint == "animated":

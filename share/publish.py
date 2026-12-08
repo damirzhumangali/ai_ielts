@@ -30,8 +30,9 @@ credits = [base / "notices/tatoeba-teacher.txt", base / "data/ielts_teacher_reco
 endpoints = {
     "chat": "chat", "voice": "voice", "listen": "listen", "health": "health",
     "english/native-upgrade": "native-upgrade",
-    "coach": "room", "coach/voice": "voice", "coach/listen": "listen",
+    "coach": "room", "coach/stream": "chat/stream", "coach/voice": "voice", "coach/listen": "listen",
     "coach/listen/language": "language", "coach/voice/prepare": "prepare", "coach/listen/prepare": "prepare",
+    "coach/pronunciation/drill": "pronunciation/drill",
 }
 for action in ("open", "turn", "dispute", "progress"):
     endpoints["lesson/" + action] = "lesson/" + action

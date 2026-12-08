@@ -338,7 +338,11 @@ function animateSpokenAudio(face, audio, context, start, signal) {
 }
 
 async function loadCoachClip(url, part, tone, signal) {
-  const response = await request(url, {
+  const voiceLang = typeof TalkPane !== "undefined" ? TalkPane.voiceLangFor?.(part) : "";
+  const targetUrl = voiceLang && !/[?&]language=/.test(url)
+    ? url + (url.includes("?") ? "&" : "?") + "language=" + encodeURIComponent(voiceLang)
+    : url;
+  const response = await request(targetUrl, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text: part, tone }), signal
   });

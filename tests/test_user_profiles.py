@@ -499,8 +499,8 @@ class BilingualAutoDetectionTests(unittest.TestCase):
             self.assertFalse(neural_tts.is_test_runner())
             self.assertTrue(local_voice_clone._kokoro_enabled())
             for preset in ("nurlan", "video2"):
-                self.assertEqual(local_voice_clone._english_backend_and_voice(preset)[0], "f5")
-                with patch.object(local_voice_clone, "_render_chunk", return_value=b"same speaker") as render:
+                self.assertEqual(local_voice_clone._english_backend_and_voice(preset)[0], "f5_en")
+                with patch.object(local_voice_clone, "_render_english_f5_chunk", return_value=b"same speaker") as render:
                     self.assertEqual(local_voice_clone._kokoro_english_pcm("Seriously, Sam?", tone="playful", preset=preset), b"same speaker")
                     render.assert_called_once_with("Seriously, Sam?", 10, "playful", preset)
             self.assertTrue(server._profile_persistence_enabled())
@@ -558,7 +558,7 @@ class BilingualAutoDetectionTests(unittest.TestCase):
         with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "auto"}, clear=False), \
              patch.object(local_voice_clone, "_pocket_tts_available", return_value=False), \
              patch.object(local_voice_clone, "_kokoro_available", return_value=True):
-            self.assertIn(local_voice_clone._english_backend_and_voice("nurlan")[0], ("f5", "kokoro"))
+            self.assertIn(local_voice_clone._english_backend_and_voice("nurlan")[0], ("f5_en", "f5", "kokoro"))
 
         with patch.dict(os.environ, {"SAM_ENGLISH_TTS": "kokoro"}, clear=False), \
              patch.object(local_voice_clone, "_kokoro_available", return_value=True):

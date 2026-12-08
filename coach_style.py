@@ -74,13 +74,19 @@ def style_request(text):
 
 def explain(style, language):
     if style == "edgy":
+        if language == "kk":
+            return "«GPT 18+» қосулы. Орынды жерінде еркін сөйлей аламын. Әрі қарай кеттік."
         return ("«GPT 18+» включён. Могу сказать «ебать», когда к месту. Погнали дальше."
                 if language == "ru" else "GPT 18+ is on. I can say fuck when it fits. Let's keep going.")
+    if language == "kk":
+        return "Қазір «Экзаменатор» режиміндемін. Еркін стиль үшін чаттың үстінен «GPT 18+» таңда."
     return ("Сейчас я в режиме «Экзаменатор». Для мата выбери «GPT 18+» над чатом."
             if language == "ru" else "Examiner style is on. Choose GPT 18+ above the chat for swearing.")
 
 
 def opening(language):
+    if language == "kk":
+        return "Сәлем! Жаттанды сөзсіз еркін сөйлесейік. Қайдансың?"
     return ("Привет! Давай без заученной хуйни. Откуда ты?" if language == "ru" else
             "Skip the memorized bullshit. Where are you from?")
 

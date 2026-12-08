@@ -236,6 +236,11 @@
               <button id="coach-style-edgy" type="button" data-coach-style="edgy" aria-pressed="true"
                 title="Живой стиль без цензуры и с характером">GPT 18+</button>
             </div>
+            <div id="coach-lang-group" class="coach-style" role="group" aria-label="Язык общения">
+              <button type="button" data-coach-lang="ru" aria-pressed="true" title="Русский язык">Рус</button>
+              <button type="button" data-coach-lang="kk" aria-pressed="false" title="Қазақ тілі (Казахский)">Қаз</button>
+              <button type="button" data-coach-lang="en" aria-pressed="false" title="English">Eng</button>
+            </div>
           </div>
           <div class="session-actions">
             <div id="coach-sound-group" class="coach-style sound-switch" role="group" aria-label="Звук голоса Сэма">
@@ -341,6 +346,7 @@
         </div>
         <details id="lesson-progress"><summary>Мой прогресс в английском</summary>
           <label>Уровень заданий <select id="guest-lesson-level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select></label>
+          <label>Язык разбора <select id="guest-lesson-lang"><option value="ru" selected>Русский</option><option value="kk">Қазақша (Kazakh)</option></select></label>
           <p id="lesson-totals"></p><h3>Словарь</h3><ul id="lesson-words"></ul>
           <h3>Ошибки для повторения</h3><ul id="lesson-mistakes"></ul>
         </details>

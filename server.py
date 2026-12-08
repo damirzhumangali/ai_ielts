@@ -168,8 +168,8 @@ def talk_turn(text, memory=None):
 
 
 def _coach_language(value):
-    if value not in ("en", "ru"):
-        raise ValueError("Выбери русский или английский язык.")
+    if value not in ("en", "ru", "kk"):
+        raise ValueError("Выбери русский, казахский или английский язык.")
     return value
 
 
@@ -245,7 +245,12 @@ def start_coach(language="en", chat_mode="ielts", *, coach_style="standard"):
     if chat_mode == "assistant":
         text = ""
     elif chat_mode == "tutor":
-        if language == "ru":
+        if language == "kk":
+            text = (
+                "Сәлем! Мен Сэммін — қазақша, орысша немесе ағылшынша сөйлесе аламыз: "
+                "мәтін жаз немесе микрофонды басып сөйле, мен сенің тіліңе бейімделіп ағылшын тілін жаттықтыруға көмектесемін."
+            )
+        elif language == "ru":
             text = (
                 "Привет! Я Сэм — можем говорить по-русски или перейти на английский в любой момент: "
                 "пиши текстом или зажми «Зажми и говори», и я подстроюсь под твой язык и помогу с практикой."
@@ -540,8 +545,8 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
         language = coach_language.turn_language(text, language)
     elif chat_mode in ("assistant", "tutor"):
         req = coach_language.request(text)
-        if req and req[0] == "switch":
-            language = req[1]
+        if req and req[1] == "switch":
+            language = req[0]
     if chat_mode in ("assistant", "tutor") and not (partial_excerpt or long_turn_transcript or speech_timing is not None
                                                     or spoken_text is not None or pronunciation_trial is not None):
         task_name = "english_tutor" if chat_mode == "tutor" else "assistant"
@@ -640,12 +645,17 @@ def coach_turn(text, memory, state, language, *, speech_timing=None, spoken_text
     if language_request:
         target, intent = language_request
         line = coach_language.reply(language_request, coach_language.support_language(text, language))
-        if intent == "switch" and target in {"ru", "en"}:
+        if intent == "switch" and target in {"ru", "en", "kk"}:
             language = target
             if coach_style == "edgy":
-                choices = (("По-русски? Охуенно, погнали.", "Перейдём на русский. Где мы остановились?", "Ладно, теперь по-русски.")
-                           if language == "ru" else ("English it is. Forget the fancy bullshit.", "Sure, let's switch to English.",
-                                                    "Back to English. Pick up where you left off."))
+                choices = (
+                    ("Қазақша ма? Тамаша, кеттік.", "Қазақша сөйлесейік. Қай жерде тоқтадық?", "Жарайды, енді қазақша.")
+                    if language == "kk" else
+                    ("По-русски? Охуенно, погнали.", "Перейдём на русский. Где мы остановились?", "Ладно, теперь по-русски.")
+                    if language == "ru" else
+                    ("English it is. Forget the fancy bullshit.", "Sure, let's switch to English.",
+                     "Back to English. Pick up where you left off.")
+                )
                 line = conversation._vary(session, *choices)
             line += " " + ielts_practice.prompt(state, language)
         reply = conversation._reply(session, line, source="coach", awaiting="")
@@ -880,12 +890,17 @@ def _assistant_preflight(text, session, state, language, coach_style, *, history
         if requested_style != "status":
             coach_style = requested_style
         if requested_style == "standard":
-            line = "Хорошо, переходим на обычный спокойный стиль." if help_language == "ru" else "Sure, switched to normal style."
+            line = ("Жарайды, сабырлы түрде жалғастырайық." if help_language == "kk" else
+                    "Хорошо, переходим на обычный спокойный стиль." if help_language == "ru" else
+                    "Sure, switched to normal style.")
         elif coach_style == "edgy":
-            line = ("«GPT 18+» включён. Погнали." if help_language == "ru" else "Fuck yeah. What's on your mind?")
+            line = ("«GPT 18+» қосылды. Ал кеттік." if help_language == "kk" else
+                    "«GPT 18+» включён. Погнали." if help_language == "ru" else
+                    "Fuck yeah. What's on your mind?")
         else:
-            line = ("Сейчас вклюён «Обычный» стиль. Для мата выбери «GPT 18+»."
-                    if help_language == "ru" else "Normal mode is on. Choose GPT 18+ above the chat for edgy mode.")
+            line = ("Қазір «Обычный» стиль қосулы. Ащы режим үшін «GPT 18+» таңда." if help_language == "kk" else
+                    "Сейчас вклюён «Обычный» стиль. Для мата выбери «GPT 18+»." if help_language == "ru" else
+                    "Normal mode is on. Choose GPT 18+ above the chat for edgy mode.")
         tone = "playful" if coach_style == "edgy" and help_language == "en" else "encouraging"
         return _coach_view(conversation._reply(session, line, source="coach", awaiting=""), state, language, tone, coach_style)
     if sensitive := delivery.sensitive_reply(text, help_language):
@@ -923,6 +938,8 @@ def _offline_fallback_reply(text, language, task_name, coach_style):
         angry = coach_style == "edgy" and (bool(sam_qwen.find_english_mistakes(text)) or sam_qwen.is_hostile(text))
         return reply_text, ("angry" if angry else "neutral")
     return (
+        "Жергілікті модельге қосыла алмадым. Ollama іске қосылғанын тексерші."
+        if language == "kk" else
         "Сейчас не удалось достучаться до локальной модели. Проверь, запущена ли Ollama."
         if language == "ru" else "Couldn't reach the local model right now. Check if Ollama is running.",
         "neutral",
@@ -933,11 +950,12 @@ def _assistant_turn(text, session, state, language, coach_style, *, history=None
                     dialogue_model=None, task_name="assistant", user_id=None, session_id="", pronunciation=None, preview=False):
     if instant := _assistant_preflight(text, session, state, language, coach_style,
                                        history=history,
-                                       allow_jokes=(task_name == "assistant" or language == "ru" or sam_qwen.is_phonetic_pun(text, history=history))):
+                                       allow_jokes=(task_name == "assistant" or language in ("ru", "kk") or sam_qwen.is_phonetic_pun(text, history=history))):
         return instant
     model_history = history or []
-    ctx_lang = "ru" if (language == "ru" or coach_language.turn_language(text, language) == "ru") else (
-        "en" if task_name == "english_tutor" else language
+    detected_turn = coach_language.turn_language(text, language)
+    ctx_lang = detected_turn if detected_turn in ("ru", "kk") else (
+        language if language in ("ru", "kk") else ("en" if task_name == "english_tutor" else language)
     )
     user_context = _build_user_context(
         user_id,
@@ -997,12 +1015,12 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         language = coach_language.turn_language(text, language)
     elif chat_mode in ("assistant", "tutor"):
         req = coach_language.request(text)
-        if req and req[0] == "switch":
-            language = req[1]
+        if req and req[1] == "switch":
+            language = req[0]
     task_name = "english_tutor" if chat_mode == "tutor" else "assistant"
     if instant := _assistant_preflight(text, session, state, language, coach_style,
                                        history=history,
-                                       allow_jokes=(task_name == "assistant" or language == "ru" or sam_qwen.is_phonetic_pun(text, history=history))):
+                                       allow_jokes=(task_name == "assistant" or language in ("ru", "kk") or sam_qwen.is_phonetic_pun(text, history=history))):
         yield ("tone", instant["tone"])
         yield ("delta", instant["text"])
         if instant["voiceText"]:
@@ -1010,8 +1028,9 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         yield ("done", instant)
         return
     streamer = stream_model or sam_qwen.generate_stream
-    ctx_lang = "ru" if (language == "ru" or coach_language.turn_language(text, language) == "ru") else (
-        "en" if task_name == "english_tutor" else language
+    detected_turn = coach_language.turn_language(text, language)
+    ctx_lang = detected_turn if detected_turn in ("ru", "kk") else (
+        language if language in ("ru", "kk") else ("en" if task_name == "english_tutor" else language)
     )
     user_context = _build_user_context(
         user_id,
@@ -1354,7 +1373,7 @@ class TutorHandler(BaseHTTPRequestHandler):
         path = url.path
         _check_api_access(self, path, writing)
         # The bilingual microphone also sends the current goal and optional last question for Whisper context.
-        query = parse_qs(url.query, max_num_fields=11 if path == "/api/coach/listen" else 6, keep_blank_values=True)
+        query = parse_qs(url.query, max_num_fields=13 if path == "/api/coach/listen" else 6, keep_blank_values=True)
 
         def query_value(key):
             values = query.get(key, [])
@@ -1573,6 +1592,8 @@ class TutorHandler(BaseHTTPRequestHandler):
             options = {"preset": "video2"} if video2 else {}
             if tone != "neutral":
                 options["tone"] = tone
+            if "language" in query and query_value("language") in ("en", "ru", "kk"):
+                options["language"] = query_value("language")
             if rate == "1" and query.get("dialogue") == ["yes"]:
                 options["fast_dialogue"] = True
             try:
@@ -1613,7 +1634,9 @@ class TutorHandler(BaseHTTPRequestHandler):
                 return
             recognizer = local_whisper.recognize
             if "lessonPrompt" in query:
-                state["lessonPrompt"] = query_value("lessonPrompt")[:240]
+                state["lessonPrompt"] = query_value("lessonPrompt")[:360]
+            if "speechPrompt" in query:
+                state["speechPrompt"] = query_value("speechPrompt")[:360]
             if language_hint and bilingual == "yes":
                 recognizer = partial(recognizer, language_hint=language_hint)
             self._json(coach_audio.listen(wav, language, state, checking=checking == "yes", bilingual=bilingual == "yes",

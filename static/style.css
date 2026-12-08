@@ -4183,6 +4183,12 @@ main,
     max-width: 100%;
   }
 
+  #coach-lang-group {
+    order: 4;
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
   #coach-history {
     order: 2;
     margin-left: auto;

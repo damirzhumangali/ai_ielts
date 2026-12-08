@@ -21,7 +21,23 @@ import starter
 MODEL = Path(__file__).resolve().parent / "models" / "whisper" / "ggml-small-q5_1.bin"
 TURBO_MODEL = MODEL.with_name("ggml-large-v3-turbo-q5_0.bin")
 SOURCE = "local-whisper-small"
-_LANGUAGES = {"english": "en", "russian": "ru", "en": "en", "ru": "ru"}
+_LANGUAGES = {"english": "en", "russian": "ru", "kazakh": "kk", "en": "en", "ru": "ru", "kk": "kk"}
+_KK_SCRIPT_RE = re.compile(r"[әғқңөұүһі]", re.I)
+_TR_SCRIPT_RE = re.compile(r"[üöşçğəÜÖŞÇĞƏ\u0130\u0131]")
+_RU_TO_KK_PHONETIC_RE = re.compile(
+    r"\b(?:селим|салем|салям|калын|халын|калай|халай|жаксы|жумыс\w*|барамын|бардым|"
+    r"казак\w*|агылшын\w*|тусиндир\w*|тусинбед\w*|тусин\w*|комек\w*|истей\w*|турады|канша|"
+    r"билмей\w*|билем\w*|берши|сойле\w*|китап|уйрен\w*|келди\w*|отыр\w*|жатыр\w*|турм\w*|журм\w*|"
+    r"кушти|рахмет|иа|жок|бугин|ертен|кеше|кайда\w*|кашан|кандай|менин|сенин|ауа\s+рай\w*|bugun|bugün|salem|kalay)\b",
+    re.I,
+)
+_RU_DISTINCT_RE = re.compile(
+    r"[ёъьэ]|\b(?:привет|здравствуй\w*|как|дела|почему|зачем|что|это|просто|давай|скажи|объясни|"
+    r"переведи|меня|хорошо|можно|очень|сегодня|завтра|вчера|спасибо|хочу|буду|нужно|надо|тебе|тебя|"
+    r"если|когда|потому|чтобы|мы|вы|они|она|его|её|их|был[аио]?)\b|"
+    r"[а-я]{2,}(?:ться|тся|ого|его|ому|ему|ыми|ими|али|ала|ать|ять)\b",
+    re.I,
+)
 _LOCK = threading.Lock()
 _services = {}
 _retry_after = {}
@@ -37,10 +53,12 @@ class _WhisperServer:
             self.port = sock.getsockname()[1]
         self.public = tempfile.TemporaryDirectory(prefix="sam-whisper-empty-")
         try:
+            is_turbo = model == TURBO_MODEL or str(model) == str(TURBO_MODEL)
+            best_of, beam_size = ("2", "3") if is_turbo else ("1", "1")
             self.process = subprocess.Popen(
                 [binary, "-m", str(model), "--host", "127.0.0.1", "--port", str(self.port),
                  "--request-path", self.prefix, "--public", self.public.name, "-t", "6",
-                 "--no-language-probabilities", "--best-of", "1", "--beam-size", "1", "-sns"],
+                 "--no-language-probabilities", "--best-of", best_of, "--beam-size", beam_size, "-sns"],
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
         except OSError:
@@ -78,7 +96,7 @@ class _WhisperServer:
         self.await_ready()
         boundary = "SamWav" + secrets.token_hex(16)
         fields = {"language": language, "response_format": "verbose_json"}
-        clean_prompt = " ".join(str(prompt or "").split())[:240]
+        clean_prompt = " ".join(str(prompt or "").split())[:420]
         if clean_prompt:
             fields["prompt"] = clean_prompt
         chunks = [
@@ -219,7 +237,7 @@ def _reading(body, source=SOURCE):
     # Decoder loops sometimes survive VAD when a recording contains music.
     if len(words) >= 12 and len(set(words)) <= len(words) / 4:
         uncertain = True
-    if not line or language not in ("en", "ru"):
+    if not line or language not in ("en", "ru", "kk"):
         return {"text": "", "confidence": 0., "source": source, "reason": "unrecognized"}
     result = {"text": line, "confidence": round(min(scores), 3), "firstPass": not uncertain,
               "confirm": uncertain, "heardLanguage": language, "source": source}
@@ -253,7 +271,10 @@ def _decode(model, wav, language, *, bilingual, prompt=""):
         body = service.transcribe(wav, lang, prompt=prompt) if prompt else service.transcribe(wav, lang)
         if bilingual and isinstance(body, dict) and body.get("segments") and body.get("language") not in _LANGUAGES:
             joined = " ".join(seg.get("text", "") for seg in body["segments"] if isinstance(seg, dict))
-            retry_lang = "ru" if re.search(r"[а-яё]", joined, re.I) else language
+            retry_lang = (
+                "kk" if _KK_SCRIPT_RE.search(joined)
+                else ("ru" if re.search(r"[а-яё]", joined, re.I) else language)
+            )
             body = service.transcribe(wav, retry_lang, prompt=prompt) if prompt else service.transcribe(wav, retry_lang)
         return _reading(body, SOURCE if model == MODEL else "local-whisper-turbo")
     except (OSError, ValueError, TypeError, KeyError, http.client.HTTPException):
@@ -271,6 +292,10 @@ def preview_language(wav):
         if service is not None:
             heard = _reading(service.transcribe(wav, "auto"))
             if heard.get("firstPass") and heard["confidence"] >= .55 and len(heard["text"].split()) >= 2:
+                if heard["heardLanguage"] == "ru" and (
+                    heard["confidence"] < .80 or not _RU_DISTINCT_RE.search(heard["text"])
+                ):
+                    return None
                 return heard["heardLanguage"]
     except (OSError, ValueError, TypeError, KeyError, http.client.HTTPException):
         pass
@@ -297,9 +322,19 @@ def _long_english_turn(wav, language, bilingual, language_hint):
 
 
 def recognize(wav, language, *, bilingual, language_hint=None, prompt=""):
-    """Read spoken turns cleanly, escalating to Turbo when long or when any word sounds accented/unclear."""
+    """Read spoken turns cleanly, escalating to Turbo for kk, long English, or accented/unclear speech."""
     decode_kw = {"prompt": prompt} if prompt else {}
     with _LOCK:
+        if language == "kk" or language_hint == "kk":
+            turbo_kk = _decode(TURBO_MODEL, wav, "kk", bilingual=False, **decode_kw)
+            if turbo_kk and turbo_kk.get("text") and (turbo_kk.get("firstPass") or turbo_kk.get("confidence", 0) >= .45):
+                return turbo_kk
+            if bilingual:
+                auto_turbo = _decode(TURBO_MODEL, wav, "auto", bilingual=True, **decode_kw)
+                if auto_turbo and auto_turbo.get("text") and auto_turbo.get("confidence", 0) > (turbo_kk or {}).get("confidence", 0):
+                    return auto_turbo
+            if turbo_kk and turbo_kk.get("text"):
+                return turbo_kk
         accurate = None
         direct_english = _long_english_turn(wav, language, bilingual, language_hint)
         if direct_english:
@@ -307,7 +342,7 @@ def recognize(wav, language, *, bilingual, language_hint=None, prompt=""):
             if accurate and accurate.get("firstPass") and accurate["confidence"] >= .70 and not _has_weak_words(accurate):
                 return accurate
         # If the language hint or transcript is uncertain, let Whisper detect
-        # the language freely. This also handles a Russian answer in an English lesson.
+        # the language freely. This also handles a Russian/Kazakh answer in an English lesson.
         first = _decode(MODEL, wav, language, bilingual=bilingual, **decode_kw)
         if first and first.get("heardLanguage") == "ru" and bilingual and language != "ru":
             try:
@@ -319,12 +354,64 @@ def recognize(wav, language, *, bilingual, language_hint=None, prompt=""):
                 en_rescue = _decode(TURBO_MODEL, wav, "en", bilingual=False, **decode_kw)
                 if en_rescue and en_rescue.get("text") and en_rescue.get("confidence", 0) >= 0.50 and re.search(r"[A-Za-z]{2,}", en_rescue["text"]):
                     return en_rescue
-        if first and first.get("firstPass") and first["confidence"] >= .86 and not _has_weak_words(first):
+        first_text = (first or {}).get("text") or ""
+        first_kk = bool(first and (_KK_SCRIPT_RE.search(first_text) or first.get("heardLanguage") == "kk"))
+        phonetic_kk = bool(
+            bilingual
+            and first
+            and (
+                (first.get("heardLanguage") == "ru"
+                 and _RU_TO_KK_PHONETIC_RE.search(first_text)
+                 and not _RU_DISTINCT_RE.search(first_text))
+                or (first.get("heardLanguage") == "en"
+                    and (_TR_SCRIPT_RE.search(first_text) or (language != "en" and _RU_TO_KK_PHONETIC_RE.search(first_text))))
+            )
+        )
+        if phonetic_kk:
+            kk_probe = _decode(TURBO_MODEL, wav, "kk", bilingual=False, **decode_kw)
+            if kk_probe and kk_probe.get("text") and (
+                _KK_SCRIPT_RE.search(kk_probe["text"])
+                or kk_probe.get("confidence", 0) >= first.get("confidence", 0)
+            ):
+                return kk_probe
+        if first and first.get("firstPass") and first["confidence"] >= .86 and not _has_weak_words(first) and not first_kk and not phonetic_kk:
             return first
-        heard_language = first and first.get("heardLanguage")
+        heard_language = "kk" if first_kk else (first and first.get("heardLanguage"))
         reuse_english = direct_english and (heard_language == "en" or not bilingual) and accurate is not None
+        turbo_bilingual = bilingual and (
+            not heard_language
+            or (language == "ru" and heard_language == "ru" and not _RU_DISTINCT_RE.search(first_text))
+        )
         second = accurate if reuse_english else _decode(
-            TURBO_MODEL, wav, heard_language or language, bilingual=bilingual and not heard_language, **decode_kw)
+            TURBO_MODEL, wav, heard_language or language, bilingual=turbo_bilingual, **decode_kw)
+        second_text = (second or {}).get("text") or ""
+        second_tr_kk = bool(
+            second
+            and (_TR_SCRIPT_RE.search(second_text) or (language != "en" and second.get("heardLanguage") == "en" and _RU_TO_KK_PHONETIC_RE.search(second_text)))
+        )
+        if (
+            bilingual
+            and second
+            and (
+                second_tr_kk
+                or (
+                    second.get("heardLanguage") == "ru"
+                    and not _KK_SCRIPT_RE.search(second_text)
+                    and not _RU_DISTINCT_RE.search(second_text)
+                    and (language == "ru" or _RU_TO_KK_PHONETIC_RE.search(first_text) or _RU_TO_KK_PHONETIC_RE.search(second_text))
+                    and len(second_text.split()) <= 12
+                    and (second.get("confidence", 0) < .86 or _RU_TO_KK_PHONETIC_RE.search(second_text))
+                )
+            )
+        ):
+            kk_probe = _decode(TURBO_MODEL, wav, "kk", bilingual=False, **decode_kw)
+            if (
+                kk_probe
+                and kk_probe.get("text")
+                and _KK_SCRIPT_RE.search(kk_probe["text"])
+                and (second_tr_kk or kk_probe.get("confidence", 0) >= second.get("confidence", 0))
+            ):
+                return kk_probe
         if not first or not first.get("text"):
             return second or accurate or first
         if second and second.get("firstPass"):

@@ -108,6 +108,56 @@ RU_TOPICS = {
         ("Я играю в футбол с друзьями.",),
     ),
 }
+KK_TOPICS = {
+    "free time": (
+        "Бос уақытыңда не істегенді ұнатасың?",
+        "Неге дәл осы істі таңдайсың?",
+        "Сол сәттердің бірін еске түсірші. Не болды?",
+        "Қазіргі адамдардың демалысы балалық шағыңдағыдан несімен ерекшеленеді?",
+        "Кеше кешке оқу немесе жұмыстан кейін не істедің?",
+        ("Маған кітап оқыған ұнайды.", "Достарыммен футбол ойнаймын."),
+    ),
+    "home": (
+        "Тұратын жерің саған несімен ерекше?",
+        "Неге дәл соған назар аударасың?",
+        "Ауданыңда соны ерекше байқаған кезің есіңде ме?",
+        "Қалаңа келген қонақ жергілікті тұрғындар үйреніп кеткен нені бірден байқар еді?",
+        "Үйіңнің жанындағы көшені сипаттап берші. Не көрінеді, не естіледі?",
+        ("Мен Алматыда тұрамын.", "Бізде саябақ бар."),
+    ),
+    "learning": (
+        "Мектептен тыс қандай нәрсені үйрендің?",
+        "Бұған қызығушылығың қалай басталды?",
+        "Соны үйренген нақты бір күнді еске түсірші. Не болды?",
+        "Басқа адаммен бірге оқу мен өз бетіңше үйренудің айырмашылығы қандай?",
+        "Бұрын қиын көрінген, бірақ қазір қолыңнан келетін не бар?",
+        ("Тамақ пісіруді үйреніп жүрмін.", "Маған кітап оқыған ұнайды."),
+    ),
+    "people": (
+        "Кіммен уақыт өткізгенді ұнатасың?",
+        "Кездесулеріңді не ерекше етеді?",
+        "Соңғы кездесулеріңді еске түсірші. Бірге не істедіңдер?",
+        "Жүзбе-жүз кездесу мен интернетте сөйлесудің айырмашылығы қандай?",
+        "Жақында көрген бір танысыңды еске алшы. Немен айналыстыңдар?",
+        ("Кеше әпкеммен серуендедім.", "Достарыммен футбол ойнаймын."),
+    ),
+    "travel": (
+        "Қай сапар есіңде ерекше қалды? Қайда бардың?",
+        "Осы сапардан не қатты әсер етті?",
+        "Сапардағы бір сәтті еске түсірші. Не көрдің, не естідің?",
+        "Алғаш рет барған жер мен таныс жерге оралудың айырмашылығы қандай?",
+        "Жақын маңдағы барған бір жеріңді еске алшы. Онда қалай жеттің?",
+        ("Мен Алматыда тұрамын.", "Кеше әпкеммен серуендедім."),
+    ),
+    "sport": (
+        "Қай спорт түрімен айналысасың немесе қайсысын көргенді ұнатасың?",
+        "Осы спорт сені несімен қызықтырады?",
+        "Нақты бір ойынды немесе жаттығуды еске түсірші. Не болды?",
+        "Алаңда ойнау мен трибунадан тамашалаудың айырмашылығы қандай?",
+        "Бір матчты еске түсірші. Онда кім ойнады?",
+        ("Достарыммен футбол ойнаймын.",),
+    ),
+}
 _LANGUAGE = re.compile(r"[^\W\d_]+(?:[-'][^\W\d_]+)*|[0-9]+", re.UNICODE)
 _REPEAT = re.compile(
     r"(?:(?:can|could|would) you (?:please )?)?(?:repeat(?: (?:that|it|the question))?|"
@@ -178,21 +228,29 @@ def validate_state(value):
         bool(value["goal"]) or value["goal_move"] == "choice")
 
 
-def _pick(language, english, russian):
-    if language not in ("en", "ru"):
+def _pick(language, english, russian, kazakh=None):
+    if language not in ("en", "ru", "kk"):
         raise ValueError("Выбери русский или английский язык.")
+    if language == "kk":
+        return kazakh if kazakh is not None else russian
     return russian if language == "ru" else english
 
 
 def _ask(state, language):
-    topic = _pick(language, TOPICS, RU_TOPICS)[state["topic"]]
+    topic = _pick(language, TOPICS, RU_TOPICS, KK_TOPICS)[state["topic"]]
     move, kind, detail = state["move"], state["kind"], state["detail"]
-    if language == "en" and re.search("[а-яё]", detail, re.I):
+    if language == "en" and re.search("[а-яёәғқңөұүһі]", detail, re.I):
         detail = ""
     if move == "opening":
         return topic[0]
     if move == "compare":
         return topic[3]
+    if language == "kk":
+        if move == "reason" and detail and kind == "like":
+            return f'«{detail}» туралы толығырақ айтып берші. Саған бұл несімен ұнайды?'
+        if move == "reason" and detail and kind == "dislike":
+            return f'Жауабыңда «{detail}» дедің. Нақты несі ұнамайды?'
+        return (f'Сен «{detail}» дедің. ' if detail else "") + topic[MOVES.index(move)]
     if language == "ru":
         if move == "reason" and detail and kind == "like":
             return f'Давай подробнее про «{detail}». Что тебе в этом особенно нравится?'
@@ -220,7 +278,8 @@ def start_session(*, language="en"):
     """Begin with a spoken question; the returned state can round-trip through JSON."""
     state = _state()
     greeting = _pick(language, "Hi, I'm Sam. Let's practise for IELTS. ",
-                     "Привет! Я Сэм. Давай потренируем устную часть IELTS. ")
+                     "Привет! Я Сэм. Давай потренируем устную часть IELTS. ",
+                     "Сәлем! Мен Сэммін. IELTS ауызша бөлімін бірге жаттықтырайық. ")
     return greeting + _ask(state, language), state
 
 
@@ -668,7 +727,8 @@ def continue_session(message, state, *, language="en", max_length=400, exam=Fals
 def speech_examples(state, *, language="en"):
     """Independent decoder candidates for the pending question and interview controls."""
     state = _state(state)
-    language = _pick(language, "en", "ru")
+    lang_code = "kk" if language == "kk" else _pick(language, "en", "ru")
+    language = "ru" if lang_code == "kk" else lang_code
     if state["goal_type"]:
         practical = _pick(language, ("What should I do first?", "What can I do today?"),
                           ("С чего начать?", "Что мне сделать сегодня?"))
@@ -688,6 +748,13 @@ def speech_examples(state, *, language="en"):
             samples = _pick(language, ("I could do it on my own.",), ("Я смогу сделать это сам.",))
         return (*samples, *practical, *_pick(language, ("Repeat the question.", "Resume the interview."),
                                             ("Повтори вопрос.", "Давай дальше.")))
+    if lang_code == "kk":
+        by_move = {
+            "opening": KK_TOPICS[state["topic"]][5], "reason": ("Бұл маған демалуға көмектеседі.",),
+            "example": ("Кеше әпкеммен серуендедім.",), "compare": ("Бізде саябақ бар.",),
+        }
+        return (*by_move[state["move"]], "Сұрақты қайталашы.", "Жаңа тақырып.", "Әрі қарай.",
+                "Кеңес берші.", "Жауабымды тексерші.")
     if language == "ru":
         by_move = {
             "opening": RU_TOPICS[state["topic"]][5], "reason": ("Это помогает мне отдыхать.",),

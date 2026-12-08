@@ -90,6 +90,12 @@ _RU_UNITS = (
     "десять", "одиннадцать", "двенадцать", "тринадцать", "четырнадцать", "пятнадцать",
     "шестнадцать", "семнадцать", "восемнадцать", "девятнадцать",
 )
+_KK_UNITS = ("нөл", "бір", "екі", "үш", "төрт", "бес", "алты", "жеті", "сегіз", "тоғыз")
+_KK_TENS = ("", "он", "жиырма", "отыз", "қырық", "елу", "алпыс", "жетпіс", "сексен", "тоқсан")
+_KK_MONTHS = (
+    "", "қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым",
+    "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан",
+)
 _RU_TENS = ("", "", "двадцать", "тридцать", "сорок", "пятьдесят", "шестьдесят", "семьдесят", "восемьдесят", "девяносто")
 _RU_HUNDREDS = ("", "сто", "двести", "триста", "четыреста", "пятьсот", "шестьсот", "семьсот", "восемьсот", "девятьсот")
 
@@ -343,9 +349,9 @@ def _for_english_speech(text):
     out = re.sub(r"(?<=\d)\s*[*×]\s*(?=\d)", " times ", out)
     out = re.sub(r"(?<=\d)\s*/\s*(?=\d)", " divided by ", out)
     out = re.sub(r"(?<=[\da-zA-Z])\s*=\s*(?=[\da-zA-Z-])", " equals ", out)
-    out = re.sub(r"(?<![A-Za-z\d.])(\d{1,6})\.(\d{1,4})(?![A-Za-z\d.])",
+    out = re.sub(r"(?<![A-Za-z\d.])(\d{1,6})\.(\d{1,4})(?![A-Za-z\d]|\.\d)",
                  lambda m: _en_decimal(m[1], m[2]), out)
-    out = re.sub(r"(?<![A-Za-z\d.])(-\d{1,6}|\d{1,6})(?![A-Za-z\d.])",
+    out = re.sub(r"(?<!\d\.)(?<![A-Za-z\d])(-\d{1,6}|\d{1,6})(?![A-Za-z\d]|\.\d)",
                  lambda m: _en_int(int(m[1])), out)
     out = re.sub(r"\b(" + "|".join(_EN_ACRONYMS) + r")\b", lambda m: _EN_ACRONYMS[m[1]], out)
     return " ".join(out.split())
@@ -393,7 +399,7 @@ def spoken_text(text, corrections=None):
     return _apply_spoken_text(text, corrections)[0]
 
 
-def _apply_spoken_text(text, corrections=None, *, mark_personal=False):
+def _apply_spoken_text(text, corrections=None, *, mark_personal=False, f5_english_respell=True):
     forms = {_term_text(word).casefold(): spoken for word, spoken in (corrections or {}).items()}
     saved_spans = []
 
@@ -406,6 +412,8 @@ def _apply_spoken_text(text, corrections=None, *, mark_personal=False):
                 saved_spans.append(replacement)
                 return token
             return replacement
+        if not f5_english_respell:
+            return name
         if match.lastgroup == "grew":
             return "groo"
         before = _BOUNDARY.split(text[max(0, match.start() - 80):match.start()])[-1]
@@ -422,11 +430,82 @@ def _apply_spoken_text(text, corrections=None, *, mark_personal=False):
     return _matcher(tuple(forms)).sub(expand, text), saved_spans
 
 
-def for_speech(text, corrections=None, *, english_numbers=True):
-    """Prepare Russian, English, or mixed speech (numbers, math, symbols, acronyms, and yo-words) for local F5."""
-    substituted, saved_spans = _apply_spoken_text(text, corrections, mark_personal=True)
+def _kk_under_1000(n):
+    if n == 0:
+        return _KK_UNITS[0]
+    parts = []
+    hundreds, rem = divmod(n, 100)
+    if hundreds:
+        parts.append("жүз" if hundreds == 1 else f"{_KK_UNITS[hundreds]} жүз")
+    tens, unit = divmod(rem, 10)
+    if tens:
+        parts.append(_KK_TENS[tens])
+    if unit:
+        parts.append(_KK_UNITS[unit])
+    return " ".join(parts)
+
+
+def _kk_int(n):
+    if n < 0:
+        return "минус " + _kk_int(-n)
+    if n == 0:
+        return _KK_UNITS[0]
+    parts = []
+    millions, rem = divmod(n, 1_000_000)
+    if millions:
+        parts.append(f"{_kk_int(millions)} миллион")
+    thousands, rest = divmod(rem, 1000)
+    if thousands:
+        parts.append("мың" if thousands == 1 and not parts else f"{_kk_under_1000(thousands)} мың")
+    if rest:
+        parts.append(_kk_under_1000(rest))
+    return " ".join(parts)
+
+
+def _kk_decimal(whole, frac):
+    return f"{_kk_int(int(whole))} бүтін {_kk_int(int(frac))}"
+
+
+def _for_kazakh_speech(text):
+    """Expand Kazakh dates, numbers, decimals, percentages, math symbols, and № markers into words."""
+    out = re.sub(
+        r"\b(0?[1-9]|[12]\d|3[01])\.(0?[1-9]|1[0-2])\.(\d{4})\b",
+        lambda m: f"{_kk_int(int(m[1]))} {_KK_MONTHS[int(m[2])]} {_kk_int(int(m[3]))}",
+        text,
+    )
+    out = re.sub(r"№\s*(\d{1,6})", lambda m: f"нөмір {_kk_int(int(m[1]))}", out)
+    out = re.sub(
+        r"(\d{1,6})(?:[.,](\d{1,3}))?\s*%",
+        lambda m: f"{_kk_decimal(m[1], m[2]) if m[2] else _kk_int(int(m[1]))} пайыз",
+        out,
+    )
+    out = re.sub(r"(\d{1,6})\s*\+(?!\s*\d)", lambda m: f"{_kk_int(int(m[1]))} плюс", out)
+    out = re.sub(r"(?<=\d)\s*\+\s*(?=\d)", " қосу ", out)
+    out = re.sub(r"(?<=\d)\s+[-−]\s+(?=\d)", " алу ", out)
+    out = re.sub(r"(?<=\d)\s*[*×]\s*(?=\d)", " көбейту ", out)
+    out = re.sub(r"(?<=[\d\w])\s*=\s*(?=[\d\w-])", " тең ", out)
+    out = re.sub(
+        r"(?<![A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі\d.-])(\d{1,6})[.,](\d{1,3})(?![A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі\d]|[.,]\d)",
+        lambda m: _kk_decimal(m[1], m[2]),
+        out,
+    )
+    out = re.sub(
+        r"(?<!\d\.)(?<!\d,)(?<![A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі\d])(\d{1,6})(?![A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі\d]|[.,]\d)",
+        lambda m: _kk_int(int(m[1])),
+        out,
+    )
+    return " ".join(out.split())
+
+
+def for_speech(text, corrections=None, *, english_numbers=True, f5_english_respell=True, language=None):
+    """Prepare Kazakh, Russian, English, or mixed speech (numbers, math, symbols, acronyms, yo-words) for TTS."""
+    substituted, saved_spans = _apply_spoken_text(
+        text, corrections, mark_personal=True, f5_english_respell=f5_english_respell
+    )
     substituted = _unmask_profanity_f5(substituted)
-    if re.search(r"[а-яё]", substituted, re.I):
+    if language == "kk" or re.search(r"[әғқңөұүһі]", substituted, re.I):
+        substituted = _for_kazakh_speech(substituted)
+    elif re.search(r"[а-яё]", substituted, re.I):
         # 1. Ambiguous missing-ё stems, fixed phrases, and spaced slang idioms.
         substituted = _RU_SXUYA_RE.sub(lambda m: "С хуя ли" if m[0][0].isupper() else "с хуя ли", substituted)
         substituted = _RU_VSYO_PHRASES.sub(lambda m: "Всё" if m[1][0].isupper() else "всё", substituted)
@@ -450,12 +529,12 @@ def for_speech(text, corrections=None, *, english_numbers=True):
         substituted = re.sub(r"(?<=\d)\s*[*×]\s*(?=\d)", " умножить на ", substituted)
         substituted = re.sub(r"(?<=[\d\w])\s*=\s*(?=[\d\w-])", " равно ", substituted)
         substituted = re.sub(
-            r"(?<![A-Za-zА-Яа-яЁё\d.-])(\d{1,6})[.,](\d{1,3})(?![A-Za-zА-Яа-яЁё\d.])",
+            r"(?<![A-Za-zА-Яа-яЁё\d.-])(\d{1,6})[.,](\d{1,3})(?![A-Za-zА-Яа-яЁё\d]|[.,]\d)",
             lambda m: f"{_ru_int(int(m[1]))} и {_ru_int(int(m[2]))}",
             substituted,
         )
         substituted = re.sub(
-            r"(?<![A-Za-zА-Яа-яЁё\d.])(\d{1,6})(?![A-Za-zА-Яа-яЁё\d.])",
+            r"(?<!\d\.)(?<!\d,)(?<![A-Za-zА-Яа-яЁё\d])(\d{1,6})(?![A-Za-zА-Яа-яЁё\d]|[.,]\d)",
             lambda m: _ru_int(int(m[1])),
             substituted,
         )

@@ -117,6 +117,17 @@ const TalkPane = (() => {
   function setLanguage(value) {
     currentChat.language = value;
     byId("talk-answer").lang = value;
+    const langGroup = byId("coach-lang-group");
+    if (langGroup) {
+      for (const btn of langGroup.querySelectorAll("[data-coach-lang]")) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.coachLang === value));
+      }
+    }
+    const guestLang = byId("guest-lesson-lang");
+    if (guestLang && (value === "ru" || value === "kk") && guestLang.value !== value) {
+      guestLang.value = value;
+      try { localStorage.setItem("sam.lesson.supportLang", value); } catch {}
+    }
   }
 
   const tabKey = "sam.ielts.sessions.v1";
@@ -161,7 +172,7 @@ const TalkPane = (() => {
     if (wordEl.dataset.wordKey === resolvedKey && !wordEl.hidden) return;
     wordEl.dataset.wordKey = resolvedKey;
     wordEl.dataset.tone = tone || "neutral";
-    wordEl.lang = /[а-яё]/i.test(text) ? "ru" : "en";
+    wordEl.lang = /[әғқңөұүһі]/i.test(text) ? "kk" : /[а-яё]/i.test(text) ? "ru" : "en";
     wordEl.style.setProperty("--word-ms", `${Math.max(220, Math.min(920, Math.round(wordMs)))}ms`);
     wordEl.textContent = text;
     wordEl.hidden = false;
@@ -337,7 +348,7 @@ const TalkPane = (() => {
 
   function validChat(data) {
     return data?.coachState && data.memory && Array.isArray(data.entries) &&
-      ["en", "ru"].includes(data.language) && [1, 2, 3].includes(data.practice?.part) &&
+      ["en", "ru", "kk"].includes(data.language) && [1, 2, 3].includes(data.practice?.part) &&
       (!data.practice.cueCard || Array.isArray(data.practice.cueCard.points));
   }
 
@@ -523,7 +534,7 @@ const TalkPane = (() => {
     if (!Array.isArray(phrases)) return;
     byId("talk-phrases").replaceChildren(...phrases.map(text => {
       const li = document.createElement("li");
-      li.lang = /[а-яё]/i.test(text) ? "ru" : "en";
+      li.lang = /[әғқңөұүһі]/i.test(text) ? "kk" : /[а-яё]/i.test(text) ? "ru" : "en";
       li.textContent = text;
       return li;
     }));
@@ -1068,6 +1079,7 @@ const TalkPane = (() => {
     }
     if (input) {
       currentChat.lastHint = reply.hint;
+      const lessonUpgrade = reply.nativeUpgrade || reply.lesson?.nativeUpgrade;
       const studentEntry = {
         student: true,
         text: input,
@@ -1075,6 +1087,7 @@ const TalkPane = (() => {
         microphone: studentExtra?.microphone === true,
         lessonTurnId: studentExtra?.lessonTurnId, lessonId: studentExtra?.lessonId,
         ...(studentExtra?.pronunciationReport ? { pronunciationReport: studentExtra.pronunciationReport } : {}),
+        ...(lessonUpgrade ? { nativeUpgrade: lessonUpgrade, nativeUpgradeOpen: true } : {}),
       };
       currentChat.entries.push(studentEntry);
       log.append(studentMessage(studentEntry));
@@ -1218,6 +1231,7 @@ const TalkPane = (() => {
         const entries = repairIndex < 0 ? chat.entries : chat.entries.slice(0, repairIndex);
         reply = await lessonRequest(isTurn ? "turn" : "open", {
           ...(isTurn ? turn : {sessionId}), coachStyle,
+          ...(isTurn && extra.pronunciationReport ? { pronunciationReport: extra.pronunciationReport } : {}),
           history: ChatHistory.turnContext(entries, text).slice(-10)
         }, controller.signal);
         if (pending !== controller || !active() || chat !== currentChat) return;
@@ -1262,7 +1276,7 @@ const TalkPane = (() => {
           voicePhrases: currentChat.phrases || [],
         };
       }
-      const canStream = !guest && !reply && (serverMode === "assistant" || serverMode === "tutor") && isTurn && !extra.skipUnclear && !extra.pronunciationTrial && !extra.partialExcerpt
+      const canStream = !reply && (serverMode === "assistant" || serverMode === "tutor") && isTurn && !extra.skipUnclear && !extra.pronunciationTrial && !extra.partialExcerpt
         && !extra.longTurnTranscript && (!preview || !preview.claimed);
       if (canStream && typeof createCoachSpeechQueue === "function") {
         const log = byId("talk-messages");
@@ -1311,7 +1325,7 @@ const TalkPane = (() => {
           let streamTone = "encouraging";
           const flushRender = () => {
             rafId = 0;
-            utterance.lang = /[а-яё]/i.test(textBuf) ? "ru" : "en";
+            utterance.lang = /[әғқңөұүһі]/i.test(textBuf) ? "kk" : /[а-яё]/i.test(textBuf) ? "ru" : "en";
             utterance.textContent = textBuf;
             scroll.scrollTop = scroll.scrollHeight;
           };
@@ -1752,9 +1766,15 @@ const TalkPane = (() => {
   }
 
   async function lessonRequest(action, fields = {}, signal) {
+    const langSel = byId("guest-lesson-lang");
     const response = await request("/api/lesson/" + action, {
       method: "POST", headers: { "Content-Type": "application/json" }, signal,
-      body: JSON.stringify({guestId: lessonGuestId(), level: byId("guest-lesson-level").value, ...fields})
+      body: JSON.stringify({
+        guestId: lessonGuestId(),
+        level: byId("guest-lesson-level").value,
+        ...(langSel ? { supportLanguage: langSel.value } : {}),
+        ...fields
+      })
     });
     return response.json();
   }
@@ -1779,12 +1799,24 @@ const TalkPane = (() => {
 
   function initLesson() {
     const level = byId("guest-lesson-level");
+    const lessonLang = byId("guest-lesson-lang");
     try {
       const stored = localStorage.getItem("sam.lesson.level");
       if ([...level.options].some(o => o.value === stored)) level.value = stored;
+      const storedLang = localStorage.getItem("sam.lesson.supportLang");
+      if (lessonLang && [...lessonLang.options].some(o => o.value === storedLang)) lessonLang.value = storedLang;
       renderLessonProgress(JSON.parse(localStorage.getItem("sam.lesson.progress." + lessonGuestId())), false);
     } catch {}
     level.onchange = () => { try { localStorage.setItem("sam.lesson.level", level.value); } catch {} };
+    if (lessonLang) {
+      lessonLang.onchange = () => {
+        try { localStorage.setItem("sam.lesson.supportLang", lessonLang.value); } catch {}
+        if (currentChat && (lessonLang.value === "ru" || lessonLang.value === "kk")) {
+          setLanguage(lessonLang.value);
+          saveTab();
+        }
+      };
+    }
     byId("lesson-progress").ontoggle = async event => {
       if (!event.target.open) return;
       const revision = progressRevision;
@@ -1958,6 +1990,19 @@ const TalkPane = (() => {
     });
     for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) {
       button.onclick = () => setCoachStyle(button.dataset.coachStyle);
+    }
+    for (const button of byId("coach-stage").querySelectorAll("[data-coach-lang]")) {
+      button.onclick = () => {
+        const nextLang = button.dataset.coachLang;
+        if (!currentChat || !["ru", "kk", "en"].includes(nextLang)) return;
+        setLanguage(nextLang);
+        if (currentChat.coachState?.practice) {
+          currentChat.coachState.practice.language = nextLang;
+        }
+        saveTab();
+        say("talk-status", nextLang === "kk" ? "Қазақ тілі қосылды — сөйле не жаз." :
+          nextLang === "en" ? "English mode active." : "Русский язык активен.");
+      };
     }
     for (const button of byId("coach-stage").querySelectorAll("[data-chat-mode]")) {
       button.onclick = () => setChatMode(button.dataset.chatMode);
@@ -2410,7 +2455,17 @@ const TalkPane = (() => {
     }
   }
   return {
-    init, lock, open, openMode, leave, coaching, russianMic, phase, voiceUrl, prepareReply, replyMessage, setReplyPlaying, afterCapture, cancelExchange, editRecordedDraft, finishPronunciation, submitHoldAnalysis,
+    init, lock, open, openMode, leave, coaching, russianMic, phase, voiceUrl,
+    voiceLangFor(text = "") {
+      const sample = String(text || "");
+      if (/[әғқңөұүһі]/i.test(sample)) return "kk";
+      const hasCyrillic = /[а-яёәғқңөұүһі]/i.test(sample);
+      const lessonLang = byId("guest-lesson-lang")?.value;
+      if (currentChat?.chatMode === "lesson" && lessonLang === "kk" && hasCyrillic) return "kk";
+      if (currentChat?.language === "kk" && (hasCyrillic || !/[A-Za-z]/.test(sample))) return "kk";
+      return "";
+    },
+    prepareReply, replyMessage, setReplyPlaying, afterCapture, cancelExchange, editRecordedDraft, finishPronunciation, submitHoldAnalysis,
     clearSubtitle, syncClipSubtitles, showSubtitleWord,
     isAssistantChat: () => coaching() && normalizeChatMode(currentChat?.chatMode) !== "ielts",
     afterSpoken, playbackRate: () => tempPlaybackRate || currentChat?.coachState?.practice?.playbackRate || 1, isOpen: () => opened, forward(text) { forwardedQuestion = text; },
@@ -2419,15 +2474,28 @@ const TalkPane = (() => {
       if (!checking && currentChat.coachState?.practice?.pronunciationWord === "client") {
         return "/api/coach/listen?" + params({ language: currentChat.language, target: "client" });
       }
+      const effectiveHint = languageHint || (currentChat.chatMode !== "lesson" && currentChat.language === "kk" ? "kk" : null);
       const lastTeacher = [...(currentChat?.entries || [])].reverse().find(e => !e?.student && e?.text)?.text || "";
       const question = !checking && lastTeacher ? lastTeacher.slice(0, 140) : "";
+      let speechWords = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem("sam.lesson.progress." + lessonGuestId()) || "null");
+        if (Array.isArray(saved?.words)) speechWords = saved.words.slice(-8).map(w => w?.term).filter(Boolean);
+      } catch {}
+      const recentTurns = (currentChat?.entries || []).slice(-3)
+        .map(e => String(e?.text || "").replace(/\s+/g, " ").trim().slice(0, 95))
+        .filter(Boolean);
+      const speechPrompt = !checking
+        ? [recentTurns.join(" "), speechWords.length ? `Vocab: ${speechWords.join(", ")}` : ""].filter(Boolean).join(". ").slice(0, 320)
+        : "";
       return "/api/coach/listen?" + params({
         language: checking ? liveSession?.check?.language || currentChat.language : currentChat.language, bilingual: "yes", phase: currentChat.practice?.phase || "", check: checking ? "yes" : "no",
-        ...(!checking && (languageHint === "en" || languageHint === "ru") ? { languageHint } : {}),
+        ...(!checking && (effectiveHint === "en" || effectiveHint === "ru" || effectiveHint === "kk") ? { languageHint: effectiveHint } : {}),
         ...(topic ? { topic, move } : {}), ...(goal_type ? { goal_type, goal_move } : {}),
         ...(question ? { question } : {}),
+        ...(speechPrompt ? { speechPrompt } : {}),
         ...(currentChat.chatMode === "lesson" && currentChat.lesson ? {
-          lessonPrompt: [currentChat.lesson.topic, currentChat.lesson.task, ...currentChat.lesson.words.map(w => w.term)].filter(Boolean).join(". ").slice(0, 240)
+          lessonPrompt: [currentChat.lesson.topic, currentChat.lesson.task, ...(currentChat.lesson.words || []).map(w => w.term)].filter(Boolean).join(". ").slice(0, 320)
         } : {}),
       });
     }

@@ -1,9 +1,11 @@
 """Public demo API. Only text generation, transcription and synthesis are exposed."""
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import http.client
 import io
 import json
+import re
 import sys
 import threading
 import wave
@@ -14,20 +16,108 @@ import lesson_session
 import coach_language
 import coach_audio
 import local_whisper
+import native_lines
 import sam_qwen
 import starter
 from server import start_coach
 
-slots = threading.BoundedSemaphore(3)
-LIMITS = {"/chat": 24000, "/voice": 6000, "/listen": 1440044, "/language": 1440044, "/room": 640000, "/prepare": 2048, "/native-upgrade": 12000}
+CHAT_SLOTS = threading.BoundedSemaphore(3)
+VOICE_SLOTS = threading.BoundedSemaphore(6)
+AUDIO_SLOTS = threading.BoundedSemaphore(4)
+slots = CHAT_SLOTS
+LIMITS = {
+    "/chat": 640000,
+    "/chat/stream": 640000,
+    "/voice": 6000,
+    "/listen": 1440044,
+    "/language": 1440044,
+    "/pronunciation/drill": 4000000,
+    "/room": 640000,
+    "/prepare": 2048,
+    "/native-upgrade": 12000,
+}
 
 
 for action in ("open", "turn", "dispute", "progress"):
     LIMITS["/lesson/" + action] = 640000
 
 
+def _route_slot(route):
+    if route == "/voice":
+        return VOICE_SLOTS
+    if route in ("/listen", "/language", "/prepare", "/lesson/progress", "/pronunciation/drill"):
+        return AUDIO_SLOTS
+    return CHAT_SLOTS
+
+
+def _voice_text(text, language):
+    clean = sam_qwen._strip_markdown_for_speech(text)
+    if language == "en" and not re.search(r"[а-яё]", clean, re.I):
+        return native_lines.coach_wording(clean)
+    return clean
+
+
+def _safe_tone(tone, style):
+    resolved = tone if tone in ("neutral", "encouraging", "angry", "playful") else "encouraging"
+    return "encouraging" if style == "standard" and resolved == "angry" else resolved
+
+
+def _parse_chat_request(body):
+    text = body["text"].strip()
+    history = body.get("history", [])
+    if not isinstance(history, list) or len(history) > 512:
+        raise ValueError()
+    context = []
+    remaining = 5000
+    for item in reversed(history[-24:]):
+        if not isinstance(item, dict) or item.get("role") not in ("user", "assistant"):
+            raise ValueError()
+        previous = item.get("text", item.get("content"))
+        if not isinstance(previous, str):
+            raise ValueError()
+        if not remaining:
+            break
+        previous = previous[:min(remaining, 2000)]
+        remaining -= len(previous)
+        context.append({"role": item["role"], "text": previous})
+    context.reverse()
+    raw_lang = body.get("language")
+    hint = raw_lang if raw_lang in ("en", "ru", "kk") else "ru"
+    if body.get("autoLanguage") is False:
+        req = coach_language.request(text)
+        language = req[1] if (req and req[0] == "switch") else hint
+    else:
+        language = coach_language.turn_language(text, hint)
+    edgy = body.get("edgy") is True or body.get("coachStyle") == "edgy"
+    style = "edgy" if edgy else "standard"
+    task_name = "english_tutor" if body.get("chatMode") == "tutor" else "assistant"
+    spoken_answer = bool(body.get("spokenAnswer"))
+    return text, language, style, task_name, context, spoken_answer
+
+
+def _build_chat_reply(route, text, answer, tone, language, style, task_name):
+    mode = "tutor" if task_name == "english_tutor" else "assistant"
+    reply = start_coach(language, mode, coach_style=style) if route in ("/room", "/chat/stream") else {}
+    reply.update(
+        text=answer,
+        tone=_safe_tone(tone, style),
+        coachStyle=style,
+        language=language,
+        voiceText=_voice_text(answer, language),
+        dialogueEngine=sam_qwen.MODEL,
+    )
+    if task_name == "english_tutor":
+        reply["corrections"] = sam_qwen.proofread_english(text)
+    return reply
+
+
 class Handler(BaseHTTPRequestHandler):
-    timeout = 15
+    timeout = 90
+
+    def send_sse(self, event, data):
+        frame = f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n".encode("utf-8")
+        self.wfile.write(frame)
+        self.wfile.flush()
 
     def reply(self, code, data, mime="application/json"):
         if mime == "application/json":
@@ -45,7 +135,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"online": True})
         if target.path == "/room":
             params = parse_qs(target.query)
-            language = "en" if params.get("language") == ["en"] else "ru"
+            raw_lang = params.get("language", ["ru"])[0]
+            language = raw_lang if raw_lang in ("en", "ru", "kk") else "ru"
             style = "edgy" if params.get("coachStyle") == ["edgy"] else "standard"
             return self.reply(200, start_coach(language, "assistant", coach_style=style))
         self.send_error(404)
@@ -55,8 +146,10 @@ class Handler(BaseHTTPRequestHandler):
         route = target.path
         if route not in LIMITS:
             return self.send_error(404)
-        if not slots.acquire(blocking=False):
+        slot = _route_slot(route)
+        if not slot.acquire(blocking=False):
             return self.reply(429, {"error": "Сэм сейчас занят. Попробуй через несколько секунд."})
+        headers_sent = False
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= LIMITS[route]:
@@ -69,19 +162,37 @@ class Handler(BaseHTTPRequestHandler):
             if route == "/prepare":
                 sam_qwen.prewarm()
                 return self.reply(200, {"preparing": True})
+            if route == "/pronunciation/drill":
+                params = parse_qs(target.query)
+                phrase = " ".join((params.get("target", [""])[0]).split())
+                if not 2 <= len(phrase) <= 220 or not re.search(r"[a-z]{2,}", phrase, re.I):
+                    raise ValueError()
+                return self.reply(200, coach_audio.assess_drill(raw, phrase, recognizer=local_whisper.recognize))
             if route in ("/listen", "/language"):
                 with wave.open(io.BytesIO(raw)) as wav:
                     if wav.getparams()[:3] != (1, 2, 16000) or not 2000 <= wav.getnframes() <= 720000:
                         raise ValueError()
-                if not coach_audio.activity(starter.read_wav(raw, max_seconds=45)):
-                    empty = {"language": None} if route == "/language" else {"text": "", "reason": "no_speech"}
-                    return self.reply(200, empty)
                 if route == "/language":
+                    if not coach_audio.activity(starter.read_wav(raw, max_seconds=45)):
+                        return self.reply(200, {"language": None})
                     return self.reply(200, {"language": local_whisper.preview_language(raw)})
                 params = parse_qs(target.query)
-                prompt = params.get("lessonPrompt", [""])[0][:240]
-                language = "en" if params.get("language") == ["en"] else "ru"
-                return self.reply(200, local_whisper.recognize(raw, language, bilingual=True, prompt=prompt) or {"text": ""})
+                raw_lang = params.get("language", ["ru"])[0]
+                language = raw_lang if raw_lang in ("en", "ru", "kk") else "ru"
+                checking = params.get("check") == ["yes"]
+                prompt_state = {
+                    key: params.get(key, [""])[0][:360]
+                    for key in ("topic", "question", "lessonPrompt", "speechPrompt")
+                    if params.get(key, [""])[0]
+                }
+                recognizer = local_whisper.recognize
+                hint = params.get("languageHint", [""])[0]
+                if hint in ("en", "ru", "kk") and not checking:
+                    recognizer = partial(recognizer, language_hint=hint)
+                return self.reply(
+                    200,
+                    coach_audio.listen(raw, language, prompt_state, checking=checking, bilingual=True, recognizer=recognizer) or {"text": ""},
+                )
             body = json.loads(raw)
             if not isinstance(body, dict) or not isinstance(body.get("text"), str):
                 raise ValueError()
@@ -97,8 +208,15 @@ class Handler(BaseHTTPRequestHandler):
                 conn = http.client.HTTPConnection("127.0.0.1", 8765, timeout=90)
                 try:
                     params = parse_qs(target.query)
-                    voice = {"dialogue": "yes", "preset": "video2" if params.get("preset") == ["video2"] else "nurlan",
-                             "rate": "0.8" if params.get("rate") == ["0.8"] else "1"}
+                    raw_rate = params.get("rate", ["1"])[0]
+                    voice = {
+                        "dialogue": "yes",
+                        "preset": "video2" if params.get("preset") == ["video2"] else "nurlan",
+                        "rate": raw_rate if raw_rate in ("1", "0.8", "0.72") else "1",
+                    }
+                    raw_voice_lang = params.get("language", [""])[0]
+                    if raw_voice_lang in ("en", "ru", "kk"):
+                        voice["language"] = raw_voice_lang
                     conn.request("POST", "/api/coach/voice?" + urlencode(voice), json.dumps({"text": text, "tone": tone}), {"Content-Type": "application/json"})
                     response = conn.getresponse()
                     audio = response.read()
@@ -107,50 +225,87 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, audio, "audio/wav")
                 finally:
                     conn.close()
-            history = body.get("history", [])
-            if not isinstance(history, list) or len(history) > 512:
-                raise ValueError()
-            hint = "en" if body.get("language") == "en" else "ru"
-            language = coach_language.turn_language(text, hint)
-            edgy = body.get("edgy") is True or body.get("coachStyle") == "edgy"
-            style = "edgy" if edgy else "standard"
-            prompt = (sam_qwen._ASSISTANT_EDGY_SYSTEM if edgy else sam_qwen._ASSISTANT_SYSTEM)[language]
-            messages = [{"role": "system", "content": prompt + " In casual conversation, respond to meaning. Only assess grammar when explicitly asked. Use the conversation for follow-up questions. Match the level of detail the user requests."}]
-            context = []
-            remaining = 5000
-            for item in reversed(history[-24:]):
-                if not isinstance(item, dict) or item.get("role") not in ("user", "assistant"):
-                    raise ValueError()
-                previous = item.get("text", item.get("content"))
-                if not isinstance(previous, str):
-                    raise ValueError()
-                if not remaining:
-                    break
-                previous = previous[:min(remaining, 2000)]
-                remaining -= len(previous)
-                context.append({"role": item["role"], "content": previous})
-            joke_history = [{"role": m["role"], "text": m["content"]} for m in reversed(context)]
-            if joke := sam_qwen.instant_joke_reply(text, language=language, style=style, history=joke_history):
-                answer, tone = joke
-            else:
-                messages.extend(reversed(context))
-                messages.append({"role": "user", "content": text})
-                result = sam_qwen._post(messages, 80, num_ctx=4096, num_predict=sam_qwen._assistant_token_budget(text, bool(body.get("spokenAnswer"))))
-                answer = ((result or {}).get("message") or {}).get("content", "").strip()
-                if not answer:
-                    raise RuntimeError("chat")
-                tone = sam_qwen.take_tone(answer, user_text=text, style=style)
-            reply = start_coach(language, "assistant", coach_style=style) if route == "/room" else {}
-            reply.update(text=answer, tone=tone, voiceText=sam_qwen._strip_markdown_for_speech(answer), dialogueEngine=sam_qwen.MODEL)
-            self.reply(200, reply)
+            text, language, style, task_name, history_rows, spoken_answer = _parse_chat_request(body)
+            if route == "/chat/stream":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Accel-Buffering", "no")
+                self.end_headers()
+                headers_sent = True
+                self.close_connection = True
+                emitted_delta = False
+                emitted_done = False
+                for event, data in sam_qwen.generate_stream(
+                    text,
+                    language=language,
+                    style=style,
+                    history=history_rows,
+                    task=task_name,
+                    spoken_answer=spoken_answer,
+                    read_aloud=spoken_answer,
+                ):
+                    if event == "delta":
+                        emitted_delta = True
+                        self.send_sse("delta", data)
+                    elif event == "tone":
+                        self.send_sse("tone", _safe_tone(data, style))
+                    elif event == "sentence":
+                        self.send_sse("sentence", {"text": data, "voiceText": _voice_text(data, language)})
+                    elif event == "done":
+                        emitted_done = True
+                        if isinstance(data, dict) and data.get("text"):
+                            answer = data["text"]
+                            tone = data.get("tone") or sam_qwen.take_tone(answer, user_text=text, style=style)
+                        else:
+                            answer = sam_qwen.generate(
+                                text,
+                                language=language,
+                                style=style,
+                                history=history_rows,
+                                task=task_name,
+                                spoken_answer=spoken_answer,
+                            )
+                            if not answer or not answer.strip():
+                                self.send_sse("error", {"error": "Сэм сейчас недоступен. Попробуй ещё раз чуть позже."})
+                                return
+                            tone = sam_qwen.take_tone(answer, user_text=text, style=style)
+                            if not emitted_delta:
+                                self.send_sse("tone", _safe_tone(tone, style))
+                                self.send_sse("delta", answer)
+                                self.send_sse("sentence", {"text": answer, "voiceText": _voice_text(answer, language)})
+                        self.send_sse("done", _build_chat_reply(route, text, answer, tone, language, style, task_name))
+                        return
+                if not emitted_done:
+                    self.send_sse("error", {"error": "Сэм сейчас недоступен. Попробуй ещё раз чуть позже."})
+                return
+            answer = sam_qwen.generate(
+                text,
+                language=language,
+                style=style,
+                history=history_rows,
+                task=task_name,
+                spoken_answer=spoken_answer,
+            )
+            if not answer or not answer.strip():
+                raise RuntimeError("chat")
+            tone = sam_qwen.take_tone(answer, user_text=text, style=style)
+            self.reply(200, _build_chat_reply(route, text, answer, tone, language, style, task_name))
         except (BrokenPipeError, ConnectionResetError):
             pass
         except (ValueError, EOFError, wave.Error):
-            self.reply(400, {"error": "Проверь текст или запись и попробуй ещё раз."})
+            if not headers_sent:
+                self.reply(400, {"error": "Проверь текст или запись и попробуй ещё раз."})
         except Exception:
-            self.reply(503, {"error": "Сэм сейчас недоступен. Попробуй ещё раз чуть позже."})
+            if headers_sent:
+                try:
+                    self.send_sse("error", {"error": "Сэм сейчас недоступен. Попробуй ещё раз чуть позже."})
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    pass
+            else:
+                self.reply(503, {"error": "Сэм сейчас недоступен. Попробуй ещё раз чуть позже."})
         finally:
-            slots.release()
+            slot.release()
 
 
 if __name__ == "__main__":

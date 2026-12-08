@@ -9,8 +9,11 @@ import multiprocessing
 import os
 from pathlib import Path
 import re
+import shutil
 import struct
+import subprocess
 import sys
+import tempfile
 import threading
 import textwrap
 from typing import NamedTuple
@@ -33,8 +36,8 @@ _EXPRESSIVE_TAIL_TEXT = "Представляешь ебанутых неуда�
 _EMPHATIC_TAIL_START = 3.04
 _EMPHATIC_TAIL_TEXT = "Ты хоть на секунду включи мозги и подумай!"
 _NEUTRAL_TRIM_START = 0.
-_NEUTRAL_TRIM_SECONDS = None
-_NEUTRAL_TRIM_TEXT = "Всё хорошо. Давай спокойно обсудим, что нужно сделать дальше. Я рядом и помогу, чем смогу."
+_NEUTRAL_TRIM_SECONDS = 2.16
+_NEUTRAL_TRIM_TEXT = "Всё хорошо. Давай спокойно обсудим."
 _LIVELY_TRIM_START = 0.
 _LIVELY_TRIM_SECONDS = None
 _LIVELY_TRIM_TEXT = _NEUTRAL_TRIM_TEXT
@@ -243,8 +246,11 @@ def _conditioning(path, device, start=0., seconds=None, clean=False, *, clarify=
     if clean or (path == ANGRY_REFERENCE and path.parent != VIDEO_VOICE):
         samples = _clean_stage_reference(samples)
     if len(samples) > 48 and path.parent in (VIDEO_VOICE, EXTRA_REFERENCE.parent):
-        if clarify and path.parent == VIDEO_VOICE:
-            samples = _clarify_reference(samples, 24000, p_gain=.52, a_gain=.58)
+        auto_clarify = clarify or (
+            path == REF_AUDIO and seconds is not None and path.parent == VIDEO_VOICE and not is_test_runner()
+        )
+        if auto_clarify and path.parent == VIDEO_VOICE:
+            samples = _clarify_reference(samples, 24000, p_gain=.48, a_gain=.52)
         else:
             from scipy.signal import butter, sosfiltfilt
             samples = sosfiltfilt(butter(2, 85., btype="high", fs=24000, output="sos"), samples).astype("float32")
@@ -492,14 +498,16 @@ def _english_f5_reference(preset="nurlan", tone="neutral"):
     if tone == "angry" and _using_video and ANGRY_REFERENCE.is_file() and ANGRY_REFERENCE.with_suffix(".txt").is_file():
         return ANGRY_REFERENCE, _reference_text(ANGRY_REFERENCE).lower().translate(_F5_ROMAN), 0.
     if REF_AUDIO.is_file():
-        text = ("Vsyo khorosho. Davay spokoyno obsudim, chto nuzhno sdelat dalshe. Ya ryadom i pomogu, chem smogu."
-                if _using_video else "My god v Moskve zhivyom, i vot ona ves etot god sidela doma s rebyonkom.")
-        return REF_AUDIO, text, 0.
+        if _using_video:
+            full = "Vsyo khorosho. Davay spokoyno obsudim, chto nuzhno sdelat dalshe. Ya ryadom i pomogu, chem smogu."
+            trimmed = _NEUTRAL_TRIM_TEXT.lower().translate(_F5_ROMAN) if _NEUTRAL_TRIM_SECONDS is not None and REF_AUDIO.stat().st_size > 100_000 else full
+            return REF_AUDIO, trimmed, 0.
+        return REF_AUDIO, "My god v Moskve zhivyom, i vot ona ves etot god sidela doma s rebyonkom.", 0.
     raise VoiceUnavailable("Не найден образец голоса Сэма для английской речи.")
 
 
 @lru_cache(maxsize=4)
-def _english_f5_conditioning(path, device, start=0.):
+def _english_f5_conditioning(path, device, start=0., seconds=None):
     import torch
 
     if not path.is_file():
@@ -508,7 +516,7 @@ def _english_f5_conditioning(path, device, start=0.):
         if (src.getnchannels(), src.getsampwidth(), src.getframerate()) != (1, 2, 24000):
             raise VoiceUnavailable("Образец голоса должен быть моно WAV PCM16 с частотой 24 кГц.")
         src.setpos(round(start * 24000))
-        raw = src.readframes(src.getnframes())
+        raw = src.readframes(src.getnframes() if seconds is None else round(seconds * 24000))
     samples = np.frombuffer(raw, "<i2").astype("float32") / 32768
     # Preserve the recorded spectral balance. Boosting presence and hiss here
     # makes the vocoder reproduce that emphasis on every English consonant.
@@ -534,13 +542,18 @@ def _render_english_f5_chunk(text, steps=10, tone="neutral", preset="nurlan"):
 
     model, vocoder, device, rate, hop = _load_english_f5()
     sample, ref_text, start = _english_f5_reference(preset, tone)
-    mel, ref_samples, rms = _english_f5_conditioning(sample, device, start)
+    trim_sec = (
+        _NEUTRAL_TRIM_SECONDS
+        if (preset == "nurlan" and tone != "angry" and sample == REF_AUDIO and _using_video and sample.is_file() and sample.stat().st_size > 100_000)
+        else None
+    )
+    mel, ref_samples, rms = _english_f5_conditioning(sample, device, start, trim_sec)
     ref_seconds = ref_samples / rate
     clean = text.strip()
     spoken_seconds, _ = _render_timing(clean, ref_seconds, ref_text, tone)
-    nfe_steps = max(16, min(18, steps + (7 if tone in ("angry", "playful") else 6)))
-    seed = {"angry": 212, "playful": 212, "encouraging": 202, "neutral": 202}.get(tone, 202)
-    cfg_strength = {"angry": 2.15, "playful": 2.08, "encouraging": 2.02}.get(tone, 1.98)
+    nfe_steps = max(15, min(17, steps + (5 if tone in ("angry", "playful") else 5)))
+    seed = {"angry": 212, "playful": 202, "encouraging": 202, "neutral": 202}.get(tone, 202)
+    cfg_strength = {"angry": 2.08, "playful": 2.02, "encouraging": 1.98}.get(tone, 1.96)
     torch.manual_seed(seed)
     with torch.inference_mode():
         generated, _ = model.sample(
@@ -606,13 +619,13 @@ def _english_backend_and_voice(preset="nurlan"):
         return ("f5", "")
     wants_kokoro = mode == "kokoro" or ("*" in override or "+" in override or override.startswith(("am_", "bm_", "af_", "bf_")))
     wants_pocket = mode == "pocket" or (override in _POCKET_ENGLISH_VOICES.values())
-    # The winter checkpoint can speak English directly with the Russian
-    # speaker conditioning. Keep the English spelling for its tokenizer.
-    if mode == "auto" and not override and MODEL_V4.is_file():
-        return ("f5", "")
-    if not wants_kokoro and not wants_pocket and _english_f5_available() and (mode == "f5_en" or not is_test_runner()):
+    # Prefer the native American/English F5 checkpoint conditioned on Sam's
+    # clean Russian speaker reference so English keeps Sam's identity with US prosody.
+    if not wants_kokoro and not wants_pocket and _english_f5_available() and (mode == "f5_en" or (mode == "auto" and not override) or not is_test_runner()):
         sample, _, _ = _english_f5_reference(preset)
         return ("f5_en", f"{preset}:{sample.name}")
+    if mode == "auto" and not override and MODEL_V4.is_file():
+        return ("f5", "")
     if wants_pocket and _pocket_tts_available():
         return ("pocket", override or _POCKET_ENGLISH_VOICES.get(preset, _POCKET_ENGLISH_VOICES["nurlan"]))
     if wants_kokoro and _kokoro_available():
@@ -843,14 +856,28 @@ def prepare():
 
 
 _BILINGUAL_EN_SPAN_RE = re.compile(
-    r"[A-Za-z][A-Za-z0-9'’\-]*(?:[\s,;:/\-–—|+]+[A-Za-z0-9][A-Za-z0-9'’\-]*)+[?!.]*"
+    r"[A-Za-z][A-Za-z0-9'’\-]*(?:[\s,;:/\-–—|+]+(?:\$?\d+(?:[.,]\d+)?%?(?!\w)|[A-Za-z][A-Za-z0-9'’\-]*|[+*=]))+[?!.]*"
 )
 
 
+_KK_NO_DIACRITIC_RE = re.compile(
+    r"\b(?:жарайды|керемет|рахмет|рақмет|дайынмын|бастайық|бастай\s+бер\w*|салем|калай|жаксы|болды|кеттик|отырмын|барамын|"
+    r"маскара|койшы|кума\w*|жардын|ойбай|аш-аш|котак\w*|котинд\w*)\b|\b(?:базар\s+жок|той\s+басталды)\b",
+    re.I,
+)
+
+
+def _has_kazakh_text(text):
+    clean = text or ""
+    if re.search(r"[әғқңөұүһі]", clean, re.I):
+        return True
+    return bool(_KK_NO_DIACRITIC_RE.search(clean) and not re.search(r"[ёъьэ]", clean, re.I))
+
+
 def _split_bilingual_segments(text):
-    """Split mixed Russian/English replies into clean ('ru'|'en', chunk) spans for hybrid TTS."""
+    """Split mixed Cyrillic/English replies into clean ('ru'|'en', chunk) spans for hybrid TTS."""
     clean = (text or "").strip()
-    if not clean or not re.search(r"[а-яё]", clean, re.I):
+    if not clean or not re.search(r"[а-яёәғқңөұүһі]", clean, re.I):
         return [("en", clean)] if _is_english_speech(clean) else [("ru", clean)]
     segments = []
     pos = 0
@@ -863,12 +890,12 @@ def _split_bilingual_segments(text):
         if len(words) == 2 and all(w.isupper() for w in words):
             continue
         before = re.sub(r'^[,.;:!?…)\]\s"«»\'\(]+', "", clean[pos:match.start()]).strip(' \t\r\n"«»\'(')
-        if before and re.search(r"[а-яё0-9]", before, re.I):
+        if before and re.search(r"[а-яёәғқңөұүһі0-9]", before, re.I):
             segments.append(("ru", before))
         segments.append(("en", span))
         pos = match.end()
     tail = re.sub(r'^[,.;:!?…)\]\s"«»\'\(]+', "", clean[pos:]).strip(' \t\r\n"«»\'(')
-    if tail and re.search(r"[а-яё0-9]", tail, re.I):
+    if tail and re.search(r"[а-яёәғқңөұүһі0-9]", tail, re.I):
         segments.append(("ru", tail))
     if not any(lang == "en" for lang, _ in segments):
         return [("ru", clean)]
@@ -883,12 +910,12 @@ def _split_bilingual_segments(text):
 
 
 def _has_bilingual_english(text):
-    return any(lang == "en" for lang, _ in _split_bilingual_segments(text)) and bool(re.search(r"[а-яё]", text or "", re.I))
+    return any(lang == "en" for lang, _ in _split_bilingual_segments(text)) and bool(re.search(r"[а-яёәғқңөұүһі]", text or "", re.I))
 
 
 def _is_english_speech(text):
     clean = (text or "").strip()
-    return bool(re.search(r"[a-z]{2,}", clean, re.I)) and not re.search(r"[а-яё]", clean, re.I)
+    return bool(re.search(r"[a-z]{2,}", clean, re.I)) and not re.search(r"[а-яёәғқңөұүһі]", clean, re.I)
 
 
 def _russian_syllable_count(word):
@@ -1116,6 +1143,11 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
     clean_ref = False
     reference_text = None
     is_english = _is_english_speech(text)
+    if (preset == "nurlan" and tone != "angry" and sample == REF_AUDIO
+            and REF_AUDIO.parent == VIDEO_VOICE and _using_video and _NEUTRAL_TRIM_SECONDS is not None
+            and sample.is_file() and sample.stat().st_size > 100_000):
+        start, seconds = _NEUTRAL_TRIM_START, _NEUTRAL_TRIM_SECONDS
+        reference_text = _NEUTRAL_TRIM_TEXT
     if (preset == "nurlan" and tone == "angry" and sample == ANGRY_REFERENCE
             and ANGRY_REFERENCE.parent == VIDEO_VOICE and re.search(r"[а-яё]", text, re.I)
             and EMPHATIC_REFERENCE.is_file() and EMPHATIC_REFERENCE.with_suffix(".txt").is_file()):
@@ -1162,9 +1194,12 @@ def _render_chunk(text, steps, tone="neutral", preset="nurlan"):
         if not _ALMATY_RU.search(timing_text):
             if is_english and preset == "nurlan":
                 seed = {"angry": 212, "playful": 202, "encouraging": 202, "neutral": 202}.get(tone, 202)
+            elif preset == "nurlan":
+                # Seed 777 reliably stays in Sam's clean chest register without low-pitch drops.
+                seed = 777
             else:
                 seed = {"angry": 777, "playful": 505, "encouraging": 313, "neutral": 202}.get(tone, seed)
-    cfg_strength = (2.16 if tone == "angry" else 2.08) if is_english else {"angry": 2.35, "playful": 2.15, "encouraging": 2.05}.get(tone, 2.)
+    cfg_strength = (2.16 if tone == "angry" else 2.08) if is_english else {"angry": 2.35, "playful": 1.90, "encouraging": 1.88}.get(tone, 1.88)
     sway = -1.
     torch.manual_seed(seed)
     # The reference is a complete transcribed mono 24 kHz clip. Run F5's
@@ -1439,7 +1474,7 @@ def _shape_russian_expression(pcm, rate, tone="neutral", text=""):
         if np.sum(tail_mask) >= 4 and np.sum(body_mask) >= 4:
             body_hz = float(np.median(f0_smooth[body_mask]))
             tail_hz = float(np.percentile(f0_smooth[tail_mask], 65))
-            if tail_hz < body_hz * .97:
+            if tail_hz < body_hz * .88 and tail_hz < 138.:
                 drop_st = 12. * np.log2(max(body_hz, 48.) / max(tail_hz, 48.))
                 gain_scale = min(1.05, max(.55, (drop_st + 1.2) / 3.4))
                 pitch_st = np.zeros(n_frames, dtype=np.float64)
@@ -1597,27 +1632,12 @@ def _tighten_angry_cadence(audio, rate):
     return pcm
 
 
-def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
-    """Remove sub-85Hz rumble, apply clean high smoothing, steady AGC leveling, pause gating, and English prosody."""
-    pcm = np.nan_to_num(np.asarray(audio, dtype=np.float32), nan=0., posinf=1., neginf=-1.)
-    if not len(pcm) or len(pcm) < max(1, rate // 10):
-        return pcm
-
-    pcm = _apply_live_prosody(pcm, rate, tone) if not english else pcm
-    raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
-    if english:
-        if tone == "angry":
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .88, .12, .06, .02, .064, 9600.
-        elif tone in ("playful", "encouraging"):
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .09, .04, .065, 10000.
-        else:
-            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .08, .03, .064, 9800.
-
+def _apply_eq_agc_gate(pcm, rate, tone, *, raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut, hi_order=2, english=False):
+    """Apply sub-85Hz HPF, presence/air EQ, clause-level AGC, RMS targeting, and pause gating."""
     if rate > 12000 and len(pcm) > 48:
         from scipy.signal import butter, sosfiltfilt
 
         clean_hp = sosfiltfilt(butter(2, 85., btype="high", fs=rate, output="sos"), pcm)
-        hi_order = 3 if english else 2
         hi_b = sosfiltfilt(butter(hi_order, min(hi_cut, rate * .45), btype="low", fs=rate, output="sos"), clean_hp)
         shaped = (raw_mix * clean_hp + hi_mix * hi_b).astype(np.float32)
         if pres_mix > 0. and rate * .42 > 1800.:
@@ -1659,6 +1679,30 @@ def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
         gate = np.clip((env - gate_low) / (gate_high - gate_low), 0., 1.)
         floor = .52 if tone != "angry" else .28
         shaped = shaped * (floor + (1. - floor) * gate).astype(np.float32)
+    return shaped
+
+
+def _shape_delivery(audio, rate, tone="neutral", *, english=False, text=""):
+    """Remove sub-85Hz rumble, apply clean high smoothing, steady AGC leveling, pause gating, and English prosody."""
+    pcm = np.nan_to_num(np.asarray(audio, dtype=np.float32), nan=0., posinf=1., neginf=-1.)
+    if not len(pcm) or len(pcm) < max(1, rate // 10):
+        return pcm
+
+    pcm = _apply_live_prosody(pcm, rate, tone) if not english else pcm
+    raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
+    if english:
+        if tone == "angry":
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .88, .12, .06, .02, .064, 9600.
+        elif tone in ("playful", "encouraging"):
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .09, .04, .065, 10000.
+        else:
+            raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = .90, .10, .08, .03, .064, 9800.
+
+    shaped = _apply_eq_agc_gate(
+        pcm, rate, tone,
+        raw_mix=raw_mix, hi_mix=hi_mix, pres_mix=pres_mix, air_mix=air_mix,
+        target_rms=target_rms, hi_cut=hi_cut, hi_order=(3 if english else 2), english=english,
+    )
 
     if english:
         shaped = _apply_live_prosody(_trim_chunk_silence(shaped, rate), rate, tone, text=text, english=True, warp_pitch=False)
@@ -1741,6 +1785,35 @@ def _spoken_form(text, rules=None):
         for line in prepared.splitlines()
     )
     return " ".join(filter(None, lines))
+
+
+def _bilingual_spoken_form(text, rules=None, *, f5_english_respell=True, kazakh=False):
+    """Expand numbers, dates, math, symbols, and pronunciation rules across EN / RU+EN / KK+EN text."""
+    prepared = strip_list_markers(text or "")
+    lines = []
+    for raw_line in prepared.splitlines():
+        clean_line = _stretch_exclamations(
+            _smooth_bilingual_quotes(_normalize_russian_f5_case(clean_text_for_speech(raw_line)))
+        )
+        if not clean_line:
+            continue
+        parts = []
+        for lang, seg in _split_bilingual_segments(clean_line):
+            expanded = (
+                reference_pronunciation.for_speech(
+                    seg, rules, english_numbers=True, f5_english_respell=f5_english_respell
+                )
+                if lang == "en"
+                else reference_pronunciation.for_speech(
+                    seg, rules, language=("kk" if (kazakh or _has_kazakh_text(seg)) else None)
+                )
+            )
+            if expanded:
+                parts.append(expanded)
+        joined = " ".join(parts).strip()
+        if joined:
+            lines.append(joined)
+    return " ".join(lines)
 
 
 def _voice_chunks(text, tone):
@@ -1844,13 +1917,13 @@ def _coalesced_chunks(cleaned, tone, preset):
 
 
 def _smooth_bilingual_quotes(text):
-    """Turn inline quote/colon junctions into natural comma breaths so unified F5 speaks RU+EN without stalling."""
-    if not text or not (re.search(r"[а-яё]", text, re.I) and re.search(r"[A-Za-z]{2,}", text)):
+    """Turn inline quote/colon junctions into natural comma breaths so bilingual TTS speaks cleanly."""
+    if not text or not (re.search(r"[а-яёәғқңөұүһі]", text, re.I) and re.search(r"[A-Za-z]{2,}", text)):
         return text
     # Colon directly before quoted English flows cleaner as a comma pause: `Ты написал: "Hello"` -> `Ты написал, Hello`
     out = re.sub(r':\s*"', ', ', text)
-    # Period inside quotes before lowercase Russian continuation becomes a comma breath.
-    out = re.sub(r'([A-Za-z0-9])\."\s+(?=[а-яё])', r'\1, ', out)
+    # Period inside quotes before lowercase Cyrillic continuation becomes a comma breath.
+    out = re.sub(r'([A-Za-z0-9])\."\s+(?=[а-яёәғқңөұүһі])', r'\1, ', out)
     # Strip remaining double quotes cleanly while preserving surrounding spacing/punctuation.
     out = out.replace('"', '')
     out = re.sub(r',\s*,', ',', out)
@@ -1879,7 +1952,11 @@ def _render_bilingual_pcm(cleaned, steps=10, tone="neutral", preset="nurlan", *,
     pieces = []
     for idx, (lang, part) in enumerate(segments):
         if lang == "en":
-            seg_pcm = _kokoro_english_pcm(part, tone=tone, preset=preset)
+            f5_en_respell = _english_backend_and_voice(preset)[0] in ("f5", "f5_en")
+            en_spoken = reference_pronunciation.for_speech(
+                part, rules, english_numbers=True, f5_english_respell=f5_en_respell
+            )
+            seg_pcm = _kokoro_english_pcm(en_spoken, tone=tone, preset=preset)
         else:
             ru_spoken = _spoken_form(part, rules) if rules else _spoken_form(part)
             seg_pcm = render_ru(_coalesced_chunks(ru_spoken, tone, preset))
@@ -2019,18 +2096,370 @@ def _render_in_worker(text, tone="neutral", preset="nurlan", steps=10):
 _recent_clip = lru_cache(maxsize=24)(_render_in_worker)
 
 
-def synthesize(text, *, tone="neutral", preset="nurlan", fast_dialogue=False):
+def _read_pcm16_24k(wav_path):
+    with wave.open(str(wav_path), "rb") as src:
+        frames = src.readframes(src.getnframes())
+    samples = np.frombuffer(frames, "<i2").astype(np.float32) / 32768.0
+    if not len(samples):
+        return b""
+    samples = samples - float(np.mean(samples))
+    peak = float(np.max(np.abs(samples)))
+    if peak > 0.85:
+        samples = samples * (0.85 / peak)
+    return (np.clip(samples, -1.0, 1.0) * 32767).round().astype("<i2").tobytes()
+
+
+_KK_EDGE_PROSODY = {
+    "neutral": ("+10%", "+2Hz"),
+    "encouraging": ("+12%", "+6Hz"),
+    "playful": ("+15%", "+9Hz"),
+    "angry": ("+17%", "+6Hz"),
+}
+
+
+def _kk_edge_prosody(text, tone="neutral"):
+    """Select conversational Kazakh neural speaking rate and pitch per mood and punctuation."""
+    clean = (text or "").strip().rstrip(" \"'”»)")
+    rate_arg, pitch_arg = _KK_EDGE_PROSODY.get(tone, _KK_EDGE_PROSODY["neutral"])
+    if tone == "neutral" and clean.endswith(("?!", "!?", "!")):
+        return "+12%", "+5Hz"
+    return rate_arg, pitch_arg
+
+
+def _prepare_kk_edge_text(text):
+    """Strip emojis and hyphen-stuttered interjections so Kazakh neural TTS reads smoothly."""
+    cleaned = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]+", " ", text or "")
+    cleaned = re.sub(r"([^\W\d_])-([^\W\d_])(?:-\2)+", lambda m: m[1] + m[2], cleaned)
+    return " ".join(cleaned.split()).strip()
+
+
+def _compress_kk_pauses(pcm, rate, tone="neutral"):
+    """Trim dead padding and tighten stiff inter-sentence silence gaps in Kazakh neural audio."""
+    trimmed = _trim_chunk_silence(pcm, rate)
+    if len(trimmed) < round(rate * .35):
+        return trimmed
+    win = max(1, round(rate * .012))
+    env = np.convolve(np.abs(trimmed), np.ones(win, dtype=np.float32) / float(win), mode="same")
+    ref = float(np.percentile(env, 92))
+    if ref <= 1e-4:
+        return trimmed
+    silent = env < max(3e-4, ref * .018)
+    min_gap = round(rate * (.18 if tone == "angry" else .22))
+    target_gap = round(rate * (.09 if tone == "angry" else .13))
+    keep_edge = round(rate * .04)
+    padded = np.concatenate(([False], silent, [False]))
+    diff = np.diff(padded.astype(np.int8))
+    starts = np.flatnonzero(diff == 1)
+    ends = np.flatnonzero(diff == -1)
+    long_gaps = [(int(s), int(e)) for s, e in zip(starts, ends) if (e - s) > min_gap and s > 0 and e < len(trimmed)]
+    if not long_gaps:
+        return trimmed
+    out = []
+    pos = 0
+    fade = min(round(rate * .010), keep_edge // 2)
+    for s, e in long_gaps:
+        cut_lo = s + keep_edge
+        cut_hi = e - keep_edge
+        if cut_hi - cut_lo <= max(0, target_gap - 2 * keep_edge):
+            continue
+        left = trimmed[pos:cut_lo].copy()
+        if fade > 0 and len(left) >= fade:
+            left[-fade:] *= np.linspace(1., 0., fade, dtype=np.float32)
+        out.append(left)
+        mid_len = max(0, target_gap - 2 * keep_edge)
+        if mid_len:
+            out.append(np.zeros(mid_len, dtype=np.float32))
+        pos = cut_hi
+        if fade > 0 and len(trimmed) - pos >= fade:
+            right_head = trimmed[pos:pos + fade].copy() * np.linspace(0., 1., fade, dtype=np.float32)
+            out.append(right_head)
+            pos += fade
+    if pos < len(trimmed):
+        out.append(trimmed[pos:])
+    return np.concatenate(out) if out else trimmed
+
+
+def _shape_kazakh_expression(pcm, rate, tone="neutral", text=""):
+    """Enhance Kazakh conversational syllable punch, question rises, and emotional pitch liveliness."""
+    if len(pcm) < round(rate * .22):
+        return pcm
+    from scipy.ndimage import gaussian_filter1d
+
+    hop = max(1, round(rate * .011))
+    if len(pcm) < 8 * hop:
+        return pcm
+    f0_smooth, voiced, rms = _yin_f0_track(pcm, rate, hop)
+    n_frames = len(rms)
+    centers = np.arange(n_frames, dtype=np.float64) * hop + hop * .5
+    ref_rms = float(np.percentile(rms, 92)) if len(rms) else 0.
+    if ref_rms <= 1e-4:
+        return pcm
+
+    out = pcm.astype(np.float32, copy=False)
+    active = np.flatnonzero(rms >= max(1e-4, .08 * ref_rms))
+    if len(active) < 8:
+        return out
+
+    speech_weight = np.clip((rms - .04 * ref_rms) / max(1e-4, .18 * ref_rms), 0., 1.)
+    slow = gaussian_filter1d(rms, sigma=max(6., n_frames * .085))
+    peak_env = np.clip((rms - slow) / np.maximum(.18 * ref_rms, slow), -.16, .92)
+    dyn_strength = {"neutral": .065, "encouraging": .095, "playful": .125, "angry": .135}.get(tone, .07)
+    if (text or "").strip().endswith(("!", "?!", "!?")):
+        dyn_strength = min(.145, dyn_strength + .02)
+    dyn = np.clip(1. + dyn_strength * gaussian_filter1d(peak_env, sigma=1.7) * speech_weight, .96, 1.15)
+    out = (out * np.interp(np.arange(len(out), dtype=np.float64), centers, dyn)).astype(np.float32)
+
+    if f0_smooth is None or np.sum(voiced) < 10:
+        return out
+
+    splits = np.flatnonzero(np.diff(active) * hop > .14 * rate) + 1
+    groups = [g for g in np.split(active, splits) if len(g) >= 5]
+    if not groups:
+        groups = [active]
+
+    text_clauses = [c.strip() for c in re.split(r"(?<=[.!?…])\s+", (text or "").strip()) if c.strip()]
+    knots_x = np.array([0., .20, .45, .70, .86, 1.])
+    pitch_st = np.zeros(n_frames, dtype=np.float64)
+    frame_ids = np.arange(n_frames)
+
+    for gi, grp in enumerate(groups):
+        g_lo, g_hi = int(grp[0]), int(grp[-1])
+        g_voiced = voiced & (frame_ids >= g_lo) & (frame_ids <= g_hi)
+        n_v = int(np.sum(g_voiced))
+        if n_v < 6:
+            continue
+        vf0 = f0_smooth[g_voiced]
+        med_hz = float(np.median(vf0))
+        iqr_hz = float(np.percentile(vf0, 75) - np.percentile(vf0, 25))
+
+        clause = text_clauses[gi] if gi < len(text_clauses) else (text_clauses[-1] if (gi == len(groups) - 1 and text_clauses) else (text or ""))
+        clause_end = clause.rstrip(" \"'”»)")
+        is_q = clause_end.endswith("?")
+        is_incredulous = clause_end.endswith(("?!", "!?"))
+        is_excl = clause_end.endswith("!")
+
+        split = g_lo + max(4, round((g_hi - g_lo + 1) * .56))
+        body_m = g_voiced & (frame_ids < split)
+        tail_m = g_voiced & (frame_ids >= split)
+        body_hz = float(np.median(f0_smooth[body_m])) if np.sum(body_m) >= 3 else med_hz
+        tail_hz = float(np.percentile(f0_smooth[tail_m], 65)) if np.sum(tail_m) >= 3 else med_hz
+
+        if is_incredulous or (is_q and (tail_hz < body_hz * .92 or tail_hz < 128.0)):
+            drop_st = 12. * np.log2(max(body_hz, 60.) / max(tail_hz, 60.))
+            scale = min(1.05, max(.55, (drop_st + 1.4) / 4.2))
+            curve = np.array([.8, 2.0, .9, 2.6, 3.1, 2.1] if is_incredulous else [.0, .4, 1.5, 2.5, 2.9, 2.1]) * scale
+        else:
+            flat_scale = min(1.08, max(.35, (40.0 - iqr_hz) / 18.0))
+            if med_hz < 124.0:
+                flat_scale = max(flat_scale, min(1.05, (130.0 - med_hz) / 18.0))
+            if tone == "angry" or (is_excl and tone == "angry"):
+                curve = np.array([1.7, 2.7, -.7, 2.0, -.2, -1.2]) * flat_scale
+            elif tone == "playful":
+                curve = np.array([.5, 2.5, -.5, 2.4, 1.3, .0]) * flat_scale
+            elif tone == "encouraging":
+                curve = np.array([.4, 1.8, -.2, 1.9, 1.1, .3]) * flat_scale
+            elif is_excl or iqr_hz < 24.0:
+                curve = np.array([.3, 1.4, -.2, 1.1, .2, -.4]) * max(.45, flat_scale)
+            else:
+                continue
+
+        x_span = np.linspace(0., 1., g_hi - g_lo + 1)
+        pitch_st[g_lo:g_hi + 1] = np.interp(x_span, knots_x, curve)
+
+    pitch_st = np.clip(gaussian_filter1d(pitch_st, sigma=1.8), -2.4, 3.2)
+    if float(np.max(np.abs(pitch_st))) > .25:
+        out = _warp_pitch_preserving_formants(out, rate, centers, pitch_st)
+    return out
+
+
+def _shape_kazakh_delivery(pcm_bytes, rate=24000, tone="neutral", text=""):
+    """Clean, tighten pauses, warm EQ, and shape natural expressive intonation on Kazakh PCM."""
+    if not pcm_bytes:
+        return b""
+    samples = np.nan_to_num(np.frombuffer(pcm_bytes, "<i2").astype(np.float32) / 32768.0, nan=0., posinf=1., neginf=-1.)
+    if len(samples) < round(rate * .20):
+        return pcm_bytes
+    samples = _compress_kk_pauses(samples, rate, tone=tone)
+    raw_mix, hi_mix, pres_mix, air_mix, target_rms, hi_cut = _TONE_EQ.get(tone, _TONE_EQ["neutral"])
+    if tone in ("playful", "encouraging"):
+        target_rms = .070
+        pres_mix = .10
+    elif tone == "angry":
+        target_rms = .072
+        pres_mix = .08
+    else:
+        target_rms = .068
+    shaped = _apply_eq_agc_gate(
+        samples, rate, tone,
+        raw_mix=raw_mix, hi_mix=hi_mix, pres_mix=pres_mix, air_mix=air_mix,
+        target_rms=target_rms, hi_cut=hi_cut, hi_order=2, english=False,
+    )
+    shaped = _shape_kazakh_expression(shaped, rate, tone=tone, text=text)
+    peak = float(np.max(np.abs(shaped))) if len(shaped) else 0.
+    if peak > .86:
+        shaped = shaped * (.86 / peak)
+    return (np.clip(shaped, -1.0, 1.0) * 32767).round().astype("<i2").tobytes()
+
+
+def _kazakh_edge_tts_pcm(text, *, tone="neutral", preset="nurlan"):
+    voice_name = os.environ.get("SAM_KAZAKH_VOICE", "").strip() or (
+        "kk-KZ-AigulNeural" if preset == "video2" else "kk-KZ-DauletNeural"
+    )
+    afconvert = shutil.which("afconvert") or "/usr/bin/afconvert"
+    if not os.access(afconvert, os.X_OK):
+        raise VoiceUnavailable("afconvert unavailable for Kazakh audio conversion.")
+    spoken_text = _prepare_kk_edge_text(text) or text
+    rate_arg, pitch_arg = _kk_edge_prosody(spoken_text, tone)
+    with tempfile.TemporaryDirectory(prefix="sam-kk-edge-") as tmp:
+        mp3_path = Path(tmp) / "kk.mp3"
+        wav_path = Path(tmp) / "kk.wav"
+        ran_inproc = False
+        try:
+            import asyncio
+            import edge_tts
+
+            err_box = [None]
+
+            def _worker():
+                try:
+                    asyncio.run(
+                        edge_tts.Communicate(
+                            spoken_text, voice_name, rate=rate_arg, pitch=pitch_arg
+                        ).save(str(mp3_path))
+                    )
+                except BaseException as exc:
+                    err_box[0] = exc
+
+            thread = threading.Thread(target=_worker, daemon=True)
+            thread.start()
+            thread.join(timeout=6.0)
+            if thread.is_alive():
+                raise TimeoutError("edge-tts timed out")
+            if err_box[0] is not None:
+                raise err_box[0]
+            ran_inproc = mp3_path.is_file() and mp3_path.stat().st_size > 0
+        except ImportError:
+            pass
+        if not ran_inproc:
+            cmd = [
+                sys.executable, "-m", "edge_tts",
+                "--voice", voice_name,
+                f"--rate={rate_arg}",
+                f"--pitch={pitch_arg}",
+                "--text", spoken_text,
+                "--write-media", str(mp3_path),
+            ]
+            subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=8)
+        subprocess.run(
+            [afconvert, "-f", "WAVE", "-d", "LEI16@24000", str(mp3_path), str(wav_path)],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=8,
+        )
+        return _read_pcm16_24k(wav_path)
+
+
+def _kazakh_say_pcm(text, *, tone="neutral"):
+    say_bin = shutil.which("say") or "/usr/bin/say"
+    if not os.access(say_bin, os.X_OK):
+        raise VoiceUnavailable("Offline Kazakh voice 'say' unavailable.")
+    voice_name = os.environ.get("SAM_KAZAKH_SAY_VOICE", "Aru").strip() or "Aru"
+    say_rate = "212" if tone == "angry" else ("202" if tone in ("playful", "encouraging") else "192")
+    with tempfile.TemporaryDirectory(prefix="sam-kk-say-") as tmp:
+        wav_path = Path(tmp) / "kk.wav"
+        subprocess.run(
+            [say_bin, "-v", voice_name, "-r", say_rate, "-o", str(wav_path),
+             "--data-format=LEI16@24000", "--file-format=WAVE", text],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=14,
+        )
+        return _read_pcm16_24k(wav_path)
+
+
+def _kazakh_tts_pcm(text, *, tone="neutral", preset="nurlan"):
+    """Synthesize Kazakh speech (F5 vocab lacks kk letters) via neural kk-KZ or offline macOS Aru."""
+    mode = os.environ.get("SAM_KAZAKH_TTS", "auto").strip().lower()
+    if mode in ("auto", "edge"):
+        try:
+            pcm = _kazakh_edge_tts_pcm(text, tone=tone, preset=preset)
+            if pcm:
+                return _shape_kazakh_delivery(pcm, 24000, tone=tone, text=text)
+        except Exception:
+            if mode == "edge":
+                raise VoiceUnavailable("Қазақша онлайн дауыс синтезі қолжетімсіз.")
+    if mode in ("auto", "say"):
+        try:
+            pcm = _kazakh_say_pcm(text)
+            if pcm:
+                return _shape_kazakh_delivery(pcm, 24000, tone=tone, text=text)
+        except Exception as exc:
+            raise VoiceUnavailable("Қазақша дауыс синтезі қолжетімсіз.") from exc
+    raise VoiceUnavailable("Қазақша дауыс синтезі сөндірілген.")
+
+
+def _render_kazakh_wav(spoken, tone="neutral", preset="nurlan"):
+    cache_key = sha256(f"kk2|{preset}|{tone}|{spoken}".encode("utf-8")).hexdigest()[:32]
+    cache_path = (_voice_cache_dir() / f"{cache_key}.wav") if (_disk_cache_enabled() and len(spoken) <= 420) else None
+    if cache_path is not None and cache_path.is_file():
+        try:
+            data = cache_path.read_bytes()
+            if len(data) > 44:
+                return data
+        except OSError:
+            pass
+    rules = reference_pronunciation.entries()
+    segments = _split_bilingual_segments(spoken)
+    has_en = any(lang == "en" for lang, _ in segments)
+    can_split_en = has_en and _kokoro_enabled() and _english_backend_and_voice(preset)[0] in ("f5_en", "kokoro", "pocket") and not is_test_runner()
+    if can_split_en:
+        switch_gap = bytes(2 * 2400)
+        pieces = []
+        for lang, seg in segments:
+            if lang == "en":
+                f5_en_respell = _english_backend_and_voice(preset)[0] == "f5_en"
+                en_spoken = reference_pronunciation.for_speech(seg, rules, english_numbers=True, f5_english_respell=f5_en_respell)
+                seg_pcm = _kokoro_english_pcm(en_spoken, tone=tone, preset=preset)
+            else:
+                kk_spoken = reference_pronunciation.for_speech(seg, rules, language="kk")
+                seg_pcm = _kazakh_tts_pcm(kk_spoken, tone=tone, preset=preset)
+            if seg_pcm:
+                if pieces:
+                    pieces.append(switch_gap)
+                pieces.append(seg_pcm)
+        pcm = b"".join(pieces) if pieces else _kazakh_tts_pcm(spoken, tone=tone, preset=preset)
+    else:
+        pcm = _kazakh_tts_pcm(spoken, tone=tone, preset=preset)
+    out = io.BytesIO()
+    with wave.open(out, "wb") as dest:
+        dest.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+        dest.writeframes(pcm)
+    wav_bytes = out.getvalue()
+    if cache_path is not None and wav_bytes:
+        _write_disk_cache(cache_path, wav_bytes)
+    return wav_bytes
+
+
+_recent_kk_clip = lru_cache(maxsize=24)(_render_kazakh_wav)
+
+
+def synthesize(text, *, tone="neutral", preset="nurlan", fast_dialogue=False, language=None):
     sample, _, _ = _sample_for(text, tone, preset)
     if preset == "video2" and not sample.is_file():
         raise VoiceUnavailable("Не найден образец второго голоса Сэма из ролика.")
     raw_clean = _normalize_raw_for_tts(text)
+    kazakh = language == "kk" or _has_kazakh_text(raw_clean)
+    rules = reference_pronunciation.entries()
+    if kazakh:
+        f5_en_respell = _kokoro_enabled() and _english_backend_and_voice(preset)[0] == "f5_en"
+        spoken = _bilingual_spoken_form(text, rules, f5_english_respell=f5_en_respell, kazakh=True)
+        if not spoken or not re.search(r"\w", spoken):
+            raise ValueError("Для озвучки нужны слова.")
+        kk_render = _recent_kk_clip if len(spoken) <= 240 else _render_kazakh_wav
+        return kk_render(spoken, tone, preset)
     use_kokoro = _kokoro_enabled() and (_is_english_speech(raw_clean) or _has_bilingual_english(raw_clean))
     if use_kokoro:
-        defaults = raw_clean
-        spoken = raw_clean
+        f5_en_respell = _english_backend_and_voice(preset)[0] in ("f5", "f5_en")
+        defaults = _bilingual_spoken_form(text, f5_english_respell=f5_en_respell)
+        spoken = _bilingual_spoken_form(text, rules, f5_english_respell=f5_en_respell) if rules else defaults
     else:
         defaults = _spoken_form(text)
-        rules = reference_pronunciation.entries()
         spoken = _spoken_form(text, rules) if rules else defaults
     # Packaged lines keep working when an unrelated word is edited. Dynamic
     # renders are keyed on what F5 will actually say, including any corrections.

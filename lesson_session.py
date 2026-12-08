@@ -6,6 +6,7 @@ import re
 import sqlite3
 from contextlib import closing
 
+import english_trainer
 import sam_qwen
 
 DB = Path(__file__).parent / "data" / "sam_guest_lessons.db"
@@ -16,6 +17,34 @@ START = {"A1": "Where do you live?", "A2": "What did you do yesterday?",
          "C1": "Should remote work be a right? Defend your position.",
          "C2": "When can a well-intentioned policy have the opposite effect? Give a nuanced example."}
 VOCAB = re.compile(r"[A-Za-z]+(?:[ ’'-][A-Za-z]+){0,4}$")
+_LESSON_FORMAT = {
+    "type": "object",
+    "properties": {
+        "reaction": {"type": "string"},
+        "task": {"type": "string"},
+        "topic": {"type": "string"},
+        "corrections": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"wrong": {"type": "string"}, "right": {"type": "string"}, "rule": {"type": "string"}},
+                "required": ["wrong", "right", "rule"],
+            },
+        },
+        "words": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"term": {"type": "string"}, "meaning": {"type": "string"}},
+                "required": ["term", "meaning"],
+            },
+        },
+        "casual": {"type": "string"},
+        "advanced": {"type": "string"},
+        "note": {"type": "string"},
+    },
+    "required": ["reaction", "task", "topic", "corrections", "words", "casual", "advanced", "note"],
+}
 
 
 def _id(body, name):
@@ -42,24 +71,139 @@ def _progress(db, guest):
             "mistakes": sorted(errors.values(), key=lambda x: -x["count"])}
 
 
-def _teach(text, history, level):
-    known = sam_qwen.find_english_corrections(text)
-    system = ("You are Sam, an English tutor for a Russian speaker at CEFR " + level +
+def _sanitize_pronunciation(raw):
+    if not isinstance(raw, dict):
+        return None
+    score = raw.get("overallScore")
+    if not isinstance(score, (int, float)) or isinstance(score, bool) or not 0 <= score <= 100:
+        return None
+    wpm_raw = raw.get("wpm")
+    pauses_raw = raw.get("pauseCount")
+    weak = []
+    for item in (raw.get("weakWords") or ())[:5]:
+        if not isinstance(item, dict) or not isinstance(item.get("word"), str) or not item["word"].strip():
+            continue
+        entry = {"word": item["word"].strip()[:40]}
+        if isinstance(item.get("score"), (int, float)) and not isinstance(item["score"], bool):
+            entry["score"] = int(max(0, min(100, round(item["score"]))))
+        for key, limit in (("tip", 180), ("phonemeHint", 80), ("ruGuide", 100), ("ipa", 40)):
+            if isinstance(item.get(key), str) and item[key].strip():
+                entry[key] = item[key].strip()[:limit]
+        weak.append(entry)
+    return {
+        "overallScore": int(round(score)),
+        "wpm": int(max(0, min(260, round(wpm_raw)))) if isinstance(wpm_raw, (int, float)) and not isinstance(wpm_raw, bool) else 0,
+        "pauseCount": int(max(0, min(50, round(pauses_raw)))) if isinstance(pauses_raw, (int, float)) and not isinstance(pauses_raw, bool) else 0,
+        "weakWords": weak[:3],
+        "tip": str(raw.get("tip") or "").strip()[:200],
+    }
+
+
+def _pronunciation_note(pron, support_lang="ru"):
+    if not isinstance(pron, dict):
+        return "", ""
+    score = pron.get("overallScore")
+    weak = pron.get("weakWords") or []
+    wpm = pron.get("wpm") or 0
+    if support_lang == "kk":
+        if weak:
+            top = weak[0]
+            extra = f" (және «{weak[1]['word']}»)" if len(weak) > 1 and weak[1].get("word") else ""
+            display = f'Айтылымы ({score}/100): «{top["word"]}»{extra} сөзін анық айтып жаттықтыр.'
+            spoken = f'Айтылуы бойынша: «{top["word"]}» сөзіне назар аудар.'
+            return display, spoken
+        if 0 < wpm < 75:
+            msg = f"Айтылымы ({score}/100): дыбыстар анық, бірақ қарқыны сәл баяу ({wpm} сөз/мин)."
+            return msg, msg
+        if isinstance(score, int) and score < 75 and pron.get("tip"):
+            msg = f"Айтылымы ({score}/100): {pron['tip']}"
+            return msg, msg
+        return "", ""
+    if weak:
+        top = weak[0]
+        extra = f" (и «{weak[1]['word']}»)" if len(weak) > 1 and weak[1].get("word") else ""
+        guide = top.get("ruGuide") or top.get("tip") or ""
+        tip = top.get("tip") or guide
+        display = f'Произношение ({score}/100): обрати внимание на слово «{top["word"]}»{extra}' + (f" — {guide}" if guide else ".")
+        spoken = f'По произношению: потренируй слово «{top["word"]}»' + (f" — {tip}" if tip else ".")
+        return display, spoken
+    if 0 < wpm < 75:
+        msg = f"Произношение ({score}/100): звуки чистые, но темп неспешный ({wpm} слов/мин) — старайся говорить чуть слитнее."
+        return msg, msg
+    if isinstance(score, int) and score < 75 and pron.get("tip"):
+        msg = f"Произношение ({score}/100): {pron['tip']}"
+        return msg, msg
+    return "", ""
+
+
+def _memory_cue(progress, pronunciation=None):
+    parts = []
+    if isinstance(progress, dict):
+        mistakes = sorted(
+            (m for m in (progress.get("mistakes") or ()) if isinstance(m, dict) and m.get("wrong") and m.get("right")),
+            key=lambda m: (-int(m.get("count") or 1), str(m.get("wrong"))),
+        )[:3]
+        if mistakes:
+            items = "; ".join(f"{m['wrong']} -> {m['right']}" for m in mistakes)
+            parts.append(
+                "Student's recurring past mistakes (steer your follow-up question to let them practice these, "
+                f"and praise briefly if they used one cleanly): {items}."
+            )
+        words = [w.get("term") for w in (progress.get("words") or ()) if isinstance(w, dict) and w.get("term")][:5]
+        if words:
+            parts.append(
+                "Recently studied vocabulary (encourage natural reuse and pick NEW words rather than repeating these): "
+                f"{', '.join(words)}."
+            )
+    if isinstance(pronunciation, dict) and pronunciation.get("weakWords"):
+        weak_terms = [w["word"] for w in pronunciation["weakWords"] if w.get("word")][:3]
+        if weak_terms:
+            parts.append(f"Words to reinforce in speech clarity: {', '.join(weak_terms)}.")
+    return (" " + " ".join(parts)) if parts else ""
+
+
+def _teach(text, history, level, progress=None, pronunciation=None, support_lang="ru"):
+    explain_lang = "kk" if support_lang == "kk" else "ru"
+    known = sam_qwen.find_english_corrections(text, explain_lang=explain_lang)
+    if explain_lang == "kk":
+        lang_desc = "a Kazakh speaker at CEFR " + level
+        explain_spec = (
+            "Explain grammar rules and notes strictly in clean natural Kazakh (zero Russian words), using accurate Kazakh grammar terms. "
+            + sam_qwen._KAZAKH_GRAMMAR_GLOSSARY + " "
+        )
+        lang_labels = "meaning/rule/note in Kazakh"
+    else:
+        lang_desc = "a Russian speaker at CEFR " + level
+        explain_spec = "Explain grammar briefly in Russian. "
+        lang_labels = "meaning/rule/note in Russian"
+    system = ("You are Sam, an English tutor for " + lang_desc +
               ". Respond to the meaning in English, then give ONE natural, complete English follow-up question about the student's answer. No blanks, worksheets or placeholders. "
-              "Explain grammar briefly in Russian. Correct actual errors only, never mark an acceptable variant wrong. "
-              "Return JSON with fields reaction (brief reply), task (the next question), topic (in English), "
+              + explain_spec + "Keep reaction, task and topic strictly in English (only rule, meaning and note are in the student's language). Correct actual errors only, never mark an acceptable variant wrong. "
+              "Return JSON with fields reaction (brief reply strictly in English), task (the next English follow-up question strictly in English), topic (in English), "
               "corrections (array of {wrong,right,rule}; wrong must be an exact quote from THIS student answer, "
-              "rule in Russian), words (0 to 2 useful English terms used in this lesson with Russian meanings, {term,meaning}). "
-              "Do not repeat the correction or vocabulary list inside reaction or task.")
+              f"rule concise), words (0 to 2 useful English terms used in this lesson, {{term,meaning}}; {lang_labels}), "
+              "casual (how a native speaker says THIS student answer naturally in everyday speech, fixing all errors), "
+              "advanced (how a C1/IELTS Band 8+ speaker phrases THIS answer naturally), "
+              f"note (1 short sentence explaining what was improved or upgraded; {lang_labels}). "
+              "Keep each field concise and use single quotes or «» inside strings instead of double quotes. "
+              "Do not repeat the correction or vocabulary list inside reaction or task." + _memory_cue(progress, pronunciation=pronunciation))
     messages = [{"role": "system", "content": system}]
     for item in history[-10:]:
         if not isinstance(item, dict) or item.get("role") not in ("user", "assistant") or not isinstance(item.get("text"), str):
             raise ValueError("Некорректная история.")
         messages.append({"role": item["role"], "content": item["text"][:800]})
     messages.append({"role": "user", "content": text})
-    response = sam_qwen._post(messages, 80, response_format="json", num_ctx=4096, num_predict=450, temperature=.2)
+    response = sam_qwen._post(messages, 80, response_format=_LESSON_FORMAT, num_ctx=4096, num_predict=850, temperature=.2)
+    raw = response.get("message", {}).get("content") if isinstance(response, dict) and isinstance(response.get("message"), dict) else None
+    item = sam_qwen._parse_json_lenient(raw) if isinstance(raw, str) else None
+    if item is None and isinstance(raw, str) and raw.strip():
+        retry = sam_qwen._post(messages, 80, response_format="json", num_ctx=4096, num_predict=850, temperature=.1)
+        retry_raw = retry.get("message", {}).get("content") if isinstance(retry, dict) and isinstance(retry.get("message"), dict) else None
+        if isinstance(retry_raw, str):
+            item = sam_qwen._parse_json_lenient(retry_raw)
     try:
-        item = json.loads(response["message"]["content"])
+        if not isinstance(item, dict):
+            raise ValueError()
         task, reaction = item["task"].strip(), item["reaction"].strip()
         if not task or not reaction:
             raise ValueError()
@@ -79,8 +223,103 @@ def _teach(text, history, level):
         if (isinstance(word, dict) and isinstance(word.get("term"), str) and VOCAB.fullmatch(word["term"])
                 and isinstance(word.get("meaning"), str) and word["meaning"].strip()):
             words.append({"term": word["term"], "meaning": word["meaning"].strip()[:160]})
-    return {"reaction": reaction, "task": task, "topic": str(item.get("topic") or "")[:90],
-            "words": words[:2], "corrections": fixes[:3]}
+    native_up = sam_qwen.build_lesson_upgrade(
+        text,
+        fixes[:3],
+        casual=item.get("casual"),
+        advanced=item.get("advanced"),
+        note=item.get("note"),
+        allow_llm=False,
+    )
+    out = {"reaction": reaction, "task": task, "topic": str(item.get("topic") or "")[:90],
+           "words": words[:2], "corrections": fixes[:3]}
+    if native_up:
+        out["nativeUpgrade"] = native_up
+    return out
+
+
+def _mini_session_summary(db, guest, latest_original, latest_lesson, answers_count, support_lang="ru"):
+    prev_rows = list(db.execute(
+        "SELECT original, result FROM turns WHERE guest=? AND disputed=0 ORDER BY rowid DESC LIMIT 4",
+        (guest,),
+    ))
+    window = [(orig, json.loads(data)) for orig, data in reversed(prev_rows)]
+    window.append((latest_original, latest_lesson))
+    eval_turns = []
+    window_fixes = 0
+    window_words = []
+    seen_words = set()
+    for orig, item in window:
+        window_fixes += len(item.get("corrections") or ())
+        for w in item.get("words") or ():
+            term = str(w.get("term") or "").strip() if isinstance(w, dict) else ""
+            if term and term.casefold() not in seen_words:
+                seen_words.add(term.casefold())
+                window_words.append(term)
+        if re.search(r"[A-Za-z]", orig):
+            turn_entry = {"part": "lesson", "question": str(item.get("task") or ""), "answer": orig}
+            if isinstance(item.get("pronunciation"), dict):
+                turn_entry["pronunciationReport"] = item["pronunciation"]
+            eval_turns.append(turn_entry)
+    if not eval_turns:
+        return None
+    scored = english_trainer.evaluate_speaking_session(eval_turns, deterministic_only=True)
+    raw_criteria = scored["criteria"]
+    fc = dict(raw_criteria["fluencyCoherence"])
+    lr = dict(raw_criteria["lexicalResource"])
+    gr = dict(raw_criteria["grammarAccuracy"])
+    pr = dict(raw_criteria["pronunciation"])
+    overall = scored["overallBand"]
+    if support_lang == "kk":
+        fc["label"] = "Ағын"
+        lr["label"] = "Сөздік қоры"
+        if window_words:
+            lr["note"] = f"{lr['note'].rstrip('.')} Жаңа сөздер: {', '.join(window_words[:4])}."[:190]
+        gr["label"] = "Грамматика"
+        gr["note"] = (
+            "Соңғы 5 жауап грамматика жағынан таза."
+            if window_fixes == 0
+            else f"Түзетілген грамматикалық жайттар: {window_fixes}."
+        )
+        pr["label"] = "Айтылым"
+        summary = (
+            f"Мини-сессия қорытындысы ({answers_count} жауап) · бағдар Band ~{overall:.1f}:\n"
+            f"• Ағын ({fc['band']:.1f})\n• Сөздік қоры ({lr['band']:.1f})\n"
+            f"• Грамматика ({gr['band']:.1f}): {gr['note']}\n• Айтылым ({pr['band']:.1f})"
+        )
+        voice_summary = f"Бес жауаптың қысқаша қорытындысы: қазіргі деңгейің шамамен Band {overall:.1f}."
+    else:
+        fc["label"] = "Беглость"
+        lr["label"] = "Лексика"
+        if window_words:
+            lr["note"] = f"{lr['note'].rstrip('.')} Новые слова: {', '.join(window_words[:4])}."[:190]
+        gr["label"] = "Грамматика"
+        if window_fixes == 0:
+            gr["note"] = f"{gr['note'].rstrip('.')} За серию ответов ошибок не зафиксировано."[:190]
+        else:
+            gr["note"] = f"{gr['note'].rstrip('.')} Разобрано правок: {window_fixes}."[:190]
+        pr["label"] = "Произношение"
+        summary = (
+            f"Итоги мини-сессии ({answers_count} ответов) · ориентир Band ~{overall:.1f}:\n"
+            f"• Беглость ({fc['band']:.1f}): {fc['note']}\n"
+            f"• Лексика ({lr['band']:.1f}): {lr['note']}\n"
+            f"• Грамматика ({gr['band']:.1f}): {gr['note']}\n"
+            f"• Произношение ({pr['band']:.1f}): {pr['note']}"
+        )
+        voice_summary = f"Короткий итог за {len(window)} ответов: твой текущий ориентир примерно Band {overall:.1f}. Подробная сводка по четырём критериям на экране."
+    criteria = {
+        "fluencyCoherence": fc,
+        "lexicalResource": lr,
+        "grammarAccuracy": gr,
+        "pronunciation": pr,
+    }
+    return {
+        "answersCount": answers_count,
+        "overallBand": overall,
+        "summary": summary,
+        "voiceSummary": voice_summary,
+        "criteria": criteria,
+    }
 
 
 def handle(action, body, db_path=None):
@@ -92,6 +331,8 @@ def handle(action, body, db_path=None):
     level = body.get("level", "A2")
     if level not in LEVELS:
         raise ValueError("Неизвестный уровень.")
+    raw_lang = body.get("supportLanguage") or body.get("lang")
+    support_lang = "kk" if raw_lang == "kk" else "ru"
     with closing(sqlite3.connect(db_path or DB, timeout=8)) as db:
         db.execute("""CREATE TABLE IF NOT EXISTS turns (guest TEXT, id TEXT, session TEXT NOT NULL,
                    original TEXT NOT NULL, spoken INTEGER NOT NULL, result TEXT NOT NULL,
@@ -100,7 +341,8 @@ def handle(action, body, db_path=None):
             return _progress(db, guest)
         task = START[level]
         lesson = {"task": task, "topic": "English conversation", "words": [], "corrections": []}
-        text = "Начнём с короткого ответа на английском. " + task
+        intro_prefix = "Ағылшын тілінде қысқа жауаптан бастайық. " if support_lang == "kk" else "Начнём с короткого ответа на английском. "
+        text = intro_prefix + task
         if action in ("turn", "dispute"):
             turn = _id(body, "turnId")
             if action == "dispute":
@@ -116,9 +358,28 @@ def handle(action, body, db_path=None):
                 raise ValueError("Проверь ответ.")
             def existing():
                 return db.execute("SELECT original,session,result,disputed FROM turns WHERE guest=? AND id=?", (guest, turn)).fetchone()
+            pron = _sanitize_pronunciation(body.get("pronunciationReport"))
             row = existing()
             if not row:
-                lesson = _teach(original, history, level)
+                prior = _progress(db, guest)
+                teach_kw = {"support_lang": support_lang} if support_lang == "kk" else {}
+                lesson = _teach(original, history, level, progress=prior, pronunciation=pron, **teach_kw)
+                lesson = dict(lesson)
+                if pron and "pronunciation" not in lesson:
+                    lesson["pronunciation"] = pron
+                if not lesson.get("nativeUpgrade"):
+                    fallback_up = sam_qwen.build_lesson_upgrade(
+                        original,
+                        lesson.get("corrections") or (),
+                        allow_llm=False,
+                    )
+                    if fallback_up:
+                        lesson["nativeUpgrade"] = fallback_up
+                next_count = prior["answers"] + 1
+                if next_count > 0 and next_count % 5 == 0:
+                    summary_block = _mini_session_summary(db, guest, original, lesson, next_count, support_lang=support_lang)
+                    if summary_block:
+                        lesson["sessionSummary"] = summary_block
                 with db:
                     db.execute("INSERT OR IGNORE INTO turns(guest,id,session,original,spoken,result) VALUES(?,?,?,?,?,?)",
                                (guest, turn, session, original, int(body.get("microphone") is True), json.dumps(lesson, ensure_ascii=False)))
@@ -126,12 +387,40 @@ def handle(action, body, db_path=None):
             if row[0] != original or row[1] != session or row[3]:
                 raise ValueError("Эта реплика уже изменена.")
             lesson = json.loads(row[2])
-            lines = [lesson["reaction"], *(f'«{f["wrong"]}» → «{f["right"]}». {f["rule"]}' for f in lesson["corrections"]), lesson["task"]]
+            native_up = lesson.get("nativeUpgrade")
+            pron_display, pron_spoken = _pronunciation_note(lesson.get("pronunciation"), support_lang=support_lang)
+            summary_block = lesson.get("sessionSummary")
+            fix_lines = [f'«{f["wrong"]}» → «{f["right"]}». {f["rule"]}' for f in lesson["corrections"]]
+            lines = [lesson["reaction"], *fix_lines]
+            spoken_lines = [lesson["reaction"], *fix_lines]
+            if pron_display:
+                lines.append(pron_display)
+                spoken_lines.append(pron_spoken)
+            if (not fix_lines and isinstance(native_up, dict) and native_up.get("casual")
+                    and native_up["casual"].rstrip(".!?").casefold() != original.strip().rstrip(".!?").casefold()):
+                nat_label = "Табиғи айтылуы" if support_lang == "kk" else "Как сказать естественнее"
+                lines.append(f'{nat_label}: «{native_up["casual"]}» · C1: «{native_up.get("advanced", "")}»'.rstrip(" · C1: «»"))
+            if isinstance(summary_block, dict) and summary_block.get("summary"):
+                lines.append(summary_block["summary"])
+                spoken_lines.append(summary_block.get("voiceSummary") or summary_block["summary"])
+            lines.append(lesson["task"])
+            spoken_lines.append(lesson["task"])
             text = "\n\n".join(lines)
+            voice_text = "\n\n".join(spoken_lines).replace("→", " — ")
         elif action != "open":
             raise ValueError("Неизвестное действие урока.")
         style = "edgy" if body.get("coachStyle") == "edgy" else "standard"
-        reply = start_coach("ru", "assistant", coach_style=style)
-        reply.update(text=text, voiceText=text.replace("→", " — "), language="en", voicePhrases=[], lesson=lesson, progress=_progress(db, guest),
-                     dialogueEngine=sam_qwen.MODEL)
+        reply = start_coach("kk" if support_lang == "kk" else "ru", "assistant", coach_style=style)
+        extra_reply = {}
+        if action == "turn":
+            if lesson.get("nativeUpgrade"):
+                extra_reply["nativeUpgrade"] = lesson["nativeUpgrade"]
+            if lesson.get("pronunciation"):
+                extra_reply["pronunciationReport"] = lesson["pronunciation"]
+            if isinstance(lesson.get("sessionSummary"), dict):
+                extra_reply["sessionSummary"] = lesson["sessionSummary"]
+                extra_reply["criteria"] = lesson["sessionSummary"]["criteria"]
+        reply.update(text=text, voiceText=(voice_text if action == "turn" else text.replace("→", " — ")),
+                     language="en", voicePhrases=[], lesson=lesson, progress=_progress(db, guest),
+                     dialogueEngine=sam_qwen.MODEL, **extra_reply)
         return reply

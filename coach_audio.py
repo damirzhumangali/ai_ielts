@@ -327,17 +327,29 @@ def _reconcile_english(short, extended, samples=None, examples=()):
 def _whisper_prompt(state, language):
     if not isinstance(state, dict):
         return ""
+    clean = lambda value, limit: " ".join(str(value or "").split())[:limit]
+    allow = lambda text: bool(text) and (language != "en" or not re.search(r"[а-яёәғқңөұүһі]", text, re.I))
     if language == "en":
         parts = ["IELTS Speaking English learner. Clear natural English sentences."]
+    elif language == "kk":
+        parts = ["Сәлем, қалың қалай, жақсы, рахмет, түсіндірші, ағылшынша, неге, қайда, бүгін. Қазақша және ағылшынша сөйлесу."]
     else:
         parts = ["IELTS Speaking bilingual English-Russian tutor."]
-    topic = " ".join(str(state.get("topic") or "").split())[:40]
-    if topic and (language != "en" or not re.search(r"[а-яё]", topic, re.I)):
+    lesson = clean(state.get("lessonPrompt"), 220)
+    if allow(lesson):
+        parts.append(lesson)
+    topic = clean(state.get("topic"), 40)
+    if allow(topic) and topic.lower() not in lesson.lower():
         parts.append(f"Topic: {topic}.")
-    question = " ".join(str(state.get("question") or "").split())[:140]
-    if question and (language != "en" or not re.search(r"[а-яё]", question, re.I)):
+    question = clean(state.get("question"), 140)
+    if allow(question) and question.lower() not in lesson.lower():
         parts.append(f"Question: {question}")
-    return " ".join(parts)[:240]
+    recent = clean(state.get("speechPrompt"), 260)
+    if recent and language == "en":
+        recent = " ".join(w for w in recent.split() if not re.search(r"[а-яё]", w, re.I))[:200]
+    if recent:
+        parts.append(f"Context: {recent}")
+    return " ".join(parts)[:420]
 
 
 def _whisper_reading(samples, spans, language, bilingual, recognizer, *, prompt=""):
@@ -370,9 +382,11 @@ def listen(wav, language, state, *, checking=False, bilingual=False, recognizer=
     spans = None
     if recognizer is not None and not checking:
         spans = activity(samples)
-        prompt = _whisper_prompt(state, language) if isinstance(state, dict) and state.get("question") else ""
-        if isinstance(state, dict) and state.get("lessonPrompt"):
-            prompt = state["lessonPrompt"]
+        prompt = (
+            _whisper_prompt(state, language)
+            if language == "kk" or (isinstance(state, dict) and any(state.get(k) for k in ("question", "lessonPrompt", "speechPrompt", "topic")))
+            else ""
+        )
         result = _whisper_reading(samples, spans, language, bilingual, recognizer, prompt=prompt)
         if result and len(result["text"]) > ANSWER_LIMIT:
             result = {**result, "text": "", "draft": result["text"], "firstPass": False,

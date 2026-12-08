@@ -26,7 +26,7 @@ def _pattern(*parts):
 
 
 _NAME = _pattern(r"с[эе]м", r"sam")
-_ADDRESS = _pattern(r"ты|ти|теб[яе]|тобой|тво[ийяею]\w*", r"you(?:'re|'ve)?|your(?:s|self)?")
+_ADDRESS = _pattern(r"ты|ти|теб[яе]|тобой|тво[ийяею]\w*", r"сен|сені\w*|саған|сенен", r"you(?:'re|'ve)?|your(?:s|self)?")
 _META = _pattern(r"как (?:сказать|перевести|произнести)|что (?:значит|означает)|как (?:это )?переводится",
                  r"как (?:по[- ]английски|по[- ]русски)|как ответить на|переведи(?:те)?|перевод слова",
                  r"(?:разбира\w*|изуча\w*|репетиру\w*|повторя\w*) (?:слово|фразу|выражение)|"
@@ -71,12 +71,14 @@ _HUMAN_BENEFIT = _pattern(r"моя мама|мо[ий] друз\w*|мо[йи] р
 _SINCERE_PRAISE = _pattern(r"you(?:'re| are) (?:an? |such an? )?(?:really |very )?(?:good|great|kind|patient|helpful) (?:teacher|tutor)|"
                            r"ты (?:правда |очень )?(?:хороший|добрый|отличный|чуткий) (?:учитель|преподаватель|репетитор)")
 _HOSTILITY = _pattern(r"(?:бездар|ничтож|безмозгл|дебил|кретин|имбецил|болван|убожеств|убог|тупиц|ничтожест|никчемн|"
-                      r"бесполез(?:н|ен)|придур|идиот|тупорыл|долбо[её]б|гандон|мудак|безнадежн)\w*|лох|туп(?:ой|ая|ое|ица)",
+                      r"бесполез(?:н|ен)|придур|идиот|тупорыл|долбо[её]б|гандон|мудак|безнадежн)\w*|лох|туп(?:ой|ая|ое|ица)|"
+                      r"қотақ\w*|топас\w*|ақымақ\w*|есалаң\w*|жынды\w*|мұрынбоқ\w*|малсың\w*",
                       r"worthless|useless|hopeless|pathetic|moron|moronic|stupid|idiot(?:ic)?|incompetent|brainless|"
                       r"dumb(?:ass)?|imbecile|asshole|dipshit|wanker|loser|twat|piece of (?:shit|junk|trash)|waste of (?:space|code)")
 _DISMISS = _pattern(r"заткнись|заткни (?:свою |свой )?(?:пасть|рот|хлебало)|завали (?:уже )?(?:пасть|рот|хлебало)|"
                     r"(?:закрой|заткни|завали) (?:(?:ты|уже|свою|свой|наконец|блин) )*(?:пасть|хлебало|рот)|иди (?:ты )?(?:нах\w*|на х\w*)|"
-                    r"пош[еe]л (?:ты )?(?:на\s?х\w*|вон)|отъебись|съебись",
+                    r"пош[еe]л (?:ты )?(?:на\s?х\w*|вон)|отъебись|съебись|"
+                    r"қотағымды\s+жеме\w*|көтіңді\s+қыс\w*|аузыңды\s+жап\w*|жоғал\w*|оттама\w*|лақпа\w*",
                     r"shut (?:the (?:hell|fuck) |your (?:stupid |fucking )?mouth )?up|shut your (?:fucking |stupid )?(?:mouth|trap)|"
                     r"fuck (?:off|you)|go fuck yourself")
 _DEVALUE = _pattern(r"(?:от тебя|ты).{0,18}(?:толку (?:ноль|нет)|ничего не (?:умеешь|соображаешь))|"
@@ -92,15 +94,15 @@ _CONTEMPT = _pattern(r"какой из тебя|какой ты (?:после э
                      r"you (?:can't|couldn't) (?:even |teach |explain ).{0,40}(?:shit|a damn thing|to save your life)")
 _COMPOUND = _pattern(r"кус(?:ок|ком)\s+(?:[а-я-]+\s+)?[а-я-]+|piece of [a-z-]+|pile of [a-z-]+|"
                      r"waste of [a-z-]+|excuse for (?:a|an) [a-z-]+|куча \w+")
-_INTENSIVE_INSULT = _pattern(r"долбоеб\w*|тупорыл\w*|уеб\w*|fucking (?:moron|imbecile|idiot|twat)|piece of shit")
+_INTENSIVE_INSULT = _pattern(r"долбоеб\w*|тупорыл\w*|уеб\w*|қотақ\w*|көтіңді\s+қыс\w*|fucking (?:moron|imbecile|idiot|twat)|piece of shit")
 _NEGATED = _pattern(r"(?:ты |ты же |ты вовсе |ты совсем )?не (?:такой |такая |такое |какой-то )?\w+$",
                     r"(?:not|never|isn't|aren't) (?:such |really |a |an |that )*\w+$")
-_DIRECT = re.compile(r"^(?:(?:эй|ну|да|все|а|с[эе]м|сам|слушай|короче|чувак|блин|бля\w*|вообще|ладно|"
+_DIRECT = re.compile(r"^(?:(?:эй|әй|ей|ну|да|все|а|с[эе]м|сам|слушай|короче|чувак|братан|блин|бля\w*|вообще|ладно|"
                      r"hey|oi|sam|dude|mate|look|seriously|well|okay|honestly)[\W_]+)*"
-                     r"(?:ты|ти|тебе|от тебя|у тебя|you(?:'re| are)?|your)\b")
-_PREDICATE = re.compile(r"\b(?:ты|ти|you(?:'re| are)?)\b[ ,—-]+(?:(?:ну|и|да|же|тот|сам\w*|так\w*|"
+                     r"(?:ты|ти|тебе|от тебя|у тебя|сен|саған|сенің|you(?:'re| are)?|your)\b")
+_PREDICATE = re.compile(r"\b(?:ты|ти|сен|you(?:'re| are)?)\b[ ,—-]+(?:(?:ну|и|да|же|тот|сам\w*|так\w*|"
                         r"прям\w*|очень|совсем|абсолютно|точно|полный|реально|просто|вообще|чертов\w*|"
-                        r"ебан\w*|гр[её]бан\w*|на редкость|по[- ]моему|a|an|piece of|the|real(?:ly)?|just|so|"
+                        r"өзің|нағыз|таза|ебан\w*|гр[её]бан\w*|на редкость|по[- ]моему|a|an|piece of|the|real(?:ly)?|just|so|"
                         r"such|utter(?:ly)?|absolut\w*|fucking|total(?:ly)?|complet\w*|bloody|damn)\s+)*$")
 _REQUEST = _pattern(r"(?:можешь|можно|давай|пожалуйста) (?:чуть |немного |объяснить |говорить |отвечать )*"
                     r"(?:понятнее|быстрее|медленнее|погромче|помедленнее|громче|тише|повтори\w*|объясни\w*)",
@@ -312,7 +314,7 @@ def _dismisses(key, match, in_exchange):
         return False
     if not lead or _NAME.fullmatch(lead):
         return True
-    fillers = re.fullmatch(r"(?:(?:ну|а|ты|ти|да|блин|лучше|просто|уже|сам|с[эе]м|"
+    fillers = re.fullmatch(r"(?:(?:ну|а|ты|ти|да|блин|лучше|просто|уже|сам|с[эе]м|әй|ей|сен|братан|"
                            r"hey|sam|you|just|please|already|now|oi|dude|and|seriously|fucking)\s*)+", lead)
     return bool(fillers or in_exchange and _DIRECT.match(lead) and _HOSTILITY.search(lead))
 
@@ -345,8 +347,8 @@ def classify(text, *, in_exchange=False):
         through_insult = key[:hostile.end()]
         # "Your microphone is useless" criticises equipment. Possessive address
         # on its own does not establish that the adjective describes Sam.
-        personal = _PREDICATE.search(key[:hostile.start()])
-        inverted = re.match(r"[, —-]*(?:же |все[- ]таки )?(?:ты|ти|you)\b", key[hostile.end():])
+        personal = _PREDICATE.search(key[:hostile.start()]) or re.match(r"^(?:әй|ей|с[эе]м|братан)?[, —-]*$", key[:hostile.start()]) and re.search(r"(?:сың|сің)\b", hostile[0])
+        inverted = re.match(r"[, —-]*(?:же |все[- ]таки )?(?:ты|ти|сен|you)\b", key[hostile.end():])
         if not _NEGATED.search(through_insult) and ((personal or inverted) and not _REQUEST.search(key)
                                                     or bare == hostile[0] and (in_exchange or _NAME.search(key))):
             second_attack = any(_HOSTILITY.search(clause) for clause in re.split(r"[.!?;]", key[hostile.end():])[1:])

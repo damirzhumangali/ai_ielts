@@ -632,7 +632,7 @@ def evaluate_writing(prompt_text, answer_text, *, mode="writing", post_fn=None):
     }
 
 
-def evaluate_speaking_session(turns, *, target_band="7.5", post_fn=None):
+def evaluate_speaking_session(turns, *, target_band="7.5", post_fn=None, deterministic_only=False):
     """Evaluate an IELTS Speaking session (1-3 parts) across all 4 official Speaking criteria."""
     if not isinstance(turns, list) or not turns:
         raise ValueError("Добавь хотя бы один ответ на английском для оценки Speaking.")
@@ -762,8 +762,8 @@ def evaluate_speaking_session(turns, *, target_band="7.5", post_fn=None):
         "engine": "deterministic",
     }
 
-    caller = post_fn
-    if caller is None and not is_test_runner():
+    caller = None if deterministic_only else post_fn
+    if caller is None and not deterministic_only and not is_test_runner():
         caller = sam_qwen._post
     if caller is None:
         return fallback
