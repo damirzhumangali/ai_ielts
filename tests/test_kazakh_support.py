@@ -31,6 +31,17 @@ def _fake_wav():
 
 
 class KazakhRoutingAndSTTTests(unittest.TestCase):
+    def test_examples_do_not_select_the_explanation_language(self):
+        for text, expected in [
+            ("I went деген не?", "kk"),
+            ("I went что значит?", "ru"),
+            ("Explain what рақмет means.", "en"),
+            ("Present Perfect деген не?", "kk"),
+            ("Объясни разницу между «went» и «gone».", "ru"),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(coach_language.turn_language(text, "en"), expected)
+
     def test_turn_language_and_switch_support_kazakh(self):
         self.assertEqual(coach_language.turn_language("Сәлем! Қалың қалай?", "ru"), "kk")
         self.assertEqual(coach_language.turn_language("Неге Yesterday I go деуге болмайды?", "en"), "kk")

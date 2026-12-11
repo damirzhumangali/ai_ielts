@@ -8,6 +8,7 @@ import json
 import re
 import sys
 import threading
+import time
 import wave
 from urllib.parse import parse_qs, urlsplit, urlencode
 
@@ -34,6 +35,7 @@ LIMITS = {
     "/pronunciation/drill": 4000000,
     "/room": 640000,
     "/prepare": 2048,
+    "/voice/prepare": 2048,
     "/native-upgrade": 12000,
 }
 
@@ -45,9 +47,30 @@ for action in ("open", "turn", "dispute", "progress"):
 def _route_slot(route):
     if route == "/voice":
         return VOICE_SLOTS
-    if route in ("/listen", "/language", "/prepare", "/lesson/progress", "/pronunciation/drill"):
+    if route in ("/listen", "/language", "/prepare", "/voice/prepare", "/lesson/progress", "/pronunciation/drill"):
         return AUDIO_SLOTS
     return CHAT_SLOTS
+
+
+_warm_lock = threading.Lock()
+_voice_prepared_at = float("-inf")
+
+
+def prepare_voice():
+    global _voice_prepared_at
+    with _warm_lock:
+        if time.monotonic() - _voice_prepared_at < 300:
+            return
+        conn = http.client.HTTPConnection("127.0.0.1", 8765, timeout=5)
+        try:
+            conn.request("POST", "/api/coach/voice/prepare", b"{}", {"Content-Type": "application/json"})
+            response = conn.getresponse()
+            response.read()
+            if response.status not in (200, 202):
+                raise RuntimeError("voice preparation")
+            _voice_prepared_at = time.monotonic()
+        finally:
+            conn.close()
 
 
 def _voice_text(text, language):
@@ -85,7 +108,7 @@ def _parse_chat_request(body):
     hint = raw_lang if raw_lang in ("en", "ru", "kk") else "ru"
     if body.get("autoLanguage") is False:
         req = coach_language.request(text)
-        language = req[1] if (req and req[0] == "switch") else hint
+        language = req[0] if (req and req[1] == "switch") else hint
     else:
         language = coach_language.turn_language(text, hint)
     edgy = body.get("edgy") is True or body.get("coachStyle") == "edgy"
@@ -119,12 +142,14 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(frame)
         self.wfile.flush()
 
-    def reply(self, code, data, mime="application/json"):
+    def reply(self, code, data, mime="application/json", *, reference_timing=False):
         if mime == "application/json":
             data = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
+        if reference_timing:
+            self.send_header("X-Sam-Prosody", "reference-timing")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
@@ -159,6 +184,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(400)
             if route.startswith("/lesson/"):
                 return self.reply(200, lesson_session.handle(route.rsplit("/", 1)[1], json.loads(raw)))
+            if route == "/voice/prepare":
+                prepare_voice()
+                return self.reply(202, {"preparing": True})
             if route == "/prepare":
                 sam_qwen.prewarm()
                 return self.reply(200, {"preparing": True})
@@ -222,7 +250,7 @@ class Handler(BaseHTTPRequestHandler):
                     audio = response.read()
                     if response.status != 200 or not audio.startswith(b"RIFF"):
                         raise RuntimeError("voice")
-                    return self.reply(200, audio, "audio/wav")
+                    return self.reply(200, audio, "audio/wav", reference_timing=response.getheader("X-Sam-Prosody") == "reference-timing")
                 finally:
                     conn.close()
             text, language, style, task_name, history_rows, spoken_answer = _parse_chat_request(body)
@@ -234,6 +262,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 headers_sent = True
                 self.close_connection = True
+                self.send_sse("language", language)
                 emitted_delta = False
                 emitted_done = False
                 for event, data in sam_qwen.generate_stream(
@@ -243,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
                     history=history_rows,
                     task=task_name,
                     spoken_answer=spoken_answer,
-                    read_aloud=spoken_answer,
+                    read_aloud=spoken_answer or parse_qs(target.query).get("readAloud") == ["yes"],
                 ):
                     if event == "delta":
                         emitted_delta = True

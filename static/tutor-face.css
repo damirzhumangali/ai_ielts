@@ -25,9 +25,9 @@ tutor-face {
 }
 
 .sam-glow {
-  inset: 8% -4% 2%;
-  background: radial-gradient(ellipse at 50% 52%, var(--bloom), transparent 64%);
-  opacity: calc(.16 + var(--listen-level) * .20);
+  inset: -16% -18% -12%;
+  background: radial-gradient(circle at 50% 50%, var(--bloom) 0%, transparent 66%);
+  opacity: calc(.11 + var(--listen-level) * .18);
   transition: opacity .22s, background .3s;
 }
 
@@ -98,6 +98,51 @@ tutor-face:is([data-phase="idle"], [data-phase="speaking"]):is([data-scene="stud
 
 .sam-eye-glint {
   transition: opacity .15s;
+}
+
+.sam-brow-happy {
+  opacity: .92;
+  transition: opacity .18s, transform .22s ease;
+}
+
+.sam-blush {
+  transition: opacity .22s ease, fill .25s ease;
+}
+
+.sam-arm {
+  transform-box: fill-box;
+  transform-origin: 20% 75%;
+  transition: transform .28s ease;
+}
+
+.sam-arm.right {
+  animation: sam-wave-hand 3.4s ease-in-out infinite;
+}
+
+.sam-suit-rage {
+  transition: opacity .25s ease;
+}
+
+tutor-face[data-tone="angry"] .sam-suit-rage {
+  opacity: 1;
+}
+
+tutor-face[data-tone="angry"] .sam-brow-happy,
+tutor-face[data-phase="idle"][data-idle-action="smirk"] .sam-brow-happy {
+  opacity: 0;
+}
+
+tutor-face[data-tone="encouraging"] .sam-blush {
+  opacity: .72;
+}
+
+tutor-face[data-tone="angry"] .sam-blush {
+  fill: #ff3b2f;
+  opacity: .65;
+}
+
+tutor-face[data-tone="angry"] .sam-arm.right {
+  opacity: 0;
 }
 
 .sam-wink {
@@ -303,21 +348,49 @@ tutor-face[data-phase="speaking"]:not([data-tone="angry"]) .sam-head {
   animation: sam-speak-bob .52s ease-in-out infinite alternate;
 }
 
-tutor-face[data-phase="speaking"] .sam-bar.b1 { animation: sam-talk .42s ease-in-out infinite 0s; }
-tutor-face[data-phase="speaking"] .sam-bar.b2 { animation: sam-talk .38s ease-in-out infinite .08s; }
-tutor-face[data-phase="speaking"] .sam-bar.b3 { animation: sam-talk .35s ease-in-out infinite .16s; }
-tutor-face[data-phase="speaking"] .sam-bar.b4 { animation: sam-talk .38s ease-in-out infinite .24s; }
-tutor-face[data-phase="speaking"] .sam-bar.b5 { animation: sam-talk .42s ease-in-out infinite .32s; }
+tutor-face[data-phase="speaking"] .sam-bar.b1 {
+  animation: sam-talk .42s ease-in-out infinite 0s;
+}
+
+tutor-face[data-phase="speaking"] .sam-bar.b2 {
+  animation: sam-talk .38s ease-in-out infinite .08s;
+}
+
+tutor-face[data-phase="speaking"] .sam-bar.b3 {
+  animation: sam-talk .35s ease-in-out infinite .16s;
+}
+
+tutor-face[data-phase="speaking"] .sam-bar.b4 {
+  animation: sam-talk .38s ease-in-out infinite .24s;
+}
+
+tutor-face[data-phase="speaking"] .sam-bar.b5 {
+  animation: sam-talk .42s ease-in-out infinite .32s;
+}
 
 tutor-face[data-phase="speaking"][data-lipsync] .sam-bar {
   animation: none;
 }
 
-tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b1 { transform: scaleY(var(--b1, .4)); }
-tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b2 { transform: scaleY(var(--b2, .7)); }
-tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b3 { transform: scaleY(var(--b3, 1)); }
-tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b4 { transform: scaleY(var(--b4, .7)); }
-tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b5 { transform: scaleY(var(--b5, .4)); }
+tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b1 {
+  transform: scaleY(var(--b1, .4));
+}
+
+tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b2 {
+  transform: scaleY(var(--b2, .7));
+}
+
+tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b3 {
+  transform: scaleY(var(--b3, 1));
+}
+
+tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b4 {
+  transform: scaleY(var(--b4, .7));
+}
+
+tutor-face[data-phase="speaking"][data-lipsync] .sam-bar.b5 {
+  transform: scaleY(var(--b5, .4));
+}
 
 /* Study scene */
 tutor-face:is([data-phase="idle"], [data-phase="speaking"])[data-scene="study"]:not([data-tone="angry"]) .sam-cap {
@@ -403,8 +476,7 @@ tutor-face:is([data-phase="idle"], [data-phase="thinking"], [data-phase="speakin
 }
 
 tutor-face:is([data-phase="idle"], [data-phase="thinking"], [data-phase="speaking"])[data-tone="angry"] .sam-glow {
-  opacity: .24;
-  animation: sam-rage-glow 2.6s ease-in-out infinite alternate;
+  opacity: .26;
 }
 
 tutor-face[data-phase="speaking"][data-tone="angry"] .sam-actor {
@@ -624,8 +696,18 @@ tutor-face:is([data-phase="idle"], [data-phase="speaking"])[data-scene="music"] 
 }
 
 @keyframes sam-dot-bounce {
-  0%, 60%, 100% { transform: translateY(0); opacity: .65; }
-  30% { transform: translateY(-4.5px); opacity: 1; }
+
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: .65;
+  }
+
+  30% {
+    transform: translateY(-4.5px);
+    opacity: 1;
+  }
 }
 
 @keyframes sam-tassel-swing {
@@ -653,8 +735,15 @@ tutor-face:is([data-phase="idle"], [data-phase="speaking"])[data-scene="music"] 
 }
 
 @keyframes sam-wave-pulse {
-  from { transform: scale(.86, .75); opacity: .65; }
-  to { transform: scale(1.08, 1.18); opacity: 1; }
+  from {
+    transform: scale(.86, .75);
+    opacity: .65;
+  }
+
+  to {
+    transform: scale(1.08, 1.18);
+    opacity: 1;
+  }
 }
 
 @keyframes sam-rage-jolt {
@@ -678,40 +767,110 @@ tutor-face:is([data-phase="idle"], [data-phase="speaking"])[data-scene="music"] 
 }
 
 @keyframes sam-rage-glow {
-  from { opacity: .20; }
-  to { opacity: .34; }
+  from {
+    opacity: .20;
+  }
+
+  to {
+    opacity: .34;
+  }
 }
 
 @keyframes sam-bird-peek {
-  0%, 3.5% { opacity: 0; transform: translate(-74px, 4px) scale(.56) rotate(-18deg); }
-  5% { opacity: 1; transform: translate(-58px, 4px) scale(.64) rotate(-15deg); }
-  8% { opacity: 1; transform: translate(-2px, 2px) scale(.94) rotate(-4deg); }
-  10.5% { opacity: 1; transform: translate(0, -3px) scale(.97) rotate(-7deg); }
-  14.5% { opacity: 1; transform: translate(-2px, 2px) scale(.94) rotate(-4deg); }
-  18% { opacity: 1; transform: translate(-60px, 4px) scale(.62) rotate(-16deg); }
-  20%, 100% { opacity: 0; transform: translate(-74px, 4px) scale(.56) rotate(-18deg); }
+
+  0%,
+  3.5% {
+    opacity: 0;
+    transform: translate(-74px, 4px) scale(.56) rotate(-18deg);
+  }
+
+  5% {
+    opacity: 1;
+    transform: translate(-58px, 4px) scale(.64) rotate(-15deg);
+  }
+
+  8% {
+    opacity: 1;
+    transform: translate(-2px, 2px) scale(.94) rotate(-4deg);
+  }
+
+  10.5% {
+    opacity: 1;
+    transform: translate(0, -3px) scale(.97) rotate(-7deg);
+  }
+
+  14.5% {
+    opacity: 1;
+    transform: translate(-2px, 2px) scale(.94) rotate(-4deg);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate(-60px, 4px) scale(.62) rotate(-16deg);
+  }
+
+  20%,
+  100% {
+    opacity: 0;
+    transform: translate(-74px, 4px) scale(.56) rotate(-18deg);
+  }
 }
 
 @keyframes sam-bird-burst-pop {
-  0%, 7.5%, 15.5%, 100% { opacity: 0; transform: scale(.7); }
-  10.5% { opacity: 1; transform: scale(1.06); }
-  13% { opacity: .7; transform: scale(.96); }
+
+  0%,
+  7.5%,
+  15.5%,
+  100% {
+    opacity: 0;
+    transform: scale(.7);
+  }
+
+  10.5% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+
+  13% {
+    opacity: .7;
+    transform: scale(.96);
+  }
 }
 
 @keyframes sam-rage-glare {
-  from { transform: scale(1.04, .80); }
-  to { transform: scale(1.09, .88); }
+  from {
+    transform: scale(1.04, .80);
+  }
+
+  to {
+    transform: scale(1.09, .88);
+  }
 }
 
 @keyframes sam-flame {
-  from { transform: skewX(-5deg) scale(1, .90); }
-  to { transform: skewX(5deg) scale(.95, 1.08); }
+  from {
+    transform: skewX(-5deg) scale(1, .90);
+  }
+
+  to {
+    transform: skewX(5deg) scale(.95, 1.08);
+  }
 }
 
 @keyframes sam-spark-pop {
-  0% { transform: translateY(4px) scale(.5); opacity: 0; }
-  40% { opacity: 1; }
-  100% { transform: translateY(-10px) scale(1.1); opacity: 0; }
+  0% {
+    transform: translateY(4px) scale(.5);
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-10px) scale(1.1);
+    opacity: 0;
+  }
 }
 
 @keyframes sam-speak-bob {
@@ -737,12 +896,23 @@ tutor-face:is([data-phase="idle"], [data-phase="speaking"])[data-scene="music"] 
 }
 
 @keyframes sam-steam-rise {
-  0% { transform: translateY(3px); opacity: .3; }
-  50% { opacity: .95; }
-  100% { transform: translateY(-5px); opacity: .15; }
+  0% {
+    transform: translateY(3px);
+    opacity: .3;
+  }
+
+  50% {
+    opacity: .95;
+  }
+
+  100% {
+    transform: translateY(-5px);
+    opacity: .15;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   tutor-face *,
   tutor-face *::before,
   tutor-face *::after {
@@ -752,5 +922,95 @@ tutor-face:is([data-phase="idle"], [data-phase="speaking"])[data-scene="music"] 
 
   tutor-face[data-phase="speaking"][data-lipsync] .sam-bar {
     transform: none !important;
+  }
+}
+
+/* Smooth studio alloy, subtle halo, and fiery crimson 3D rim light when angry. */
+.sam-halo {
+  transition: opacity .35s ease, transform .35s ease;
+}
+
+.sam-halo-outer {
+  transition: stroke .35s ease, opacity .35s ease;
+}
+
+.sam-shell-rage {
+  transition: opacity .32s ease;
+}
+
+tutor-face .sam-shell,
+tutor-face .sam-suit path:not([fill="none"]),
+tutor-face .sam-ear {
+  transition: fill .28s ease, stroke .28s ease, filter .28s ease;
+}
+
+tutor-face[data-tone="encouraging"] .sam-eye {
+  fill: url(#sam-happy-eye);
+}
+
+tutor-face[data-tone="encouraging"] .sam-halo-outer {
+  stroke: rgba(52, 211, 153, .28);
+}
+
+tutor-face[data-tone="encouraging"] .sam-core-dot {
+  fill: #34d399;
+}
+
+tutor-face[data-tone="playful"] {
+  --bloom: #a855f7;
+}
+
+tutor-face[data-tone="playful"] .sam-halo-outer {
+  stroke: rgba(192, 132, 252, .28);
+}
+
+tutor-face[data-tone="angry"] .sam-shell-rage {
+  opacity: 1;
+}
+
+tutor-face[data-tone="angry"] .sam-suit rect.sam-suit-rage {
+  opacity: 1;
+}
+
+tutor-face[data-tone="angry"] .sam-arm circle,
+tutor-face[data-tone="angry"] .sam-ear {
+  fill: url(#sam-shell-rage-grad);
+}
+
+tutor-face[data-tone="angry"] .sam-chest-core {
+  fill: #240407;
+}
+
+tutor-face[data-tone="angry"] .sam-core-dot,
+tutor-face[data-tone="angry"] .sam-ear-led {
+  fill: #ff2e2e;
+}
+
+tutor-face[data-tone="angry"] .sam-seam {
+  stroke: rgba(255, 70, 70, .65);
+}
+
+tutor-face[data-tone="angry"] .sam-halo-outer {
+  stroke: rgba(255, 59, 48, .42);
+}
+
+tutor-face[data-tone="angry"] .sam-glow {
+  --bloom: #ff2436;
+  opacity: .72;
+}
+
+@keyframes sam-wave-hand {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-7deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  tutor-face .sam-shell,
+  tutor-face .sam-shell-rage,
+  tutor-face .sam-arm.right,
+  tutor-face .sam-suit path {
+    animation: none;
+    transition: none;
   }
 }

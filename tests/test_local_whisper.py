@@ -25,7 +25,7 @@ class WhisperTests(unittest.TestCase):
         with patch.object(whisper.coach_language_id, "developed_probability", return_value=.03), \
                 patch.object(whisper, "_decode", return_value=accurate) as decode:
             self.assertIs(whisper.recognize(wav, "en", bilingual=True), accurate)
-            decode.assert_called_once_with(whisper.TURBO_MODEL, wav, "en", bilingual=False)
+            decode.assert_called_once_with(whisper.TURBO_MODEL, wav, "en", bilingual=True)
 
     def test_weak_english_reading_rechecks_language_and_keeps_a_russian_answer(self):
         wav = coach_audio.wave_bytes(np.ones(5 * 16000, dtype=np.float32) * .02)

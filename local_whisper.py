@@ -326,19 +326,17 @@ def recognize(wav, language, *, bilingual, language_hint=None, prompt=""):
     decode_kw = {"prompt": prompt} if prompt else {}
     with _LOCK:
         if language == "kk" or language_hint == "kk":
-            turbo_kk = _decode(TURBO_MODEL, wav, "kk", bilingual=False, **decode_kw)
+            turbo_kk = _decode(TURBO_MODEL, wav, "kk", bilingual=bilingual, **decode_kw)
             if turbo_kk and turbo_kk.get("text") and (turbo_kk.get("firstPass") or turbo_kk.get("confidence", 0) >= .45):
                 return turbo_kk
-            if bilingual:
-                auto_turbo = _decode(TURBO_MODEL, wav, "auto", bilingual=True, **decode_kw)
-                if auto_turbo and auto_turbo.get("text") and auto_turbo.get("confidence", 0) > (turbo_kk or {}).get("confidence", 0):
-                    return auto_turbo
             if turbo_kk and turbo_kk.get("text"):
                 return turbo_kk
         accurate = None
         direct_english = _long_english_turn(wav, language, bilingual, language_hint)
         if direct_english:
-            accurate = _decode(TURBO_MODEL, wav, "en", bilingual=False, **decode_kw)
+            # A two-language acoustic score cannot rule out Kazakh. Keep the
+            # fast single-pass path, with auto-detection for an unconfirmed take.
+            accurate = _decode(TURBO_MODEL, wav, "en", bilingual=bilingual and language_hint != "en", **decode_kw)
             if accurate and accurate.get("firstPass") and accurate["confidence"] >= .70 and not _has_weak_words(accurate):
                 return accurate
         # If the language hint or transcript is uncertain, let Whisper detect

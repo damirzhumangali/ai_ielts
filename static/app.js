@@ -554,7 +554,7 @@ function createCoachSpeechQueue({ rate = 1, live = null, initialTone = "neutral"
         const decoded = await outputContext.decodeAudioData(await clip.blob.arrayBuffer());
         if (controller.signal.aborted || ticket !== playVersion) return null;
         const raw = decoded.getChannelData(0);
-        const trimmed = VoiceTurn.referencePlaybackSamples(raw, decoded.sampleRate, true, part);
+        const trimmed = clip.preserveTiming ? raw : VoiceTurn.referencePlaybackSamples(raw, decoded.sampleRate, true, part);
         if (trimmed === raw) {
           ready = { blob: clip.blob, audio: decoded };
         } else {
@@ -2239,6 +2239,7 @@ function changeView() {
   EnglishTrainer?.stopAudio?.();
   if (!review && !byId("review").hidden) closeReviewCard();
   if (!byId("talk").hidden && section !== "talk") TalkPane.leave();
+  document.body.dataset.section = section;
   for (const id of ["lesson", "studio", "review", "english", "talk"]) byId(id).hidden = id !== section;
   for (const link of document.querySelectorAll("#workspace-nav a[data-nav], .side-nav a[data-nav]")) {
     if (link.dataset.nav === section) link.setAttribute("aria-current", "page");
@@ -2247,6 +2248,7 @@ function changeView() {
   const titles = { talk: "AI Ассистент", english: "Английский и IELTS", lesson: "Диалоги и грамматика", review: "Повторение", studio: "Студия голоса" };
   byId("view-name").textContent = titles[section];
   byId("talk-settings").hidden = section !== "talk";
+  if (byId("coach-history")) byId("coach-history").hidden = section !== "talk";
   document.title = "Сэм · " + titles[section];
   if (voice && byId("kind").value !== "teacher") {
     clearClip();

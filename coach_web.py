@@ -19,6 +19,7 @@ _LOOKUP = re.compile(
     r"^(?:(?:с[эе]м|sam)[, ]+)?(?:пожалуйста[, ]+|please )?"
     r"(?:(?:можешь|можно|could you|can you) )?"
     r"(?:найди|поищи|погугли|посмотри в (?:интернете|браузере)|проверь в интернете|"
+    r"интернет(?:тен|те)?\s+(?:ізде|тап)|гугл(?:дан)?\s+(?:ізде|тап)|"
     r"look up|search (?:the web|online|the internet)(?: for)?|find (?:out|online))"
     r"(?: (?:в интернете|в браузере|информацию (?:о|про)|для IELTS|online))?[, :]+(.+)$", re.I)
 _DEFINITION = re.compile(r"^(?:что такое|кто так(?:ой|ая)|кто такие|what (?:is|are)|who (?:is|was)|what's)\s+(.+)$", re.I)
@@ -53,10 +54,10 @@ class Question:
 
 def _topic_question(subject, kind, language):
     # In “что такое photosynthesis?” the article title is English but Sam
-    # should use the Russian article linked from it to explain the term.
-    letters = re.findall(r"[a-zа-яё]", subject, re.I)
+    # should use the Russian/Kazakh article linked from it to explain the term.
+    letters = re.findall(r"[a-zа-яёәғқңөұүһі]", subject, re.I)
     source = ""
-    if letters and all(c.isascii() for c in letters) and language == "ru":
+    if letters and all(c.isascii() for c in letters) and language in ("ru", "kk"):
         source = "en"
     elif letters and all(not c.isascii() for c in letters) and language == "en":
         source = "ru"

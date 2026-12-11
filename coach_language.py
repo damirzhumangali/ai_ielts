@@ -1,4 +1,4 @@
-"""Resolve the conversation-language slot in Russian and English tutor requests."""
+"""Resolve the conversation language in Kazakh, Russian and English tutor requests."""
 import json
 import re
 from functools import lru_cache
@@ -9,13 +9,13 @@ _EXAMPLES = re.compile(r"""```[\s\S]*?(?:```|$)|`[^`\n]+`|«[^»]*»|“[^”]*�
 _KK_CHARS = re.compile(r"[әғқңөұүһі]", re.I)
 _KK_WORDS = re.compile(
     r"\b(?:сәлем|салем|қалай\w*|неге|қайда|қашан|мен|сен|сіз|біз|иә|иа|жоқ|керек|бар|емес|екен|ғой|деп|"
-    r"маған|саған|ағылшын\w*|қазақ\w*|түсіндір\w*|аудар\w*|жақсы|рахмет|рақмет|калай\w*|жок|агылшын\w*|казак\w*|болдым|барамын|"
+    r"деген|дегеніміз|мағынасы|сөзінің|түсінбедім|айтшы|жазшы|кеше|бүгін|болады|маған|саған|ағылшын\w*|қазақ\w*|түсіндір\w*|аудар\w*|жақсы|рахмет|рақмет|калай\w*|жок|агылшын\w*|казак\w*|болдым|барамын|"
     r"маскара|койшы|кума\w*|жардын|ойбай|аш-аш|котак\w*|котинд\w*)\b|"
     r"\b(?:базар\s+жок|той\s+басталды|такси\s+ұстап\s+кетті)\b",
     re.I,
 )
 _RU_MARKERS = re.compile(
-    r"[ёъьэ]|\b(?:что|как|почему|зачем|привет|давай|скажи|объясни|переведи|меня|не|или|просто|когда|где|если|очень)\b",
+    r"[ёъьэ]|\b(?:что|как|почему|зачем|привет|давай|скажи|объясни|переведи|меня|не|или|просто|когда|где|если|очень|спасибо|конечно|понятно|нужно|хочу|вчера|сегодня|значит|расскажи|пример)\b",
     re.I,
 )
 _TOKENS = re.compile(r"[a-z]+(?:['’][a-z]+)?|[а-яёәғқңөұүһі]+", re.I)
@@ -23,7 +23,7 @@ _SHARED = {"ielts", "gpt", "chatgpt", "sam", "сэм", "ok", "ок"}
 _OPENERS = set(("я ты мы вы как что почему зачем где когда можно объясни переведи подскажи скажи расскажи "
                 "дай напиши покажи помоги проверь разбери переключи говори отвечай "
                 "мен сен сіз біз неге қайда қашан қалай түсіндір аудар көмектес айт жаз тексер сөйле "
-                "i i'm i've we my you how what when why where who could can please explain translate tell").split())
+                "i i'm i've we my you how what when why where who could can does do did is are would should please explain translate tell").split())
 
 
 def turn_language(text, previous):
@@ -38,22 +38,28 @@ def turn_language(text, previous):
     words = [w.casefold().replace("’", "'") for w in words if w.casefold() not in _SHARED]
     if not words:
         return previous
-    non_ascii = sum(not word.isascii() for word in words)
-    english = len(words) - non_ascii
-    if non_ascii >= 1:
-        if _KK_CHARS.search(probe):
+    # The language of the question takes priority over an unquoted example.
+    first = words[0]
+    if first in {"i", "i'm", "i've", "my", "we", "you"}:
+        if re.search(r"\b(?:деген(?:іміз)?\s+не|нені білдіреді|деп айтамыз|түсіндір\w*)\b", probe, re.I):
             return "kk"
-        if _KK_WORDS.search(probe) and not _RU_MARKERS.search(probe):
-            return "kk"
-        if previous == "kk" and not _RU_MARKERS.search(probe):
+        if re.search(r"\b(?:что значит|что означает|объясни\w*|переведи)\b", probe, re.I):
+            return "ru"
+    if first in _OPENERS:
+        if first.isascii():
+            return "en"
+        if _KK_CHARS.search(first) or _KK_WORDS.fullmatch(first) or first in {"айт", "жаз", "сөйле"}:
             return "kk"
         return "ru"
-    for word in words[:2]:
-        if word in _OPENERS:
-            return "en" if word.isascii() else ("kk" if previous == "kk" else "ru")
-    if english == non_ascii:
-        return previous
-    return "en" if english > non_ascii else "ru"
+    if re.search(r"\b(?:деген(?:іміз)?\s+не|нені білдіреді|деп айтамыз|сөзінің мағынасы)\b", probe, re.I):
+        return "kk"
+    if _RU_MARKERS.search(probe) and not _KK_CHARS.search(first) and not _KK_WORDS.fullmatch(first):
+        return "ru"
+    if _KK_CHARS.search(probe) or _KK_WORDS.search(probe):
+        return "kk"
+    if any(not w.isascii() for w in words):
+        return "ru" if previous != "kk" or _RU_MARKERS.search(probe) else "kk"
+    return "en"
 
 
 def support_language(text, current):
@@ -148,9 +154,9 @@ def reply(intent, current):
     code, kind = intent
     if code not in {"ru", "en", "kk"}:
         if current == "kk":
-            return "Мен қазақ, орыс және ағылшын тілдерінде жұмыс істеймін. Қайсысында жалғастырайық?"
-        return ("Я работаю с русским и английским. На каком из них продолжим?" if current == "ru" else
-                "I can speak English and Russian. Which of those would you like to use?")
+            return "Мен қазақ, орыс және ағылшын тілдерінде сөйлеймін."
+        return ("Я работаю с русским и английским, а также с казахским." if current == "ru" else
+                "I speak English, Russian and Kazakh.")
     if code == "kk":
         if kind == "ability":
             if current == "kk":

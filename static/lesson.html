@@ -4,7 +4,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("sam.ui.theme.v1");
+      document.documentElement.dataset.uiTheme = savedTheme === "light" ? "light" : "dark";
+    } catch {
+      document.documentElement.dataset.uiTheme = "dark";
+    }
+  </script>
   <title>Сэм · AI Ассистент</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/style.css">
@@ -19,7 +27,7 @@
   <script src="/static/voice-words.js" defer></script>
 </head>
 
-<body>
+<body data-section="talk">
   <svg class="icon-library" aria-hidden="true">
     <defs>
       <symbol id="i-compose" viewBox="0 0 24 24">
@@ -103,15 +111,26 @@
   <header class="workspace-header">
     <div class="wordmark"><span class="brand-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span
         id="view-name">AI Ассистент</span></div>
-    <button type="button" id="sidebar-open" class="header-action" aria-controls="app-sidebar" aria-expanded="false"
-      aria-label="Меню и история" title="Меню и история"><svg class="ui-icon" viewBox="0 0 24 24"
-        aria-hidden="true">
-        <use href="#i-menu"></use>
-      </svg><span>История</span></button>
-    <button type="button" id="talk-settings" class="header-action" aria-haspopup="dialog" aria-label="Настройки"
-      title="Настройки"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <use href="#i-sliders"></use>
-      </svg><span>Настройки</span></button>
+    <div class="coach-style room-modes" role="group" aria-label="Режим занятия">
+      <button type="button" data-chat-mode="assistant" aria-pressed="true">Чат</button>
+      <button type="button" data-chat-mode="lesson" aria-pressed="false">Урок</button>
+    </div>
+    <div class="header-tools">
+      <button id="coach-history" class="header-action" type="button" aria-controls="talk-scroll" aria-expanded="false"
+        title="Показать или скрыть переписку с Сэмом">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"></use></svg>
+        <span>Переписка</span>
+      </button>
+      <button type="button" id="sidebar-open" class="header-action" aria-controls="app-sidebar" aria-expanded="false"
+        aria-label="Меню и история" title="Меню и история"><svg class="ui-icon" viewBox="0 0 24 24"
+          aria-hidden="true">
+          <use href="#i-menu"></use>
+        </svg><span>История</span></button>
+      <button type="button" id="talk-settings" class="header-action" aria-haspopup="dialog" aria-label="Настройки"
+        title="Настройки"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#i-sliders"></use>
+        </svg><span>Настройки</span></button>
+    </div>
   </header>
   <main>
     <section id="lesson" aria-labelledby="lesson-title" hidden>
@@ -223,45 +242,13 @@
     </section>
 
     <section id="talk" class="chat-view coaching" aria-label="Чат с ИИ-ассистентом Сэмом">
+      <div class="stage-ambience" aria-hidden="true">
+        <span class="ambience-glow glow-primary"></span>
+        <span class="ambience-glow glow-secondary"></span>
+        <canvas id="stage-particles" class="ambience-particles"></canvas>
+        <span class="ambience-rage-vignette"></span>
+      </div>
       <section id="coach-stage" class="coach-stage" aria-labelledby="coach-title">
-        <div class="session-bar">
-          <div class="session-controls">
-            <div class="coach-style" role="group" aria-label="Режим занятия">
-              <button type="button" data-chat-mode="assistant" aria-pressed="true">Чат</button>
-              <button type="button" data-chat-mode="lesson" aria-pressed="false">Урок</button>
-            </div>
-            <div id="coach-style-group" class="coach-style" role="group" aria-label="Режим общения Сэма">
-              <button id="coach-style-standard" type="button" data-coach-style="standard" aria-pressed="false"
-                title="Чёткий и дружелюбный стиль без мата">Обычный</button>
-              <button id="coach-style-edgy" type="button" data-coach-style="edgy" aria-pressed="true"
-                title="Живой стиль без цензуры и с характером">GPT 18+</button>
-            </div>
-            <div id="coach-lang-group" class="coach-style" role="group" aria-label="Язык общения">
-              <button type="button" data-coach-lang="ru" aria-pressed="true" title="Русский язык">Рус</button>
-              <button type="button" data-coach-lang="kk" aria-pressed="false" title="Қазақ тілі (Казахский)">Қаз</button>
-              <button type="button" data-coach-lang="en" aria-pressed="false" title="English">Eng</button>
-            </div>
-          </div>
-          <div class="session-actions">
-            <div id="coach-sound-group" class="coach-style sound-switch" role="group" aria-label="Звук голоса Сэма">
-              <button id="coach-sound-on" type="button" data-coach-sound="on" aria-pressed="true"
-                title="Озвучивать ответы Сэма вслух">Со звуком</button>
-              <button id="coach-mute" type="button" data-coach-sound="off" aria-pressed="false"
-                title="Общаться в переписке без звука (только текст)">Без звука</button>
-            </div>
-            <div id="coach-subs-group" class="coach-style subs-switch" role="group" aria-label="Субтитры">
-              <button id="coach-subs-on" type="button" data-coach-subs="on" aria-pressed="true"
-                title="Показывать живые субтитры по одному слову">С субтитрами</button>
-              <button id="coach-subs-off" type="button" data-coach-subs="off" aria-pressed="false"
-                title="Скрыть субтитры">Без субтитров</button>
-            </div>
-            <button id="coach-history" class="header-action" type="button" aria-controls="talk-scroll" aria-expanded="false"
-              title="Показать или скрыть переписку с Сэмом">
-              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"></use></svg>
-              <span>Переписка</span>
-            </button>
-          </div>
-        </div>
         <div class="coach-center">
           <div class="coach-portrait"><tutor-face id="coach-face" aria-hidden="true" data-phase="idle"></tutor-face>
           </div>
@@ -302,7 +289,7 @@
               id="talk-heard-examples"></span></div>
           <form id="talk-form" class="chat-compose" action="javascript:void(0);" onsubmit="event.preventDefault(); return false;">
             <label for="talk-answer" class="sr-only">Твой вопрос или сообщение для Сэма</label>
-            <textarea id="talk-answer" lang="ru" rows="1" maxlength="4000" placeholder="Напиши по-английски, попроси IELTS/слова или зажми «Зажми и говори»…"
+            <textarea id="talk-answer" lang="ru" rows="1" maxlength="4000" placeholder="Напиши Сэму или зажми микрофон…"
               autocomplete="off"></textarea>
             <div class="compose-actions">
               <button id="talk-hold" class="hold-talk-button" type="button" aria-pressed="false"
@@ -344,13 +331,42 @@
               <use href="#i-close"></use>
             </svg></button>
         </div>
+        <div class="room-options">
+          <div><span>Стиль общения</span><div id="coach-style-group" class="coach-style" role="group" aria-label="Режим общения Сэма">
+              <button id="coach-style-standard" type="button" data-coach-style="standard" aria-pressed="false"
+                title="Чёткий и дружелюбный стиль без мата">Обычный</button>
+              <button id="coach-style-edgy" type="button" data-coach-style="edgy" aria-pressed="true"
+                title="Живой стиль без цензуры и с характером">GPT 18+</button>
+            </div></div>
+          <div><span>Язык общения</span><div id="coach-lang-group" class="coach-style" role="group" aria-label="Язык общения">
+              <button type="button" data-coach-lang="ru" aria-pressed="true" title="Русский язык">Рус</button>
+              <button type="button" data-coach-lang="kk" aria-pressed="false" title="Қазақ тілі (Казахский)">Қаз</button>
+              <button type="button" data-coach-lang="en" aria-pressed="false" title="English">Eng</button>
+            </div></div>
+          <div><span>Озвучка</span><div id="coach-sound-group" class="coach-style sound-switch" role="group" aria-label="Звук голоса Сэма">
+              <button id="coach-sound-on" type="button" data-coach-sound="on" aria-pressed="true"
+                title="Озвучивать ответы Сэма вслух">Со звуком</button>
+              <button id="coach-mute" type="button" data-coach-sound="off" aria-pressed="false"
+                title="Общаться в переписке без звука (только текст)">Без звука</button>
+            </div></div>
+          <div><span>Субтитры</span><div id="coach-subs-group" class="coach-style subs-switch" role="group" aria-label="Субтитры">
+              <button id="coach-subs-on" type="button" data-coach-subs="on" aria-pressed="true"
+                title="Показывать живые субтитры по одному слову">С субтитрами</button>
+              <button id="coach-subs-off" type="button" data-coach-subs="off" aria-pressed="false"
+                title="Скрыть субтитры">Без субтитров</button>
+            </div></div>
+          <div><span>Оформление</span><div id="ui-theme-group" class="coach-style theme-switch" role="group" aria-label="Тема оформления">
+              <button id="ui-theme-dark" type="button" data-ui-theme="dark" aria-pressed="true">Тёмная</button>
+              <button id="ui-theme-light" type="button" data-ui-theme="light" aria-pressed="false">Светлая</button>
+            </div></div>
+        </div>
         <details id="lesson-progress"><summary>Мой прогресс в английском</summary>
           <label>Уровень заданий <select id="guest-lesson-level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select></label>
           <label>Язык разбора <select id="guest-lesson-lang"><option value="ru" selected>Русский</option><option value="kk">Қазақша (Kazakh)</option></select></label>
           <p id="lesson-totals"></p><h3>Словарь</h3><ul id="lesson-words"></ul>
           <h3>Ошибки для повторения</h3><ul id="lesson-mistakes"></ul>
         </details>
-        <label class="toggle"><input id="talk-autoplay" type="checkbox" checked>Читать ответы вслух</label>
+        <label class="toggle" hidden><input id="talk-autoplay" type="checkbox" checked>Читать ответы вслух</label>
         <div id="coach-voice-settings" hidden>
           <label for="coach-voice-preset">Голос Сэма</label>
           <select id="coach-voice-preset">

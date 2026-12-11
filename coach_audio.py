@@ -328,6 +328,7 @@ def _whisper_prompt(state, language):
     if not isinstance(state, dict):
         return ""
     clean = lambda value, limit: " ".join(str(value or "").split())[:limit]
+    strip_roles = lambda value: re.sub(r"\b(?:User|Sam|Сэм)\s*:\s*", "", str(value or "")).replace(" | ", ". ")
     allow = lambda text: bool(text) and (language != "en" or not re.search(r"[а-яёәғқңөұүһі]", text, re.I))
     if language == "en":
         parts = ["IELTS Speaking English learner. Clear natural English sentences."]
@@ -344,9 +345,9 @@ def _whisper_prompt(state, language):
     question = clean(state.get("question"), 140)
     if allow(question) and question.lower() not in lesson.lower():
         parts.append(f"Question: {question}")
-    recent = clean(state.get("speechPrompt"), 260)
+    recent = clean(strip_roles(state.get("speechPrompt")), 260)
     if recent and language == "en":
-        recent = " ".join(w for w in recent.split() if not re.search(r"[а-яё]", w, re.I))[:200]
+        recent = " ".join(w for w in recent.split() if not re.search(r"[а-яёәғқңөұүһі]", w, re.I))[:200]
     if recent:
         parts.append(f"Context: {recent}")
     return " ".join(parts)[:420]

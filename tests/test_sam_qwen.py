@@ -7,6 +7,11 @@ import sam_qwen
 
 
 class QwenClientTests(unittest.TestCase):
+    def test_kazakh_grammar_question_keeps_the_english_verb_and_its_role(self):
+        messages = sam_qwen._messages("I wrote деген не?", "kk", "standard", [], "", "", "assistant")
+        self.assertIn("write becomes wrote", messages[0]["content"])
+        self.assertIn("Past Simple", messages[0]["content"])
+
     def test_read_aloud_keeps_comma_clause_intact_until_sentence_end(self):
         head = "Leaves lose their green pigment, because "
         ready, cursor = sam_qwen._extract_spoken_sentences(head, 0, read_aloud=True)
@@ -1200,6 +1205,44 @@ class QwenClientTests(unittest.TestCase):
         en_hist = [{"role": "assistant", "text": "I already sent that email yesterday."}]
         for mid_en_q in ("What?", "Why?", "Who?", "Where?", "When?", "How much?"):
             self.assertIsNone(sam_qwen.instant_joke_reply(mid_en_q, language="en", style="edgy", history=en_hist))
+
+    def test_long_context_digest_adaptive_num_ctx_and_web_grounding(self):
+        import coach_audio
+        import coach_web
+        import server
+
+        long_history = [
+            {"role": "user" if i % 2 == 0 else "assistant", "text": f"Turn {i}: preparing IELTS about urban transport."}
+            for i in range(24)
+        ]
+        msgs = sam_qwen._messages("Что я говорил про транспорт в самом начале?", "ru", "standard", long_history, "", "", "assistant")
+        self.assertIn("Earlier in this conversation", msgs[0]["content"])
+        self.assertIn("Turn 0:", msgs[0]["content"])
+
+        payload_long = sam_qwen._build_payload([{"role": "system", "content": "x" * 3000}, {"role": "user", "content": "y" * 2400}], num_predict=88)
+        self.assertGreaterEqual(payload_long["options"]["num_ctx"], 6144)
+
+        cleaned_prompt = coach_audio._whisper_prompt(
+            {"speechPrompt": "User: Hello Sam | Sam: Describe your daily routine."},
+            "en",
+        )
+        self.assertNotIn("User:", cleaned_prompt)
+        self.assertNotIn("Sam:", cleaned_prompt)
+        self.assertIn("Describe your daily routine.", cleaned_prompt)
+
+        fake_web = ("The speaking test lasts 11 to 14 minutes.", [{"title": "IELTS Speaking", "url": coach_web.IELTS}])
+        with patch.object(server.coach_web, "answer", return_value=fake_web), \
+             patch.object(sam_qwen, "generate", return_value="На весь IELTS Speaking даётся 11–14 минут.") as gen:
+            res = server.coach_turn(
+                "Сколько длится IELTS Speaking?",
+                {},
+                server.ielts_practice.start("ru")[1],
+                "ru",
+                chat_mode="assistant",
+                dialogue_model=sam_qwen.generate,
+            )
+        self.assertIn("Verified web reference", gen.call_args.kwargs.get("user_context", ""))
+        self.assertEqual(res.get("sources"), fake_web[1])
 
 
 if __name__ == "__main__":

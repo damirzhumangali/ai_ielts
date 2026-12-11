@@ -27,7 +27,7 @@ PROOFREAD_MODEL = os.environ.get("SAM_PROOFREAD_MODEL", "").strip() or MODEL
 UPGRADE_MODEL = os.environ.get("SAM_UPGRADE_MODEL", "").strip() or MODEL
 _KEEP_ALIVE = "20m"
 _MAX_CONTEXT_CHARS = 6000
-_ASSISTANT_CONTEXT_CHARS = 7000
+_ASSISTANT_CONTEXT_CHARS = 8500
 _warm_lock = threading.Lock()
 _next_warm = 0.
 _NO_FORMAT_LOCK = threading.Lock()
@@ -566,7 +566,7 @@ _KAZAKH_GRAMMAR_GLOSSARY = (
     "Present Simple = Жай осы шақ; Present Continuous = Созылыңқы осы шақ (am/is/are + V-ing); "
     "Past Simple = Өткен шақ (V2 / did + V1); Present Perfect = Аяқталған осы шақ (have/has + V3); "
     "Future Simple = Келер шақ; verb = етістік; irregular verb = бұрыс етістік; regular verb = дұрыс етістік (-ed); "
-    "noun = зат есім; adjective = сын есім; adverb = үстеу; preposition = демеулік (on, in, at, to, for); "
+    "noun = зат есім; adjective = сын есім; adverb = үстеу; preposition (on, in, at) зат есімнің алдында тұрып, оның басқа сөзбен байланысын білдіреді; "
     "article = артикль (a/an/the); plural = көпше түр; subject = бастауыш; word order = сөз реті."
 )
 
@@ -3976,7 +3976,12 @@ def _polish_edgy_reply(line, model_tone, user_text, language, recent_replies=(),
 
 def _build_payload(messages, *, response_format=None, temperature=.35, stream=False, num_ctx=2048, num_predict=88, repeat_penalty=1.12, model=None):
     active_model = model or MODEL
+    total_chars = sum(len(str(m.get("content") or "")) for m in (messages or ()))
     effective_ctx = 1536 if (num_predict <= 160 and num_ctx <= 2048) else (3072 if num_predict >= 512 else num_ctx)
+    if total_chars > 5200:
+        effective_ctx = max(effective_ctx, 6144)
+    elif total_chars > 2800:
+        effective_ctx = max(effective_ctx, 4096)
     payload = {
         "model": active_model,
         "messages": messages,
@@ -4415,6 +4420,31 @@ def _user_prompt_with_followup_hint(text, history):
     return text
 
 
+def _summarize_older_history(older_rows, *, sanitize_standard=True):
+    """Compress earlier user turns that fell outside the active context window into a brief factual digest."""
+    points = []
+    seen = set()
+    for row in older_rows or ():
+        if not isinstance(row, dict) or row.get("role") != "user":
+            continue
+        text = str(row.get("text") or "").strip()
+        if sanitize_standard:
+            text = _sanitize_standard_history_turn("user", text)
+        raw = " ".join(text.split())
+        if len(raw) < 6:
+            continue
+        clipped = raw[:110].rstrip() + ("…" if len(raw) > 110 else "")
+        key = clipped.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        points.append(clipped)
+    if not points:
+        return ""
+    digest = " | ".join(points[-5:])[:420]
+    return f"Earlier in this conversation (user context before recent window): {digest}."
+
+
 def _messages(text, language, style, history, question, previous_answer, task, *,
               spoken_answer=False, blunder=None, opener="", grounding="", training_ctx="", mistakes=None, user_context=""):
     if task == "spoken_transition":
@@ -4434,7 +4464,7 @@ def _messages(text, language, style, history, question, previous_answer, task, *
         )
         if not delegate_assistant:
             req = coach_language.request(text)
-            ru_to_en_switch = bool(req and req[0] == "switch" and req[1] == "en")
+            ru_to_en_switch = bool(req and req[1] == "switch" and req[0] == "en")
             detected_turn = coach_language.turn_language(text, language or "ru")
             has_ru = (not ru_to_en_switch) and (language == "ru" or detected_turn == "ru")
             has_kk = (not ru_to_en_switch) and (language == "kk" or detected_turn == "kk")
@@ -4445,7 +4475,9 @@ def _messages(text, language, style, history, question, previous_answer, task, *
             turns = list(history or ())
             recent = []
             room = _ASSISTANT_CONTEXT_CHARS - len(text)
-            for row in reversed(turns[-14:]):
+            window = turns[-14:]
+            used = 0
+            for row in reversed(window):
                 raw = row["text"].strip()
                 if not raw or row["role"] not in ("assistant", "user"):
                     continue
@@ -4458,6 +4490,13 @@ def _messages(text, language, style, history, question, previous_answer, task, *
                     break
                 recent.append({"role": row["role"], "content": content})
                 room -= len(content)
+                used += 1
+            dropped = [
+                row for row in turns[:max(0, len(turns) - len(window))]
+                if not drop_en_hist or re.search(r"[а-яёәғқңөұүһі]", str(row.get("text") or ""), re.I)
+            ]
+            if dropped and (older_digest := _summarize_older_history(dropped, sanitize_standard=(style != "edgy"))):
+                instructions.append(older_digest)
             return [{"role": "system", "content": "\n\n".join(instructions)}, *reversed(recent),
                     {"role": "user", "content": _user_prompt_with_followup_hint(text, history)}]
         task = "assistant"
@@ -4475,7 +4514,7 @@ def _messages(text, language, style, history, question, previous_answer, task, *
         if grounding:
             # Place verified AST/sandbox/System-2 facts near the top before format rules to avoid first-sentence guesses.
             instructions.insert(1, grounding)
-        if not blunder and not grounding and not _looks_like_normal_question(text) and not _CASUAL_CHAT_RE.match(text or "") and _can_contain_blunder(text):
+        if not blunder and not grounding and not _looks_like_normal_question(text) and not _CASUAL_CHAT_RE.match(text or "") and not _needs_structured_answer(text) and _can_contain_blunder(text):
             instructions.append(_EDGY_BLUNDER_HINT[language] if style == "edgy" else _BLUNDER_ASSIST_HINT[language])
         if _needs_code_block(text):
             instructions.append(_ASSISTANT_CODE_NOTE[language])
@@ -4496,33 +4535,38 @@ def _messages(text, language, style, history, question, previous_answer, task, *
             )
         if not _CASUAL_CHAT_RE.match(text or ""):
             instructions.append("Casual chat: respond to meaning; only correct grammar when asked.")
-        has_ru = bool(language == "ru" and re.search(r"[а-яё]", text or "", re.I))
-        has_kk = bool(language == "kk" and re.search(r"[а-яёәғқңөұүһі]", text or "", re.I))
-        mixed_history = any(isinstance(r, dict) and isinstance(r.get("text"), str) and re.search(r"[A-Za-z]{2,}", r["text"]) for r in (history or ())[-4:])
-        if has_kk and not blunder and mixed_history:
-            instructions.append("ТЕК ТАЗА ҚАЗАҚ ТІЛІНДЕ жауап бер.")
-        elif has_ru and not blunder and mixed_history:
-            instructions.append("Отвечай ТОЛЬКО на русском языке.")
-        drop_en_hist = bool(
-            (has_ru or has_kk)
-            and not re.search(r"\b(?:прошл\w*|последн\w*|эт(?:о|у|от)|выш[е]?|перевед\w*|вместе|сложи\w*|получил\w*|собер\w*|объедин\w*|почему|зачем|объясн\w*|пример\w*|произнос\w*|читает\w*|короче|проще|подробн\w*|прич[её]м|аудар\w*|алдыңғы|соңғы|мынау|осы|түсіндір\w*)\b", text or "", re.I)
-        )
+        if language in ("ru", "kk"):
+            instructions.append("Explain in " + ("Kazakh" if language == "kk" else "Russian")
+                                + ". For English exam preparation, keep English words, corrections and example sentences in English.")
+        if _ENGLISH_STUDY_CUES.search(text) or re.search(r"\b(?:деген не|past simple|present perfect)\b", text, re.I):
+            if language == "kk":
+                instructions.append(_KAZAKH_GRAMMAR_GLOSSARY)
+            words = set(re.findall(r"[a-z]+", text.lower()))
+            for past, base in _IRREGULAR_AFTER_DID.items():
+                if past in words and past != "did":
+                    instructions.append(f"In the simple past, {base} becomes {past}. "
+                                        "In an affirmative clause the past form replaces the base verb after the subject. "
+                                        "After the auxiliary did, use the base form.")
         turns = list(history or ())
         recent = []
         room = _ASSISTANT_CONTEXT_CHARS - len(text)
-        for row in reversed(turns[-16:]):
+        window = turns[-16:]
+        used = 0
+        for row in reversed(window):
             raw = row["text"].strip()
             if not raw or row["role"] not in ("assistant", "user"):
                 continue
             content = _sanitize_standard_history_turn(row["role"], raw) if style != "edgy" else raw
             if not content:
                 continue
-            if drop_en_hist and not re.search(r"[а-яёәғқңөұүһі]", content, re.I):
-                continue
             if len(content) > room:
                 break
             recent.append({"role": row["role"], "content": content})
             room -= len(content)
+            used += 1
+        dropped = turns[:max(0, len(turns) - used)]
+        if dropped and (older_digest := _summarize_older_history(dropped, sanitize_standard=(style != "edgy"))):
+            instructions.insert(1, older_digest)
         return [{"role": "system", "content": " ".join(instructions)}, *reversed(recent),
                 {"role": "user", "content": _user_prompt_with_followup_hint(text, history)}]
     mode = {"conversation": _CONVERSATION, "spoken": _SPOKEN,
@@ -5140,7 +5184,7 @@ def generate(text, *, language, style, history=None, question="", previous_answe
         return fallback
 
     for attempt in range(2 if spoken_en else 1):
-        body = _post(messages, timeout=52 if prose_mode else 22, response_format=response_format,
+        body = _post(messages, timeout=75 if prose_mode else 24, response_format=response_format,
                      temperature=temperature, num_ctx=num_ctx, num_predict=num_predict)
         if not body or not isinstance(body.get("message"), dict):
             return blunder_fallback()
@@ -5383,6 +5427,19 @@ def _extract_spoken_sentences(full, speech_cursor, *, edgy=False, final=False, r
         return [], speech_cursor
     sentences = []
     pos = 0
+    if read_aloud and speech_cursor == 0:
+        # A long opening clause can be voiced at a natural pause while the rest is generated.
+        for pause in _OPENING_CLAUSE_END.finditer(segment):
+            opening = segment[:pause.start()]
+            if len(opening) < 55:
+                continue
+            if any(mark in opening for mark in ('"', '«', '“', '`', '\n')) or _SPOKEN_BOUNDARY_RE.search(opening):
+                break
+            spoken = _strip_markdown_for_speech(segment[:pause.end()].strip())
+            if spoken:
+                sentences.append(spoken)
+                pos = pause.end()
+            break
     for match in _SPOKEN_BOUNDARY_RE.finditer(segment, pos):
         abs_end = speech_cursor + match.end()
         if full[:abs_end].count("```") % 2 == 1:
@@ -5679,7 +5736,7 @@ def generate_stream(text, *, language, style, history=None, task="assistant", sp
 
     def filtered_tokens(stream_msgs, stream_temp):
         think_filter = reasoning_engine.ThinkStreamFilter() if prose_mode else None
-        for chunk in _stream_post(stream_msgs, timeout=60, response_format=response_format,
+        for chunk in _stream_post(stream_msgs, timeout=75 if prose_mode else 35, response_format=response_format,
                                   temperature=stream_temp, num_ctx=3072, num_predict=num_predict):
             msg = chunk.get("message") or {}
             raw_token = msg.get("content") or ""

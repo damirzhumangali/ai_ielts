@@ -31,7 +31,7 @@ endpoints = {
     "chat": "chat", "voice": "voice", "listen": "listen", "health": "health",
     "english/native-upgrade": "native-upgrade",
     "coach": "room", "coach/stream": "chat/stream", "coach/voice": "voice", "coach/listen": "listen",
-    "coach/listen/language": "language", "coach/voice/prepare": "prepare", "coach/listen/prepare": "prepare",
+    "coach/listen/language": "language", "coach/voice/prepare": "voice/prepare", "coach/listen/prepare": "prepare",
     "coach/pronunciation/drill": "pronunciation/drill",
 }
 for action in ("open", "turn", "dispute", "progress"):

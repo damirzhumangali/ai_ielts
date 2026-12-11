@@ -100,8 +100,16 @@ const TalkPane = (() => {
     else face.removeAttribute("data-scene");
   }
 
+  let moodCooldownTimer = null;
+
+  function applyMoodTarget(name, tone) {
+    document.documentElement.dataset.samPhase = name || "idle";
+    if (tone) document.documentElement.dataset.samTone = tone;
+  }
+
   function phase(name, tone, scene) {
     if (!coaching()) return;
+    clearTimeout(moodCooldownTimer);
     const face = byId("coach-face");
     if (name !== "speaking") face.setSpeechLevel?.(null);
     if (name !== "listening" && name !== "hearing") face.setListenLevel?.(null);
@@ -111,6 +119,7 @@ const TalkPane = (() => {
       byId("coach-phase").textContent = label;
     }
     if (tone) face.dataset.tone = tone;
+    applyMoodTarget(name, tone);
     if (scene !== undefined) setFaceScene(scene);
   }
 
@@ -253,7 +262,7 @@ const TalkPane = (() => {
   function setCoachStyle(value) {
     if ((value !== "edgy" && value !== "standard") || value === coachStyle) return;
     coachStyle = value;
-    for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) {
+    for (const button of document.querySelectorAll("[data-coach-style]")) {
       button.setAttribute("aria-pressed", String(button.dataset.coachStyle === value));
     }
     try { localStorage.setItem(styleKey, value); } catch { }
@@ -518,7 +527,7 @@ const TalkPane = (() => {
     byId("unheard-edit").disabled = blocked;
     byId("talk-autoplay").disabled = live;
     byId("coach-voice-preset").disabled = live;
-    for (const button of byId("coach-stage").querySelectorAll("[data-coach-style],[data-chat-mode]")) button.disabled = !!pending;
+    for (const button of document.querySelectorAll("[data-coach-style],[data-chat-mode]")) button.disabled = !!pending;
     byId("coach-enroll-save").disabled = enrollmentBusy || blocked || micActive || recordingBusy || live || !answerTakes.talk.russianSample;
     byId("coach-train-last").hidden = !russianMic() || !answerTakes.talk.russianSample;
     for (const button of byId("chat-history").querySelectorAll("button")) button.disabled = byId("talk-reset").disabled;
@@ -1043,6 +1052,70 @@ const TalkPane = (() => {
       }
       if (grid.childElementCount) article.append(grid);
     }
+    if (entry.ieltsCard && typeof entry.ieltsCard === "object") {
+      const cue = document.createElement("div");
+      cue.className = "lesson-ielts-card";
+      const cueHead = document.createElement("div");
+      cueHead.className = "lesson-ielts-head";
+      cueHead.textContent = `IELTS Part 2 · ${entry.ieltsCard.title || "Cue Card"}`;
+      const cuePrompt = document.createElement("p");
+      cuePrompt.lang = "en";
+      cuePrompt.textContent = entry.ieltsCard.prompt || "";
+      cue.append(cueHead, cuePrompt);
+      if (Array.isArray(entry.ieltsCard.bullets) && entry.ieltsCard.bullets.length) {
+        const ul = document.createElement("ul");
+        for (const bullet of entry.ieltsCard.bullets) {
+          const li = document.createElement("li");
+          li.lang = "en";
+          li.textContent = bullet;
+          ul.append(li);
+        }
+        cue.append(ul);
+      }
+      article.append(cue);
+    }
+    if (area === "talk" && Array.isArray(entry.suggestedTopics) && entry.suggestedTopics.length) {
+      const picks = document.createElement("div");
+      picks.className = "lesson-topic-picks";
+      const label = document.createElement("div");
+      label.className = "lesson-topic-label";
+      label.textContent = "Быстрый выбор темы или своя идея:";
+      const grid = document.createElement("div");
+      grid.className = "lesson-topic-grid";
+      for (const topic of entry.suggestedTopics) {
+        if (!topic || !topic.id || !topic.title) continue;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "lesson-topic-btn";
+        const badge = document.createElement("span");
+        badge.className = "lesson-topic-badge";
+        badge.textContent = topic.badge || "";
+        const title = document.createElement("strong");
+        title.textContent = topic.title;
+        chip.append(badge, title);
+        chip.onclick = () => selectLessonTopic({ topicId: topic.id });
+        grid.append(chip);
+      }
+      const form = document.createElement("form");
+      form.className = "lesson-custom-topic";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 120;
+      input.placeholder = "Своя тема (например: собеседование, переезд, кино)…";
+      input.setAttribute("aria-label", "Своя тема урока");
+      const go = document.createElement("button");
+      go.type = "submit";
+      go.className = "lesson-custom-go";
+      go.textContent = "Выбрать";
+      form.onsubmit = event => {
+        event.preventDefault();
+        const val = input.value.trim();
+        if (val) selectLessonTopic({ customTopic: val });
+      };
+      form.append(input, go);
+      picks.append(label, grid, form);
+      article.append(picks);
+    }
     if (Array.isArray(reply.sources)) {
       const links = document.createElement("ul");
       links.className = "reply-sources";
@@ -1052,7 +1125,7 @@ const TalkPane = (() => {
         let url;
         try { url = new URL(source.url); } catch { continue; }
         if (url.protocol !== "https:" || url.port || url.username || url.password ||
-          !["ru.wikipedia.org", "en.wikipedia.org", "www.wikidata.org", "ielts.org"].includes(url.hostname)) continue;
+          !["ru.wikipedia.org", "en.wikipedia.org", "kk.wikipedia.org", "www.wikidata.org", "ielts.org"].includes(url.hostname)) continue;
         const item = document.createElement("li");
         const link = document.createElement("a");
         link.href = url.href;
@@ -1073,8 +1146,10 @@ const TalkPane = (() => {
     }
     const log = byId("talk-messages");
     const sameHint = reply.hint && currentChat?.lastHint === reply.hint;
-    if (!input && reply.lesson && !currentChat.title) {
-      currentChat.title = "Урок английского · " + byId("guest-lesson-level").value;
+    if (!input && reply.lesson && (!currentChat.title || currentChat.title.startsWith("Урок английского"))) {
+      currentChat.title = reply.lesson.topic && reply.lesson.topic !== "English conversation"
+        ? `Урок · ${reply.lesson.topic}`.slice(0, 90)
+        : "Урок английского · " + byId("guest-lesson-level").value;
       selectChat(currentChat.id);
     }
     if (input) {
@@ -1099,11 +1174,14 @@ const TalkPane = (() => {
       }
     }
     if (!reply.listenAgain && reply.text) {
+      const isOpener = !input && currentChat.entries.length === 0;
       const entry = {
         student: false, lessonTurnId: studentExtra?.lessonTurnId, text: reply.text, hint: sameHint ? "" : reply.hint,
         voiceText: reply.voiceText, tone: reply.tone, voiceBeats: reply.voiceBeats, sources: reply.sources,
         dialogueEngine: reply.dialogueEngine,
         ...(reply.criteria ? { criteria: reply.criteria } : {}),
+        ...(isOpener && Array.isArray(reply.lesson?.suggestedTopics) && !reply.lesson?.topicId ? { suggestedTopics: reply.lesson.suggestedTopics } : {}),
+        ...(reply.lesson?.ieltsCard ? { ieltsCard: reply.lesson.ieltsCard } : {}),
       };
       currentChat.entries.push(entry);
       log.append(replyMessage(entry, "talk"));
@@ -1175,6 +1253,10 @@ const TalkPane = (() => {
   async function exchange(text = "", live = null, extra = {}, displayText = text, preview = null) {
     if (!active() || pending) return;
     const isTurn = Boolean(text || extra.skipUnclear || extra.pronunciationTrial);
+    if (isTurn && !live && !extra.microphone) {
+      currentChat.showTranscript = true;
+      showTranscript(true);
+    }
     if (isTurn && !live && byId("talk-autoplay").checked) unlockTalkOutput();
     const controller = new AbortController();
     pending = controller;
@@ -1210,7 +1292,10 @@ const TalkPane = (() => {
       } : { signal: controller.signal };
 
       let reply = null;
-      if (uiMode === "lesson") {
+      // Clarifications use the streaming conversation with the current task in history.
+      // Only submitted exercise answers go to the progress ledger.
+      const asksForHelp = isTurn && !currentChat.repairTurn && VoiceTurn.isLessonQuestion(text);
+      if (uiMode === "lesson" && !asksForHelp) {
         const chat = currentChat;
         const repair = chat.repairTurn;
         const sessionId = repair?.lessonId || (chat.lessonId ||= crypto.randomUUID());
@@ -1230,7 +1315,11 @@ const TalkPane = (() => {
         const repairIndex = repair ? chat.entries.findIndex(e => e.student && e.lessonTurnId === repair.id) : -1;
         const entries = repairIndex < 0 ? chat.entries : chat.entries.slice(0, repairIndex);
         reply = await lessonRequest(isTurn ? "turn" : "open", {
-          ...(isTurn ? turn : {sessionId}), coachStyle,
+          ...(isTurn ? {
+            ...turn,
+            ...(chat.lesson?.topic ? { topic: chat.lesson.topic } : {}),
+            ...(chat.lesson?.scenarioPrompt ? { scenarioPrompt: chat.lesson.scenarioPrompt } : {}),
+          } : { sessionId }), coachStyle,
           ...(isTurn && extra.pronunciationReport ? { pronunciationReport: extra.pronunciationReport } : {}),
           history: ChatHistory.turnContext(entries, text).slice(-10)
         }, controller.signal);
@@ -1338,9 +1427,14 @@ const TalkPane = (() => {
             }
             if (!dataLines.length) return;
             const payload = JSON.parse(dataLines.join("\n"));
-            if (event === "tone") {
+            if (event === "language" && ["kk", "ru", "en"].includes(payload)) {
+              setLanguage(payload);
+            } else if (event === "tone") {
               streamTone = payload;
               streamingArticle.dataset.tone = payload;
+              const face = byId("coach-face");
+              if (face) face.dataset.tone = payload;
+              document.documentElement.dataset.samTone = payload;
               speechQueue?.setTone(payload);
             } else if (event === "delta") {
               textBuf += payload;
@@ -1348,6 +1442,7 @@ const TalkPane = (() => {
               setFaceScene(detectFaceScene(displayText || text, textBuf));
               if (!rafId) rafId = requestAnimationFrame(flushRender);
             } else if (event === "sentence" && payload?.voiceText) {
+              if (["ru", "kk", "en"].includes(payload.language)) setLanguage(payload.language);
               if (speechQueue) {
                 streamedAudio = true;
                 speechQueue.push(payload.voiceText, streamTone);
@@ -1702,7 +1797,7 @@ const TalkPane = (() => {
 
   async function renderIeltsHud() {
     const mode = normalizeChatMode(currentChat?.chatMode);
-    for (const btn of byId("coach-stage").querySelectorAll("[data-chat-mode]")) {
+    for (const btn of document.querySelectorAll("[data-chat-mode]")) {
       btn.setAttribute("aria-pressed", String(btn.dataset.chatMode === mode));
     }
     const styleGroup = byId("coach-style-group");
@@ -1710,7 +1805,7 @@ const TalkPane = (() => {
 
     const answer = byId("talk-answer");
     if (answer) {
-      answer.placeholder = mode === "lesson" ? "Ответь на задание текстом или голосом…" : "Напиши Сэму или зажми микрофон…";
+      answer.placeholder = mode === "lesson" ? "Ответь на английском или зажми микрофон…" : "Напиши Сэму или зажми микрофон…";
     }
 
     const hud = byId("ielts-hud");
@@ -1772,7 +1867,7 @@ const TalkPane = (() => {
       body: JSON.stringify({
         guestId: lessonGuestId(),
         level: byId("guest-lesson-level").value,
-        ...(langSel ? { supportLanguage: langSel.value } : {}),
+        supportLanguage: langSel?.value || currentChat?.language || "ru",
         ...fields
       })
     });
@@ -1813,7 +1908,6 @@ const TalkPane = (() => {
         try { localStorage.setItem("sam.lesson.supportLang", lessonLang.value); } catch {}
         if (currentChat && (lessonLang.value === "ru" || lessonLang.value === "kk")) {
           setLanguage(lessonLang.value);
-          saveTab();
         }
       };
     }
@@ -1881,6 +1975,48 @@ const TalkPane = (() => {
     }
   }
 
+  async function selectLessonTopic({ topicId = "", customTopic = "" } = {}) {
+    if (pending || !active() || !currentChat) return;
+    if (liveSession) stopLive();
+    const controller = new AbortController();
+    pending = controller;
+    haltPlayer();
+    lockControls();
+    say("talk-status", "Готовлю тему урока…");
+    phase("thinking", "neutral");
+    try {
+      const chat = currentChat;
+      chat.chatMode = "lesson";
+      chat.lessonId = crypto.randomUUID();
+      chat.pendingLessonTurn = null;
+      chat.repairTurn = null;
+      const reply = await lessonRequest("open", {
+        sessionId: chat.lessonId,
+        coachStyle,
+        ...(topicId ? { topicId } : {}),
+        ...(customTopic ? { customTopic } : {}),
+      }, controller.signal);
+      if (pending !== controller || !active() || chat !== currentChat) return;
+      if (!chat.entries.some(e => e.student)) {
+        chat.entries = [];
+        byId("talk-messages").replaceChildren();
+      }
+      chat.lesson = reply.lesson;
+      renderLessonProgress(reply.progress);
+      const willSpeak = byId("talk-autoplay").checked && Boolean(reply.voiceText ?? reply.text);
+      addReply(reply, "", "", willSpeak);
+      saveTab();
+      say("talk-status", "");
+      if (willSpeak) speak(reply.voiceText ?? reply.text, "talk", "talk", null, "", reply.tone, reply.voiceBeats, true);
+    } catch (error) {
+      if (error.name !== "AbortError") say("talk-status", error.message || "Не удалось открыть тему.", true);
+      phase("idle", currentChat?.tone || "neutral");
+    } finally {
+      if (pending === controller) pending = null;
+      lockControls();
+    }
+  }
+
   async function setChatMode(nextMode) {
     const next = normalizeChatMode(nextMode);
     if (pending) return;
@@ -1889,7 +2025,6 @@ const TalkPane = (() => {
     if (next === currentChat.chatMode && memory) return;
     if (liveSession) stopLive();
     currentChat.chatMode = next;
-    if (next === "assistant") setLanguage("ru");
     currentChat.pendingLessonTurn = null;
     currentChat.repairTurn = null;
     currentChat.lesson = null;
@@ -1964,11 +2099,22 @@ const TalkPane = (() => {
 
   function afterSpoken(live = null) {
     clearSubtitle();
-    phase(live ? "opening" : "idle", "neutral", live ? "" : undefined);
+    const keepTone = byId("coach-face")?.dataset.tone === "angry" ? "angry" : "neutral";
+    phase(live ? "opening" : "idle", keepTone, live ? "" : undefined);
+    if (keepTone === "angry") {
+      moodCooldownTimer = setTimeout(() => {
+        const f = byId("coach-face");
+        if (f && f.dataset.phase === "idle" && f.dataset.tone === "angry") {
+          f.dataset.tone = "neutral";
+          document.documentElement.dataset.samTone = "neutral";
+        }
+      }, 3800);
+    }
   }
 
   function showTranscript(show) {
     byId("talk").classList.toggle("show-transcript", show);
+    document.body.classList.toggle("talk-transcript", Boolean(show));
     const button = byId("coach-history");
     button.setAttribute("aria-expanded", String(show));
     button.querySelector("use").setAttribute("href", "#i-chat");
@@ -1988,10 +2134,10 @@ const TalkPane = (() => {
       try { localStorage.setItem(voiceKey, voice.value); } catch { }
       prepareReferenceVoice();
     });
-    for (const button of byId("coach-stage").querySelectorAll("[data-coach-style]")) {
+    for (const button of document.querySelectorAll("[data-coach-style]")) {
       button.onclick = () => setCoachStyle(button.dataset.coachStyle);
     }
-    for (const button of byId("coach-stage").querySelectorAll("[data-coach-lang]")) {
+    for (const button of document.querySelectorAll("[data-coach-lang]")) {
       button.onclick = () => {
         const nextLang = button.dataset.coachLang;
         if (!currentChat || !["ru", "kk", "en"].includes(nextLang)) return;
@@ -2004,7 +2150,20 @@ const TalkPane = (() => {
           nextLang === "en" ? "English mode active." : "Русский язык активен.");
       };
     }
-    for (const button of byId("coach-stage").querySelectorAll("[data-chat-mode]")) {
+    const themeKey = "sam.ui.theme.v1";
+    function applyUiTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.dataset.uiTheme = next;
+      try { localStorage.setItem(themeKey, next); } catch { }
+      for (const btn of document.querySelectorAll("[data-ui-theme]")) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.uiTheme === next));
+      }
+    }
+    try { applyUiTheme(localStorage.getItem(themeKey) || "dark"); } catch { applyUiTheme("dark"); }
+    for (const btn of document.querySelectorAll("[data-ui-theme]")) {
+      btn.onclick = () => applyUiTheme(btn.dataset.uiTheme);
+    }
+    for (const button of document.querySelectorAll("[data-chat-mode]")) {
       button.onclick = () => setChatMode(button.dataset.chatMode);
     }
     const hud = byId("ielts-hud");
@@ -2272,6 +2431,19 @@ const TalkPane = (() => {
       }
     };
     byId("talk-autoplay").onchange = () => applyAutoplay(byId("talk-autoplay").checked);
+    initAmbienceParticles();
+  }
+
+  function initAmbienceParticles() {
+    if (typeof document === "undefined") return;
+    if (!document.documentElement.dataset.samTone) {
+      document.documentElement.dataset.samTone = byId("coach-face")?.dataset.tone || "neutral";
+    }
+    const canvas = byId("stage-particles");
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   }
 
   function submitHoldAnalysis(text, voiceCues = undefined, pronunciationReport = undefined) {
@@ -2425,7 +2597,6 @@ const TalkPane = (() => {
       requestedMode = null;
       if (!currentChat || currentChat.entries.length > 0) switchChat(null);
       currentChat.chatMode = modeToOpen;
-      currentChat.language = modeToOpen === "ielts" ? "en" : "ru";
       ieltsHudPart = "part1";
       memory = null;
       currentChat.coachState = null;
@@ -2460,8 +2631,6 @@ const TalkPane = (() => {
       const sample = String(text || "");
       if (/[әғқңөұүһі]/i.test(sample)) return "kk";
       const hasCyrillic = /[а-яёәғқңөұүһі]/i.test(sample);
-      const lessonLang = byId("guest-lesson-lang")?.value;
-      if (currentChat?.chatMode === "lesson" && lessonLang === "kk" && hasCyrillic) return "kk";
       if (currentChat?.language === "kk" && (hasCyrillic || !/[A-Za-z]/.test(sample))) return "kk";
       return "";
     },
@@ -2474,7 +2643,7 @@ const TalkPane = (() => {
       if (!checking && currentChat.coachState?.practice?.pronunciationWord === "client") {
         return "/api/coach/listen?" + params({ language: currentChat.language, target: "client" });
       }
-      const effectiveHint = languageHint || (currentChat.chatMode !== "lesson" && currentChat.language === "kk" ? "kk" : null);
+      const effectiveHint = languageHint;
       const lastTeacher = [...(currentChat?.entries || [])].reverse().find(e => !e?.student && e?.text)?.text || "";
       const question = !checking && lastTeacher ? lastTeacher.slice(0, 140) : "";
       let speechWords = [];

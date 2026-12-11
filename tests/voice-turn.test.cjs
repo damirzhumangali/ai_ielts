@@ -5,6 +5,16 @@ const assert = require("node:assert/strict");
 const {SpeechEndpoint, nextAction, confirmation, talkAction, referenceVoiceParts} = require("../static/voice-turn.js");
 const {referencePlaybackSamples, playReferenceClips, voiceClips} = require("../static/voice-turn.js");
 
+test("lesson discussion is separate from an English exercise answer", () => {
+  const {isLessonQuestion} = require("../static/voice-turn.js");
+  for (const text of ["Мен IELTS тапсырмасын түсінбедім", "I went деген не?", "Объясни «went»", "Can you explain this?"]) {
+    assert.equal(isLessonQuestion(text), true, text);
+  }
+  for (const text of ["Did you visit Алматы?", "I went to school yesterday."]) {
+    assert.equal(isLessonQuestion(text), false, text);
+  }
+});
+
 test("F5 clip boundaries preserve weak consonants, internal silence and the final ending", () => {
   const rate = 16000, samples = new Float32Array(rate * 2);
   samples.fill(.003, 4000, 4800);

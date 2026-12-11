@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 import uuid
@@ -58,3 +59,35 @@ class GuestLessonTest(unittest.TestCase):
         with patch.object(lessons.sam_qwen, "_post", return_value=None), self.assertRaises(RuntimeError):
             self.call("turn", text="Yesterday I went to the park.")
         self.assertEqual(self.call("progress")["answers"], 0)
+
+    def test_suggested_topics_custom_topic_and_ielts_card_open(self):
+        opened = self.call("open", level="B1")
+        topics = opened["lesson"].get("suggestedTopics") or []
+        self.assertEqual([t["id"] for t in topics], ["daily_coffee", "personal_weekend", "work_study", "ielts_mock"])
+        self.assertTrue(topics[3].get("ieltsCard", {}).get("prompt"))
+
+        ielts = self.call("open", level="B2", topicId="ielts_mock")
+        self.assertTrue(ielts["lesson"].get("ieltsCard"))
+        self.assertIn("IELTS", ielts["lesson"]["topic"])
+
+        custom = self.call("open", level="B1", customTopic="Python Backend Interview")
+        self.assertEqual(custom["lesson"]["topic"], "Python Backend Interview")
+        self.assertIn("Python Backend Interview", custom["lesson"]["task"])
+
+        captured = []
+        def fake_post(messages, _timeout, **_kwargs):
+            captured.append(messages[0]["content"])
+            return {"message": {"content": json.dumps({
+                "reaction": "Great start!",
+                "task": "How did you prepare for coding questions?",
+                "topic": "Python Backend Interview",
+                "corrections": [],
+                "words": [],
+                "casual": "I practiced algorithms every evening.",
+                "advanced": "I honed my algorithmic problem-solving nightly.",
+                "note": "Добавлена более точная лексика.",
+            })}}
+
+        with patch("lesson_session.sam_qwen._post", side_effect=fake_post):
+            self.call("turn", text="I prepared well for the Python interview.", topic="Python Backend Interview", scenarioPrompt="Roleplay interview")
+        self.assertIn("Roleplay interview", captured[0])

@@ -162,6 +162,16 @@
     }
     return out;
   }
+  function isLessonQuestion(text) {
+    // An English example inside a request is material for the explanation.
+    const frame = text.replace(/«[^»]*»|“[^”]*”|"[^"]*"|`[^`]*`/gu, " ").trim();
+    if (/[а-яёәғқңөұүһі]/iu.test(frame)) {
+      if (!/[a-z]/i.test(frame.replace(/\b(?:IELTS|Speaking|Writing|Reading|Listening)\b/gi, ""))) return true;
+      return /(?:^|[^\p{L}])(?:почему|зачем|объясни\p{L}*|переведи|что значит|что такое|как сказать|как понять|подскажи|не понимаю|неге|неліктен|қалай|деген не|түсіндір\p{L}*|түсінбедім|аудар\p{L}*|көмектес\p{L}*)(?!\p{L})/iu.test(frame);
+    }
+    return /^(?:(?:please|can you|could you)\s+)?(?:explain|translate|what does|what is the difference|how (?:do (?:I|you)|can I) (?:say|use|pronounce)|why (?:is|isn't|do|does|did) (?:this|that|it|we))\b/i.test(frame);
+  }
+
   function cleanSpokenText(raw) {
     if (typeof raw !== "string") return "";
     return raw
@@ -443,7 +453,7 @@
       this.languageProbe = controller;
       try {
         this.listen("/api/coach/listen/language", sample(), controller.signal).then(result => {
-          if (!controller.signal.aborted && (result?.language === "en" || result?.language === "ru"))
+          if (!controller.signal.aborted && ["en", "ru", "kk"].includes(result?.language))
             this.languageHint = result.language;
         }).catch(() => {});
       } catch { /* This hint is optional; the full utterance can always be decoded. */ }
@@ -638,7 +648,7 @@
     });
   }
 
-  const api = {SpeechEndpoint, nextAction, confirmation, talkAction, speechPCM, cleanSpokenText, referenceVoiceParts,
+  const api = {isLessonQuestion, SpeechEndpoint, nextAction, confirmation, talkAction, speechPCM, cleanSpokenText, referenceVoiceParts,
     referencePlaybackSamples, playReferenceClips, voiceClips, recognitionTimeout, PauseRecognition, claimReply,
     subtitleWords, subtitleTimeline};
   if (typeof module !== "undefined" && module.exports) module.exports = api;

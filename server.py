@@ -946,6 +946,30 @@ def _offline_fallback_reply(text, language, task_name, coach_style):
     )
 
 
+def _assistant_web_grounding(text, session):
+    """Fetch concise verified web facts for explicit lookups or objective IELTS/entity queries in assistant chat."""
+    if is_test_runner() and getattr(coach_web.answer, "__module__", "") == "coach_web":
+        return "", ()
+    clean = " ".join((text or "").strip().rstrip("?.!").split())
+    if not clean:
+        return "", ()
+    explicit = bool(coach_web._LOOKUP.fullmatch(re.sub(r"^(?:с[эе]м|sam)[, ]+", "", clean, flags=re.I)))
+    lookup = coach_web.question(text, session.get("webTopic") if isinstance(session, dict) else None, automatic=True)
+    if not lookup or (not explicit and lookup.kind not in ("ielts", "capital", "country", "author")):
+        return "", ()
+    line, sources = coach_web.answer(lookup)
+    if not sources:
+        return "", ()
+    if lookup.subject and len(lookup.subject) <= 200 and isinstance(session, dict):
+        session["webTopic"] = {
+            "subject": lookup.subject,
+            "language": lookup.source_language or lookup.language,
+            "kind": lookup.kind,
+        }
+    fact_line = f"Verified web reference (use naturally without fabricating unverified details): {line}" if line else ""
+    return fact_line, sources
+
+
 def _assistant_turn(text, session, state, language, coach_style, *, history=None, spoken_answer=False,
                     dialogue_model=None, task_name="assistant", user_id=None, session_id="", pronunciation=None, preview=False):
     if instant := _assistant_preflight(text, session, state, language, coach_style,
@@ -962,6 +986,9 @@ def _assistant_turn(text, session, state, language, coach_style, *, history=None
         ctx_lang,
         pronunciation=pronunciation,
     )
+    web_context, web_sources = _assistant_web_grounding(text, session) if task_name == "assistant" else ("", ())
+    if web_context:
+        user_context = f"{user_context}\n{web_context}".strip() if user_context else web_context
     generated = None
     if dialogue_model:
         generated = _call_dialogue_model(
@@ -974,6 +1001,8 @@ def _assistant_turn(text, session, state, language, coach_style, *, history=None
                 else sam_qwen.take_tone(generated, user_text=text, style=coach_style))
         reply = conversation._reply(session, generated, source="coach", awaiting="")
         reply["dialogueEngine"] = sam_qwen.MODEL
+        if web_sources:
+            reply["sources"] = web_sources
         corrections = sam_qwen.proofread_english(text) if task_name == "english_tutor" else ()
         if task_name == "english_tutor":
             reply["corrections"] = corrections
@@ -1024,7 +1053,7 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         yield ("tone", instant["tone"])
         yield ("delta", instant["text"])
         if instant["voiceText"]:
-            yield ("sentence", {"text": instant["text"], "voiceText": instant["voiceText"]})
+            yield ("sentence", {"text": instant["text"], "voiceText": instant["voiceText"], "language": language})
         yield ("done", instant)
         return
     streamer = stream_model or sam_qwen.generate_stream
@@ -1037,6 +1066,9 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         ctx_lang,
         pronunciation=pronunciation,
     )
+    web_context, web_sources = _assistant_web_grounding(text, session) if task_name == "assistant" else ("", ())
+    if web_context:
+        user_context = f"{user_context}\n{web_context}".strip() if user_context else web_context
     done_payload = None
     for event, data in _call_stream_model(streamer, text, language=language, style=coach_style,
                                           history=history or [], task=task_name,
@@ -1049,7 +1081,7 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
             spoken = (native_lines.coach_wording(data)
                       if (language == "en" and not re.search(r"[а-яё]", data or "", re.I))
                       else data)
-            yield ("sentence", {"text": data, "voiceText": spoken})
+            yield ("sentence", {"text": data, "voiceText": spoken, "language": language})
         elif event == "done":
             done_payload = data
     if not done_payload:
@@ -1071,6 +1103,8 @@ def coach_stream_events(text, memory, state, language, *, spoken_answer=False, c
         return
     reply = conversation._reply(session, done_payload["text"], source="coach", awaiting="")
     reply["dialogueEngine"] = sam_qwen.MODEL
+    if web_sources:
+        reply["sources"] = web_sources
     corrections = sam_qwen.fast_or_cached_corrections(text) if task_name == "english_tutor" else ()
     if task_name == "english_tutor":
         reply["corrections"] = corrections
