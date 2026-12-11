@@ -89,6 +89,7 @@ ASSETS = {
     "/static/chat-history.js": ("chat-history.js", "text/javascript; charset=utf-8"),
     "/static/tutor-face.js": ("tutor-face.js", "text/javascript; charset=utf-8"),
     "/static/tutor-face.css": ("tutor-face.css", "text/css; charset=utf-8"),
+    "/static/sam-hero-dark.png": ("sam-hero-dark.png", "image/png"),
     "/static/review-progress.js": ("review-progress.js", "text/javascript; charset=utf-8"),
     "/static/voice-turn.js": ("voice-turn.js", "text/javascript; charset=utf-8"),
     "/static/voice-words.js": ("voice-words.js", "text/javascript; charset=utf-8"),

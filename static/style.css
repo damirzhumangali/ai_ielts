@@ -2386,8 +2386,8 @@ body.nav-open .app-sidebar {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(82vw, clamp(250px, 41vh, 360px));
-  aspect-ratio: 1.28;
+  width: min(88vw, clamp(290px, 48vh, 430px));
+  aspect-ratio: .89;
   margin-bottom: 2px
 }
 
@@ -4676,8 +4676,8 @@ html[data-ui-theme="light"] .ambience-rage-vignette {
 }
 
 #talk .coach-portrait {
-  width: clamp(220px, min(56vw, 43dvh), 370px);
-  aspect-ratio: 1.28;
+  width: clamp(280px, min(72vw, 47dvh), 410px);
+  aspect-ratio: .89;
   margin-bottom: 2px;
 }
 
@@ -5334,7 +5334,7 @@ html[data-ui-theme="light"] #talk-tools .coach-style button[data-coach-style="ed
   }
 
   #talk .coach-portrait {
-    width: min(56vw, 31dvh, 240px);
+    width: min(84vw, 38dvh, 310px);
     margin-bottom: 4px;
   }
 
