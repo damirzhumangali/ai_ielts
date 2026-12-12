@@ -1052,19 +1052,19 @@ const TalkPane = (() => {
       }
       if (grid.childElementCount) article.append(grid);
     }
-    if (entry.ieltsCard && typeof entry.ieltsCard === "object") {
+    if (reply.ieltsCard && typeof reply.ieltsCard === "object") {
       const cue = document.createElement("div");
       cue.className = "lesson-ielts-card";
       const cueHead = document.createElement("div");
       cueHead.className = "lesson-ielts-head";
-      cueHead.textContent = `IELTS Part 2 · ${entry.ieltsCard.title || "Cue Card"}`;
+      cueHead.textContent = `IELTS Part 2 · ${reply.ieltsCard.title || "Cue Card"}`;
       const cuePrompt = document.createElement("p");
       cuePrompt.lang = "en";
-      cuePrompt.textContent = entry.ieltsCard.prompt || "";
+      cuePrompt.textContent = reply.ieltsCard.prompt || "";
       cue.append(cueHead, cuePrompt);
-      if (Array.isArray(entry.ieltsCard.bullets) && entry.ieltsCard.bullets.length) {
+      if (Array.isArray(reply.ieltsCard.bullets) && reply.ieltsCard.bullets.length) {
         const ul = document.createElement("ul");
-        for (const bullet of entry.ieltsCard.bullets) {
+        for (const bullet of reply.ieltsCard.bullets) {
           const li = document.createElement("li");
           li.lang = "en";
           li.textContent = bullet;
@@ -1074,7 +1074,7 @@ const TalkPane = (() => {
       }
       article.append(cue);
     }
-    if (area === "talk" && Array.isArray(entry.suggestedTopics) && entry.suggestedTopics.length) {
+    if (area === "talk" && Array.isArray(reply.suggestedTopics) && reply.suggestedTopics.length) {
       const picks = document.createElement("div");
       picks.className = "lesson-topic-picks";
       const label = document.createElement("div");
@@ -1082,7 +1082,7 @@ const TalkPane = (() => {
       label.textContent = "Быстрый выбор темы или своя идея:";
       const grid = document.createElement("div");
       grid.className = "lesson-topic-grid";
-      for (const topic of entry.suggestedTopics) {
+      for (const topic of reply.suggestedTopics) {
         if (!topic || !topic.id || !topic.title) continue;
         const chip = document.createElement("button");
         chip.type = "button";

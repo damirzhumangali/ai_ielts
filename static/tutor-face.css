@@ -1,9 +1,4 @@
 tutor-face {
-  --speech: 0;
-  --listen: 0;
-  --look-x: 0px;
-  --look-y: 0px;
-  --eye-color: #08caff;
   display: block;
   position: relative;
   width: 100%;
@@ -13,54 +8,19 @@ tutor-face {
   pointer-events: none;
 }
 
-tutor-face .sam-rig {
+tutor-face .sam-3d-canvas {
   display: block;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
 
-.rig-breath { animation: rig-breathe 6.5s ease-in-out infinite; }
-.rig-head {
-  transform-origin: 240px 300px;
-}
-.rig-arm {
-  transform-origin: 340px 380px;
-}
-.rig-arm-back { transform-origin: 118px 390px; }
-.rig-gaze {
-  transform: translate(0, 0);
-}
-.rig-eye {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rig-blink 6.7s infinite;
-  filter: drop-shadow(0 0 7px var(--eye-color));
-}
-.rig-emissive { filter: drop-shadow(0 0 5px #006fff); }
-.rig-halo { filter: drop-shadow(0 0 5px #006fff); opacity: .65; transition: opacity .3s; }
-
-tutor-face[data-phase="speaking"] .rig-eye {
-  filter: drop-shadow(0 0 calc(5px + var(--speech) * 9px) var(--eye-color));
-}
-tutor-face:is([data-phase="listening"], [data-phase="hearing"]) .rig-halo {
-  opacity: calc(.65 + var(--listen) * .35);
-}
-tutor-face[data-tone="angry"] { --eye-color: #ff493d; }
-tutor-face[data-tone="angry"] .rig-emissive { filter: hue-rotate(150deg) drop-shadow(0 0 6px #ff3020); }
-tutor-face[data-tone="encouraging"] .rig-eye { --eye-color: #4bdcff; }
-
-@keyframes rig-breathe {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-@keyframes rig-blink {
-  0%, 42%, 46%, 100% { transform: scaleY(1); }
-  44% { transform: scaleY(.12); }
-}
-@media (prefers-reduced-motion: reduce) {
-  tutor-face .sam-rig * { animation: none !important; transition: none !important; }
-  tutor-face .rig-gaze { transform: none; }
+tutor-face[data-renderer="unavailable"] {
+  display: grid;
+  align-items: center;
+  padding: 24px;
+  color: #93a1b8;
+  font-size: 14px;
+  text-align: center;
 }
